@@ -3360,7 +3360,7 @@ function startHost() {
   function inGame() { return G.ph !== 'lobby' && G.ph !== 'final'; }
   function inQ() { return G.ph === 'read' || G.ph === 'open' || G.ph === 'ans' || G.ph === 'reveal'; }
   function persist() { G.at = now(); save('ma26.host', G); }
-  function sc(n) { return String(n).replace('-', '\u2212'); }
+  function sc(n) { return n < 0 ? LRE + '\u2212' + (-n) + PDF : String(n); }   /* الناقص يبقى على يسار الرقم داخل النص العربي */
 
   /* ----- استرجاع لعبة جارية إذا أُعيد تحميل الصفحة ----- */
   G = load('ma26.host');
@@ -3728,9 +3728,9 @@ function startHost() {
     var k = e.keyCode, was = AC && AC.state === 'running';
     audioOn();
     if (!was) setTimeout(changed, 300);
-    if (k === 13 || k === 32) { if (G.ph === 'lobby' || G.ph === 'final') { control('start'); e.preventDefault(); } }
-    else if (k === 80) control(G.paused ? 'resume' : 'pause');
-    else if (k === 39 || k === 78) control('skip');
+    /* اختصارا لوحة مفاتيح فقط (P إيقاف مؤقت، N تخطي). لا نربط Enter ولا الأسهم: ريموت التلفزيون يرسلها عند تحريك المؤشر. */
+    if (k === 80) control(G.paused ? 'resume' : 'pause');
+    else if (k === 78) control('skip');
   });
   stage.addEventListener('click', function (e) {
     var t = e.target, was = AC && AC.state === 'running';
@@ -3758,6 +3758,7 @@ function startHost() {
 function startPlayer(room) {
   D.documentElement.className += ' ph';
   var app = $('app'), pid = load('ma26.pid'), name = cleanName(load('ma26.name') || ''), joined, S = null, sAt = 0, net, up = false, seq = 0;
+  var sess = Math.random().toString(36).slice(2, 7);     /* يميّز رسائل هذه الجلسة حتى بعد إعادة تحميل الصفحة */
   var buzzKey = '', ansKey = '', ansPick = -1, tries = 0, retryT = null, lastPh = '', lastWho = null, everUp = false, t0 = Date.now();
 
   room = String(room).toUpperCase().replace(/[^0-9A-Z]/g, '');
@@ -3770,10 +3771,10 @@ function startPlayer(room) {
   joined = load('ma26.room') === room && !!name;
 
   function now() { return Date.now(); }
-  function send(o) { o.id = pid; o.m = pid + '.' + (++seq); return net && net.pub(topicC(room), JSON.stringify(o)); }
+  function send(o) { o.id = pid; o.m = pid + '.' + sess + '.' + (++seq); return net && net.pub(topicC(room), JSON.stringify(o)); }
   function me() { var i; if (!S) return null; for (i = 0; i < S.ps.length; i++) if (S.ps[i][0] === pid) return S.ps[i]; return null; }
   function who(id) { var i; if (!S) return null; for (i = 0; i < S.ps.length; i++) if (S.ps[i][0] === id) return S.ps[i]; return null; }
-  function sc(n) { return String(n).replace('-', '\u2212'); }
+  function sc(n) { return n < 0 ? LRE + '\u2212' + (-n) + PDF : String(n); }
   function wake() { try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function () {}, function () {}); } catch (e) {} }
   function buzzV(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
