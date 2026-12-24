@@ -1,0 +1,9 @@
+# مين الأسرع؟
+
+لعبة مسابقات جماعية بالعربية: شاشة عرض على التلفزيون، وكل لاعب يستخدم هاتفه كزر سبق.
+
+- صفحة اللعبة: https://geosal0529.github.io/crypto-predictor/
+- هذا الفرع (`gh-pages`) مستقل عن كود `crypto-predictor` في الفرع `main` ولا يغيّر فيه شيئاً.
+- اللعبة كلها في ملف واحد: `index.html`.
+
+This branch only hosts a single-page Arabic party quiz game through GitHub Pages. It is unrelated to the code on `main`.
