@@ -14,6 +14,7 @@ function startPlayer(room) {
   var buzzKey = '', ansKey = '', ansPick = -1, tries = 0, retryT = null, armT = null, lastPh = '', lastWho = null, everUp = false, t0 = Date.now(), barBase = 0, stale = false;
   /* شاشة السؤال: ansAt = لحظة وصول حق الإجابة إلى هذا الهاتف، والخيارات تبقى مقفلة ARM_MS بعدها حتى لا تختار كبسة ثانية بالخطأ جواباً */
   var ARM_MS = Math.round(450 / SPEED), ansAt = 0, armT2 = null, nudgeAt = 0, nudgeT = null, zoned = false;
+  var NODVH = !(W.CSS && W.CSS.supports && W.CSS.supports('height', '100dvh')) || (DEV && qp('nodvh') === '1');      /* nodvh=1: لاختبار المسار محلياً */
   /* القدرات: picker = قدرة تنتظر اختيار هدف، pwRid = آخر طلب أُرسل، pwWait = طلب لم يصل حكمه بعد، pwMsg = آخر حكم أو إشعار، pwSeen = آخر حدث عُرض */
   var picker = '', pickOrder = [], pwCtx = '', pwRev = 0, pwRid = '', pwSeen = -1, pwMsg = '', pwGood = 0, pwAt = 0, pwT = null, pwWait = '', tries2 = 0, selAt = 0, sel = load(PK + 'sel');
   var PWN = { x2: 'ضعف', fz: 'تجميد', sc: 'فرصة', im: 'حصانة', st: 'سرقة' };
@@ -244,9 +245,13 @@ function startPlayer(room) {
     fit();
     drawBar();
   }
+  /* متصفح لا يعرف وحدة dvh (iOS قبل 15.4، وأندرويد أقدم) يحسب 100vh على أطول ارتفاع ممكن، وأشرطته ظاهرة، فينزل أسفل الصفحة تحت الشاشة.
+     هناك يُضبط ارتفاع الصفحة على الارتفاع المرئي نفسه. */
+  function vhFix() { var ph = $('bd') && $('bd').parentNode; if (ph && NODVH && W.innerHeight) ph.style.minHeight = W.innerHeight + 'px'; }
   /* حجم الزر يُحسب من الارتفاع المرئي فعلاً ناقص كل ما عداه، فتبقى المنطقتان كاملتين بلا تمرير على أي هاتف، ولا تدخل الخيارات مكان الزر */
   function fit() {
     var bd = $('bd'), ph, bz, zo, zb, cs, row, room, size, max;
+    vhFix();
     if (!bd || bd.className.indexOf(' qz') < 0 || !W.getComputedStyle) return;
     ph = bd.parentNode; bz = bd.querySelector('.buzz'); zo = bd.querySelector('.zo'); zb = bd.querySelector('.zb');
     if (!bz || !zo || !zb) return;
@@ -419,7 +424,7 @@ function startPlayer(room) {
     if (joined && up && !D.hidden) send({ t: 'p' });
     render();
   }, 3000);
-  W.addEventListener('resize', fit);
+  W.addEventListener('resize', fit); W.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
   D.addEventListener('visibilitychange', function () { if (!D.hidden) { net.kick(); wake(); barBase++; if (joined && up) send({ t: 'p' }); render(); } });
   W.addEventListener('pagehide', function () { if (joined && S && S.ph === 'lobby') send({ t: 'x' }); });
   render();

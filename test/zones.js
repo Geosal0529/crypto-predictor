@@ -149,6 +149,26 @@ const measure = p => p.evaluate(() => {
     await shot(7, 'answer-struck');
     await P[7].click('.popt[data-v="' + right + '"]'); await T.waitPh(host, 'reveal'); }
   console.log(rows.join('\n'));
+  // browsers without the dvh unit (iOS before 15.4, older Android): the page is held to the visible height by script
+  { await host.evaluate(() => window.__host.control('end')); for (const p of P) await p.context().close(); await host.context().close();
+    const h2 = await T.host(), room2 = (await T.st(h2)).room, Q = [];
+    for (const [w, h] of [[320, 454], [375, 548], [390, 664]]) {
+      const ctx = await T.browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }), pg = await ctx.newPage();
+      pg.on('pageerror', e => T.errors.push('nodvh: ' + e.message));
+      await pg.goto(T.BASE + T.q + '&nodvh=1&r=' + room2); await pg.fill('#nm', 'قديم ' + w); await pg.click('#jf button'); Q.push(pg);
+    }
+    await h2.waitForFunction(() => window.__host.state().players.length === 3);
+    await Q[0].click('[data-act=len][data-v=s]'); await Q[0].click('[data-act=start]'); await T.waitPh(h2, 'open'); await Promise.all(Q.map(p => p.waitForSelector('.buzz.on')));
+    for (const pg of Q) {
+      const m = await measure(pg), mh = await pg.evaluate(() => document.querySelector('.phone').style.minHeight), t = m.vw + 'x' + m.vh + ' without dvh';
+      ok(mh === m.vh + 'px', t + ': the page is held to the visible height (' + mh + ')');
+      ok(m.scroll <= 0 && m.buzz.b + 20 <= m.vh + 0.5 && m.ghost.length === 4 && m.ghost.every(g => g.b <= m.buzz.t - 6), t + ': options and buzzer fit and stay apart');
+    }
+    await Q[2].screenshot({ path: __dirname + '/shots/zn-nodvh-390x664.png' });
+    const b = (await measure(Q[1])).buzz; await Q[1].touchscreen.tap((b.l + b.r) / 2, (b.t + b.b) / 2); await Q[1].waitForSelector('.popts.live:not(.arm)');
+    const st2 = await T.st(h2); await Q[1].tap('.popt[data-v="' + st2.qs[st2.qi].ok + '"]'); await T.waitPh(h2, 'reveal'); ok((await T.st(h2)).end === 'ok', 'a phone without dvh plays a question through');
+    await h2.evaluate(() => window.__host.control('end'));
+  }
   const errs = T.errors.filter(e => !/WebSocket connection to/.test(e));
   ok(errs.length === 0, 'no page errors: ' + JSON.stringify(errs).slice(0, 300));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
