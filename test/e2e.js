@@ -7,7 +7,7 @@ const log = m => console.log(m);
 const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : -1; };
 (async () => {
   const FAST = 3;
-  const T = await setup({ fast: FAST });
+  const T = await setup({ fast: FAST, rules: 'goldN:0,x2N:0' });      // surprises off so that point checks are exact; they are covered in power.test.js
   let host = await T.host();
   const hs = () => T.st(host);
   const until = (fn, arg, timeout = 40000) => host.waitForFunction(fn, arg, { timeout, polling: 20 });
@@ -157,7 +157,12 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   const lob = await host.evaluate(() => { const st = document.getElementById('stage').getBoundingClientRect(), go = document.getElementById('go').getBoundingClientRect(); const chips = Array.prototype.map.call(document.querySelectorAll('.pchip'), c => c.getBoundingClientRect()); return { n: chips.length, inside: chips.every(c => c.left >= st.left && c.right <= st.right && c.bottom <= go.top + 2), go: go.bottom <= st.bottom }; });
   ok(lob.n === 20 && lob.inside && lob.go, '20 names fit in the lobby above the start button');
   await host.screenshot({ path: __dirname + '/shots/v2-lobby20.png' });
+  ok((await P[3].locator('.pks button').count()) === 5, 'with more than 10 players each phone offers the five powers to pick three from');
+  for (const k of ['fz', 'st', 'im']) await P[3].click('.pks button[data-v=' + k + ']');
+  await until(() => { const p = window.__host.state().players[3]; return !!p.sel && p.sel.length === 3; });
   await P[0].click('[data-act=len][data-v=s]'); await P[0].click('[data-act=start]'); await T.waitPh(host, 'open'); await Promise.all(P.map(p => p.waitForSelector('.buzz.on')));
+  s = await hs(); ok(s.puMode === 'pick' && JSON.stringify(s.players[3].pu) === JSON.stringify({ x2: 0, fz: 1, sc: 0, im: 1, st: 1 }) && s.players[4].pu.x2 === 1 && s.players[4].pu.fz === 0, 'picked powers granted, others get the default three');
+  ok((await P[3].locator('.pwc:not(.no)').count()) === 3, 'phone shows three usable powers');
   await Promise.all(P.map(press)); await until(() => window.__host.state().ph === 'ans'); await T.sleep(500); s = await hs();
   ok(!!s.who && s.players.filter(p => p.bz === 1).length === 1, '20 simultaneous presses: exactly one holder');
   const side = await host.evaluate(() => { const sd = document.getElementById('side').getBoundingClientRect(); const r = document.querySelectorAll('.side .row'), m = document.querySelector('.side .more'); return { rows: r.length, more: m ? m.innerText : '', fit: m ? m.getBoundingClientRect().bottom <= sd.bottom + 1 : false, act: !!document.querySelector('.side .row.act') }; });
@@ -184,6 +189,49 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   const bytes = await host.evaluate(() => JSON.stringify(window.__host.engine.view(Date.now())).length);
   log('   buzz round trip over local relays (press -> phone sees it holds the question), ' + lat.length + ' samples: mean ' + (lat.reduce((a, b) => a + b, 0) / lat.length).toFixed(0) + ' ms, p95 ' + pct(lat, 0.95).toFixed(0) + ' ms, p99 ' + pct(lat, 0.99).toFixed(0) + ' ms, max ' + Math.max.apply(null, lat).toFixed(0) + ' ms; state message ' + bytes + ' bytes');
   ok(lat.length >= 8 && pct(lat, 0.95) < 400, 'buzz round trip p95 under 400 ms on local relays');
+
+  for (const p of P) await p.context().close(); await extra.context().close(); await host.context().close();
+
+  log('13. the five powers through the phones');
+  host = await T.host(); rm = (await hs()).room; const tc13 = 'mq2/' + rm + '/c';
+  const N = await T.player(rm, 'نور'), H = await T.player(rm, 'هادي'), R = await T.player(rm, 'ريم');
+  await until(() => window.__host.state().players.length === 3);
+  await N.click('[data-act=start]'); await T.waitPh(host, 'open'); await N.waitForSelector('.buzz.on');
+  ok((await N.locator('.pwc').count()) === 5 && (await N.locator('.pwc.av').count()) === 5, 'each phone shows its five powers');
+  await N.click('.pwc[data-v=x2]'); await N.waitForSelector('.pwc.on[data-v=x2]'); await N.waitForSelector('.pwm.ok'); ok((await N.locator('.pwm').innerText()).includes('المضاعفة'), 'phone confirms the double is armed');
+  await press(N); await until(() => window.__host.state().ph === 'ans'); ok((await tv('#ban .msg'))[0].includes('مضاعفة'), 'TV shows the holder plays for double');
+  s = await hs(); await pickOpt(N, rightOf(s)); await T.waitPh(host, 'reveal'); s = await hs();
+  ok(by(s, 'نور').s === 200 && by(s, 'نور').pu.x2 === 0, 'double pays 200 on an easy question and is spent');
+  s = await nextQ();
+  await H.click('.pwc[data-v=st]'); await H.waitForSelector('.tgt'); await H.click('.tgt:has-text("نور")'); await H.waitForSelector('.pwm.bad');
+  ok((await H.locator('.pwm').innerText()).includes('بعد أول إجابة صحيحة'), 'a refused request shows its reason'); ok(by(await hs(), 'هادي').pu.st === 1, 'and costs nothing');
+  await R.click('.pwc[data-v=im]'); await R.waitForSelector('.pwc.on[data-v=im]');
+  await N.click('.pwc[data-v=fz]'); await N.waitForSelector('.tgt'); await N.click('.tgt:has-text("ريم")'); await until(() => window.__host.state().players[0].pu.fz === 0);
+  s = await hs(); ok(!by(s, 'ريم').imOn && s.fzq.length === 0, 'immunity blocks the freeze and both are spent'); await N.waitForSelector('.pwm.ok'); ok((await N.locator('.pwm').innerText()).includes('صدّت'), 'the attacker is told it was blocked');
+  await R.waitForFunction(() => /حصانتك صدّت تجميد نور/.test(document.getElementById('pw').innerText)); ok(true, 'the protected player is told her immunity worked');
+  s = await nextQ(); await R.click('.pwc[data-v=fz]'); await R.waitForSelector('.tgt'); await R.click('.tgt:has-text("نور")'); await until(() => window.__host.state().fzq.length === 1);
+  ok((await tv('#toast .tb')).join(' ').includes('تجميد'), 'TV announces the freeze without covering the question');
+  await N.waitForFunction(() => /تجميد قادم/.test(document.getElementById('hd').innerText) && /ريم جمّدك/.test(document.getElementById('pw').innerText)); ok(true, 'the target is warned on the phone, with the name of who did it');
+  s = await hs(); if (s.ph === 'open') { await H.waitForSelector('.buzz.on'); await takeAndAnswer(H, true); }
+  s = await nextQ(); ok(by(s, 'نور').fz === 1, 'the target is frozen on the next question');
+  await N.waitForFunction(() => /مجمَّد/.test(document.getElementById('bd').innerText)); ok((await N.locator('.buzz.on').count()) === 0, 'a frozen phone has no live button');
+  ok((await tv('.row .tg.ice')).length === 1, 'TV marks the frozen player');
+  const kN = await keyOf(N); await T.raw(tc13, { t: 'b', key: kN, m: 'fz-forge', k: s.qi, a: 0 }); await T.sleep(250); ok((await hs()).who === null, 'forged buzz from the frozen player refused');
+  await R.waitForSelector('.buzz.on'); s = await takeAndAnswer(R, false); ok(s.ph === 'open' && s.att === 1, 'another player is wrong and the question reopens');
+  await R.waitForSelector('h1.bad'); await R.click('.pwc[data-v=sc]'); await R.waitForSelector('.buzz.on'); s = await takeAndAnswer(R, true);
+  ok(s.end === 'ok' && by(s, 'ريم').pu.sc === 0 && by(s, 'ريم').ok === 1, 'second chance gives exactly one more attempt');
+  s = await nextQ(); ok(by(s, 'نور').fz === 0, 'freeze lasted one question');
+  if (!by(s, 'هادي').ok) { await H.waitForSelector('.buzz.on'); await takeAndAnswer(H, true); s = await nextQ(); }
+  const sN = by(s, 'نور').s, sH = by(s, 'هادي').s;
+  await H.click('.pwc[data-v=st]'); await H.waitForSelector('.tgt'); await H.click('.tgt:has-text("نور")'); await until(() => window.__host.state().led.some(e => e.why === 'steal'));
+  s = await hs(); ok(by(s, 'نور').s === sN - 50 && by(s, 'هادي').s === sH + 50, 'steal moves 50 points from one balance to the other');
+  await N.waitForFunction(() => /هادي سرق منك 50/.test(document.getElementById('pw').innerText)); ok(true, 'the victim is told who took the points');
+  await N.reload(); await N.waitForSelector('.pwc'); await T.sleep(600); ok(!/سرق منك/.test(await N.locator('#pw').innerText()), 'after a phone reload old notices are not replayed');
+  const sum3 = {}; s.led.forEach(e => { sum3[e.id] = (sum3[e.id] || 0) + e.d; }); ok(s.players.every(p => (sum3[p.id] || 0) === p.s && p.s >= 0), 'ledger still equals every score');
+  await N.click('[data-act=pause]'); await until(() => window.__host.state().paused === 1); await N.click('[data-act=end]'); await T.waitPh(host, 'end');
+  await N.click('[data-act=lobby]'); await T.waitPh(host, 'lobby'); await N.click('[data-act=putoggle]'); await until(() => window.__host.state().puOn === 0);
+  await N.click('[data-act=start]'); await T.waitPh(host, 'open'); await N.waitForSelector('.buzz.on');
+  ok((await N.locator('.pwc').count()) === 0 && (await hs()).players.every(p => p.pu.x2 === 0 && p.pu.fz === 0), 'organiser switched powers off: no power bar and no powers');
 
   const errs = T.errors.filter(e => !/WebSocket connection to/.test(e));      // refused connections are expected while a relay is deliberately down
   ok(errs.length === 0, 'no page errors: ' + errs.slice(0, 3).join(' ; '));

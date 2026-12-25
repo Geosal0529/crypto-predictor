@@ -23,7 +23,13 @@ function startHost() {
     saved.qs = (sq && sq.gid === saved.gid && sq.room === saved.room && sq.qs) ? sq.qs : [];
     if (!saved.qs.length && saved.ph !== 'lobby' && saved.ph !== 'end') { saved.ph = 'lobby'; saved.qi = -1; saved.paused = 0; }
   } else saved = null;
-  E = makeEngine({ state: saved, room: newCode(), rules: RULES, speed: SPEED, colors: COLORS.length, build: QB.build, release: QB.release });
+  /* للاختبار المحلي فقط: تعديل قواعد عبر الرابط، مثل rules=goldN:0,x2N:0 */
+  var rules = RULES, ro = DEV ? qp('rules') : '';
+  if (ro) {
+    rules = {}; for (sq in RULES) if (RULES.hasOwnProperty(sq)) rules[sq] = RULES[sq];
+    ro.split(',').forEach(function (kv) { var a = kv.split(':'); if (a.length === 2 && rules.hasOwnProperty(a[0]) && !isNaN(+a[1])) rules[a[0]] = +a[1]; });
+  }
+  E = makeEngine({ state: saved, room: newCode(), rules: rules, speed: SPEED, colors: COLORS.length, build: QB.build, release: QB.release });
   G = E.state(); R = E.rules;
   if (saved) { qsSaved = G.gid + '/' + G.qs.length; E.restore(now(), saved.at); }
 
@@ -55,20 +61,34 @@ function startHost() {
     else if (m.t === 'b') E.buzz(t, id, m.k, m.a);
     else if (m.t === 'a') E.answer(t, id, m.k, m.i);
     else if (m.t === 'c') { p = E.seen(t, id); if (p && id === G.ld) E.control(t, m.cmd, m.arg); }
+    else if (m.t === 'u') {                       /* القدرات: كل الطلبات تُحكَّم في المحرك بترتيب وصولها */
+      if (m.k === 'sel') E.select(t, id, m.a instanceof Array ? m.a : null);
+      else if (typeof m.k === 'string' && typeof m.r === 'string' && m.r.length > 0 && m.r.length <= 24) E.power(t, id, m.r, m.k, typeof m.a === 'string' ? m.a : null, typeof m.q === 'number' ? m.q : undefined);
+    }
     after();
   }
   function control(cmd, arg) { E.control(now(), cmd, arg); after(); }
   /* بعد كل حدث: مؤثرات الصوت والصورة ثم الحفظ والرسم والبث إذا تغيّرت الحالة */
   function after() {
-    var a = E.fx(), j, f, p;
+    var a = E.fx(), j, f, p, tg, lines = [];
     for (j = 0; j < a.length; j++) {
-      f = a[j]; p = f.id ? E.find(f.id) : null;
+      f = a[j]; p = f.id ? E.find(f.id) : null; tg = f.tg ? E.find(f.tg) : null;
       if (f.t === 'buzz') { if (p) slam(p); beep('buzz'); }
-      else if (f.t === 'pen') { if (p) toast(p.n + ': حرمان من الكبسة الأولى ' + R.penLen + ' أسئلة'); }
-      else if (f.t === 'streak') { if (p) toast(p.n + ': ' + R.streakN + ' إجابات صحيحة متتالية، مكافأة ' + R.streakBonus); }
+      else if (f.t === 'pen') { if (p) lines.push(p.n + ': حرمان من الكبسة الأولى ' + R.penLen + ' أسئلة'); }
+      else if (f.t === 'streak') { if (p) lines.push(p.n + ': ' + R.streakN + ' إجابات صحيحة متتالية، مكافأة ' + R.streakBonus); }
+      else if (f.t === 'pu') {
+        if (f.k === 'fz' && p && tg) lines.push('تجميد في السؤال القادم: ' + p.n + ' ← ' + tg.n);
+        else if (f.k === 'block' && p && tg) lines.push('حصانة ' + tg.n + ' صدّت تجميد ' + p.n);
+        else if (f.k === 'st' && p && tg) lines.push('سرقة ' + points(f.amt) + ': من ' + tg.n + ' إلى ' + p.n);
+        else if (f.k === 'sc' && p) lines.push('فرصة ثانية: ' + p.n + ' يعود إلى السؤال');
+        else if (f.k === 'immpen' && p) lines.push('حصانة ' + p.n + ' أسقطت عقوبة الكبسة');
+        else if (f.k === 'lift' && tg) lines.push('رُفع التجميد عن ' + tg.n);
+        beep('join');
+      }
       else if (f.t === 'start') audioOn();
       else beep(f.t);
     }
+    if (lines.length) toast(lines.slice(-2));       /* الأحداث المتزامنة تُجمع في عرض قصير واحد لا يحجب السؤال */
     if (E.dirty()) changed();
   }
   function beat() {
@@ -109,7 +129,8 @@ function startHost() {
   }
   function rowHTML(p) {
     var tags = '', j, k = (p.pen || 0) + (p.bq ? 1 : 0);
-    if (k) tags = '<em class="tg">محروم ' + k + '</em>';
+    if (p.fz && E.inQ()) tags = '<em class="tg ice">مجمَّد</em>';
+    else if (k) tags = '<em class="tg">محروم ' + k + '</em>';
     else for (j = 0; j < (p.fs || 0); j++) tags += '<i class="wr"></i>';
     return '<div class="row' + (p.id === G.who ? ' act' : '') + (E.isOn(p, now()) ? '' : ' off') + (p.lk ? ' lk' : '') + '"><span class="rk dsp">' + p._r + '</span>' + avHTML(p.c, p.n) +
       '<span class="nm">' + esc(p.n) + '</span>' + tags + '<span class="sc dsp">' + sc(p.s) + '</span></div>';
@@ -129,7 +150,8 @@ function startHost() {
     h = '<div class="lobby' + (n > 10 ? ' many' : '') + '"><div class="lob-r"><div class="title dsp">مين الأسرع؟</div>' +
       '<p class="sub">وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.</p>' +
       '<p class="rules">الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، والخاطئة تخصم ' + R.wrong + ' ويبقى السؤال مفتوحاً للبقية.' +
-      (R.penN ? ' ' + R.penN + ' كبسات أولى خاطئة متتالية تحرم صاحبها من الكبسة الأولى ' + R.penLen + ' أسئلة.' : '') + '</p>' +
+      (R.penN ? ' ' + R.penN + ' كبسات أولى خاطئة متتالية تحرم صاحبها من الكبسة الأولى ' + R.penLen + ' أسئلة.' : '') +
+      (G.puOn ? ' لكل لاعب قدرات تُستخدم مرة واحدة من هاتفه: مضاعفة، تجميد، فرصة ثانية، حصانة، سرقة' + (n > R.puPickAbove ? '، ويختار كل لاعب ثلاثاً منها.' : '.') : '') + '</p>' +
       '<div class="plist"><div class="pcount">' + (n ? 'اللاعبون: ' + n + ' من ' + R.maxPlayers : 'بانتظار أول لاعب…') + '</div><div class="chips' + (n > 10 ? ' many' : '') + '">';
     for (j = 0; j < n; j++) {
       p = G.players[j];
@@ -141,7 +163,7 @@ function startHost() {
         (ld ? 'قائد اللعبة ' + esc(ld.n) + ' والبدء من هاتف القائد. ' : '') + 'لعبة ' + L.n + ' من ' + (L.e + L.m + L.h) + ' سؤالاً.</span></div>';
     }
     h += '</div></div><div class="lob-l"><div class="qrbox">' + qr() + '</div><div class="codeline">رمز الغرفة<b class="dsp">' + esc(G.room) + '</b></div>' +
-      (AC && AC.state === 'running' ? '' : '<div class="snd">لتشغيل الصوت اضغط OK أو انقر على الشاشة</div>') + (note ? '<div class="snd warn">' + note + '</div>' : '') + '</div></div>';
+      (AC && AC.state === 'running' ? '' : '<div class="snd">لتشغيل الصوت اضغط OK أو انقر على الشاشة</div>') + (note ? '<div class="snd warn">' + note + '</div>' : '') + '<div class="ver">الإصدار <span dir="ltr">' + esc(BUILD) + '</span></div></div></div>';
     return h;
   }
   function levelHTML() {
@@ -192,7 +214,8 @@ function startHost() {
     txt = pre ? q.pre : q.q;
     if (q.kind) sz = txt.length <= 44 ? 'v1' : 'v2';
     else sz = txt.length <= 34 ? 's1' : txt.length <= 70 ? 's2' : txt.length <= 110 ? 's3' : 's4';
-    h = '<div class="qcard"><div class="qhead"><span class="chip">' + esc(q.c) + '</span><span class="chip pts lv' + q.lv + '">' + points(q.pts || R.pts[q.lv]) + '</span>' +
+    h = '<div class="qcard' + (q.gold ? ' gold' : '') + '"><div class="qhead"><span class="chip">' + esc(q.c) + '</span><span class="chip pts lv' + q.lv + '">' + points(E.ptsOf(q)) + '</span>' +
+      (q.gold ? '<span class="chip star">السؤال الذهبي</span>' : q.x2 ? '<span class="chip star">نقاط مضاعفة</span>' : '') +
       '<span class="qn">السؤال ' + (G.qi + 1) + ' من ' + G.qs.length + '</span></div><div class="qbody"><div class="qtext ' + sz + '">' + esc(txt) + '</div>';
     if (q.steps && pre) vis = '<div class="pzbox stepbox"><span class="dsp" id="step"></span></div>';
     else if (ph === 'reveal' && q.rev) vis = q.rev;
@@ -221,11 +244,11 @@ function startHost() {
       cls += ' st-open st-re';
       msg = (p ? (last.i < 0 ? 'انتهى وقت ' + p.n : 'جواب ' + p.n + ' خطأ') + '! ' : '') + 'السؤال مفتوح للبقية';
     }
-    else if (ph === 'ans') { p = E.find(G.who); cls += ' st-ans'; col = p ? COLORS[p.c % COLORS.length] : ''; msg = 'الجواب عند ' + (p ? p.n : ''); }
+    else if (ph === 'ans') { p = E.find(G.who); cls += ' st-ans'; col = p ? COLORS[p.c % COLORS.length] : ''; msg = 'الجواب عند ' + (p ? p.n : '') + (G.dbl ? ' بنقاط مضاعفة' : ''); }
     else {
       ans = q.o[q.ok];
       for (j = 0; j < G.ev.length; j++) if (G.ev[j].d > 0) { win = E.find(G.ev[j].id); last = G.ev[j]; }
-      if (G.end === 'ok' && win) { cls += ' st-ok'; msg = 'صح! ' + points(last.d) + ' لصالح ' + win.n + (last.b ? ' ومكافأة ' + last.b : ''); }
+      if (G.end === 'ok' && win) { cls += ' st-ok'; msg = 'صح! ' + points(last.d) + (last.x2 ? ' مضاعفة' : '') + ' لصالح ' + win.n + (last.b ? ' ومكافأة ' + last.b : ''); }
       else if (G.end === 'ok') { cls += ' st-ok'; msg = 'إجابة صحيحة!'; }
       else if (G.end === 'bad') { cls += ' st-bad'; msg = 'ما حدا عرفها! الجواب: ' + ans; }
       else if (G.end === 'skip') { cls += ' st-none'; msg = 'تم تخطي السؤال. الجواب: ' + ans; }
@@ -275,11 +298,15 @@ function startHost() {
     clearTimeout(slamT);
     slamT = setTimeout(function () { elSlam.className = 'slam'; }, 950);
   }
-  function toast(text) {
-    elToast.textContent = text;
+  function toast(lines) {
+    var h = '', j;
+    if (typeof lines === 'string') lines = [lines];
+    for (j = 0; j < lines.length; j++) h += '<div>' + esc(lines[j]) + '</div>';
+    elToast.innerHTML = '<div class="tb">' + h + '</div>';
     elToast.className = 'toast'; void elToast.offsetWidth; elToast.className = 'toast on';
+    elTop.className = 'top hush';                   /* شريط المراحل يُخفى لحظة ظهور الإشعار فوقه */
     clearTimeout(toastT);
-    toastT = setTimeout(function () { elToast.className = 'toast'; }, 3600);
+    toastT = setTimeout(function () { elToast.className = 'toast'; elTop.className = 'top'; }, 3600);
   }
 
   /* ----- النبض: الحضور والقائد وشبكة أمان للمهل ----- */

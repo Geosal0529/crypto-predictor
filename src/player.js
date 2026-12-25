@@ -10,9 +10,22 @@ function startPlayer(room) {
   var app = $('app'), key = load(SK + 'key'), pid, name = cleanName(load(SK + 'name') || ''), joined, S = null, sAt = 0, net, up = false, seq = 0;
   var sess = Math.random().toString(36).slice(2, 7);     /* يميّز رسائل هذه الجلسة حتى بعد إعادة تحميل الصفحة */
   var buzzKey = '', ansKey = '', ansPick = -1, tries = 0, retryT = null, armT = null, lastPh = '', lastWho = null, everUp = false, t0 = Date.now(), barBase = 0, stale = false;
+  /* القدرات: picker = قدرة تنتظر اختيار هدف، pwRid = آخر طلب أُرسل، pwWait = طلب لم يصل حكمه بعد، pwMsg = آخر حكم أو إشعار، pwSeen = آخر حدث عُرض */
+  var picker = '', pwRid = '', pwSeen = -1, pwMsg = '', pwGood = 0, pwAt = 0, pwT = null, pwWait = '', tries2 = 0, selAt = 0, sel = load(SK + 'sel');
+  var PWN = { x2: 'ضعف', fz: 'تجميد', sc: 'فرصة', im: 'حصانة', st: 'سرقة' };
+  var PWL = { x2: 'مضاعفة النقاط', fz: 'تجميد منافس', sc: 'فرصة ثانية', im: 'حصانة', st: 'سرقة نقاط' };
+  var WHY = { none: 'لا استخدامات باقية لهذه القدرة.', off: 'القدرات معطلة في هذه المباراة.', phase: 'لا تُستخدم الآن.', paused: 'اللعبة متوقفة مؤقتاً.', one: 'قدرة واحدة في السؤال.',
+    active: 'مفعّلة أصلاً.', inelig: 'لا يحق لك في هذا السؤال.', x2round: 'السؤال مضاعف أصلاً، فاحتفظ بها.', late: 'المضاعفة تُفعَّل قبل الكبسة.', stale: 'انتهى ذلك السؤال.', target: 'اختر لاعباً آخر.',
+    last: 'لا سؤال قادم.', few: 'التجميد يحتاج ثلاثة لاعبين على الأقل.', already: 'سيُجمَّد أصلاً في السؤال القادم.', consec: 'لا يُجمَّد اللاعب نفسه سؤالين متتاليين.', cap: 'بلغ التجميد حده لهذا السؤال.',
+    ended: 'انتهى السؤال.', once: 'محاولتان فقط في السؤال.', noneed: 'تُستخدم بعد جواب خاطئ أو قبل جوابك.', early: 'السرقة بعد أول إجابة صحيحة لك.', zero: 'رصيده صفر، اختر غيره.', lifted: 'رُفع التجميد وعادت القدرة إليك.' };
+  sel = (function (a) {                            /* اختيار محفوظ من جلسة سابقة: تُقبل منه المفاتيح المعروفة غير المكررة فقط */
+    var r = [], i;
+    if (a instanceof Array) for (i = 0; i < a.length && r.length < 3; i++) if (typeof a[i] === 'string' && PWL.hasOwnProperty(a[i]) && r.indexOf(a[i]) < 0) r.push(a[i]);
+    return r;
+  })(sel);
 
   room = String(room).toUpperCase().replace(/[^0-9A-Z]/g, '');
-  app.innerHTML = '<div class="phone"><div class="pnet" id="pnet"></div><div id="hd"></div><div class="mid" id="bd"></div><div id="ft"></div></div>';
+  app.innerHTML = '<div class="phone"><div class="pnet" id="pnet"></div><div id="hd"></div><div class="mid" id="bd"></div><div id="pw"></div><div id="ft"></div></div>';
   if (!CODE_RE.test(room)) {
     $('bd').innerHTML = '<h1 class="dsp">رمز الغرفة غير صحيح</h1><p>امسح رمز QR الظاهر على شاشة اللعبة من جديد.</p>';
     return;
@@ -38,7 +51,7 @@ function startPlayer(room) {
     if (!joined || !m) return '<div class="brand"><span class="dsp">مين الأسرع؟</span><small>الغرفة ' + esc(room) + '</small></div>';
     var r = rankOf(S.ps, pid), k = m[7] + (m[6] ? 1 : 0);
     return '<div class="me">' + avHTML(m[3], m[1]) + '<span class="nm">' + esc(m[1]) + '<small>' +
-      (S.ph === 'lobby' ? 'في غرفة الانتظار' : 'المركز ' + (ORD[r] || r) + ' من ' + S.ps.length) + (k ? ' · محروم ' + k : '') + '</small></span><span class="sc dsp">' + sc(m[2]) + '</span></div>';
+      (S.ph === 'lobby' ? 'في غرفة الانتظار' : 'المركز ' + (ORD[r] || r) + ' من ' + S.ps.length) + (k ? ' · محروم ' + k : '') + ((m[10] & 8) ? ' · تجميد قادم' : '') + '</small></span><span class="sc dsp">' + sc(m[2]) + '</span></div>';
   }
   function joinHTML() {
     return '<form class="joinf" id="jf"><h1 class="dsp big">مين الأسرع؟</h1><p>اكتب اسمك كما سيظهر على الشاشة.</p>' +
@@ -69,15 +82,38 @@ function startPlayer(room) {
     }
     ph = S.ph;
     if (S.pz) return '<h1 class="dsp">إيقاف مؤقت</h1><p>اللعبة متوقفة للحظات.</p>';
+    if (picker && ph !== 'lobby' && ph !== 'end') {
+      /* اختيار الهدف: المتصدرون أولاً، وزر الرجوع فوق القائمة حتى لا يحتاج إلى تمرير؛ إن فُتح السؤال أثناء الاختيار يُنبَّه اللاعب ولا تتبدل الشاشة تحت إصبعه */
+      o = S.ps.slice(); o.sort(function (a, b) { return b[2] - a[2]; });
+      x = canBuzz() && !m[5] && !(m[10] & 1);
+      h = '<p class="note pkq">' + (picker === 'fz' ? 'من تجمّد في السؤال القادم؟' : 'ممّن تسرق حتى ' + S.pu[4] + ' نقطة؟') + '</p>' +
+        '<button type="button" class="back' + (x ? ' hot' : '') + '" data-act="nopick">' + (x ? 'السؤال مفتوح الآن: ارجع إلى الزر' : 'رجوع') + '</button><div class="rl' + (o.length > 9 ? ' two' : '') + '">';
+      for (i = 0; i < o.length; i++) {
+        p = o[i]; if (p[0] === pid) continue;
+        h += '<button type="button" class="rli tgt" data-act="target" data-v="' + esc(p[0]) + '">' + avHTML(p[3], p[1]) + '<span>' + esc(p[1]) + ((p[10] & 8) ? ' (سيُجمَّد)' : (p[10] & 1) ? ' (مجمَّد الآن)' : '') + '</span><i class="dsp">' + sc(p[2]) + '</i></button>';
+      }
+      return h + '</div>';
+    }
     if (ph === 'lobby') {
       n = S.ps.length; ld = who(S.ld);
       h = '<h1 class="dsp">أهلاً ' + esc(m[1]) + '!</h1>';
       if (S.ld === pid) {
         h += '<p>أنت قائد اللعبة: اختيار المدة والبدء عندك. دخل ' + n + ' من ' + S.mx + ' حتى الآن.</p><div class="seg">';
         for (k in LENS) if (LENS.hasOwnProperty(k)) h += '<button type="button" data-act="len" data-v="' + k + '" class="' + (S.len === k ? 'on' : '') + '">' + LENS[k].n + '<small>' + (LENS[k].e + LENS[k].m + LENS[k].h) + ' سؤالاً</small></button>';
-        h += '</div><button type="button" class="btn big" data-act="start">ابدأ اللعبة</button>';
+        h += '</div><button type="button" class="btn big" data-act="start">ابدأ اللعبة</button>' +
+          '<button type="button" class="link" data-act="putoggle">القدرات الخاصة: ' + (S.pu[0] ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>';
       } else {
         h += '<p>أنت في اللعبة. ' + (ld ? 'البدء عند قائد اللعبة: ' + esc(ld[1]) + '.' : 'انتظر بدء اللعبة.') + '</p><p class="dim">عدد اللاعبين الآن: ' + n + '</p>';
+      }
+      if (S.pu[0] && n > S.pu[3]) {       /* أكثر من 10 لاعبين: ثلاث قدرات يختارها كل لاعب قبل البدء */
+        h += '<p class="dim">اختر ' + S.pu[2] + ' قدرات لهذه المباراة (' + sel.length + ' من ' + S.pu[2] + '):</p><div class="pks">';
+        for (k in PWL) if (PWL.hasOwnProperty(k)) h += '<button type="button" data-act="pick" data-v="' + k + '" class="' + (sel.indexOf(k) >= 0 ? 'on' : '') + '">' + PWL[k] + '</button>';
+        h += '</div>';
+        if (sel.length < S.pu[2]) {                 /* اختيار ناقص: يُذكر ما سيُعتمد فعلاً عند البدء */
+          o = m[11] && m[11].length ? m[11] : RULES.puDefault; x = [];
+          for (i = 0; i < o.length; i++) x.push(PWL[o[i]] || o[i]);
+          h += '<p class="dim">' + (m[11] && m[11].length ? 'المعتمد الآن اختيارك السابق: ' : 'إن لم تكمل الاختيار تحصل على: ') + x.join('، ') + '.</p>';
+        }
       }
       return h + '<button type="button" class="link" data-act="rename">تغيير الاسم</button>';
     }
@@ -87,8 +123,9 @@ function startPlayer(room) {
     }
     if (ph === 'show' || ph === 'open') {
       armed = canBuzz();
+      if (m[10] & 1) return buzzer('off', 'مجمَّد', 'جمّدك منافس في هذا السؤال.', 'تعود في السؤال التالي.');
       if (S.pre) return buzzer('off', 'ركّز', 'احفظ ما على الشاشة. الزر مقفل الآن.');
-      if (m[5]) return '<h1 class="dsp bad">أخطأت</h1><p>استنفدت فرصتك في هذا السؤال. انتظر السؤال التالي.</p>';
+      if (m[5]) return '<h1 class="dsp bad">أخطأت</h1><p>استنفدت فرصتك في هذا السؤال.' + (S.pu[0] && m[9][2] > 0 ? ' عندك «فرصة ثانية» في الأسفل.' : ' انتظر السؤال التالي.') + '</p>';
       if (!S.a && m[6]) return buzzer('off', 'محروم', 'أنت محروم من الكبسة الأولى في هذا السؤال.', 'إذا أخطأ غيرك يُفتح زرك.' + (m[7] ? ' باقٍ بعد هذا السؤال: ' + m[7] + '.' : ' هذا آخر سؤال في العقوبة.'));
       if (!armed) return buzzer('off', 'استعد', 'عينك على الشاشة.');
       if (buzzKey === qKey()) return buzzer('sent', 'تم!', 'وصلت كبستك…');
@@ -101,7 +138,7 @@ function startPlayer(room) {
         return buzzer('off', 'انتظر', (buzzKey === qKey() ? 'سبقك ' + (p ? esc(p[1]) : 'لاعب آخر') + ' إلى الكبسة.' : 'الجواب الآن عند ' + (p ? esc(p[1]) : 'لاعب آخر') + '.'), m[5] ? '' : 'إذا أخطأ يُفتح السؤال من جديد.');
       }
       o = S.o || []; x = S.x || [];
-      h = '<p class="got dsp">الكبسة لك! اختر الجواب</p><p class="qmini">' + esc(S.q || '') + '</p><div class="pbar"><i id="pfill" class="tm"></i></div><div class="popts">';
+      h = '<p class="got dsp">الكبسة لك! اختر الجواب' + (S.dz ? ' بنقاط مضاعفة' : '') + '</p><p class="qmini">' + esc(S.q || '') + '</p><div class="pbar"><i id="pfill" class="tm"></i></div><div class="popts">';
       for (i = 0; i < o.length; i++) {
         cls = 'popt' + (x.indexOf(i) >= 0 ? ' x' : '') + (ansKey === qKey() && ansPick === i ? ' sel' : '');
         h += '<button type="button" class="' + cls + '" data-act="ans" data-v="' + i + '"' + (x.indexOf(i) >= 0 || ansKey === qKey() ? ' disabled' : '') + '><b class="dsp">' + LETTERS[i] + '</b><span>' + esc(o[i]) + '</span></button>';
@@ -131,18 +168,34 @@ function startPlayer(room) {
   }
   function ftHTML(m) {
     if (stale || !joined || !S || !m || S.ld !== pid || S.ph === 'lobby' || S.ph === 'end') return '';
+    if (picker && !S.pz) return '';                 /* أثناء اختيار الهدف تُخلى الشاشة للقائمة */
     if (S.pz) return '<div class="ctl"><button type="button" data-act="resume">متابعة اللعبة</button><button type="button" data-act="end">إنهاء اللعبة</button></div>';
     return '<div class="ctl"><button type="button" data-act="skip">تخطي</button><button type="button" data-act="pause">إيقاف مؤقت</button></div>';
+  }
+  /* شريط القدرات: الباقي منها وحالتها، وتحته حكم المرجع على آخر طلب (القبول أو سبب الرفض) */
+  function pwHTML(m) {
+    var h, k, i = 0, f, cls, show = pwMsg && now() - pwAt < 6000;
+    if (stale || !joined || !S || !m || !S.pu[0] || S.pz || S.ph === 'lobby' || S.ph === 'end' || picker) return '';
+    f = m[10]; h = '<div class="pw">';
+    for (k in PWN) if (PWN.hasOwnProperty(k)) {
+      if (m[9][i] >= 0) {                           /* ‎-1: قدرة لم تُمنح في هذه المباراة، فلا تُعرض */
+        cls = (k === 'x2' && (f & 4)) || (k === 'im' && (f & 2)) || (k === 'sc' && (f & 16)) ? 'on' : (m[9][i] > 0 ? 'av' : 'no');
+        h += '<button type="button" class="pwc ' + cls + '" data-act="pw" data-v="' + k + '"' + (cls === 'no' ? ' disabled' : '') + '>' + PWN[k] + '</button>';
+      }
+      i++;
+    }
+    return h + '</div><p class="pwm' + (show ? (pwGood ? ' ok' : ' bad') : '') + '">' + (show ? esc(pwMsg) : 'قدراتك: كل واحدة مرة في المباراة.') + '</p>';
   }
   function render() {
     var m = me(), el = $('pnet'), lost = !up || (joined && S && now() - sAt > 7000), first = !everUp && now() - t0 < 4000, bd = $('bd'), cls;
     if (up) everUp = true;
     el.className = 'pnet' + (lost && !first ? (everUp ? ' on' : ' on wait') : '');
     el.textContent = !up && !everUp ? 'جارٍ الاتصال بالإنترنت…' : (up ? 'لا إشارة من شاشة اللعبة. تأكد أنها مفتوحة.' : 'انقطع الاتصال، جارٍ إعادة المحاولة…');
-    cls = 'mid' + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end') ? ' top' : '');
+    cls = 'mid' + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end' || (picker && S.ph !== 'lobby')) ? ' up' : '');
     if (bd.className !== cls) bd.className = cls;
     setHTML($('hd'), hdHTML(m));
     setHTML(bd, bdHTML(m));
+    setHTML($('pw'), pwHTML(m));
     setHTML($('ft'), ftHTML(m));
     drawBar();
   }
@@ -180,6 +233,46 @@ function startPlayer(room) {
     render();
     retry(function () { if (S && S.ph === 'ans' && S.who === pid && ansKey === qKey()) { send({ t: 'a', k: S.n - 1, i: i }); return true; } return false; });
   }
+  function usePw(k, target) {
+    var o = { t: 'u', k: k, r: sess + (++seq) };
+    if (target) o.a = target;
+    if (k === 'x2' || k === 'sc') o.q = (S.ph === 'level' || S.ph === 'board') ? S.n : S.n - 1;      /* مرتبطتان بسؤال بعينه */
+    pwRid = pwWait = o.r; pwMsg = ''; picker = ''; tries2 = 0;
+    send(o); buzzV(20); render();
+    clearTimeout(pwT);                              /* الطلب نفسه يُعاد بمعرفه حتى يصل حكم المرجع؛ التكرار لا يستهلك القدرة مرتين */
+    pwT = setTimeout(function again() { if (pwWait === o.r && tries2 < 2) { tries2++; send(o); pwT = setTimeout(again, 700); } }, 700);
+  }
+  function pwResult() {
+    var i, e, tg, by, top = pwSeen;
+    if (!S || !S.pe) return;
+    if (pwSeen < 0) {                               /* أول حالة بعد فتح الصفحة: ما سبقها من أحداث لا يُعاد عرضه */
+      pwSeen = 0;
+      for (i = 0; i < S.pe.length; i++) if (S.pe[i].n > pwSeen) pwSeen = S.pe[i].n;
+      return;
+    }
+    for (i = 0; i < S.pe.length; i++) {
+      e = S.pe[i];
+      if (e.n <= pwSeen) continue;
+      if (e.n > top) top = e.n;
+      if (e.id !== pid) {                           /* قدرة لاعب آخر أصابتني */
+        if (e.tg !== pid || !e.ok) continue;
+        by = who(e.id); by = by ? by[1] : 'لاعب';
+        pwAt = now(); pwGood = e.blocked ? 1 : 0;
+        pwMsg = e.k === 'st' ? by + ' سرق منك ' + points(e.amt) + '.' : e.blocked ? 'حصانتك صدّت تجميد ' + by + '.' : by + ' جمّدك في السؤال القادم.';
+        continue;
+      }
+      if (e.r !== pwRid && e.why !== 'lifted') continue;
+      if (e.r === pwWait) pwWait = '';              /* وصل حكم المرجع: لا إعادة إرسال */
+      pwAt = now(); pwGood = e.ok ? 1 : 0; tg = e.tg ? who(e.tg) : null;
+      if (!e.ok) pwMsg = WHY[e.why] || 'مرفوضة.';
+      else if (e.k === 'x2') pwMsg = 'المضاعفة جاهزة: تُحسب إذا نلت حق الإجابة في هذا السؤال.';
+      else if (e.k === 'im') pwMsg = 'الحصانة فعّالة حتى تصد أول تجميد أو عقوبة.';
+      else if (e.k === 'sc') pwMsg = e.armed ? 'الفرصة الثانية جاهزة إن أخطأت.' : 'عدت إلى السؤال: اكبس عند فتحه.';
+      else if (e.k === 'fz') pwMsg = e.blocked ? 'حصانة ' + (tg ? tg[1] : 'اللاعب') + ' صدّت التجميد، وذهبت القدرة.' : 'سيُجمَّد ' + (tg ? tg[1] : 'اللاعب') + ' في السؤال القادم.';
+      else if (e.k === 'st') pwMsg = 'نُقلت ' + points(e.amt) + ' إليك من ' + (tg ? tg[1] : 'اللاعب') + '.';
+    }
+    pwSeen = top;
+  }
   function act(el) {
     var a, v;
     while (el && el !== app && !(el.getAttribute && el.getAttribute('data-act'))) el = el.parentNode;
@@ -197,13 +290,24 @@ function startPlayer(room) {
   if (W.PointerEvent) app.addEventListener('pointerdown', onDown);
   else { app.addEventListener('touchstart', onDown, false); app.addEventListener('mousedown', onDown); }
   app.addEventListener('click', function (e) {
-    var x = act(e.target);
+    var x = act(e.target), v;
     if (!x) return;
     if (x.a === 'buzz') { if (!e.detail) doBuzz(); return; }   /* تفعيل من لوحة المفاتيح فقط */
     if (x.a === 'ans') doAns(parseInt(x.v, 10));
     else if (x.a === 'len') send({ t: 'c', cmd: 'len', arg: x.v });
     else if (x.a === 'rename') { joined = false; render(); }
     else if (x.a === 'reload') W.location.reload();
+    else if (x.a === 'putoggle') send({ t: 'c', cmd: 'pu', arg: S && S.pu[0] ? 0 : 1 });
+    else if (x.a === 'pw') { if (x.v === 'fz' || x.v === 'st') { if (!(S && S.ph === 'ans' && S.who === pid)) { picker = x.v; render(); } } else usePw(x.v); }
+    else if (x.a === 'target') usePw(picker, x.v);
+    else if (x.a === 'nopick') { picker = ''; render(); }
+    else if (x.a === 'pick') {
+      v = sel.indexOf(x.v);
+      if (v >= 0) sel.splice(v, 1); else if (S && sel.length < S.pu[2]) sel.push(x.v);
+      save(SK + 'sel', sel);
+      if (S && sel.length === S.pu[2]) { selAt = now(); send({ t: 'u', k: 'sel', a: sel }); }
+      render();
+    }
     else send({ t: 'c', cmd: x.a });
     wake();
   });
@@ -231,7 +335,11 @@ function startPlayer(room) {
     S = s; sAt = now();
     if (!same || Math.abs(pred - (S.t || 0)) > 300) barBase++; else { S.t = pred; }
     if (S.ph !== 'ans') { ansKey = ''; ansPick = -1; }
+    if (S.ph === 'lobby' || S.ph === 'end' || (S.ph === 'ans' && S.who === pid)) picker = '';      /* صاحب الحق يرى الاختيارات لا قائمة الأهداف */
+    pwResult();
     m = me();
+    /* اختيار القدرات المحفوظ في الهاتف يُرسل من جديد إذا لم يكن عند المرجع */
+    if (m && S.ph === 'lobby' && S.pu[0] && sel.length === S.pu[2] && !m[11] && now() - selAt > 3000) { selAt = now(); send({ t: 'u', k: 'sel', a: sel }); }
     if (S.ph === 'ans' && S.who === pid && (lastPh !== 'ans' || lastWho !== pid)) buzzV([60, 40, 60]);
     lastPh = S.ph; lastWho = S.who;
     if (joined && !m && S.ps.length < S.mx) send({ t: 'j', n: name });
@@ -274,7 +382,7 @@ function startDiag() {
   var app = $('app'), h = '<div class="phone"><div class="mid diag"><h1 class="dsp">فحص الاتصال</h1>', i;
   function nm(n) { return (n + 1) + ' ' + RELAYS[n].u.replace(/^wss?:\/\//, ''); }
   for (i = 0; i < RELAYS.length; i++) h += '<p id="dg' + i + '" dir="ltr">' + esc(nm(i)) + ' : …</p>';
-  app.innerHTML = h + '</div></div>';
+  app.innerHTML = h + '<p class="dim">الإصدار <span dir="ltr">' + esc(BUILD) + '</span></p></div></div>';
   function test(n) {
     var topic = NS + 'diag/' + Math.random().toString(36).slice(2, 10), t0 = Date.now(), tc = 0, done = false, m;
     function out(s) { $('dg' + n).textContent = nm(n) + ' : ' + s; }

@@ -42,6 +42,8 @@ console.log('A) who gets which powers');
   eq(w.E.select(w.t, 'p4', ['fz', 'fz', 'im']), 'bad', 'duplicate pick refused'); eq(w.E.select(w.t, 'p4', ['fz', 'im']), 'bad', 'two picks refused'); eq(w.E.select(w.t, 'p4', ['fz', 'im', 'zz']), 'bad', 'unknown power refused');
   w.start(); eq(w.G().puMode, 'pick', '11 players: pick mode');
   eq(uses(w.p('p3')), '01011', 'picked powers granted'); eq(uses(w.p('p0')), '10110', 'no pick = default three (double, second chance, immunity)');
+  eq(w.row('p3')[9].join(','), '-1,1,-1,1,1', 'phones are told which powers were not granted (-1), so they are not shown as used');
+  eq(w.row('p0')[9].join(','), '1,-1,1,1,-1', 'default three reach the phone the same way');
   eq(w.E.select(w.t, 'p0', ['fz', 'st', 'im']), 'phase', 'no picking during a match');
   w.E.join(w.t, 'late', 'متأخر'); eq(uses(w.p('late')), '10110', 'late joiner gets the default three');
   w = world(20); w.start(); ok(w.G().players.every(p => uses(p).split('').filter(x => x === '1').length === 3), '20 players: exactly three powers each');

@@ -178,9 +178,14 @@ function makeEngine(o) {
   /* 2 إلى 10 لاعبين: القدرات الخمس كلها. أكثر من ذلك: ثلاث يختارها اللاعب قبل المباراة. */
   function loadout(p) {
     var j, sel = G.puMode === 'pick' ? (okSel(p.sel) ? p.sel : R.puDefault) : PUK;
-    p.pu = {};
-    for (j = 0; j < PUK.length; j++) p.pu[PUK[j]] = G.puOn && sel.indexOf(PUK[j]) >= 0 ? R.puUses : 0;
+    p.pu = {}; p.pk = 0;                             /* pk: القدرات الممنوحة في هذه المباراة (قناع بترتيب PUK) */
+    for (j = 0; j < PUK.length; j++) {
+      p.pu[PUK[j]] = G.puOn && sel.indexOf(PUK[j]) >= 0 ? R.puUses : 0;
+      if (p.pu[PUK[j]] > 0) p.pk |= 1 << j;
+    }
   }
+  /* ما يراه الهاتف من قدرة: الباقي منها، أو ‎-1 إن لم تُمنح للاعب في هذه المباراة (طور اختيار ثلاث) */
+  function usesOf(p, j) { return (p.pk === undefined || ((p.pk >> j) & 1)) ? p.pu[PUK[j]] : -1; }
   function surprise(n, lv, key) {
     var c, j;
     while (n-- > 0) {
@@ -398,7 +403,7 @@ function makeEngine(o) {
       p = G.players[j];
       /* 9: الاستخدامات الباقية للقدرات الخمس · 10: أعلام (1 مجمَّد الآن، 2 حصانة فعّالة، 4 مضاعفة مجهَّزة، 8 سيُجمَّد في السؤال القادم، 16 فرصة ثانية مجهَّزة، 32 له إجابة صحيحة) · 11: اختياره قبل المباراة */
       ps.push([p.id, p.n, p.s, p.c, isOn(p, t) ? 1 : 0, p.lk ? 1 : 0, p.bq ? 1 : 0, p.pen || 0, p.fs || 0,
-        [p.pu.x2, p.pu.fz, p.pu.sc, p.pu.im, p.pu.st], (p.fz ? 1 : 0) | (p.imOn ? 2 : 0) | (p.dbl ? 4 : 0) | (pending(p) ? 8 : 0) | (p.scArm ? 16 : 0) | (p.ok > 0 ? 32 : 0), p.sel || 0]);
+        [usesOf(p, 0), usesOf(p, 1), usesOf(p, 2), usesOf(p, 3), usesOf(p, 4)], (p.fz ? 1 : 0) | (p.imOn ? 2 : 0) | (p.dbl ? 4 : 0) | (pending(p) ? 8 : 0) | (p.scArm ? 16 : 0) | (p.ok > 0 ? 32 : 0), p.sel || 0]);
     }
     G.v = Math.max((G.v || 0) + 1, t);
     S = { pv: PROTO, v: G.v, g: G.gid, ph: ph, len: G.len, ld: G.ld, ps: ps, N: G.qs.length, n: G.qi + 1, pz: G.paused ? 1 : 0, mx: R.maxPlayers,

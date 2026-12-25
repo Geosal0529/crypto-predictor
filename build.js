@@ -1,6 +1,15 @@
 // Assembles the single-file game: fonts + CSS + QR library + game code -> index.html
 const fs = require('fs'), path = require('path');
+const { execSync } = require('child_process');
 const acorn = require('acorn');
+
+// Build label shown in the TV lobby and on the diagnostics page: package version + the source commit ("+" = uncommitted source changes).
+let rev = '';
+try {
+  const git = c => execSync('git ' + c, { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  rev = git('rev-parse --short HEAD') + (git('status --porcelain -- src build.js package.json') ? '+' : '');
+} catch (e) { rev = ''; }
+const BUILD = require('./package.json').version + (rev ? ' (' + rev + ')' : '');
 const R = p => fs.readFileSync(path.join(__dirname, p), 'utf8');
 const B64 = p => fs.readFileSync(path.join(__dirname, 'node_modules', p)).toString('base64');
 
@@ -26,7 +35,7 @@ let css = R('src/style.css');
 }
 const qr = R('node_modules/qrcode-generator/dist/qrcode.js');
 const parts = ['common.js', 'engine.js', 'mq.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'bank.js', 'puzzles.js', 'bankq.js', 'host.js', 'player.js'].map(f => '/* ===== ' + f + ' ===== */\n' + R('src/' + f));
-const js = '(function () {\n"use strict";\n' + parts.join('\n') + '\nboot();\n})();';
+const js = '(function () {\n"use strict";\nvar BUILD = ' + JSON.stringify(BUILD) + ';\n' + parts.join('\n') + '\nboot();\n})();';
 
 // The game code must stay plain ES5 so that older smart-TV browsers can parse it.
 for (const [name, src] of [['game', js], ['qrcode', qr]]) {
@@ -40,6 +49,7 @@ const html = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e3b43">
+<meta name="build" content="${BUILD}">
 <title>مين الأسرع؟ مسابقة جماعية على التلفزيون</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%238e2513'/%3E%3Ccircle cx='32' cy='29' r='26' fill='%23e8472b' stroke='%230d1f24' stroke-width='4'/%3E%3C/svg%3E">
 <style>
@@ -62,4 +72,4 @@ ${safe(js)}
 const out = process.argv[2] || path.join(__dirname, 'dist/index.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
-console.log('built', out, (html.length / 1024).toFixed(0) + ' KB (chars)', (Buffer.byteLength(html) / 1024).toFixed(0) + ' KB (bytes)');
+console.log('built', BUILD, out, (html.length / 1024).toFixed(0) + ' KB (chars)', (Buffer.byteLength(html) / 1024).toFixed(0) + ' KB (bytes)');

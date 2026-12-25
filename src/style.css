@@ -16,6 +16,7 @@ html.tv,html.tv body{overflow:hidden}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23134a54' stroke-width='2'%3E%3Crect x='35' y='35' width='50' height='50'/%3E%3Crect x='35' y='35' width='50' height='50' transform='rotate(45 60 60)'/%3E%3Cpath d='M0 60h24.6M95.4 60H120M60 0v24.6M60 95.4V120'/%3E%3C/g%3E%3C/svg%3E");background-size:7.5rem 7.5rem}
 .top{position:absolute;top:0;right:0;left:0;height:6.4rem;display:flex;align-items:center;padding:0 2rem}
 .notop .top{display:none}
+.top.hush .prog{visibility:hidden}
 .logo{font-size:3rem;line-height:1;color:var(--mustard);text-shadow:.18rem .18rem 0 var(--ink);white-space:nowrap}
 .prog{flex:1;display:flex;justify-content:center;align-items:center}
 .pill{display:flex;align-items:center;height:2.7rem;padding:0 1.1rem;margin:0 .45rem;border-radius:1.35rem;border:.16rem solid var(--line);color:var(--mute);font-size:1.25rem;font-weight:800;white-space:nowrap}
@@ -57,6 +58,9 @@ html.tv,html.tv body{overflow:hidden}
 .row .tg{font-style:normal;font-size:1rem;font-weight:800;background:var(--tomato);color:var(--cream);border:.12rem solid var(--ink);border-radius:.5rem;padding:.1rem .45rem;margin-left:.5rem;white-space:nowrap;flex:none}
 .row .wr{display:block;width:.8rem;height:.8rem;border-radius:50%;background:var(--tomato);border:.12rem solid var(--ink);margin-left:.25rem;flex:none}
 .more{font-size:1.1rem;line-height:1.5;color:var(--mute);padding:.5rem .6rem 0}
+.row .tg.ice{background:#4fb8d1;color:var(--ink)}
+.chip.star{background:var(--ink);color:var(--mustard);border-color:var(--mustard)}
+.qcard.gold .qtext{color:var(--mustard)}
 
 /* بطاقة السؤال */
 .qcard{position:absolute;top:0;right:0;left:0;bottom:0;display:flex;flex-direction:column}
@@ -98,7 +102,9 @@ html.tv,html.tv body{overflow:hidden}
 .ban.st-re{animation:shake .45s ease-out 1}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(.9rem)}40%{transform:translateX(-.8rem)}60%{transform:translateX(.5rem)}80%{transform:translateX(-.3rem)}}
 /* أحداث قصيرة لا تحجب السؤال */
-.toast{position:absolute;right:2rem;bottom:8.6rem;max-width:67rem;display:none;background:var(--ink);color:var(--cream);border:.16rem solid var(--mustard);border-radius:.7rem;padding:.5rem 1.2rem;font-size:1.5rem;font-weight:800;white-space:nowrap;z-index:15}
+/* فوق شريط المراحل، حتى لا تغطي السؤال ولا الاختيارات ولا العداد */
+.toast{position:absolute;left:0;right:0;top:.9rem;display:none;text-align:center;z-index:15;pointer-events:none}
+.toast .tb{display:inline-block;max-width:60rem;background:var(--ink);color:var(--cream);border:.16rem solid var(--mustard);border-radius:.7rem;padding:.4rem 1.4rem;font-size:1.5rem;line-height:1.5;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:.3rem .3rem 0 rgba(0,0,0,.35)}
 .toast.on{display:block;animation:rise .3s ease-out}
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-.6rem)}}
 
@@ -146,6 +152,8 @@ html.tv,html.tv body{overflow:hidden}
 .codeline b{display:block;font-size:3.6rem;line-height:1.15;letter-spacing:.14em;color:var(--cream);direction:ltr}
 .snd{margin-top:.8rem;font-size:1.05rem;color:var(--mute)}
 .snd.warn{color:var(--mustard);font-weight:800;text-align:center;max-width:26rem}
+.ver{margin-top:.5rem;font-size:.95rem;color:var(--mute)}
+.ver span,.diag span[dir=ltr]{display:inline-block}
 
 /* بطاقة المرحلة */
 .lvl{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -244,8 +252,31 @@ html.ph body{background:var(--petrol)}
 .mid p.ansline{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:10px 16px;margin-top:18px;font-size:18px}
 .mid p.qmini{font-size:17px;font-weight:800;line-height:1.6;margin:0 0 12px;align-self:stretch;max-width:none}
 .mid p.got{font-size:24px;line-height:1.3;color:var(--mint);margin:0 0 6px}
-.mid.top{justify-content:flex-start}
+/* الاسم up لا top: الصنف top هو ترويسة التلفزيون (موضع مطلق) وكان يتسرب إلى الهاتف */
+.mid.up{justify-content:flex-start}
 .me .av.sq{border-radius:22%}
+/* شريط القدرات على الهاتف */
+.pw{display:flex;margin:0 0 4px}
+.pwc{flex:1;min-width:0;height:40px;margin:0 3px;padding:0 2px;border:2px solid var(--line);border-radius:11px;background:transparent;color:var(--cream);font:inherit;font-size:14px;font-weight:800;white-space:nowrap}
+.pwc.on{background:var(--mustard);border-color:var(--ink);color:var(--ink)}
+.pwc.no{opacity:.35;text-decoration:line-through}
+.pwm{margin:0 0 8px;min-height:18px;font-size:12.5px;line-height:1.4;text-align:center;color:var(--mute)}
+.pwm.ok{color:var(--mint);font-weight:800}
+.pwm.bad{color:#ff9d8a;font-weight:800}
+button.rli.tgt{width:100%;font:inherit;font-size:16px;font-weight:800;color:var(--cream);cursor:pointer}
+.mid p.note.pkq{margin:0 0 8px}
+.back{align-self:stretch;height:40px;margin:0 0 10px;border:2px solid var(--line);border-radius:11px;background:transparent;color:var(--cream);font:inherit;font-size:15px;font-weight:800}
+.back.hot{border-color:var(--mustard);color:var(--mustard)}
+.back + .rl{margin-top:0}
+.rl.two{display:flex;flex-wrap:wrap;justify-content:space-between}
+.rl.two button.rli.tgt{width:49%;padding:3px 6px;margin-bottom:5px;font-size:14px}
+/* في العمودين يُكسر الاسم الطويل إلى سطرين بدل قصّه، حتى لا يتشابه لاعبان */
+.rl.two .rli span:not(.av){white-space:normal;line-height:1.2;max-height:2.4em;word-break:break-word}
+.rl.two .rli .av{width:26px;height:26px;font-size:13px;margin:0 0 0 6px}
+.rl.two .rli i{font-size:15px}
+.pks{display:flex;flex-wrap:wrap;justify-content:center;align-self:stretch;margin:0 0 6px}
+.pks button{margin:0 4px 8px;height:42px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--cream);font:inherit;font-size:15px;font-weight:800}
+.pks button.on{background:var(--mustard);border-color:var(--ink);color:var(--ink)}
 /* الترتيب الكامل على الهاتف */
 .rl{align-self:stretch;margin-top:16px}
 .rli{display:flex;align-items:center;background:var(--deep);border:2px solid var(--ink);border-radius:12px;padding:5px 10px;margin-bottom:6px;font-size:16px;font-weight:800;text-align:right}
@@ -295,6 +326,7 @@ html.ph .btn:active,.popt:active,.seg button:active{transform:translate(3px,3px)
 .diag p{font-family:monospace;font-size:13px;text-align:left;align-self:stretch;max-width:none}
 /* شاشات الهاتف الصغيرة والوضع الأفقي (في آخر الملف حتى تغلب القواعد الأساسية) */
 @media (max-height:640px){.mid p.qmini{display:none}.mid p.got{font-size:20px}.popt{min-height:54px;margin-bottom:9px}.mid{padding:12px 2px}}
+@media (max-height:600px){.popt{min-height:50px;margin-bottom:8px}.pwm{margin-bottom:5px}}
 @media (max-height:560px){.buzz{width:52vh;height:52vh}.buzz span{font-size:56px}}
 @media (orientation:landscape) and (max-height:500px){
 .phone{max-width:none;padding-top:8px;padding-bottom:8px}
