@@ -5,7 +5,7 @@
 | | الرابط |
 |---|---|
 | النسخة المستقرة (1.0.0) | https://geosal0529.github.io/crypto-predictor/ |
-| المعاينة (2.0.0-preview) | https://geosal0529.github.io/crypto-predictor/preview/ |
+| المعاينة (2.0.0-preview.2: قواعد جديدة، 20 لاعباً، القدرات الخمس) | https://geosal0529.github.io/crypto-predictor/preview/ |
 
 هذا الفرع (`quiz/dev`) يحوي المصدر والاختبارات والتوثيق. الصفحة المنشورة في الفرع `gh-pages`. الفرع `main` مشروع آخر لا علاقة له باللعبة.
 
@@ -14,7 +14,7 @@
 ```
 npm ci
 node build.js            # ينتج dist/index.html: ملف واحد يعمل من أي خادم ثابت
-node test/engine.test.js && node test/bank.test.js
+node test/engine.test.js && node test/power.test.js && node test/bank.test.js
 ```
 
 افتح `dist/index.html` من خادم ثابت على شاشة كبيرة، وامسح الرمز من الهواتف. للاختبار المحلي بلا إنترنت: `?dev=ws://127.0.0.1:1884` مع `node test/broker.js 1884`.
