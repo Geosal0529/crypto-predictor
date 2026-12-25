@@ -5,7 +5,7 @@
 | | الرابط |
 |---|---|
 | النسخة المستقرة (1.0.0) | https://geosal0529.github.io/crypto-predictor/ |
-| المعاينة (2.0.0-preview.2: قواعد جديدة، 20 لاعباً، القدرات الخمس) | https://geosal0529.github.io/crypto-predictor/preview/ |
+| المعاينة (2.0.0-preview.3: قواعد جديدة، 20 لاعباً، القدرات الخمس) | https://geosal0529.github.io/crypto-predictor/preview/ |
 
 هذا الفرع (`quiz/dev`) يحوي المصدر والاختبارات والتوثيق. الصفحة المنشورة في الفرع `gh-pages`. الفرع `main` مشروع آخر لا علاقة له باللعبة.
 

@@ -25,6 +25,8 @@ node test/e2e.js             # 4 و10 و20 هاتفاً على الصفحة ال
 node test/layout20.js        # تخطيط 20 لاعباً بأسماء طويلة
 node test/layout-phone.js    # شاشات الهاتف الصغيرة مع شريط القدرات وقائمة الأهداف
 node test/phone-board.js     # قوائم اللاعبين على الهاتف تبدأ تحت الترويسة
+node test/webkit.js          # ثلاثة هواتف على محرك WebKit (يحتاج: apt-get install webkit2gtk-driver xvfb)
+node test/qr.js              # رمز QR مقروءاً من لقطة الشاشة (يحتاج python3 مع OpenCV)
 node test/perf-timer.js      # سلاسة شريط الوقت
 node test/load-engine.js     # حمل المحرك وحده
 node test/soak.js 8 6        # تشغيل متواصل ومراقبة الذاكرة

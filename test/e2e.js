@@ -299,6 +299,21 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   ok(s.who === s.players[1].id, 'a phone whose storage refuses to save still plays'); await NoSt.waitForSelector('.popt'); await NoSt.tap('.popt[data-v="' + rightOf(s) + '"]'); await T.waitPh(host, 'reveal'); ok((await hs()).players[1].s === 100, 'and scores');
   await NoSt.tap('.pwc[data-v=im]'); await NoSt.waitForSelector('.pwc.on[data-v=im]'); ok(true, 'powers work on it too');
 
+  log('17. a phone opens the link without a code and types the room code, while a game is running');
+  const ctxC = await T.browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const Ch = await ctxC.newPage(); Ch.on('pageerror', e => T.errors.push('code page: ' + e.message));
+  await Ch.goto(T.BASE + T.q); await Ch.waitForSelector('#rc');
+  ok((await Ch.$('.qrbox')) === null, 'a small touch screen gets the room-code page, not a TV page');
+  await Ch.fill('#rc', 'ab'); await Ch.tap('#cf button');
+  ok(await Ch.evaluate(() => document.getElementById('rc').className === 'err'), 'a code that is too short is refused on the spot');
+  await Ch.fill('#rc', rm.toLowerCase()); await Promise.all([Ch.waitForNavigation(), Ch.tap('#cf button')]);
+  ok(new RegExp('[?&]r=' + rm + '(&|$)').test(Ch.url()), 'the code typed in small letters opens the room');
+  await Ch.fill('#nm', 'متأخر'); await Ch.tap('#jf button');
+  await until(() => window.__host.state().players.length === 3); s = await hs();
+  ok(s.players[2].n === 'متأخر', 'and the player joins the running game');
+  s = await nextQ(); await Ch.waitForSelector('.buzz.on'); await Ch.tap('.buzz'); await until(() => window.__host.state().ph === 'ans'); s = await hs();
+  ok(s.who === s.players[2].id, 'and can buzz on the next question');
+
   const errs = T.errors.filter(e => !/WebSocket connection to/.test(e));      // refused connections are expected while a relay is deliberately down
   ok(errs.length === 0, 'no page errors: ' + errs.slice(0, 3).join(' ; '));
   await T.stop();
