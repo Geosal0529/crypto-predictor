@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e3b43">
-<meta name="build" content="2.0.0-preview.4 (330756d)">
+<meta name="build" content="2.0.0-preview.5 (5a96200)">
 <title>مين الأسرع؟ مسابقة جماعية على التلفزيون</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%238e2513'/%3E%3Ccircle cx='32' cy='29' r='26' fill='%23e8472b' stroke='%230d1f24' stroke-width='4'/%3E%3C/svg%3E">
 <style>
@@ -78,6 +78,7 @@ html.tv,html.tv body{overflow:hidden}
 .more{font-size:1.1rem;line-height:1.5;color:#9cc2c8;padding:.5rem .6rem 0}
 .row .tg.ice{background:#4fb8d1;color:#0d1f24}
 .chip.star{background:#0d1f24;color:#f4b62b;border-color:#f4b62b}
+.chip.alt{background:#0a2c33;color:#fbf1d9;border-color:#1b5863}
 .qcard.gold .qtext{color:#f4b62b}
 
 /* بطاقة السؤال */
@@ -132,9 +133,10 @@ html.tv,html.tv body{overflow:hidden}
 .slam span{font-size:14rem;line-height:1.1;color:#0d1f24;white-space:nowrap}
 .slam span.sm{font-size:9rem}
 @keyframes slam{0%{transform:scale(1.5);opacity:0}13%{transform:scale(1);opacity:1}80%{transform:scale(1);opacity:1}100%{transform:scale(1.04);opacity:0}}
-.pz{position:absolute;left:0;right:0;top:0;bottom:0;display:none;align-items:center;justify-content:center;background:rgba(10,44,51,.86);z-index:30}
+.pz{position:absolute;left:0;right:0;top:0;bottom:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(10,44,51,.86);z-index:30}
 .pz.on{display:flex}
 .pz span{font-size:9rem;color:#f4b62b;text-shadow:.4rem .4rem 0 #0d1f24}
+.pz small{display:block;font-size:2.6rem;line-height:1.6;margin:1rem 4rem 2.4rem;color:#fbf1d9}
 .net{position:absolute;left:2rem;top:1.2rem;display:none;background:#e8472b;color:#fbf1d9;border:.16rem solid #0d1f24;border-radius:.6rem;padding:.4rem 1rem;font-size:1.2rem;font-weight:800;z-index:40}
 .net.on{display:block}
 .net.wait{background:#0a2c33;border-color:#1b5863;color:#9cc2c8}
@@ -270,8 +272,6 @@ html.ph button{touch-action:manipulation}
 .mid p.delta.ok{color:#35c193}
 .mid p.delta.bad{color:#e8472b}
 .mid p.ansline{background:#fbf1d9;color:#0d1f24;border:3px solid #0d1f24;border-radius:14px;box-shadow:4px 4px 0 #0d1f24;padding:10px 16px;margin-top:18px;font-size:18px}
-.mid p.qmini{font-size:17px;font-weight:800;line-height:1.6;margin:0 0 12px;align-self:stretch;max-width:none}
-.mid p.got{font-size:24px;line-height:1.3;color:#35c193;margin:0 0 6px}
 /* الاسم up لا top: الصنف top هو ترويسة التلفزيون (موضع مطلق) وكان يتسرب إلى الهاتف */
 .mid.up{justify-content:flex-start}
 .me .av.sq{border-radius:22%}
@@ -330,46 +330,93 @@ html.ph .btn:active,.popt:active,.seg button:active{transform:translate(3px,3px)
 .seg button.on{background:#fbf1d9;color:#0d1f24;box-shadow:4px 4px 0 #0d1f24}
 .seg button.on small{color:#0d1f24}
 /* زر السبق */
-.buzz{width:74vw;height:74vw;max-width:330px;max-height:330px;border-radius:50%;border:6px solid #0d1f24;background:#e8472b;color:#fbf1d9;box-shadow:0 14px 0 #8e2513,0 14px 0 6px #0d1f24;margin-bottom:20px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.buzz span{display:block;font-size:76px;line-height:1.1;text-shadow:4px 4px 0 #0d1f24;pointer-events:none}
+.buzz{width:74vw;height:74vw;max-width:330px;max-height:330px;flex:none;font-size:76px;border-radius:50%;border:6px solid #0d1f24;background:#e8472b;color:#fbf1d9;box-shadow:0 14px 0 #8e2513,0 14px 0 6px #0d1f24;margin-bottom:20px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.buzz span{display:block;font-size:1em;line-height:1.1;text-shadow:4px 4px 0 #0d1f24;pointer-events:none}
 .buzz.on:active{transform:translateY(11px);box-shadow:0 3px 0 #8e2513,0 3px 0 6px #0d1f24}
 .buzz.off{background:#47696e;color:#b9cfd2;box-shadow:0 6px 0 #2c474b,0 6px 0 6px #0d1f24;transform:translateY(8px)}
-.buzz.off span{font-size:54px;text-shadow:none}
+.buzz.off span{font-size:.71em;text-shadow:none}
 .buzz.sent{background:#f4b62b;color:#0d1f24;box-shadow:0 3px 0 #a87a12,0 3px 0 6px #0d1f24;transform:translateY(11px)}
 .buzz.sent span{text-shadow:none}
-/* اختيارات الإجابة */
-.pbar{align-self:stretch;height:12px;border:3px solid #0d1f24;border-radius:8px;background:#0a2c33;overflow:hidden;margin-bottom:14px}
+/* زر صاحب الكبسة: خامد، ويشير إلى الخيارات فوقه */
+.buzz.pick{background:#35c193;color:#0d1f24;box-shadow:0 3px 0 #1f7a5c,0 3px 0 6px #0d1f24;transform:translateY(11px);cursor:default}
+.buzz.pick span{font-size:.77em;text-shadow:none}
+.buzz.pick span::before{content:"";display:block;width:0;height:0;margin:0 auto .16em;border-left:.36em solid transparent;border-right:.36em solid transparent;border-bottom:.44em solid currentColor}
+.buzz.nudge{-webkit-animation:nudge .45s 2;animation:nudge .45s 2}
+@-webkit-keyframes nudge{50%{-webkit-transform:scale(1.07)}}
+@keyframes nudge{50%{transform:scale(1.07)}}
+/* شاشة السؤال على الهاتف: الخيارات في الأعلى والزر في الأسفل، منطقتان لا تتقاطعان (حجم الزر يحسبه fit في player.js) */
+.mid.qz{justify-content:space-between;padding:10px 2px 0}
+.zo{align-self:stretch}
+.zb{align-self:stretch;display:flex;flex-direction:column;align-items:center}
+.qz .buzz{margin:4px 0 24px}
+/* سطر واحد بارتفاع ثابت فوق الزر، فلا يتغير حجم الزر ولا مكانه بين حالة وأخرى */
+.mid.qz p.note{align-self:stretch;max-width:none;height:30px;line-height:30px;margin:0 0 2px;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mid.qz p.got{font-size:23px;font-weight:400;color:#35c193}
+/* اختيارات الإجابة: شبكة 2×2 بترتيب الشاشة نفسه. ‎.popt زر فعّال لصاحب الكبسة، ‎.pgh الخيار نفسه باهتاً قبل الكبسة */
+.pbar{align-self:stretch;height:10px;border:3px solid #0d1f24;border-radius:8px;background:#0a2c33;overflow:hidden;margin:0 0 8px}
+.pbar.off{visibility:hidden}
 .pbar i{display:block;height:100%;width:100%;background:#f4b62b;-webkit-transform-origin:100% 50%;transform-origin:100% 50%;will-change:transform}
-.popts{align-self:stretch}
-.popt{display:flex;align-items:center;width:100%;min-height:62px;background:#fbf1d9;color:#0d1f24;border:3px solid #0d1f24;border-radius:14px;box-shadow:4px 4px 0 #0d1f24;font-size:19px;font-weight:800;line-height:1.35;text-align:right;padding:8px 12px;margin-bottom:12px;touch-action:manipulation}
-.popt b{width:38px;height:38px;border-radius:50%;background:#f4b62b;border:3px solid #0d1f24;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;margin-left:12px;flex:none}
-.popt.x{opacity:.4}
-.popt.x span{text-decoration:line-through}
+.popts{display:flex;flex-wrap:wrap;justify-content:space-between}
+.popt,.pgh{display:flex;align-items:center;width:calc(50% - 5px);min-height:58px;border:3px solid #0d1f24;border-radius:14px;font-size:17px;font-weight:800;line-height:1.25;text-align:right;padding:5px 8px;margin-bottom:10px}
+.popt{background:#fbf1d9;color:#0d1f24;box-shadow:4px 4px 0 #0d1f24;touch-action:manipulation}
+/* cursor:pointer: بلا هذا لا يرسل Safari على iOS حدث النقر لعنصر غير تفاعلي، فلا يظهر تنبيه «اكبس الزر أولاً» */
+.pgh{color:#fbf1d9;border-color:#1b5863;background:#0a2c33;cursor:pointer}
+.popt b,.pgh b{width:30px;height:30px;border-radius:50%;border:2px solid #0d1f24;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;margin-left:8px;flex:none}
+.popt b{background:#f4b62b}
+.pgh b{border-color:#1b5863;color:#9cc2c8}
+.popt span,.pgh span{flex:1;min-width:0;overflow-wrap:break-word;word-wrap:break-word}
+.popt.lo,.pgh.lo{font-size:14px;line-height:1.3}
+.popt.x,.pgh.x{opacity:.4}
+.popt.x span,.pgh.x span{text-decoration:line-through}
 .popt.sel{background:#f4b62b}
 .popt.sel b{background:#fbf1d9}
 .popt[disabled]{box-shadow:none}
-.me,.popt,.seg button,.ctl button,.mid h1,.mid p{-webkit-user-select:none;user-select:none}
+/* القفل القصير بعد وصول حق الإجابة: الخيارات تضيء تدريجياً ثم تُفعَّل */
+.popts.arm .popt{-webkit-animation:arm .45s both;animation:arm .45s both}
+@-webkit-keyframes arm{from{opacity:.45}to{opacity:1}}
+@keyframes arm{from{opacity:.45}to{opacity:1}}
+.me,.popt,.pgh,.seg button,.ctl button,.mid h1,.mid p{-webkit-user-select:none;user-select:none}
 .ctl{display:flex}
 .ctl button{flex:1;border:3px solid #1b5863;border-radius:12px;color:#9cc2c8;font-size:15px;font-weight:800;padding:10px 6px;margin:0 4px}
 .diag p{font-family:monospace;font-size:13px;text-align:left;align-self:stretch;max-width:none}
 /* شاشات الهاتف الصغيرة والوضع الأفقي (في آخر الملف حتى تغلب القواعد الأساسية) */
-@media (max-height:640px){.mid p.qmini{display:none}.mid p.got{font-size:20px}.popt{min-height:54px;margin-bottom:9px}.mid{padding:12px 2px}}
-@media (max-height:600px){.popt{min-height:50px;margin-bottom:8px}.pwm{margin-bottom:5px}}
 @media (max-width:345px){.pwc{font-size:13px;margin:0 2px}.pwc.hlp{width:30px}}
-@media (max-height:560px){.buzz{width:52vh;height:52vh}.buzz span{font-size:56px}}
-@media (orientation:landscape) and (max-height:500px){
-.phone{max-width:none;padding-top:8px;padding-bottom:8px}
+@media (max-height:620px){
+.phone{padding-top:8px;padding-bottom:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .me{padding:4px 12px}
 .me .av{width:34px;height:34px;font-size:17px}
+.me .nm{font-size:17px}
 .me .sc{font-size:28px}
+.mid{padding:12px 2px}
+.mid.qz{padding-top:8px}
+.popt,.pgh{min-height:50px;margin-bottom:7px;font-size:16px}
+.pbar{height:8px;border-width:2px;margin-bottom:6px}
+.mid.qz p.note{font-size:15px;height:26px;line-height:26px}
+.mid.qz p.got{font-size:20px}
+.qz .buzz{margin:2px 0 23px}
+.pwm{margin-bottom:4px}
+.ctl button{padding:6px;border-width:2px}
+}
+@media (max-height:500px){
+.popt,.pgh{min-height:44px;margin-bottom:6px;font-size:15px;padding:3px 7px;border-width:2px}
+.popt b,.pgh b{width:26px;height:26px;font-size:15px;margin-left:6px}
+.popt.lo,.pgh.lo{font-size:12.5px;line-height:1.22}
+.pwm.hint{display:none}
+.pwc{height:36px}
+.ctl button{padding:3px 6px;font-size:14px}
+.mid.qz{padding-top:6px}
+}
+@media (orientation:landscape) and (max-height:500px){
+.phone{max-width:none;padding-top:8px;padding-bottom:8px}
 .mid{padding:8px 2px}
 .mid p.note{margin-bottom:8px;font-size:15px}
-.popts{display:flex;flex-wrap:wrap;justify-content:space-between}
-.popt{width:calc(50% - 6px)}
-.buzz{width:44vh;height:44vh;margin-bottom:10px}
-.buzz span{font-size:42px}
-.buzz.off span{font-size:34px}
 .mid h1.big{font-size:40px}
+/* الهاتف بالعرض: الخيارات في جهة والزر في الجهة الأخرى */
+.mid.qz{flex-direction:row;align-items:center;padding:6px 2px}
+.zo{flex:1;min-width:0;align-self:center;margin-left:16px}
+.zb{flex:none;width:38%;align-self:center}
+.qz .buzz{margin:2px 0 22px}
+.mid.qz p.note{height:24px;line-height:24px}
 }
 
 </style>
@@ -2680,7 +2727,7 @@ var qrcode = function() {
 <script>
 (function () {
 "use strict";
-var BUILD = "2.0.0-preview.4 (330756d)";
+var BUILD = "2.0.0-preview.5 (5a96200)";
 /* ===== common.js ===== */
 /* ---------- أدوات مشتركة ---------- */
 var D = document, W = window;
@@ -2826,7 +2873,10 @@ if (typeof DEV !== 'undefined' && DEV && typeof qp === 'function' && qp('lens'))
 var RULES = {
   maxPlayers: 20,
   pts: [100, 200, 300],     /* نقاط الإجابة الصحيحة حسب المستوى */
-  wrong: 50,                /* خصم الإجابة الخاطئة أو انتهاء مهلة صاحب الحق */
+  wrongLv: 1,               /* الإجابة الخاطئة أو انتهاء مهلة صاحب الحق يخصم قيمة السؤال في مرحلته: 100 ثم 200 ثم 300 (طلب المالك) */
+  wrong: 50,                /* الخصم الثابت إذا عُطّل wrongLv */
+  swap: 1,                  /* سؤال لم يكبس عليه أحد لا يُحتسب: يحل مكانه سؤال آخر بالرقم نفسه (طلب المالك). 0 يعطله */
+  swapIdle: 5,              /* بعد هذا العدد من الأسئلة المتتالية بلا أي كبسة تتوقف اللعبة مؤقتاً حتى يتابعها القائد، فلا يُستهلك الرصيد والغرفة خالية */
   floor0: 1,                /* الرصيد لا ينزل تحت الصفر */
   streakN: 3, streakBonus: 200,   /* مكافأة كل ثلاث إجابات صحيحة متتالية (0 يعطلها) */
   penN: 3, penLen: 3,       /* عقوبة الضغط العشوائي: penN أخطاء متتالية في الكبسة الأولى = حرمان منها penLen أسئلة (penN = 0 يعطلها) */
@@ -2864,18 +2914,22 @@ function makeEngine(o) {
   function fresh(room) {
     return { ver: PROTO, gid: 0, room: room, ph: 'lobby', players: [], len: 'm', qs: [], qi: -1, att: 0, who: null, first: 0, x: [], ev: [], end: '',
       until: 0, dur: 0, paused: 0, left: 0, openAt: 0, ld: null, v: 0, led: [],
-      puOn: R.pu ? 1 : 0, puMode: 'all', fzq: [], pe: [], pseq: 0, pur: {}, sn: 0, dbl: 0 };
+      puOn: R.pu ? 1 : 0, puMode: 'all', fzq: [], pe: [], pseq: 0, pur: {}, sn: 0, dbl: 0, mu: 1, u: 0, rp: 0, sw: 0, idle: 0, nx: null };
   }
   if (!G) G = fresh(o.room);
   (function fill() {          /* حالة محفوظة من نسخة أقدم: تُكمَّل الحقول الناقصة */
     var j;
     if (G.puOn === undefined) G.puOn = R.pu ? 1 : 0;
+    if (G.mu === undefined) G.mu = 1;
+    if (!G.u) G.u = 0; if (!G.rp) G.rp = 0; if (!G.sw) G.sw = 0; if (!G.idle) G.idle = 0; if (G.nx === undefined) G.nx = null;
     if (!G.puMode) G.puMode = 'all';
     if (!G.fzq) G.fzq = []; if (!G.pe) G.pe = []; if (!G.pur) G.pur = {}; if (!G.pseq) G.pseq = 0; if (!G.sn) G.sn = 0;
     for (j = 0; j < G.players.length; j++) if (!G.players[j].pu) G.players[j].pu = { x2: 0, fz: 0, sc: 0, im: 0, st: 0 };
   })();
   /* نقاط السؤال قبل قدرة المضاعفة: الذهبي قيمة ثابتة، والسؤال المضاعف ضعف قيمة مرحلته */
   function ptsOf(q) { return q.gold ? R.gold : (q.pts || R.pts[q.lv]) * (q.x2 ? 2 : 1); }
+  /* الخسارة بقيمة المرحلة نفسها: لا تتضاعف في السؤال الذهبي ولا المضاعف ولا مع قدرة المضاعفة */
+  function lossOf(q) { return R.wrongLv ? (q.pts || R.pts[q.lv]) : R.wrong; }
   function note(e) { G.pseq++; e.n = G.pseq; G.pe.push(e); if (G.pe.length > 10) G.pe.shift(); touch(); }
   function pending(p) { var j; for (j = 0; j < G.fzq.length; j++) if (G.fzq[j].t === p.id) return true; return false; }
   function touch() { dirty = true; }
@@ -2888,7 +2942,7 @@ function makeEngine(o) {
 
   /* دفتر العمليات: كل تغيير في الرصيد يمر من هنا مرة واحدة بمعرف فريد، فلا تُحتسب النقاط مرتين */
   function credit(p, d, why) {
-    var key = G.gid + ':' + G.qi + ':' + G.att + ':' + why + ':' + p.id, j;
+    var key = G.gid + ':' + G.qi + (G.rp ? '.' + G.rp : '') + ':' + G.att + ':' + why + ':' + p.id, j;
     for (j = 0; j < G.led.length; j++) if (G.led[j].k === key) return 0;
     if (d < 0 && R.floor0 && p.s + d < 0) d = -p.s;
     p.s += d;
@@ -2899,7 +2953,9 @@ function makeEngine(o) {
   /* ----- سير السؤال ----- */
   function startQ(n, t) {
     var q, j, p, any = false, pend = G.fzq, k, f, tg, by, elig;
-    G.qi = n; G.att = 0; G.who = null; G.first = 0; G.x = []; G.ev = []; G.end = ''; G.dbl = 0; G.fzq = [];
+    if (n !== G.qi) G.rp = 0;                  /* رقم جديد: عدّاد البدائل يبدأ من الصفر */
+    G.u++;                                     /* u: رقم تسلسلي لكل سؤال يُعرض، والبديل سؤال آخر وإن حمل الرقم نفسه */
+    G.qi = n; G.att = 0; G.who = null; G.first = 0; G.x = []; G.ev = []; G.end = ''; G.dbl = 0; G.fzq = []; G.nx = null;
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j];
       if (p.scq === 1) p.pu.sc++;               /* فرصة ثانية فُعّلت ولم تُتح لصاحبها محاولتها قبل نهاية السؤال: تُعاد إليه */
@@ -2921,7 +2977,23 @@ function makeEngine(o) {
     go('show', (q.pre || q.steps) ? q.readMs : R.beat, t);
   }
   function openQ(t) { var q = curQ(); go('open', q.openMs || R.open[q.lv], t); G.openAt = t; fx.push({ t: 'open' }); }
-  function reveal(kind, t) { var q = curQ(); G.end = kind; G.who = null; go('reveal', q.revMs || R.reveal[q.lv], t); }
+  function reveal(kind, t) {
+    var q = curQ();
+    G.end = kind; G.who = null; G.nx = null;
+    /* سؤال لم يكبس عليه أحد: يُطلب بديله الآن لتعلنه الشاشات مع الجواب، ويحل مكانه عند نهاية الكشف */
+    if (kind === 'time') { G.idle++; if (R.swap && o.extra) G.nx = o.extra(q, G.qs) || null; if (G.nx) fx.push({ t: 'noans' }); }
+    go('reveal', q.revMs || R.reveal[q.lv], t);
+  }
+  /* البديل يأخذ رقم السؤال ومفاجأته (ذهبي أو مضاعف)، وهو سؤال جديد في كل ما عدا ذلك: الحرمان والتجميد يُحتسبان سؤالاً بسؤال */
+  function swapQ(t) {
+    var q = curQ(), nq = G.nx;
+    if (!nq) return false;
+    if (q.gold) nq.gold = 1; if (q.x2) nq.x2 = 1;
+    G.qs[G.qi] = nq; G.rp++; G.sw++;
+    startQ(G.qi, t);
+    fx.push({ t: 'swap' });
+    return true;
+  }
   function eligible(t) { var j, p; for (j = 0; j < G.players.length; j++) { p = G.players[j]; if (!p.lk && !p.fz && isOn(p, t)) return true; } return false; }
   function judge(pick, t) {
     var q = curQ(), p = find(G.who), d = 0, b = 0, pen = 0, imm = 0, sc = 0, more;
@@ -2936,7 +3008,7 @@ function makeEngine(o) {
       fx.push({ t: 'ok' }); reveal('ok', t); return;
     }
     if (p) {
-      d = credit(p, -R.wrong, 'bad'); p.bad++; p.cs = 0;
+      d = credit(p, -lossOf(q), 'bad'); p.bad++; p.cs = 0;
       /* فرصة ثانية جُهّزت قبل تحرير حق الإجابة: تُبقي اللاعب مؤهلاً إذا كان السؤال سيُعاد فتحه */
       more = G.att + 1 < R.tries && q.o.length - G.x.length - (pick >= 0 && G.x.indexOf(pick) < 0 ? 1 : 0) >= 2;
       if (p.scArm && more && p.pu.sc > 0) { p.pu.sc--; p.scq = 1; sc = 1; fx.push({ t: 'pu', k: 'sc', id: p.id }); } else p.lk = 1;
@@ -2957,7 +3029,8 @@ function makeEngine(o) {
     else { go('open', R.reopen, t); G.openAt = t; fx.push({ t: 'reopen' }); }
   }
   function endGame() {
-    if (o.release && G.qi < G.qs.length - 1) o.release(G.qs.slice(G.qi + 1));     /* ما لم يُعرض يعود إلى رصيد الأسئلة */
+    if (o.release && (G.nx || G.qi < G.qs.length - 1)) o.release(G.qs.slice(G.qi + 1).concat(G.nx ? [G.nx] : []));     /* ما لم يُعرض يعود إلى رصيد الأسئلة، ومعه بديل طُلب ولم يُعرض */
+    G.nx = null;
     G.ph = 'end'; G.dur = 0; G.paused = 0; G.who = null; fx.push({ t: 'win' }); touch();
   }
   function next(t) {
@@ -2970,7 +3043,11 @@ function makeEngine(o) {
     else if (ph === 'show') openQ(t);
     else if (ph === 'open') reveal(G.att ? 'bad' : 'time', t);
     else if (ph === 'ans') judge(-1, t);
-    else if (ph === 'reveal') next(t);
+    else if (ph === 'reveal') {
+      if (!swapQ(t)) next(t);
+      /* أسئلة متتالية بلا أي كبسة: لا أحد يلعب الآن، فتتوقف اللعبة حتى يتابعها القائد (paused = 2) */
+      if (R.swap && o.extra && R.swapIdle && G.idle >= R.swapIdle && inGame() && !G.paused) { G.idle = 0; G.paused = 2; G.left = Math.max(0, G.until - t); touch(); }
+    }
     else if (ph === 'board') go('level', R.level, t);
   }
   /* مهلة واحدة على الأكثر في كل نداء: إذا تجمّد المرجع طويلاً لا تتتابع الأسئلة دفعة واحدة */
@@ -3004,7 +3081,7 @@ function makeEngine(o) {
   function newGame(t) {
     var j, p;
     G.gid++; G.qs = o.build(G.len); G.qi = -1; G.led = []; G.att = 0; G.who = null; G.x = []; G.ev = []; G.end = '';
-    G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0;
+    G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0; G.u = 0; G.rp = 0; G.sw = 0; G.idle = 0; G.nx = null;
     G.puMode = G.players.length > R.puPickAbove ? 'pick' : 'all';
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j]; p.s = 0; p.lk = 0; p.bq = 0; p.pen = 0; p.fs = 0; p.cs = 0; p.ok = 0; p.bad = 0; p.bz = 0; p.rt = 0;
@@ -3045,29 +3122,29 @@ function makeEngine(o) {
     if (G.ph === 'lobby') { j = G.players.indexOf(p); G.players.splice(j, 1); } else p.seen = 0;
     touch();
   }
-  function buzz(t, id, k, a) {
+  function buzz(t, id, k, a, u) {
     var p = seen(t, id), q;
     if (!p) return 'noplayer';
     advance(t);
     if (G.paused) return 'paused';
-    if (G.ph !== 'open' || k !== G.qi || a !== G.att) return 'late';      /* ضغطة لسؤال أو محاولة سابقة */
+    if (G.ph !== 'open' || k !== G.qi || a !== G.att || (u != null && u !== G.u)) return 'late';      /* ضغطة لسؤال أو محاولة سابقة، أو لسؤال استُبدل */
     if (p.lk) return 'used';
     if (p.fz) return 'frozen';
     if (!G.att && p.bq) return 'banned';
     q = curQ();
-    G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += Math.max(0, t - G.openAt); G.dbl = 0;
+    G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += Math.max(0, t - G.openAt); G.dbl = 0; G.idle = 0;
     if (p.dbl && p.pu.x2 > 0) { p.pu.x2--; p.dbl = 0; G.dbl = 1; }      /* المضاعفة تُستهلك لحظة نيل حق الإجابة */
     if (p.scq === 1) p.scq = 2;                                          /* المحاولة الإضافية بدأت: الفرصة الثانية استُهلكت فعلاً */
     go('ans', (q.ansMs || R.ans[q.lv]) + R.grace * speed, t);
     fx.push({ t: 'buzz', id: id });
     return 'ok';
   }
-  function answer(t, id, k, i) {
+  function answer(t, id, k, i, u) {
     var p = seen(t, id), q;
     if (!p) return 'noplayer';
     advance(t);
     if (G.paused) return 'paused';
-    if (G.ph !== 'ans' || id !== G.who || k !== G.qi) return 'late';
+    if (G.ph !== 'ans' || id !== G.who || k !== G.qi || (u != null && u !== G.u)) return 'late';
     q = curQ(); i = parseInt(i, 10);
     if (!(i >= 0 && i < q.o.length) || G.x.indexOf(i) >= 0) return 'bad';
     judge(i, t);
@@ -3081,17 +3158,18 @@ function makeEngine(o) {
     else if (cmd === 'start') { if ((ph === 'lobby' || ph === 'end') && G.players.length) newGame(t); }
     else if (cmd === 'lobby') { if (ph === 'end') { G.ph = 'lobby'; touch(); } }
     else if (cmd === 'pause') { if (inGame() && !G.paused) { G.paused = 1; G.left = Math.max(0, G.until - t); touch(); } }
-    else if (cmd === 'resume') { if (G.paused) { G.paused = 0; G.until = t + G.left; touch(); } }
+    else if (cmd === 'resume') { if (G.paused) { G.paused = 0; G.idle = 0; G.until = t + G.left; touch(); } }
     else if (cmd === 'skip') { if (inGame()) { G.paused = 0; if (ph === 'show' || ph === 'open' || ph === 'ans') reveal('skip', t); else timeout(t); } }
     else if (cmd === 'end') { if (inGame()) endGame(); }
     else if (cmd === 'pu') { if (ph === 'lobby' || ph === 'end') { G.puOn = arg ? 1 : 0; touch(); } }
+    else if (cmd === 'mu') { G.mu = arg ? 1 : 0; touch(); }      /* موسيقى الأسئلة على شاشة العرض: يغيّرها القائد في أي وقت */
   }
   /* ----- محرك القدرات: كل الطلبات تمر من هنا بالترتيب الذي تصل به إلى المرجع -----
      ترتيب الفحص: الإعداد والمرحلة ← طلب من سؤال سابق ← الاستخدامات ← قدرة واحدة نشطة في السؤال ← الأهلية والهدف والحد ← الحصانة ← التنفيذ.
      الطلب المرفوض لا يستهلك شيئاً. الطلب المكرر (المعرف نفسه) يعيد النتيجة السابقة. */
   function ctx() { return inQ() ? G.qi : G.qi + 1; }
   function usePower(t, p, k, arg, qc) {
-    var q = curQ(), c = G.gid + ':' + ctx(), tg, n = 0, cap, elig = 0, j, x, amt;
+    var q = curQ(), c = G.gid + ':' + ctx() + (inQ() && G.rp ? '.' + G.rp : ''), tg, n = 0, cap, elig = 0, j, x, amt;
     function no(why) { return { ok: 0, why: why }; }
     function yes(e) { e = e || {}; e.ok = 1; return e; }
     if (!G.puOn) return no('off');
@@ -3189,7 +3267,7 @@ function makeEngine(o) {
     var j, left;
     for (j = 0; j < G.players.length; j++) G.players[j].seen = t - 4000;
     if (G.ph !== 'lobby' && G.ph !== 'end' && (t - savedAt > 20 * 60 * 1000 || !curQ() && G.ph !== 'level')) {
-      G.ph = 'lobby'; G.qs = []; G.qi = -1; G.players = []; G.paused = 0; return;
+      G.ph = 'lobby'; G.qs = []; G.qi = -1; G.players = []; G.paused = 0; G.nx = null; return;
     }
     if (inGame()) {
       /* مباراة أوقفها المنظم تبقى موقوفة بعد إعادة التحميل، بالباقي نفسه؛ وغير الموقوفة تُستكمل فوراً */
@@ -3212,8 +3290,8 @@ function makeEngine(o) {
         [usesOf(p, 0), usesOf(p, 1), usesOf(p, 2), usesOf(p, 3), usesOf(p, 4)], (p.fz ? 1 : 0) | (p.imOn ? 2 : 0) | (p.dbl ? 4 : 0) | (pending(p) ? 8 : 0) | (p.scArm ? 16 : 0) | (p.ok > 0 ? 32 : 0), p.sel || 0]);
     }
     G.v = Math.max((G.v || 0) + 1, t);
-    S = { pv: PROTO, v: G.v, g: G.gid, ph: ph, len: G.len, ld: G.ld, ps: ps, N: G.qs.length, n: G.qi + 1, pz: G.paused ? 1 : 0, mx: R.maxPlayers,
-      r: [R.wrong, R.penN, R.penLen], pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, R.puPickAbove, R.steal], pe: G.pe.slice(-6) };
+    S = { pv: PROTO, v: G.v, g: G.gid, ph: ph, len: G.len, ld: G.ld, ps: ps, N: G.qs.length, n: G.qi + 1, u: G.u, pz: G.paused === 2 ? 2 : G.paused ? 1 : 0, mx: R.maxPlayers,
+      r: [R.wrongLv ? (ph === 'level' ? R.pts[G.qs[G.qi + 1].lv] : inGame() && curQ() ? lossOf(curQ()) : R.pts[0]) : R.wrong, R.penN, R.penLen], wl: R.wrongLv ? 1 : 0, pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, R.puPickAbove, R.steal], pe: G.pe.slice(-6), mu: G.mu ? 1 : 0 };
     if (inGame()) { tm = timer(t); S.t = tm.left; S.T = tm.total; }
     if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; }
     else if (ph === 'board' && q) S.lv = q.lv;
@@ -3221,7 +3299,8 @@ function makeEngine(o) {
       S.lv = q.lv; S.c = q.c; S.a = G.att; S.who = G.who; S.x = G.x; S.pts = ptsOf(q); S.gd = q.gold ? 1 : 0; S.xr = q.x2 ? 1 : 0; S.dz = G.dbl ? 1 : 0;
       if (ph === 'show' && (q.pre || q.steps)) { S.q = q.pre; S.pre = 1; }
       else { S.q = q.q; S.o = q.o; }
-      if (ph === 'reveal') { S.ok = q.ok; S.ev = G.ev; S.end = G.end; }
+      if (ph === 'reveal') { S.ok = q.ok; S.ev = G.ev; S.end = G.end; if (G.nx) S.sw = 1; }      /* sw: السؤال لم يُحتسب وبديله قادم */
+      if (G.rp) S.rp = G.rp;
     }
     return S;
   }
@@ -4611,6 +4690,24 @@ var QB = (function () {
     saveU();
     return qs.concat(shuffle(hard));
   }
+  /* بديل لسؤال لم يكبس عليه أحد: من الرصيد نفسه الذي جاء منه (السهل، أو المتوسط المرفوع إلى المرحلة الأولى، أو المتوسط، أو الصعب)،
+     ولا يكرر حقيقة وردت في أسئلة المباراة (qs). اللغز البصري يُستبدل بلغز من نوع آخر. */
+  function more(q, qs) {
+    var facts = {}, j, it, a, nq, kinds;
+    init(); loadU();
+    if (q.kind && PZ[q.kind]) {
+      kinds = []; for (j = 0; j < PZ_KINDS.length; j++) if (PZ_KINDS[j] !== q.kind) kinds.push(PZ_KINDS[j]);
+      nq = PZ[pick(kinds)](); nq.lv = q.lv; nq.revMs = 8000; nq.st = 'calc';
+      return nq;
+    }
+    for (j = 0; j < qs.length; j++) { it = ID[qs[j].id]; if (it) facts[it.f] = 1; }
+    a = draw(q.up ? 1 : q.lv, 1, facts);
+    if (!a.length) return null;
+    nq = realize(a[0]);
+    if (q.up) { nq.lv = 0; nq.up = 1; }
+    saveU();
+    return nq;
+  }
   /* أسئلة مباراة أُنهيت قبل عرضها تعود إلى الرصيد */
   function release(qs) {
     var j, it;
@@ -4633,7 +4730,105 @@ var QB = (function () {
     s.wraps = U.wraps;
     return s;
   }
-  return { build: build, release: release, left: left, stats: stats, realize: realize, wraps: function () { init(); loadU(); return U.wraps; }, items: function () { init(); return POOL; }, forget: function () { U = null; }, version: VERSION };
+  return { build: build, more: more, release: release, left: left, stats: stats, realize: realize, wraps: function () { init(); loadU(); return U.wraps; }, items: function () { init(); return POOL; }, forget: function () { U = null; }, version: VERSION };
+})();
+
+/* ===== music.js ===== */
+/* ---------- موسيقى الأسئلة ----------
+   تُولَّد في المتصفح بمذبذبات Web Audio: لا ملفات صوت ولا عينات ولا لحن منقول.
+   «think»: إيقاع تحميسي أثناء فتح السؤال، يشتد في الثواني الأخيرة (lvl > 0).
+   «ans»: نبض ترقّب أثناء إجابة صاحب الحق، ترتفع نغمته كلما اقتربت نهاية المهلة (lvl من 0 إلى 1).
+   تعمل على شاشة العرض فقط، وتُجدوَل قبل موعدها بقليل على ساعة الصوت نفسها فلا يهتز الإيقاع إذا تأخرت الصفحة. */
+var MUS = (function () {
+  var BPM = 126, STEP = 60 / BPM / 4, AHEAD = 0.18, VOL = 1.1;
+  var ROOT = [146.83, 116.54, 174.61, 130.81];                  /* ري الصغير ثم سي♭ ثم فا ثم دو */
+  var THIRD = [3, 4, 4, 4];
+  var BASS = [1, 0, 0, 1, 0, 0, 2, 0, 1, 0, 0, 1, 0, 2, 0, 0];   /* 1 القرار، 2 جوابه */
+  var ARP = [0, 7, 12, 15, 7, 12, 15, 19];
+  var ctx = null, bus = null, bassF = null, noise = null, timer = null, mode = '', lvl = 0, step = 0, next = 0, errs = 0;
+
+  function prep() {
+    var n, d, i;
+    if (!AC) return false;
+    if (ctx === AC && bus) return true;
+    ctx = AC; bus = AC.createGain(); bus.gain.value = 0.0001;
+    try {          /* ضاغط يرفع حضور الموسيقى ويمنع قممها من تجاوز الحد حين تتزامن مع أصوات اللعبة */
+      n = AC.createDynamicsCompressor(); n.threshold.value = -16; n.knee.value = 6; n.ratio.value = 10; n.attack.value = 0.003; n.release.value = 0.1;
+      bus.connect(n); n.connect(AC.destination);
+    } catch (e) { bus.connect(AC.destination); }
+    bassF = AC.createBiquadFilter(); bassF.type = 'lowpass'; bassF.frequency.value = 700; bassF.connect(bus);
+    n = Math.floor(AC.sampleRate * 0.5); noise = AC.createBuffer(1, n, AC.sampleRate); d = noise.getChannelData(0);
+    for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return true;
+  }
+  function env(src, out, t, a, d, v) {
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+    src.connect(g); g.connect(out);
+  }
+  function osc(type, f, t, a, d, v, f2, out) {
+    var o = AC.createOscillator();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    env(o, out || bus, t, a, d, v); o.start(t); o.stop(t + a + d + 0.03);
+  }
+  function hit(t, d, v, hz, type) {
+    var s = AC.createBufferSource(), f = AC.createBiquadFilter();
+    s.buffer = noise; f.type = type || 'highpass'; f.frequency.value = hz; s.connect(f);
+    env(f, bus, t, 0.001, d, v); s.start(t, Math.random() * 0.3); s.stop(t + d + 0.05);
+  }
+  function semi(f, n) { return f * Math.pow(2, n / 12); }
+
+  /* أربعة مقاييس من 16 خطوة: طبلة على كل نبضة، صفقة على الثانية والرابعة، صنج بينها، باص متحرك، وتآلف مفكوك */
+  function think(i, t) {
+    var bar = (i >> 4) & 3, s = i & 15, r = ROOT[bar], hot = lvl > 0, a;
+    if (s % 4 === 0) osc('sine', 150, t, 0.002, 0.15, 0.34, 48);
+    if (s === 4 || s === 12) hit(t, 0.1, 0.09, 1500, 'bandpass');
+    if (s % 4 === 2) hit(t, 0.045, 0.06, 7000);
+    if (hot && s % 2 === 1) hit(t, 0.025, 0.04, 8500);
+    if (BASS[s]) osc('sawtooth', r / 2 * BASS[s], t, 0.004, 0.14, 0.28, 0, bassF);
+    if (s % 2 === 0) {
+      a = ARP[s >> 1]; if (a === 15) a = 12 + THIRD[bar];
+      osc('triangle', semi(r * 2, a), t, 0.003, 0.11, 0.1);
+      if (hot) osc('square', semi(r * 4, a), t, 0.003, 0.06, 0.02);
+    }
+  }
+  /* نبض قلب وتكّات ساعة، وخامسة على «لا» ترتفع نصف درجة ثلاث مرات */
+  function answer(i, t) {
+    var s = i & 15, f = semi(220, lvl > 0.75 ? 3 : lvl > 0.45 ? 2 : lvl > 0.2 ? 1 : 0);
+    if (s % 8 === 0 || s % 8 === 3) osc('sine', 120, t, 0.002, 0.16, 0.3, 50);
+    if (s % 2 === 0) {
+      hit(t, 0.02, 0.045, 6000);
+      osc('triangle', f, t, 0.004, 0.09, 0.07 + 0.04 * lvl); osc('triangle', f * 1.5, t, 0.004, 0.09, 0.045 + 0.025 * lvl);
+    }
+  }
+  function tick() {
+    var t;
+    if (!mode || !AC || AC.state !== 'running') return;
+    t = AC.currentTime; if (next < t + 0.02) next = t + 0.02;
+    while (next < t + AHEAD) {
+      try { (mode === 'ans' ? answer : think)(step, next); } catch (e) { errs++; }
+      step = (step + 1) % 64; next += STEP;
+    }
+  }
+  /* m: '' أو 'think' أو 'ans'. الانتقال بين نغمتين يمر بلحظة صمت حتى ينقضي ما جُدول من الأولى. */
+  function set(m, u) {
+    var t, was = mode;
+    lvl = u || 0;
+    if (m === mode) return;
+    if (!AC || AC.state !== 'running' || !prep()) { mode = ''; return; }
+    t = AC.currentTime; mode = m;
+    try {
+      bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(was ? VOL : 0.0001, t);
+      if (!m) bus.gain.linearRampToValueAtTime(0.0001, t + 0.08);
+      else if (was) { bus.gain.linearRampToValueAtTime(0.0001, t + 0.03); bus.gain.setValueAtTime(0.0001, t + AHEAD + 0.02); bus.gain.linearRampToValueAtTime(VOL, t + AHEAD + 0.06); }
+      else bus.gain.linearRampToValueAtTime(VOL, t + 0.05);
+    } catch (e) {}
+    if (m) { step = 0; next = t + (was ? AHEAD + 0.03 : 0.05); if (!timer) timer = setInterval(tick, 50); tick(); }
+    else if (timer) { clearInterval(timer); timer = null; }
+  }
+  /* للاختبار: جدولة خطوة واحدة مباشرة على السياق الحالي (يصلح مع OfflineAudioContext) */
+  function raw(m, i, t, u) { if (!prep()) return; bus.gain.value = VOL; lvl = u || 0; (m === 'ans' ? answer : think)(i, t); }
+  return { set: set, mode: function () { return mode; }, errs: function () { return errs; }, raw: raw, STEP: STEP };
 })();
 
 /* ===== host.js ===== */
@@ -4668,14 +4863,14 @@ function startHost() {
     rules = {}; for (sq in RULES) if (RULES.hasOwnProperty(sq)) rules[sq] = RULES[sq];
     ro.split(',').forEach(function (kv) { var a = kv.split(':'); if (a.length === 2 && rules.hasOwnProperty(a[0]) && !isNaN(+a[1])) rules[a[0]] = +a[1]; });
   }
-  E = makeEngine({ state: saved, room: newCode(), rules: rules, speed: SPEED, colors: COLORS.length, build: QB.build, release: QB.release });
+  E = makeEngine({ state: saved, room: newCode(), rules: rules, speed: SPEED, colors: COLORS.length, build: QB.build, release: QB.release, extra: QB.more });
   G = E.state(); R = E.rules;
-  if (saved) { qsSaved = G.gid + '/' + G.qs.length; E.restore(now(), saved.at); }
+  if (saved) { qsSaved = G.gid + '/' + G.qs.length + '/' + (G.sw || 0); E.restore(now(), saved.at); }
 
   function persist() {
-    var qs = G.qs, key = G.gid + '/' + qs.length;
+    var qs = G.qs, key = G.gid + '/' + qs.length + '/' + (G.sw || 0);      /* sw: عدد الأسئلة التي استُبدلت، فيُحفظ البديل أيضاً */
     G.at = now(); G.dev = DEV;
-    if (qsSaved !== key) { qsSaved = key; save(SK + 'qs', { gid: G.gid, room: G.room, qs: qs }); }   /* أسئلة المباراة تُحفظ مرة واحدة لا مع كل تغيير */
+    if (qsSaved !== key) { qsSaved = key; save(SK + 'qs', { gid: G.gid, room: G.room, qs: qs }); }   /* أسئلة المباراة تُحفظ عند بدئها وعند استبدال سؤال، لا مع كل تغيير */
     G.qs = undefined; save(SK + 'host', G); G.qs = qs;
   }
 
@@ -4697,8 +4892,8 @@ function startHost() {
     if (m.t === 'j') E.join(t, id, m.n);
     else if (m.t === 'p') E.seen(t, id);
     else if (m.t === 'x') E.leave(t, id);
-    else if (m.t === 'b') E.buzz(t, id, m.k, m.a);
-    else if (m.t === 'a') E.answer(t, id, m.k, m.i);
+    else if (m.t === 'b') E.buzz(t, id, m.k, m.a, m.u);
+    else if (m.t === 'a') E.answer(t, id, m.k, m.i, m.u);
     else if (m.t === 'c') { p = E.seen(t, id); if (p && id === G.ld) E.control(t, m.cmd, m.arg); }
     else if (m.t === 'u') {                       /* القدرات: كل الطلبات تُحكَّم في المحرك بترتيب وصولها */
       if (m.k === 'sel') E.select(t, id, m.a instanceof Array ? m.a : null);
@@ -4725,6 +4920,8 @@ function startHost() {
         beep('join');
       }
       else if (f.t === 'start') audioOn();
+      else if (f.t === 'noans') lines.push('السؤال لا يُحتسب: يأتي بديله بالرقم نفسه');      /* لم يكبس أحد: يُعلن مع كشف الجواب */
+      else if (f.t === 'swap') { /* البديل ظهر: شارته في ترويسة السؤال تكفي */ }
       else beep(f.t);
     }
     if (lines.length) toast(lines.slice(-2));       /* الأحداث المتزامنة تُجمع في عرض قصير واحد لا يحجب السؤال */
@@ -4735,7 +4932,7 @@ function startHost() {
     if (up && net) net.pub(topicS(G.room), JSON.stringify(E.view(now())));
   }
   function changed() { if (dirty) return; dirty = true; setTimeout(flush, 0); }
-  function flush() { dirty = false; persist(); render(); beat(); arm(); }
+  function flush() { dirty = false; persist(); render(); beat(); arm(); tune(now()); }
   /* مؤقت دقيق على موعد انتهاء الحالة الحالية، والنبض الدوري شبكة أمان */
   function arm() {
     clearTimeout(dlT);
@@ -4791,7 +4988,7 @@ function startHost() {
     else if (left < 20) note = 'تنبيه: الأسئلة الجديدة تكفي ' + left + ' مباراة بهذا الطول ثم تبدأ بالتكرار.';
     h = '<div class="lobby' + (n > 10 ? ' many' : '') + '"><div class="lob-r"><div class="title dsp">مين الأسرع؟</div>' +
       '<p class="sub">وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.</p>' +
-      '<p class="rules">الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، والخاطئة تخصم ' + R.wrong + ' ويبقى السؤال مفتوحاً للبقية.' +
+      '<p class="rules">الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، ' + (R.wrongLv ? 'والخاطئة تخسر مثلها،' : 'والخاطئة تخصم ' + R.wrong) + ' ويبقى السؤال مفتوحاً للبقية.' + (R.swap ? ' سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.' : '') +
       (R.penN ? ' ' + R.penN + ' كبسات أولى خاطئة متتالية تحرم صاحبها من الكبسة الأولى ' + R.penLen + ' أسئلة.' : '') +
       (G.puOn ? ' لكل لاعب قدرات تُستخدم مرة واحدة من هاتفه: مضاعفة، تجميد، فرصة ثانية، حصانة، سرقة' + (n > R.puPickAbove ? '، ويختار كل لاعب ثلاثاً منها.' : '.') : '') + '</p>' +
       '<div class="plist"><div class="pcount">' + (n ? 'اللاعبون: ' + n + ' من ' + R.maxPlayers : 'بانتظار أول لاعب…') + '</div><div class="chips' + (n > 10 ? ' many' : '') + '">';
@@ -4811,7 +5008,7 @@ function startHost() {
   function levelHTML() {
     var lv = G.qs[G.qi + 1].lv;
     return '<div class="lvl lv' + lv + '"><div class="k">المرحلة ' + LVORD[lv] + '</div><div class="n dsp">' + LVN[lv] + '</div>' +
-      '<div class="r">الإجابة الصحيحة تربح ' + points(R.pts[lv]) + '، والخاطئة تخسر ' + points(R.wrong) + '.</div>' +
+      '<div class="r">الإجابة الصحيحة تربح ' + points(R.pts[lv]) + '، والخاطئة تخسر ' + points(R.wrongLv ? R.pts[lv] : R.wrong) + '.</div>' +
       (lv === 2 ? '<div class="r">أسئلة تحتاج تركيزاً ودقة ملاحظة. عيونكم على الشاشة!</div>' : '') + '</div>';
   }
   function standings(two) {
@@ -4857,7 +5054,7 @@ function startHost() {
     if (q.kind) sz = txt.length <= 44 ? 'v1' : 'v2';
     else sz = txt.length <= 34 ? 's1' : txt.length <= 70 ? 's2' : txt.length <= 110 ? 's3' : 's4';
     h = '<div class="qcard' + (q.gold ? ' gold' : '') + '"><div class="qhead"><span class="chip">' + esc(q.c) + '</span><span class="chip pts lv' + q.lv + '">' + points(E.ptsOf(q)) + '</span>' +
-      (q.gold ? '<span class="chip star">السؤال الذهبي</span>' : q.x2 ? '<span class="chip star">نقاط مضاعفة</span>' : '') +
+      (q.gold ? '<span class="chip star">السؤال الذهبي</span>' : q.x2 ? '<span class="chip star">نقاط مضاعفة</span>' : '') + (G.rp ? '<span class="chip alt">سؤال بديل</span>' : '') +
       '<span class="qn">السؤال ' + (G.qi + 1) + ' من ' + G.qs.length + '</span></div><div class="qbody"><div class="qtext ' + sz + '">' + esc(txt) + '</div>';
     if (q.steps && pre) vis = '<div class="pzbox stepbox"><span class="dsp" id="step"></span></div>';
     else if (ph === 'reveal' && q.rev) vis = q.rev;
@@ -4894,6 +5091,7 @@ function startHost() {
       else if (G.end === 'ok') { cls += ' st-ok'; msg = 'إجابة صحيحة!'; }
       else if (G.end === 'bad') { cls += ' st-bad'; msg = 'ما حدا عرفها! الجواب: ' + ans; }
       else if (G.end === 'skip') { cls += ' st-none'; msg = 'تم تخطي السؤال. الجواب: ' + ans; }
+      else if (G.nx) { cls += ' st-none'; msg = 'لم يكبس أحد! الجواب: ' + ans; }      /* السؤال لا يُحتسب، والإشعار العلوي يعلن البديل */
       else { cls += ' st-none'; msg = 'انتهى الوقت. الجواب: ' + ans; }
     }
     if (elBan.className !== cls) elBan.className = cls;
@@ -4909,6 +5107,9 @@ function startHost() {
     setHTML(elSide, (ph === 'lobby' || ph === 'end' || ph === 'level' || ph === 'board') ? '' : sideHTML());
     renderBan();
     elPz.className = 'pz' + (G.paused ? ' on' : '');
+    /* توقف تلقائي: أسئلة متتالية بلا أي كبسة. يتابعها القائد من هاتفه، أو من هذا الزر، أو بالحرف P */
+    setHTML(elPz, G.paused === 2 ? '<span class="dsp">توقفت اللعبة مؤقتاً</span><small>مرّت ' + R.swapIdle + ' أسئلة بلا أي كبسة. المتابعة من هاتف قائد اللعبة أو من هنا.</small><button class="btn" id="resume" type="button">متابعة اللعبة</button>'
+      : '<span class="dsp">إيقاف مؤقت</span>');
     if (ph !== 'ans') { clearTimeout(slamT); elSlam.className = 'slam'; }
     if (up) everUp = true;
     elNet.className = 'net' + (up ? '' : (everUp ? ' on' : (now() - t0 > 4000 ? ' on wait' : '')));
@@ -4952,10 +5153,19 @@ function startHost() {
   }
 
   /* ----- النبض: الحضور والقائد وشبكة أمان للمهل ----- */
+  /* موسيقى الأسئلة: مع عرض السؤال وفتحه، وتشتد في آخر خمس ثوانٍ؛ نبض ترقّب أثناء الإجابة؛ صمت فيما عدا ذلك */
+  function tune(t) {
+    var ph = G.ph, m = '', u = 0, left = G.until - t;
+    if (G.mu !== 0 && !G.paused) {
+      if (ph === 'ans') { m = 'ans'; u = 1 - Math.max(0, Math.min(1, left / G.dur)); }
+      else if (ph === 'show' || ph === 'open') { m = 'think'; u = ph === 'open' && left < 5000 / SPEED ? 1 : 0; }
+    }
+    MUS.set(m, u);
+  }
   function tick() {
     var t = now(), j;
     E.tick(t); after();
-    drawTimer(t);
+    drawTimer(t); tune(t);
     if (t - lastBeat > 2000) beat();
     if (!up && !everUp && t - t0 > 4000 && elNet.className === 'net') render();
     if (t - lastPrune > 15000) {
@@ -4971,15 +5181,17 @@ function startHost() {
     var k = e.keyCode, was = AC && AC.state === 'running';
     audioOn();
     if (!was) setTimeout(changed, 300);
-    /* اختصارا لوحة مفاتيح فقط (P إيقاف مؤقت، N تخطي). لا نربط Enter ولا الأسهم: ريموت التلفزيون يرسلها عند تحريك المؤشر. */
+    /* اختصارات لوحة مفاتيح فقط (P إيقاف مؤقت، N تخطي، M الموسيقى). لا نربط Enter ولا الأسهم: ريموت التلفزيون يرسلها عند تحريك المؤشر. */
     if (k === 80) control(G.paused ? 'resume' : 'pause');
     else if (k === 78) control('skip');
+    else if (k === 77) control('mu', G.mu === 0 ? 1 : 0);
   });
   stage.addEventListener('click', function (e) {
     var t = e.target, was = AC && AC.state === 'running';
     audioOn(); wake();
     if (!was) setTimeout(changed, 300);
     if (t && (t.id === 'go' || t.id === 'again')) control('start');
+    else if (t && t.id === 'resume') control('resume');
   });
   D.addEventListener('visibilitychange', function () { if (!D.hidden) { wake(); if (net) net.kick(); tick(); } });
   wake();
@@ -4989,7 +5201,7 @@ function startHost() {
 
   render(); arm();
   setInterval(tick, 100);
-  W.__host = { state: function () { return G; }, engine: E, control: control, relays: function () { return net ? net.count() : 0; }, dev: DEV ? { PZ: PZ, QB: QB, BANK: BANK } : null };
+  W.__host = { state: function () { return G; }, engine: E, control: control, relays: function () { return net ? net.count() : 0; }, mus: MUS, ac: function (c) { if (c !== undefined) AC = c; return AC; }, dev: DEV ? { PZ: PZ, QB: QB, BANK: BANK } : null };
 }
 
 /* ===== player.js ===== */
@@ -5007,6 +5219,9 @@ function startPlayer(room) {
   var app = $('app'), key = load(PK + 'key'), pid, name = cleanName(load(PK + 'name') || ''), joined, S = null, sAt = 0, net, up = false, seq = 0;
   var sess = Math.random().toString(36).slice(2, 7);     /* يميّز رسائل هذه الجلسة حتى بعد إعادة تحميل الصفحة */
   var buzzKey = '', ansKey = '', ansPick = -1, tries = 0, retryT = null, armT = null, lastPh = '', lastWho = null, everUp = false, t0 = Date.now(), barBase = 0, stale = false;
+  /* شاشة السؤال: ansAt = لحظة وصول حق الإجابة إلى هذا الهاتف، والخيارات تبقى مقفلة ARM_MS بعدها حتى لا تختار كبسة ثانية بالخطأ جواباً */
+  var ARM_MS = Math.round(450 / SPEED), ansAt = 0, armT2 = null, nudgeAt = 0, nudgeT = null, zoned = false;
+  var NODVH = !(W.CSS && W.CSS.supports && W.CSS.supports('height', '100dvh')) || (DEV && qp('nodvh') === '1');      /* nodvh=1: لاختبار المسار محلياً */
   /* القدرات: picker = قدرة تنتظر اختيار هدف، pwRid = آخر طلب أُرسل، pwWait = طلب لم يصل حكمه بعد، pwMsg = آخر حكم أو إشعار، pwSeen = آخر حدث عُرض */
   var picker = '', pickOrder = [], pwCtx = '', pwRev = 0, pwRid = '', pwSeen = -1, pwMsg = '', pwGood = 0, pwAt = 0, pwT = null, pwWait = '', tries2 = 0, selAt = 0, sel = load(PK + 'sel');
   var PWN = { x2: 'ضعف', fz: 'تجميد', sc: 'فرصة', im: 'حصانة', st: 'سرقة' };
@@ -5039,7 +5254,7 @@ function startPlayer(room) {
   function who(id) { var i; if (!S) return null; for (i = 0; i < S.ps.length; i++) if (S.ps[i][0] === id) return S.ps[i]; return null; }
   function me() { return who(pid); }
   function left() { return S && S.T ? (S.pz ? S.t : Math.max(0, S.t - (now() - sAt))) : 0; }
-  function qKey() { return S.g + '/' + S.n + '/' + (S.a || 0); }
+  function qKey() { return S.g + '/' + S.n + '.' + (S.u || 0) + '/' + (S.a || 0); }      /* u يميز السؤال البديل عن السؤال الذي حل مكانه بالرقم نفسه */
   /* نافذة الضغط تُفتح محلياً عند انتهاء عدّ العرض، حتى لو تأخرت رسالة الفتح في الطريق */
   function canBuzz() { return !!S && !S.pz && (S.ph === 'open' || (S.ph === 'show' && !S.pre && left() <= 0)); }
   function wake() { try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function () {}, function () {}); } catch (e) {} }
@@ -5050,15 +5265,30 @@ function startPlayer(room) {
     if (!joined || !m) return '<div class="brand"><span class="dsp">مين الأسرع؟</span><small>الغرفة ' + esc(room) + '</small></div>';
     var r = rankOf(S.ps, pid), k = m[7] + (m[6] ? 1 : 0);
     return '<div class="me">' + avHTML(m[3], m[1]) + '<span class="nm">' + esc(m[1]) + '<small>' +
-      (S.ph === 'lobby' ? 'في غرفة الانتظار' : 'المركز ' + (ORD[r] || r) + ' من ' + S.ps.length) + (k ? ' · محروم ' + k : '') + ((m[10] & 8) ? ' · تجميد قادم' : '') + '</small></span><span class="sc dsp">' + sc(m[2]) + '</span></div>';
+      (S.ph === 'lobby' ? 'في غرفة الانتظار' : 'المركز ' + (ORD[r] || r) + ' من ' + S.ps.length) + (k ? ' · محروم ' + k : m[8] && S.r[1] ? ' · إنذار ' + m[8] + ' من ' + S.r[1] : '') + ((m[10] & 8) ? ' · تجميد قادم' : '') + '</small></span><span class="sc dsp">' + sc(m[2]) + '</span></div>';
   }
   function joinHTML() {
     return '<form class="joinf" id="jf"><h1 class="dsp big">مين الأسرع؟</h1><p>اكتب اسمك كما سيظهر على الشاشة.</p>' +
       '<input id="nm" type="text" maxlength="16" autocomplete="off" autocorrect="off" enterkeyhint="go" placeholder="اسمك" value="' + esc(name) + '">' +
       '<button class="btn big" type="submit">ادخل اللعبة</button></form>';
   }
-  function buzzer(cls, label, note, sub) {
-    return (note ? '<p class="note">' + note + '</p>' : '') + '<button type="button" class="buzz ' + cls + '" data-act="buzz"><span class="dsp">' + label + '</span></button>' + (sub ? '<p class="dim">' + sub + '</p>' : '');
+  /* شاشة السؤال منطقتان ثابتتان لا تتقاطعان: الخيارات في الأعلى والزر في الأسفل.
+     الخيارات تظهر من أول السؤال باهتة في مكانها ثم تُفعَّل لصاحب الكبسة وحده (mine)، فلا يظهر شيء تحت الإصبع، والكبسة الثانية بالخطأ تقع على زر خامد لا على جواب. */
+  function buzzer(cls, label, note, mine) {
+    var o = S.o || [], x = S.x || [], k = qKey(), n = o.length || 4, arm = mine && now() - ansAt < ARM_MS, h, i, c, t, off;
+    zoned = true;
+    h = '<div class="zo"><div class="popts' + (mine ? ' live' : '') + (arm ? ' arm' : '') + '">';
+    for (i = 0; i < n; i++) {
+      t = o[i] == null ? '' : String(o[i]); off = x.indexOf(i) >= 0;
+      c = (off ? ' x' : '') + (t.length > 17 ? ' lo' : '');
+      if (mine) h += '<button type="button" class="popt' + c + (ansKey === k && ansPick === i ? ' sel' : '') + '" data-act="ans" data-v="' + i + '"' + (off || arm || ansKey === k ? ' disabled' : '') + '>';
+      else h += '<div class="pgh' + c + '" data-act="ghost">';
+      h += '<b class="dsp">' + LETTERS[i] + '</b><span>' + esc(t) + '</span>' + (mine ? '</button>' : '</div>');
+    }
+    h += '</div><div class="pbar' + (mine ? '' : ' off') + '"><i id="pfill" class="tm"></i></div></div><div class="zb">' +
+      '<p class="note' + (mine ? ' got dsp' : '') + '">' + note + '</p>';
+    /* زر صاحب الكبسة خامد: بلا فعل، ويشير إلى الخيارات فوقه */
+    return h + '<button type="button" class="buzz ' + cls + '"' + (mine ? ' tabindex="-1" aria-hidden="true"' : ' data-act="buzz"') + '><span class="dsp">' + label + '</span></button></div>';
   }
   function rankList() {
     var ps = S.ps.slice(), h = '<div class="rl">', i, p, rk = 0, prev = null;
@@ -5095,7 +5325,8 @@ function startPlayer(room) {
       return '<h1 class="dsp">لحظة…</h1><p>جارٍ الدخول إلى الغرفة.</p>';
     }
     ph = S.ph;
-    if (S.pz) return '<h1 class="dsp">إيقاف مؤقت</h1><p>اللعبة متوقفة للحظات.</p>';
+    if (S.pz === 2) return '<h1 class="dsp">توقفت اللعبة</h1><p>مرّت أسئلة متتالية بلا أي كبسة. ' + (S.ld === pid ? 'اضغط «متابعة اللعبة» في الأسفل حين تجهزون.' : 'المتابعة من هاتف قائد اللعبة.') + '</p>' + (S.ld === pid ? muHTML() : '');
+    if (S.pz) return '<h1 class="dsp">إيقاف مؤقت</h1><p>اللعبة متوقفة للحظات.</p>' + (S.ld === pid ? muHTML() : '');
     if (picker && ph !== 'lobby' && ph !== 'end') {
       /* اختيار الهدف: المتصدرون أولاً، وزر الرجوع فوق القائمة حتى لا يحتاج إلى تمرير؛ إن فُتح السؤال أثناء الاختيار يُنبَّه اللاعب ولا تتبدل الشاشة تحت إصبعه */
       /* الترتيب يثبت كما كان عند فتح القائمة (pickOrder) ولو تغيّرت النقاط، حتى لا ينتقل اسم تحت الإصبع؛ من دخل بعدها يُلحق بآخرها */
@@ -5120,7 +5351,7 @@ function startPlayer(room) {
         h += '<p>أنت قائد اللعبة: اختيار المدة والبدء عندك. دخل ' + n + ' من ' + S.mx + ' حتى الآن.</p><div class="seg">';
         for (k in LENS) if (LENS.hasOwnProperty(k)) h += '<button type="button" data-act="len" data-v="' + k + '" class="' + (S.len === k ? 'on' : '') + '">' + LENS[k].n + '<small>' + (LENS[k].e + LENS[k].m + LENS[k].h) + ' سؤالاً</small></button>';
         h += '</div><button type="button" class="btn big" data-act="start">ابدأ اللعبة</button>' +
-          '<button type="button" class="link" data-act="putoggle">القدرات الخاصة: ' + (S.pu[0] ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>';
+          '<button type="button" class="link" data-act="putoggle">القدرات الخاصة: ' + (S.pu[0] ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>' + muHTML();
       } else {
         h += '<p>أنت في اللعبة. ' + (ld ? 'البدء عند قائد اللعبة: ' + esc(ld[1]) + '.' : 'انتظر بدء اللعبة.') + '</p><p class="dim">عدد اللاعبين الآن: ' + n + '</p>';
       }
@@ -5143,36 +5374,32 @@ function startPlayer(room) {
     }
     if (ph === 'show' || ph === 'open') {
       armed = canBuzz();
-      if (m[10] & 1) return buzzer('off', 'مجمَّد', 'جمّدك منافس في هذا السؤال.', 'تعود في السؤال التالي.');
-      if (S.pre) return buzzer('off', 'ركّز', 'احفظ ما على الشاشة. الزر مقفل الآن.');
+      if (m[10] & 1) return buzzer('off', 'مجمَّد', 'جمّدك منافس. تعود في السؤال التالي.');
+      if (S.pre) return buzzer('off', 'ركّز', 'احفظ ما على الشاشة، الزر مقفل.');
       if (m[5]) return '<h1 class="dsp bad">أخطأت</h1><p>استنفدت فرصتك في هذا السؤال.' + (S.pu[0] && m[9][2] > 0 ? ' عندك «فرصة ثانية» في الأسفل.' : ' انتظر السؤال التالي.') + '</p>';
-      if (!S.a && m[6]) return buzzer('off', 'محروم', 'أنت محروم من الكبسة الأولى في هذا السؤال.', 'إذا أخطأ غيرك يُفتح زرك.' + (m[7] ? ' باقٍ بعد هذا السؤال: ' + m[7] + '.' : ' هذا آخر سؤال في العقوبة.'));
+      if (!S.a && m[6]) return buzzer('off', 'محروم', 'محروم الآن. يُفتح زرك إن أخطأ غيرك.');
       if (!armed) return buzzer('off', 'استعد', 'عينك على الشاشة.');
       if (buzzKey === qKey()) return buzzer('sent', 'تم!', 'وصلت كبستك…');
-      return buzzer('on', 'اكبس!', S.a ? 'السؤال ما زال مفتوحاً! اكبس إذا عرفت الجواب.' : 'اكبس إذا عرفت الجواب.',
-        m[8] ? 'إنذارات الكبسة المتسرعة: ' + m[8] + ' من ' + S.r[1] + '. ' + penNote() : '');
+      if (now() - nudgeAt < 1400) return buzzer('on nudge', 'اكبس!', 'اكبس الزر الأحمر أولاً!');
+      return buzzer('on', 'اكبس!', S.a ? 'السؤال ما زال مفتوحاً، اكبس!' : 'اكبس إذا عرفت الجواب.');
     }
     if (ph === 'ans') {
       if (S.who !== pid) {
         p = who(S.who);
-        return buzzer('off', 'انتظر', (buzzKey === qKey() ? 'الكبسة ذهبت إلى ' + (p ? esc(p[1]) : 'لاعب آخر') + '.' : 'الجواب الآن عند ' + (p ? esc(p[1]) : 'لاعب آخر') + '.'), m[5] ? '' : 'إذا أخطأ يُفتح السؤال من جديد.');
+        p = p ? esc(p[1]) : 'لاعب آخر';
+        return buzzer('off', 'انتظر', m[5] ? 'الجواب الآن عند ' + p + '.' : (buzzKey === qKey() ? 'سبقك ' : 'الجواب عند ') + p + '، استعد إن أخطأ!');
       }
-      o = S.o || []; x = S.x || [];
-      h = '<p class="got dsp">الكبسة لك! اختر الجواب' + (S.dz ? ' بنقاط مضاعفة' : '') + '</p><p class="qmini">' + esc(S.q || '') + '</p><div class="pbar"><i id="pfill" class="tm"></i></div><div class="popts">';
-      for (i = 0; i < o.length; i++) {
-        cls = 'popt' + (x.indexOf(i) >= 0 ? ' x' : '') + (ansKey === qKey() && ansPick === i ? ' sel' : '');
-        h += '<button type="button" class="' + cls + '" data-act="ans" data-v="' + i + '"' + (x.indexOf(i) >= 0 || ansKey === qKey() ? ' disabled' : '') + '><b class="dsp">' + LETTERS[i] + '</b><span>' + esc(o[i]) + '</span></button>';
-      }
-      return h + '</div>';
+      return buzzer('pick', 'اختر', S.dz ? 'الكبسة لك، والنقاط مضاعفة!' : 'الكبسة لك! اختر الجواب', true);
     }
     if (ph === 'reveal') {
       ev = S.ev || [];
       for (i = 0; i < ev.length; i++) { if (ev[i].id === pid) mine = ev[i]; if (ev[i].d > 0) win = who(ev[i].id); }
       if (mine && mine.d > 0) h = '<h1 class="dsp big ok">صح!</h1><p class="delta ok dsp">+' + mine.d + '</p>' + (mine.b ? '<p>ومكافأة الإجابات المتتالية: +' + mine.b + '</p>' : '');
       else if (mine) h = '<h1 class="dsp big bad">' + (mine.i < 0 ? 'انتهى وقتك' : 'خطأ') + '</h1>' + (mine.d < 0 ? '<p class="delta bad dsp">' + sc(mine.d) + '</p>' : '<p>رصيدك صفر فلا خصم.</p>') +
-        (mine.pen ? '<p>' + S.r[1] + ' كبسات أولى خاطئة متتالية: أنت محروم من الكبسة الأولى ' + S.r[2] + ' أسئلة.</p>' : '');
+        (mine.pen ? '<p>' + S.r[1] + ' كبسات أولى خاطئة متتالية: أنت محروم من الكبسة الأولى ' + S.r[2] + ' أسئلة.</p>' : m[8] && S.r[1] ? '<p class="dim">إنذار ' + m[8] + ' من ' + S.r[1] + '. ' + penNote() + '</p>' : '');
       else h = '<h1 class="dsp">' + (win ? 'النقاط لصالح ' + esc(win[1]) : 'الجواب الصحيح') + '</h1>';
       if (S.o && S.ok >= 0) h += '<p class="ansline">الجواب: <b>' + esc(S.o[S.ok]) + '</b></p>';
+      if (S.sw) h += '<p class="dim">لم يكبس أحد، فالسؤال لا يُحتسب: يأتي بديله بالرقم نفسه.</p>';
       return h;
     }
     if (ph === 'board') return '<p class="dim">استراحة قصيرة</p><h1 class="dsp">أنت في المركز ' + (ORD[rankOf(S.ps, pid)] || rankOf(S.ps, pid)) + '</h1><p>رصيدك ' + sc(m[2]) + ' نقطة. الأسئلة القادمة أصعب!</p>' + rankList();
@@ -5193,6 +5420,8 @@ function startPlayer(room) {
     return '<div class="ctl"><button type="button" data-act="skip">تخطي</button><button type="button" data-act="pause">إيقاف مؤقت</button></div>';
   }
   /* شريط القدرات: الباقي منها وحالتها، وتحته حكم المرجع على آخر طلب (القبول أو سبب الرفض) */
+  /* مفتاح موسيقى الأسئلة للقائد. شاشة عرض بإصدار أقدم لا ترسل حالته، فلا يظهر. */
+  function muHTML() { return S.mu == null ? '' : '<button type="button" class="link" data-act="mutoggle">موسيقى الأسئلة: ' + (S.mu ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>'; }
   function pwHTML(m) {
     var h, k, i = 0, f, cls, show = pwMsg && now() - pwAt < 6000 && !(pwCtx && (pwCtx !== S.g + '/' + S.n || (pwRev && S.ph === 'reveal')));
     if (stale || !joined || !S || !m || !S.pu[0] || S.pz || S.ph === 'lobby' || S.ph === 'end' || picker) return '';
@@ -5205,21 +5434,42 @@ function startPlayer(room) {
       i++;
     }
     h += '<button type="button" class="pwc av hlp" data-act="pwhelp" aria-label="شرح القدرات">؟</button>';
-    return h + '</div><p class="pwm' + (show ? (pwGood ? ' ok' : ' bad') : '') + '">' + (show ? esc(pwMsg) : 'قدراتك: كل واحدة مرة في المباراة. الشرح في «؟».') + '</p>';
+    return h + '</div><p class="pwm' + (show ? (pwGood ? ' ok' : ' bad') : ' hint') + '">' + (show ? esc(pwMsg) : 'قدراتك: كل واحدة مرة في المباراة. الشرح في «؟».') + '</p>';
   }
   function render() {
-    var m = me(), el = $('pnet'), lost = !up || (joined && S && now() - sAt > 7000), first = !everUp && now() - t0 < 4000, bd = $('bd'), cls;
+    var m = me(), el = $('pnet'), lost = !up || (joined && S && now() - sAt > 7000), first = !everUp && now() - t0 < 4000, bd = $('bd'), cls, html;
     if (up) everUp = true;
     el.className = 'pnet' + (lost && !first ? (everUp ? ' on' : ' on wait') : '');
     el.textContent = !up && !everUp ? 'جارٍ الاتصال بالإنترنت…' : (up ? 'لا إشارة من شاشة اللعبة. تأكد أنها مفتوحة.' : 'انقطع الاتصال، جارٍ إعادة المحاولة…');
-    cls = 'mid' + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end' || (picker && S.ph !== 'lobby')) ? ' up' : '') +
+    zoned = false; html = bdHTML(m);
+    cls = 'mid' + (zoned ? ' qz' : '') + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end' || (picker && S.ph !== 'lobby')) ? ' up' : '') +
       (picker && joined && S && m && canBuzz() && !m[5] && !(m[10] & 1) ? ' hot' : '');      /* السؤال مفتوح أثناء اختيار الهدف: تنبيه بالصنف وحده دون إعادة بناء القائمة */
     if (bd.className !== cls) bd.className = cls;
     setHTML($('hd'), hdHTML(m));
-    setHTML(bd, bdHTML(m));
+    setHTML(bd, html);
     setHTML($('pw'), pwHTML(m));
     setHTML($('ft'), ftHTML(m));
+    fit();
     drawBar();
+  }
+  /* متصفح لا يعرف وحدة dvh (iOS قبل 15.4، وأندرويد أقدم) يحسب 100vh على أطول ارتفاع ممكن، وأشرطته ظاهرة، فينزل أسفل الصفحة تحت الشاشة.
+     هناك يُضبط ارتفاع الصفحة على الارتفاع المرئي نفسه. */
+  function vhFix() { var ph = $('bd') && $('bd').parentNode; if (ph && NODVH && W.innerHeight) ph.style.minHeight = W.innerHeight + 'px'; }
+  /* حجم الزر يُحسب من الارتفاع المرئي فعلاً ناقص كل ما عداه، فتبقى المنطقتان كاملتين بلا تمرير على أي هاتف، ولا تدخل الخيارات مكان الزر */
+  function fit() {
+    var bd = $('bd'), ph, bz, zo, zb, cs, row, room, size, max;
+    vhFix();
+    if (!bd || bd.className.indexOf(' qz') < 0 || !W.getComputedStyle) return;
+    ph = bd.parentNode; bz = bd.querySelector('.buzz'); zo = bd.querySelector('.zo'); zb = bd.querySelector('.zb');
+    if (!bz || !zo || !zb) return;
+    bz.style.display = 'none';                                     /* قياس ما عدا الزر */
+    cs = W.getComputedStyle(bd); row = cs.flexDirection === 'row';
+    room = W.innerHeight - (ph.offsetHeight - bd.offsetHeight) - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - zb.offsetHeight - (row ? 0 : zo.offsetHeight);
+    max = row ? Math.min(330, W.innerWidth * 0.36) : Math.min(330, W.innerWidth * 0.74);
+    bz.style.display = '';
+    cs = W.getComputedStyle(bz);
+    size = Math.floor(Math.max(96, Math.min(max, room - (parseFloat(cs.marginTop) || 0) - (parseFloat(cs.marginBottom) || 0))));      /* الهامش السفلي يحمل ظل الزر */
+    bz.style.width = bz.style.height = size + 'px'; bz.style.fontSize = Math.round(size * 0.262) + 'px';
   }
   /* شريط وقت الإجابة: حركة واحدة متصلة حتى الصفر، ويُعاد ضبطه فقط إذا تغيّر الموعد فعلاً */
   function drawBar() {
@@ -5242,18 +5492,19 @@ function startPlayer(room) {
     k = qKey();
     if (buzzKey === k) return;
     buzzKey = k;
-    send({ t: 'b', k: S.n - 1, a: S.a || 0 });
+    send({ t: 'b', k: S.n - 1, a: S.a || 0, u: S.u });
     buzzV(30);
     render();
-    retry(function () { if (S && canBuzz() && buzzKey === qKey()) { send({ t: 'b', k: S.n - 1, a: S.a || 0 }); return true; } return false; });
+    retry(function () { if (S && canBuzz() && buzzKey === qKey()) { send({ t: 'b', k: S.n - 1, a: S.a || 0, u: S.u }); return true; } return false; });
   }
   function doAns(i) {
     if (!S || S.ph !== 'ans' || S.who !== pid || S.pz || ansKey === qKey()) return;
+    if (now() - ansAt < ARM_MS) return;             /* قفل قصير بعد وصول حق الإجابة: كبسة ثانية متسرعة لا تُحسب جواباً */
     if ((S.x || []).indexOf(i) >= 0) return;
     ansKey = qKey(); ansPick = i;
-    send({ t: 'a', k: S.n - 1, i: i });
+    send({ t: 'a', k: S.n - 1, i: i, u: S.u });
     render();
-    retry(function () { if (S && S.ph === 'ans' && S.who === pid && ansKey === qKey()) { send({ t: 'a', k: S.n - 1, i: i }); return true; } return false; });
+    retry(function () { if (S && S.ph === 'ans' && S.who === pid && ansKey === qKey()) { send({ t: 'a', k: S.n - 1, i: i, u: S.u }); return true; } return false; });
   }
   function usePw(k, target) {
     var o = { t: 'u', k: k, r: sess + (++seq) };
@@ -5318,10 +5569,12 @@ function startPlayer(room) {
     if (!x) return;
     if (x.a === 'buzz') { if (!e.detail) doBuzz(); return; }   /* تفعيل من لوحة المفاتيح فقط */
     if (x.a === 'ans') doAns(parseInt(x.v, 10));
+    else if (x.a === 'ghost') { if (canBuzz() && buzzKey !== qKey() && $('bd').querySelector('.buzz.on')) { nudgeAt = now(); clearTimeout(nudgeT); nudgeT = setTimeout(render, 1450); render(); } }
     else if (x.a === 'len') send({ t: 'c', cmd: 'len', arg: x.v });
     else if (x.a === 'rename') { joined = false; render(); }
     else if (x.a === 'reload') W.location.reload();
     else if (x.a === 'putoggle') send({ t: 'c', cmd: 'pu', arg: S && S.pu[0] ? 0 : 1 });
+    else if (x.a === 'mutoggle') send({ t: 'c', cmd: 'mu', arg: S && S.mu ? 0 : 1 });
     else if (x.a === 'pw') { if (x.v === 'fz' || x.v === 'st') { if (!(S && S.ph === 'ans' && S.who === pid)) { picker = x.v; pickOrder = rankIds(); render(); } } else usePw(x.v); }
     else if (x.a === 'pwhelp') { if (!(S && S.ph === 'ans' && S.who === pid)) { picker = 'help'; render(); } }
     else if (x.a === 'target') { if (picker === 'fz' || picker === 'st') usePw(picker, x.v); }
@@ -5355,7 +5608,7 @@ function startPlayer(room) {
     if (s.pv !== PROTO) { stale = s.pv > PROTO; if (stale) render(); return; }
     if (S && !(s.v > S.v) && now() - sAt < 5000) return;      /* نسخة مكررة أو أقدم وصلت عبر خادم آخر */
     /* تصحيح الانحراف: لا يُعاد ضبط الشريط إلا إذا اختلف الموعد الجديد عن المتوقع بأكثر من 300 مللي ثانية */
-    same = S && S.g === s.g && S.n === s.n && S.a === s.a && S.ph === s.ph && S.pz === s.pz;
+    same = S && S.g === s.g && S.n === s.n && S.u === s.u && S.a === s.a && S.ph === s.ph && S.pz === s.pz;
     pred = same ? left() : -1;
     S = s; sAt = now();
     if (!same || Math.abs(pred - (S.t || 0)) > 300) barBase++; else { S.t = pred; }
@@ -5365,7 +5618,7 @@ function startPlayer(room) {
     m = me();
     /* اختيار القدرات المحفوظ في الهاتف يُرسل من جديد إذا لم يكن عند المرجع */
     if (m && S.ph === 'lobby' && S.pu[0] && sel.length === S.pu[2] && !m[11] && now() - selAt > 3000) { selAt = now(); send({ t: 'u', k: 'sel', a: sel }); }
-    if (S.ph === 'ans' && S.who === pid && (lastPh !== 'ans' || lastWho !== pid)) buzzV([60, 40, 60]);
+    if (S.ph === 'ans' && S.who === pid && (lastPh !== 'ans' || lastWho !== pid)) { buzzV([60, 40, 60]); ansAt = now(); nudgeAt = 0; clearTimeout(armT2); armT2 = setTimeout(render, ARM_MS + 15); }
     lastPh = S.ph; lastWho = S.who;
     if (joined && !m && S.ps.length < S.mx) send({ t: 'j', n: name });
     clearTimeout(armT);
@@ -5378,6 +5631,7 @@ function startPlayer(room) {
     if (joined && up && !D.hidden) send({ t: 'p' });
     render();
   }, 3000);
+  W.addEventListener('resize', fit); W.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
   D.addEventListener('visibilitychange', function () { if (!D.hidden) { net.kick(); wake(); barBase++; if (joined && up) send({ t: 'p' }); render(); } });
   W.addEventListener('pagehide', function () { if (joined && S && S.ph === 'lobby') send({ t: 'x' }); });
   render();
