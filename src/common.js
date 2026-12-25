@@ -26,12 +26,9 @@ function initial(n) {
   var c = n.charCodeAt(0);
   return (c >= 0xD800 && c <= 0xDBFF) ? n.substr(0, 2) : n.charAt(0);
 }
-function cleanName(n) {
-  return String(n == null ? '' : n).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').substr(0, 16).replace(/\s+$/, '');
-}
-
 /* ---------- ثوابت اللعبة ---------- */
-var NS = 'ma26/';
+var NS = 'mq2/';        /* مساحة أسماء الإصدار 2 من بروتوكول الرسائل: لا تتقاطع مع صفحات الإصدار الأول */
+var SK = 'mq2.';         /* بادئة مفاتيح التخزين المحلي (النسخة المستقرة والمعاينة على النطاق نفسه) */
 /* خوادم ترحيل عامة مجانية (MQTT عبر WebSocket). تُستخدم كلها معاً، ويكفي أن يعمل واحد منها.
    الأول على المنفذ 443 فيعمل حتى على الشبكات التي تحجب المنافذ غير المعتادة. */
 var RELAYS = [
@@ -46,24 +43,24 @@ if (DEV && /^(wss?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?)(,wss?:\/\/(127\.0\.0\
   (function () { var a = DEV.split(','), i; for (i = 0; i < a.length; i++) RELAYS.push({ u: a[i] }); })();
 } else DEV = null;
 var SPEED = DEV ? (parseFloat(qp('fast')) || 1) : 1;   /* تسريع المؤقتات في الاختبارات المحلية فقط */
-var MAXP = 10;
 var COLORS = ['#e8472b', '#f4b62b', '#4fb8d1', '#6fcf7f', '#b490f0', '#ff93b2', '#7d97ff', '#f59a5c', '#c8dd5a', '#d9c6a5'];
-var LV = [
-  { n: 'سهل', pts: 10, pen: 5 },
-  { n: 'متوسط', pts: 20, pen: 10 },
-  { n: 'صعب', pts: 30, pen: 15 }
-];
-var LVORD = ['الأولى', 'الثانية', 'الثالثة'];
-var LENS = {
-  s: { n: 'قصيرة', e: 4, m: 4, h: 4, hp: 2 },
-  m: { n: 'عادية', e: 7, m: 7, h: 7, hp: 4 },
-  l: { n: 'طويلة', e: 10, m: 10, h: 10, hp: 6 }
-};
 var LETTERS = ['أ', 'ب', 'ج', 'د'];
 var CODE_ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   /* بلا 0 و O و 1 و I حتى لا تلتبس */
 var CODE_RE = /^[A-HJ-NP-Z2-9]{5}$/;
 function newCode() { var s = '', i; for (i = 0; i < 5; i++) s += CODE_ALPHA.charAt(rnd(CODE_ALPHA.length)); return s; }
 function points(n) { return n + (n >= 3 && n <= 10 ? ' نقاط' : ' نقطة'); }
+function sc(n) { return n < 0 ? '\u202A\u2212' + (-n) + '\u202C' : String(n); }   /* الناقص يبقى على يسار الرقم داخل النص العربي */
+function avHTML(c, name) { return '<span class="av' + (c >= COLORS.length ? ' sq' : '') + '" style="background:' + COLORS[c % COLORS.length] + '">' + esc(initial(name)) + '</span>'; }
+/* شريط الوقت: حركة واحدة متصلة ينفذها المتصفح نفسه من النسبة الحالية إلى نهايتها، بدل تحديث العرض عشر مرات في الثانية */
+function setBar(el, from, to, ms, run) {
+  var s = el.style;
+  s.webkitTransition = 'none'; s.transition = 'none';
+  s.webkitTransform = s.transform = 'scaleX(' + Math.max(0, Math.min(1, from)).toFixed(4) + ')';
+  if (!run || !(ms > 0)) return;
+  void el.offsetWidth;
+  s.webkitTransition = '-webkit-transform ' + Math.round(ms) + 'ms linear'; s.transition = 'transform ' + Math.round(ms) + 'ms linear';
+  s.webkitTransform = s.transform = 'scaleX(' + to + ')';
+}
 function topicS(room) { return NS + room + '/s'; }
 function topicC(room) { return NS + room + '/c'; }
 function rankOf(ps, id) {           /* ps: [[id,name,score,...]] */
@@ -106,6 +103,7 @@ function tone(f, at, dur, type, vol) {
   } catch (e) {}
 }
 function beep(k) {
+  if (k === 'reopen') { tone(880, 0, 0.1, 'sine', 0.14); tone(1175, 0.11, 0.14, 'sine', 0.14); return; }
   if (k === 'buzz') { tone(196, 0, 0.35, 'sawtooth', 0.22); tone(294, 0, 0.35, 'square', 0.1); }
   else if (k === 'ok') { tone(523, 0, 0.14, 'triangle'); tone(659, 0.12, 0.14, 'triangle'); tone(784, 0.24, 0.3, 'triangle'); }
   else if (k === 'bad') { tone(220, 0, 0.2, 'sawtooth', 0.16); tone(160, 0.18, 0.4, 'sawtooth', 0.16); }
