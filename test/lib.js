@@ -7,7 +7,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function setup(opts = {}) {
   let broker = await start(1884), broker2 = await start(1886);
   const srv = await serve(8080, path.join(__dirname, '../dist/index.html'));
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-background-networking', '--disable-sync', '--no-first-run', '--disable-component-update', '--disable-features=OptimizationHints,MediaRouter'] });
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--enable-precise-memory-info', '--js-flags=--expose-gc', '--autoplay-policy=no-user-gesture-required', '--disable-background-networking', '--disable-sync', '--no-first-run', '--disable-component-update', '--disable-features=OptimizationHints,MediaRouter'] });
   const fast = opts.fast || 1;
   const q = '?dev=' + encodeURIComponent(BROKER + ',' + BROKER2) + '&fast=' + fast;
   const errors = [];

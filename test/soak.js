@@ -1,0 +1,23 @@
+// Soak test: phones play game after game on their own; the TV page's memory and DOM size are sampled.
+// Run: node test/soak.js [minutes] [speed]
+const { setup } = require('./lib');
+(async () => {
+  const MIN = +process.argv[2] || 8, FAST = +process.argv[3] || 6;
+  const T = await setup({ fast: FAST });
+  const host = await T.host();
+  const room = (await T.st(host)).room;
+  const P = [];
+  for (let i = 0; i < 4; i++) P.push(await T.player(room, 'آلي ' + (i + 1)));
+  await host.waitForFunction(() => window.__host.state().players.length === 4);
+  for (const p of P) await p.evaluate(() => { setInterval(() => {
+    const b = document.querySelector('.buzz.on'); if (b && Math.random() < 0.25) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+    const o = document.querySelectorAll('.popt:not([disabled])'); if (o.length && Math.random() < 0.5) o[Math.floor(Math.random() * o.length)].click();
+    const s = document.querySelector('[data-act=start]'); if (s && Math.random() < 0.3) s.click();
+  }, 120); });
+  const sample = () => host.evaluate(() => { if (window.gc) window.gc(); const g = window.__host.state(); return { heapMB: +(performance.memory.usedJSHeapSize / 1048576).toFixed(2), nodes: document.getElementsByTagName('*').length, gid: g.gid, ph: g.ph, ls: Object.keys(localStorage).reduce((a, k) => a + localStorage.getItem(k).length, 0) }; });
+  const t0 = Date.now(), rows = [];
+  while (Date.now() - t0 < MIN * 60000) { await T.sleep(30000); const s = await sample(); s.min = +((Date.now() - t0) / 60000).toFixed(1); rows.push(s); console.log(JSON.stringify(s)); }
+  const st = await T.st(host), sum = {}; st.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; });
+  console.log('RESULT ' + JSON.stringify({ minutes: MIN, speed: FAST, games: st.gid, heapFirst: rows[1] ? rows[1].heapMB : rows[0].heapMB, heapLast: rows[rows.length - 1].heapMB, heapMax: Math.max.apply(null, rows.map(r => r.heapMB)), nodesMax: Math.max.apply(null, rows.map(r => r.nodes)), ledgerOK: st.players.every(p => (sum[p.id] || 0) === p.s), errors: T.errors.filter(e => !/WebSocket connection/.test(e)).length }));
+  await T.stop();
+})().catch(e => { console.error(e); process.exit(1); });
