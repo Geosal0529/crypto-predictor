@@ -107,14 +107,22 @@ svg{display:block;width:100%;height:100%}
 .pme .nm{font-weight:800;font-size:25px;flex:1;text-align:right}
 .pme .sc{font-family:'LalLa';font-size:32px;line-height:1;direction:ltr}
 .pl{left:0;right:0;top:92px;height:440px}
-.hint{left:0;right:0;top:26px;text-align:center;font-weight:800;font-size:21px;color:var(--cream)}
-.bz{left:51px;top:86px;width:216px;height:216px;border-radius:50%;border:6px solid var(--ink);background:var(--tomato);box-shadow:0 12px 0 #8e2513,0 12px 0 6px var(--ink);display:flex;align-items:center;justify-content:center}
-.bz span{font-size:66px;line-height:1;color:var(--cream);text-shadow:4px 4px 0 var(--ink)}
+.hint{left:0;right:0;top:170px;text-align:center;font-weight:800;font-size:21px;line-height:1.3;color:var(--cream);white-space:nowrap}
+.hint.got{font-size:25px;color:#57dba9}
+.bz{left:61px;top:214px;width:196px;height:196px;border-radius:50%;border:6px solid var(--ink);background:var(--tomato);box-shadow:0 12px 0 #8e2513,0 12px 0 6px var(--ink);display:flex;align-items:center;justify-content:center}
+.bz span{font-size:60px;line-height:1;color:var(--cream);text-shadow:4px 4px 0 var(--ink)}
 .bz.dn{box-shadow:0 4px 0 #8e2513,0 4px 0 6px var(--ink)}
 .bz.off{background:#7f9296;box-shadow:0 12px 0 #4d5c60,0 12px 0 6px var(--ink)}
-.bz.off span{color:#c9d4d6}
-.late{left:0;right:0;top:330px;text-align:center;font-weight:800;font-size:25px;line-height:1.4;color:var(--mute)}
-#stage .po{left:22px;right:22px;height:68px;display:flex;align-items:center;background:var(--cream);color:var(--ink);border:4px solid var(--ink);border-radius:15px;box-shadow:4px 4px 0 var(--ink);font-weight:800;font-size:27px;padding:0 12px}
+.bz.off span{color:#c9d4d6;font-size:50px}
+.bz.pick{background:var(--mint);box-shadow:0 4px 0 #1f7a5c,0 4px 0 6px var(--ink)}
+.bz.pick span{color:var(--ink);text-shadow:none;font-size:52px}
+.bz.pick span:before{content:'';display:block;width:0;height:0;margin:0 auto 6px;border-left:20px solid transparent;border-right:20px solid transparent;border-bottom:24px solid var(--ink)}
+#stage .po{width:138px;height:64px;display:flex;align-items:center;background:var(--cream);color:var(--ink);border:4px solid var(--ink);border-radius:15px;box-shadow:4px 4px 0 var(--ink);font-weight:800;font-size:21px;padding:0 7px;white-space:nowrap}
+#stage .po b{width:30px;height:30px;font-size:18px;margin-left:6px;border-width:2px}
+#stage .po.gh{background:var(--deep);color:var(--cream);border-color:var(--line);box-shadow:none}
+#stage .po.gh b{background:transparent;border-color:var(--line);color:var(--mute)}
+#stage .po.x{opacity:.4}
+#stage .po.x span{text-decoration:line-through;text-decoration-thickness:3px}
 .pres{left:0;right:0;top:96px;text-align:center;font-size:84px;line-height:1.2}
 .pres.pos{color:#57dba9}.pres.neg{color:#ff7d5e}
 #stage .ppw{left:10px;right:10px;bottom:22px;height:48px;display:flex}
@@ -166,6 +174,14 @@ svg{display:block;width:100%;height:100%}
 #stage .sur{width:690px;height:420px;border:8px solid var(--ink);border-radius:36px;box-shadow:14px 14px 0 var(--ink);color:var(--ink);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #stage .sur div{position:static}
 .sur.g{background:var(--mustard)}.sur.d{background:var(--cream)}
+/* a question nobody buzzed on */
+.rqn{left:1250px;top:232px;width:430px;height:118px;background:var(--mustard);color:var(--ink);border:6px solid var(--ink);border-radius:26px;box-shadow:9px 9px 0 var(--ink);font-size:78px;line-height:100px;text-align:center;white-space:nowrap;z-index:6}
+.rq{left:240px;top:392px;width:1440px;height:320px;background:var(--cream);color:var(--ink);border:6px solid var(--ink);border-radius:32px;box-shadow:12px 12px 0 var(--ink)}
+.rq .t{left:50px;right:50px;top:52px;font-size:88px;line-height:1.25;text-align:center;white-space:nowrap}
+.rq .tm{left:70px;right:70px;bottom:48px;height:30px;border:5px solid var(--ink);border-radius:15px;background:#e3d6b6;overflow:hidden}
+.rq .tm i{position:absolute;right:0;top:0;bottom:0;left:0;background:var(--tomato);transform-origin:100% 50%}
+.rq .tag{left:44px;top:-38px;height:70px;line-height:58px;padding:0 30px;background:var(--petrol);color:var(--cream);border:5px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);font-weight:800;font-size:36px;white-space:nowrap}
+.stamp.nb{font-size:120px}
 .sur .a{font-size:86px;line-height:1.15}
 .sur .b{font-family:'LalLa','LalAr';font-size:160px;line-height:1.05;direction:ltr}
 .sur.d .b{color:var(--tomato);font-size:196px;line-height:.95}
@@ -190,7 +206,8 @@ svg{display:block;width:100%;height:100%}
 .big2{left:0;right:0;top:-6px;text-align:center;font-family:'LalLa';font-size:214px;line-height:1;color:var(--mustard);text-shadow:8px 8px 0 var(--ink);direction:ltr}
 .eq{left:0;right:0;top:232px;text-align:center;font-family:'LalLa';font-size:96px;line-height:1;color:var(--cream);direction:ltr}
 .fzg{left:268px;top:24px;width:250px;height:250px}
-.fzg .bz{left:17px;top:10px}
+.fzg .bz{left:17px;top:10px;width:216px;height:216px}
+.fzg .bz span{font-size:66px}
 .fzg .ice{left:-14px;top:-18px;width:278px;height:286px;border-radius:38px;background:rgba(150,225,250,.5);border:7px solid #c9f1fc;box-shadow:inset 18px 18px 0 rgba(255,255,255,.28)}
 .fzg .av{position:absolute;right:-26px;top:-30px;width:78px;height:78px;font-size:40px;border-width:5px;margin:0;z-index:3}
 .fzt{left:0;right:0;top:292px;text-align:center;font-size:72px;line-height:1;color:#a9e6f8;text-shadow:5px 5px 0 var(--ink)}
@@ -293,11 +310,11 @@ function qr() {
 }
 
 /* ---------- the clock ---------- */
-const T = { s0: 0, s1: 3.6, s2: 10.0, s3: 19.0, s4: 28.4, s5: 33.8, s6: 39.4, s7: 43.8, p1: 46.6, p2: 50.8, p3: 55.0, p4: 59.6, p5: 63.8, s8: 68.2, end: 75.8 };
+const T = { s0: 0, s1: 3.6, s2: 10.0, s3: 19.0, s4: 28.4, s5: 35.0, s6: 40.6, sx: 45.0, s7: 49.8, p1: 52.6, p2: 56.8, p3: 61.0, p4: 65.6, p5: 69.8, s8: 74.2, end: 81.8 };
 const P = { k: { n: 'كريم', l: 'ك', c: 'var(--tomato)' }, s: { n: 'سلمى', l: 'س', c: 'var(--mustard)' }, t: { n: 'تيتا', l: 'ت', c: 'var(--sky)' } };
 const SC = {
-  k: [[-1, 0], [T.s2 + 6.75, 100], [T.s3 + 3.85, 50]],
-  s: [[-1, 0], [T.s3 + 7.55, 100], [T.p3 + 1.35, 50], [T.p3 + 3.85, 150], [T.p5 + 2.2, 100]],
+  k: [[-1, 0], [T.s2 + 6.75, 100], [T.s3 + 3.85, 0]],
+  s: [[-1, 0], [T.s3 + 7.55, 100], [T.p3 + 1.35, 0], [T.p3 + 3.85, 100], [T.p5 + 2.2, 50]],
   t: [[-1, 0], [T.p1 + 2.95, 200], [T.p5 + 2.2, 250]]
 };
 const PW = ['ضعف', 'تجميد', 'فرصة', 'حصانة', 'سرقة'];
@@ -307,7 +324,7 @@ function build() {
   function caption(html, a, b) { const el = mk(stage, 'cap', '<span>' + html + '</span>'); K(el, 'o', a, a + .28, 0, 1, 'lin'); K(el, 'y', a, a + .4, 28, 0); K(el, 'o', b - .22, b, 1, 0, 'lin'); return el; }
 
   /* progress */
-  const dots = mk(stage, 'dots', ''), dotT = [T.s1, T.s2, T.s3, T.s4, T.s5, T.s6, T.s7, T.s8];
+  const dots = mk(stage, 'dots', ''), dotT = [T.s1, T.s2, T.s3, T.s4, T.s5, T.s6, T.sx, T.s7, T.s8];
   dotT.forEach(() => mk(dots, 'dot', ''));
   show(dots, T.s1 + .2); hide(dots, T.s8 + 5.0);
   fns.push(t => { for (let i = 0; i < dotT.length; i++) { const b = i + 1 < dotT.length ? dotT[i + 1] : T.end; dots.childNodes[i].className = 'dot' + (t >= b ? ' done' : t >= dotT[i] ? ' on' : ''); } });
@@ -317,12 +334,13 @@ function build() {
   headline('أخطأت؟ السؤال يبقى لغيرك', T.s3 + .1, T.s4);
   headline('النقاط تكبر مع المراحل', T.s4 + .1, T.s5);
   headline('فكّر قبل أن تكبس', T.s5 + .1, T.s6);
-  headline('وفي الطريق مفاجآت', T.s6 + .1, T.s7);
+  headline('وفي الطريق مفاجآت', T.s6 + .1, T.sx);
+  headline('لا أحد كبس؟ يتبدّل السؤال', T.sx + .1, T.s7);
   headline('خمس قدرات في هاتفك', T.s7 + .1, T.p1);
   headline('ضعف النقاط', T.p1 + .1, T.p2); headline('تجميد منافس', T.p2 + .1, T.p3); headline('فرصة ثانية', T.p3 + .1, T.p4); headline('حصانة', T.p4 + .1, T.p5); headline('سرقة نقاط', T.p5 + .1, T.s8);
   headline('والفوز لصاحب أعلى رصيد', T.s8 + .1, T.s8 + 2.5);
   headline('القائد يبدأ اللعبة من هاتفه', T.s8 + 2.6, T.s8 + 5.25);
-  [T.s1, T.s2, T.s3, T.s4, T.s5, T.s6, T.s7, T.p1, T.p2, T.p3, T.p4, T.p5, T.s8, T.s8 + 2.5].forEach(t => cue('whoosh', t + .05, .5));
+  [T.s1, T.s2, T.s3, T.s4, T.s5, T.s6, T.sx, T.s7, T.p1, T.p2, T.p3, T.p4, T.p5, T.s8, T.s8 + 2.5].forEach(t => cue('whoosh', t + .05, .5));
 
   /* ---------- tv ---------- */
   const tvw = mk(stage, 'grp', ''), tv = mk(tvw, 'tv', ''); mk(tvw, 'tvleg', '');
@@ -342,7 +360,7 @@ function build() {
   const punchRow = (id, t) => punch(rows[id], t, 1.09, .36);
   function qLayer(cat, pts, num, q, opts) { return mk(mn, 'lay', '<div class="chips"><span>' + cat + '</span><span class="pt">' + pts + '</span><span class="qn">' + num + '</span></div><div class="qt">' + q + '</div><div class="opts">' + opts.map((o, i) => '<div class="opt"><b>' + 'أبجد'[i] + '</b><span>' + o + '</span></div>').join('') + '</div>'); }
   const A1 = ['6', '8', '10', '12'], A2 = ['زحل', 'الأرض', 'المشتري', 'المريخ'];
-  const q1 = qLayer('علوم', '100 نقطة', 'السؤال 1 من 21', 'كم رِجلاً للعنكبوت؟', A1), q2 = qLayer('فلك', '100 نقطة', 'السؤال 2 من 21', 'ما أكبر كواكب المجموعة الشمسية؟', A2);
+  const q1 = qLayer('علوم', '100 نقطة', 'السؤال 1 من 50', 'كم رِجلاً للعنكبوت؟', A1), q2 = qLayer('فلك', '100 نقطة', 'السؤال 2 من 50', 'ما أكبر كواكب المجموعة الشمسية؟', A2);
   const bar = mk(mn, 'bar', '<div class="fill"></div><div class="tx"></div><div class="nu"></div>'), bfill = bar.querySelector('.fill'), btx = bar.querySelector('.tx'), bnu = bar.querySelector('.nu'), BAR = [];
   off(bar); show(bar, T.s2 + .45, .25); hide(bar, T.s4 - .4, .1);
   fns.push(t => {
@@ -357,13 +375,21 @@ function build() {
     const p = P[id], el = mk(stage, 'ph', '<div class="pme"><div class="av" style="background:' + p.c + '">' + p.l + '</div><div class="nm">' + p.n + '</div><div class="sc">0</div></div><div class="ppw">' + PW.map(n => '<div class="pwc">' + n + '</div>').join('') + '</div>', { zIndex: z });
     const o = { id, el, pw: [...el.querySelectorAll('.pwc')], ppw: el.querySelector('.ppw') };
     o.lbz = mk(el, 'pl', '<div class="hint">اكبس إذا عرفت الجواب</div><div class="bz"><span class="dsp">اكبس!</span></div>'); o.bz = o.lbz.querySelector('.bz'); off(o.lbz);
+    cells(o.lbz, ['', '', '', ''], ' gh');
     counter(el.querySelector('.sc'), SC[id]);
     off(o.ppw); K(o.ppw, 'o', T.s7, T.s7 + .1, 0, 1, 'lin');
     return o;
   }
-  function pOpts(ph, labels, a, b) { const g = mk(ph.el, 'pl', ''); off(g); K(g, 'o', a, a + .05, 0, 1, 'lin'); K(g, 'o', b, b + .14, 1, 0, 'lin'); return labels.map((s, i) => { const o = mk(g, 'po', '<b>' + 'أبجد'[i] + '</b><span>' + s + '</span>', { top: (26 + i * 86) + 'px' }); pop(o, a + i * .07, .36); return o; }); }
+  /* the four options sit in a 2x2 grid above the buzzer, in the order of the TV: pale before the buzz (gh), live for the holder */
+  const POS = i => ({ top: (14 + (i >> 1) * 74) + 'px', [i % 2 ? 'left' : 'right']: '16px' });
+  const cells = (g, labels, cls, x) => labels.map((s, i) => mk(g, 'po' + cls + (i === x ? ' x' : ''), '<b>' + 'أبجد'[i] + '</b><span>' + s + '</span>', POS(i)));
+  function pPale(ph, labels, a, b, x) { const g = mk(ph.el, 'pl', ''); off(g); lay(g, a, b); cells(g, labels, ' gh', x); return g; }
+  function pOpts(ph, labels, a, b, x) {
+    const g = mk(ph.el, 'pl', '<div class="hint got dsp">الكبسة لك! اختر الجواب</div><div class="bz pick"><span class="dsp">اختر</span></div>'); off(g); K(g, 'o', a, a + .05, 0, 1, 'lin'); K(g, 'o', b, b + .14, 1, 0, 'lin');
+    return cells(g, labels, '', x).map(o => { K(o, 's', a, a + .32, .9, 1, 'back'); return o; });
+  }
   function pRes(ph, html, cls, a, b) { const r = mk(ph.el, 'pl', '<div class="pres dsp ' + cls + '">' + html + '</div>'); off(r); K(r, 'o', a, a + .05, 0, 1, 'lin'); K(r.firstChild, 's', a, a + .4, .4, 1, 'back'); K(r, 'o', b, b + .14, 1, 0, 'lin'); return r; }
-  function pLate(ph, a, b) { const l = mk(ph.el, 'pl', '<div class="bz off"><span class="dsp">اكبس!</span></div><div class="late">الكبسة ذهبت<br>إلى كريم</div>'); off(l); lay(l, a, b); return l; }
+  function pLate(ph, a, b) { const l = mk(ph.el, 'pl', '<div class="hint">سبقك كريم، استعد!</div><div class="bz off"><span class="dsp">انتظر</span></div>'); off(l); lay(l, a, b); return l; }
   const phT = phone('t', 4), phS = phone('s', 5), phK = phone('k', 6);
   const slotPt = (ph, el, dx, dy, s, deg) => { const c = ctr(ph.el), e = ctr(el), vx = (e.x - c.x) * s, vy = (e.y - c.y) * s, r = deg * Math.PI / 180; return { x: c.x + dx + vx * Math.cos(r) - vy * Math.sin(r), y: c.y + dy + vx * Math.sin(r) + vy * Math.cos(r) }; };
   const phC = { x: ctr(phT.el).x, y: ctr(phT.el).y - 60 };
@@ -406,13 +432,14 @@ function build() {
     K(phT.el, 'x', a, a + .5, 0, 178, 'io'); K(phT.el, 'y', a, a + .5, 0, 40, 'io'); K(phT.el, 's', a, a + .5, 1, .78, 'io'); K(phT.el, 'r', a, a + .5, 0, 7, 'io'); lay(phT.lbz, a + .25, a + 3.45);
     K(phK.el, 'y', -1, -1, 960, 960); K(phK.el, 'y', a + .3, a + .9, 960, 0); lay(phK.lbz, a + .25, a + 3.5);
     K(phS.el, 'x', -1, -1, -180, -180); K(phS.el, 'y', -1, -1, 900, 900); K(phS.el, 's', -1, -1, .78, .78); K(phS.el, 'r', -1, -1, -7, -7); K(phS.el, 'y', a + .45, a + 1.05, 900, 40); lay(phS.lbz, a + .4, a + 3.2);
-    caption('الاختيارات تظهر مع السؤال على التلفزيون', a + .9, a + 3.95);
+    pPale(phT, A1, a + 1.0, a + 4.4); pPale(phS, A1, a + 1.0, a + 4.4); pPale(phK, A1, a + 1.0, a + 3.62);
+    caption('الاختيارات تظهر مع السؤال: على التلفزيون وعلى هاتفك', a + .9, a + 3.95);
     tap(ctr(phK.bz), a + 2.85, 1); press(phK.bz, a + 2.85); cue('buzz', a + 2.85);
     const fast = mk(stage, 'burst dsp', 'الأسرع!', { left: '386px', top: '148px' }); K(fast, 'r', -1, -1, 8, 8); pop(fast, a + 3.0, .45); hide(fast, a + 4.9);
     tap(slotPt(phS, phS.bz, -180, 40, .78, -7), a + 3.07); press(phS.bz, a + 3.07); tap(slotPt(phT, phT.bz, 178, 40, .78, 7), a + 3.32); press(phT.bz, a + 3.32);
     pLate(phS, a + 3.2, a + 4.4); pLate(phT, a + 3.45, a + 4.4);
     K(phS.el, 'y', a + 3.8, a + 4.25, 40, 900, 'in'); K(phT.el, 'y', a + 3.8, a + 4.25, 40, 900, 'in');
-    const ko = pOpts(phK, A1, a + 3.7, a + 5.85);
+    const ko = pOpts(phK, A1, a + 3.55, a + 5.85);
     caption('أول من يكبس الزر يختار الجواب من هاتفه', a + 4.1, T.s3 - .05);
     tap(ctr(ko[1]), a + 5.3); tog(ko[1], 'ok', a + 5.35);
     tog(o1[1], 'ok', a + 5.5); punch(o1[1], a + 5.5); [0, 2, 3].forEach(i => K(o1[i], 'o', a + 5.5, a + 5.8, 1, .4, 'lin')); cue('right', a + 5.5);
@@ -425,21 +452,21 @@ function build() {
     const a = T.s3, o2 = [...q2.querySelectorAll('.opt')];
     off(q2); show(q2, a + .15, .25); K(q2, 'o', T.s4, T.s4 + .01, 1, 0, 'lin'); K(q2, 'x', a + .15, a + .5, 50, 0); o2.forEach((o, i) => { pop(o, a + .5 + i * .1, .36); cue('pop', a + .5 + i * .1, .5); });
     BAR.push({ a: a, b: a + 1.0, txt: 'اكبس الزر إذا عرفت الجواب!', k: 'open', total: 15, from: 15 }, { a: a + 1.0, b: a + 1.5, txt: 'اكبس الزر إذا عرفت الجواب!', k: 'open', total: 15, from: 15, run: 1 },
-      { a: a + 1.5, b: a + 2.9, txt: 'الجواب عند كريم…', k: 'ans', total: 6, from: 6, run: 1 }, { a: a + 2.9, b: a + 4.1, txt: 'إجابة خاطئة: \u2066−50\u2069 لكريم', k: 'bad' },
+      { a: a + 1.5, b: a + 2.9, txt: 'الجواب عند كريم…', k: 'ans', total: 6, from: 6, run: 1 }, { a: a + 2.9, b: a + 4.1, txt: 'إجابة خاطئة: \u2066−100\u2069 لكريم', k: 'bad' },
       { a: a + 4.1, b: a + 5.3, txt: 'السؤال مفتوح للبقية… اكبس!', k: 'open', total: 10, from: 10, run: 1 }, { a: a + 5.3, b: a + 6.6, txt: 'الجواب عند سلمى…', k: 'ans', total: 6, from: 6, run: 1 }, { a: a + 6.6, b: T.s4, txt: 'إجابة صحيحة: \u2066+100\u2069 لسلمى', k: 'ok' });
-    lay(phK.lbz, a, a + 1.85);
+    lay(phK.lbz, a, a + 1.85); pPale(phK, A2, a + .55, a + 1.95);
     tap(ctr(phK.bz), a + 1.5, 1); press(phK.bz, a + 1.5); cue('buzz', a + 1.5);
-    const ko = pOpts(phK, A2, a + 1.95, a + 3.1);
+    const ko = pOpts(phK, A2, a + 1.9, a + 3.1);
     tap(ctr(ko[0]), a + 2.7); tog(ko[0], 'bad', a + 2.75);
     tog(o2[0], 'no', a + 2.9); shake(o2[0], a + 2.9); cue('wrong', a + 2.9);
-    pRes(phK, 'خطأ<br>' + L('−50'), 'neg', a + 3.2, a + 4.5);
-    fly(L('−50'), 'chipf neg', ctr(o2[0]), scP('k', 0), a + 3.25, a + 3.85); shake(rows.k, a + 3.85, 10);
-    caption('الإجابة الخاطئة <span class="neg">تخصم 50 نقطة</span>، والسؤال يبقى مفتوحاً للبقية', a + 3.0, T.s4 - .05);
+    pRes(phK, 'خطأ<br>' + L('−100'), 'neg', a + 3.2, a + 4.5);
+    fly(L('−100'), 'chipf neg', ctr(o2[0]), scP('k', 0), a + 3.25, a + 3.85); shake(rows.k, a + 3.85, 10);
+    caption('الإجابة الخاطئة <span class="neg">تخسرك قيمة السؤال</span>، والسؤال يبقى مفتوحاً للبقية', a + 3.0, T.s4 - .05);
     K(phK.el, 'x', a + 4.1, a + 4.5, 0, -660, 'in');
     K(phS.el, 'x', a + 4.0, a + 4.0, 0, 0); K(phS.el, 's', a + 4.0, a + 4.0, 1, 1); K(phS.el, 'r', a + 4.0, a + 4.0, 0, 0); K(phS.el, 'y', a + 4.2, a + 4.75, 900, 0);
-    lay(phS.lbz, a + 4.1, a + 5.6); cue('whoosh', a + 4.2, .4);
+    lay(phS.lbz, a + 4.1, a + 5.6); pPale(phS, A2, a + 4.1, a + 5.66, 0); cue('whoosh', a + 4.2, .4);
     tap(ctr(phS.bz), a + 5.3, 1); press(phS.bz, a + 5.3); cue('buzz', a + 5.3);
-    const so = pOpts(phS, A2, a + 5.65, a + 6.85);
+    const so = pOpts(phS, A2, a + 5.6, a + 6.85, 0);
     tap(ctr(so[2]), a + 6.4); tog(so[2], 'ok', a + 6.45);
     tog(o2[2], 'ok', a + 6.6); punch(o2[2], a + 6.6); [1, 3].forEach(i => K(o2[i], 'o', a + 6.6, a + 6.9, 1, .4, 'lin')); cue('right', a + 6.6);
     pRes(phS, 'صح!<br>' + L('+100'), 'pos', a + 6.95, T.s4);
@@ -454,12 +481,13 @@ function build() {
     defs.forEach((d, i) => {
       const c = mk(stage, 'stg', '<div class="n dsp">' + d[0] + '</div><div class="p" style="font-size:' + d[5] + 'px">' + d[1] + '</div><div class="u">نقطة</div>', { left: d[3] + 'px', top: (722 - d[4]) + 'px', height: d[4] + 'px', background: d[2] });
       if (i === 2) c.style.color = 'var(--cream)';
-      pop(c, a + .45 + i * .4, .5); cue('pop', a + .45 + i * .4, .9); hide(c, a + 5.1);
+      pop(c, a + .45 + i * .4, .5); cue('pop', a + .45 + i * .4, .9); hide(c, a + 6.3);
     });
-    const xs = [1132, 1030, 928].map((x, i) => { const c = mk(stage, 'ckd', SVG.ok(), { left: (x - 44) + 'px', top: '772px' }); pop(c, a + 2.5 + i * .25); cue('tick', a + 2.5 + i * .25, .8); hide(c, a + 5.1); return c; });
-    const eq = mk(stage, 'eqs', '=', { left: '826px', top: '772px' }); pop(eq, a + 3.2); hide(eq, a + 5.1);
-    const bon = mk(stage, 'bon', L('+200'), { left: '622px', top: '770px' }); pop(bon, a + 3.35, .5); cue('right', a + 3.35); hide(bon, a + 5.1);
-    caption('ثلاث إجابات صحيحة متتالية: <span class="pos">مكافأة 200 نقطة</span>', a + 2.6, T.s5 - .05);
+    const xs = [1132, 1030, 928].map((x, i) => { const c = mk(stage, 'ckd', SVG.ok(), { left: (x - 44) + 'px', top: '772px' }); pop(c, a + 3.7 + i * .25); cue('tick', a + 3.7 + i * .25, .8); hide(c, a + 6.3); return c; });
+    const eq = mk(stage, 'eqs', '=', { left: '826px', top: '772px' }); pop(eq, a + 4.4); hide(eq, a + 6.3);
+    const bon = mk(stage, 'bon', L('+200'), { left: '622px', top: '770px' }); pop(bon, a + 4.55, .5); cue('right', a + 4.55); hide(bon, a + 6.3);
+    caption('الصحيحة <span class="pos">تربح</span> قيمة المرحلة، والخاطئة <span class="neg">تخسرها</span>', a + .7, a + 3.55);
+    caption('ثلاث إجابات صحيحة متتالية: <span class="pos">مكافأة 200 نقطة</span>', a + 3.7, T.s5 - .05);
   }
 
   /* ---------- 5: no random pressing ---------- */
@@ -480,7 +508,22 @@ function build() {
     K(g, 'r', -1, -1, -3, -3); K(d, 'r', -1, -1, 3, 3); pop(g, a + .45, .5); cue('gold', a + .45); pop(d, a + 1.15, .5); cue('pop', a + 1.15, .9);
     const sh = g.querySelector('.shine'); fns.push(t => { const u = clamp((t - (a + .95)) / .8); sh.style.transform = 'translateX(' + (u * 1150).toFixed(1) + 'px) rotate(20deg)'; });
     hide(g, a + 4.05); hide(d, a + 4.05);
-    caption('يظهران فجأة… فكن جاهزاً', a + 1.7, T.s7 - .05);
+    caption('يظهران فجأة… فكن جاهزاً', a + 1.7, T.sx - .05);
+  }
+
+  /* ---------- 6b: nobody buzzed: another question takes the same number ---------- */
+  {
+    const a = T.sx, num = mk(stage, 'rqn dsp', 'السؤال 7'), A = mk(stage, 'rq', '<div class="t dsp">كم عظمة في جسم الإنسان البالغ؟</div><div class="tm"><i></i></div>'), B = mk(stage, 'rq', '<div class="t dsp">ما لون الزمرّد؟</div><div class="tm"><i></i></div><div class="tag">سؤال بديل</div>');
+    const fill = A.querySelector('.tm i'), fillB = B.querySelector('.tm i'), tag = B.querySelector('.tag');
+    pop(num, a + .35, .45); cue('pop', a + .35, .8); pop(A, a + .55, .45);
+    fns.push(t => { fill.style.transform = 'scaleX(' + clamp(1 - (t - (a + .9)) / 1.25).toFixed(4) + ')'; fillB.style.transform = 'scaleX(' + clamp(1 - (t - (a + 3.6)) / 14).toFixed(4) + ')'; });
+    [1.45, 1.7, 1.95].forEach(d => cue('tick', a + d, .8));
+    const st = mk(stage, 'stamp nb dsp', 'لا أحد كبس!', { left: '590px', top: '450px' }); K(st, 'r', -1, -1, -7, -7); off(st); K(st, 'o', a + 2.15, a + 2.23, 0, 1, 'lin'); K(st, 's', a + 2.15, a + 2.37, 2.4, 1, 'in'); cue('stamp', a + 2.35);
+    K(st, 'o', a + 3.05, a + 3.2, 1, 0, 'lin'); K(A, 'x', a + 3.05, a + 3.45, 0, 1700, 'in'); K(A, 'o', a + 3.3, a + 3.45, 1, 0, 'lin');
+    off(B); K(B, 'o', a + 3.15, a + 3.25, 0, 1, 'lin'); K(B, 'x', a + 3.15, a + 3.6, -1700, 0); cue('whoosh', a + 3.15, .6);
+    off(tag); pop(tag, a + 3.65, .4); punch(num, a + 3.6, 1.14, .4); cue('pop', a + 3.62, .9);
+    hide(num, T.s7 - .3); hide(B, T.s7 - .3);
+    caption('سؤال لم يكبس عليه أحد <span class="gold">يُستبدل ولا يُحتسب</span><small>ويبقى الرقم نفسه حتى يكبس أحد</small>', a + 2.0, T.s7 - .05);
   }
 
   /* ---------- 7: the five powers ---------- */
@@ -524,8 +567,8 @@ function build() {
     const a = T.p3, d = dl(a, T.p4), dx = mk(d, 'd3 x', '<div class="d3in">' + SVG.no('#fbf1d9', 15) + '</div>'), da = mk(d, 'd3 a', '<div class="d3in">' + SVG.again('#0d1f24', 11) + '</div>'), dv = mk(d, 'd3 v', '<div class="d3in">' + SVG.ok('#0d1f24', 14) + '</div>');
     const h1 = mk(d, 'dash', '', { left: '488px' }), h2 = mk(d, 'dash', '', { left: '226px' });
     K(phT.el, 'x', a, a + .4, 0, -660, 'in'); K(phS.el, 'y', a + .1, a + .65, 900, 0); lay(phS.lbz, a, a + .85);
-    pRes(phS, 'خطأ<br>' + L('−50'), 'neg', a + .9, a + 2.15); cue('wrong', a + .9); pop(dx, a + .95);
-    fly(L('−50'), 'chipf neg', phC, scP('s', 1), a + .95, a + 1.35); shake(rows.s, a + 1.35, 10);
+    pRes(phS, 'خطأ<br>' + L('−100'), 'neg', a + .9, a + 2.15); cue('wrong', a + .9); pop(dx, a + .95);
+    fly(L('−100'), 'chipf neg', phC, scP('s', 1), a + .95, a + 1.35); shake(rows.s, a + 1.35, 10);
     tap(ctr(phS.pw[2]), a + 1.9); tog(phS.pw[2], 'used', a + 2.0); cue('rewind', a + 2.0);
     pop(h1, a + 2.0, .3); pop(da, a + 2.05); K(da.firstChild, 'r', a + 2.05, a + 2.9, 0, -360, 'io');
     lay(phS.lbz, a + 2.3, a + 3.2); tap(ctr(phS.bz), a + 2.9, 1); press(phS.bz, a + 2.9); cue('buzz', a + 2.9);
@@ -546,8 +589,8 @@ function build() {
   { /* steal */
     const a = T.p5, d = mk(demo, 'dl', ''); off(d); show(d, a + .3, .2); hide(d, T.s8, .25);
     mk(d, 'dav', 'س', { left: '560px', background: P.s.c }); mk(d, 'dav', 'ت', { left: '76px', background: P.t.c });
-    const cs = mk(d, 'dsc', '150', { left: '520px' }), ct = mk(d, 'dsc', '200', { left: '36px' }), coin = mk(d, 'dcoin', '50');
-    counter(cs, [[-1, 150], [a + 2.2, 100]]); counter(ct, [[-1, 200], [a + 2.2, 250]]);
+    const cs = mk(d, 'dsc', '100', { left: '520px' }), ct = mk(d, 'dsc', '200', { left: '36px' }), coin = mk(d, 'dcoin', '50');
+    counter(cs, [[-1, 100], [a + 2.2, 50]]); counter(ct, [[-1, 200], [a + 2.2, 250]]);
     tap(ctr(phT.pw[4]), a + .85); tog(phT.pw[4], 'used', a + .95); cue('swipe', a + .95);
     pop(coin, a + 1.2, .35); K(coin, 'x', a + 1.45, a + 2.2, 0, -484, 'io'); K(coin, 'y', a + 1.45, a + 1.82, 0, -96); K(coin, 'y', a + 1.82, a + 2.2, -96, 0, 'in'); K(coin, 'o', a + 2.2, a + 2.4, 1, 0, 'lin'); cue('coin', a + 1.3); cue('coin', a + 2.2);
     fly('50', 'coinf', scP('s', 1), scP('t', 0), a + 1.5, a + 2.2, -6); punchRow('t', a + 2.2); shake(rows.s, a + 2.2, 8);
@@ -564,7 +607,7 @@ function build() {
     const cf = []; for (let i = 0; i < 46; i++) { const el = mk(win, 'cf', '', { background: cols[i % 5] }), ang = (-160 + rnd() * 140) * Math.PI / 180, sp = 480 + rnd() * 640; cf.push({ el, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, rot: (rnd() - .5) * 900, d: rnd() * .25 }); }
     fns.push(t => { for (const c of cf) { const tt = t - (a + .5) - c.d; if (tt < 0 || tt > 2.0) { c.el.style.opacity = 0; continue; } c.el.style.opacity = tt > 1.5 ? 1 - (tt - 1.5) / .5 : 1; c.el.style.transform = 'translate(' + (393 + c.vx * tt).toFixed(1) + 'px,' + (190 + c.vy * tt + 800 * tt * tt).toFixed(1) + 'px) rotate(' + (c.rot * tt).toFixed(1) + 'deg)'; } });
     K(phT.el, 'y', a + 2.2, a + 2.6, 0, 900, 'in');
-    [['قصيرة', 12, 1200, ''], ['عادية', 21, 770, ' m'], ['طويلة', 30, 340, '']].forEach((d, i) => { const c = mk(stage, 'len' + d[3], '<div class="a dsp">' + d[0] + '</div><div class="b">' + d[1] + '</div><div class="c">سؤالاً</div>', { left: d[2] + 'px' }); pop(c, a + 2.95 + i * .2, .45); cue('pop', a + 2.95 + i * .2, .8); hide(c, a + 5.05); });
+    [['قصيرة', 30, 1200, ''], ['عادية', 50, 770, ' m'], ['طويلة', 70, 340, '']].forEach((d, i) => { const c = mk(stage, 'len' + d[3], '<div class="a dsp">' + d[0] + '</div><div class="b">' + d[1] + '</div><div class="c">سؤالاً</div>', { left: d[2] + 'px' }); pop(c, a + 2.95 + i * .2, .45); cue('pop', a + 2.95 + i * .2, .8); hide(c, a + 5.05); });
     caption('أول من يدخل هو القائد: يختار طول اللعبة ويبدأها', a + 3.0, a + 5.25);
     const hero = mk(stage, 'bigbz', '<span class="dsp">اكبس!</span>', { left: '810px', top: '560px' }), rdy = mk(stage, 'ttl dsp', 'جاهزين؟'), ttl = mk(stage, 'ttl dsp', 'مين الأسرع؟');
     off(hero); K(hero, 'o', a + 5.3, a + 5.4, 0, 1, 'lin'); K(hero, 'y', a + 5.3, a + 6.0, -900, 0, 'bounce'); cue('drop', a + 5.55);
@@ -589,7 +632,7 @@ function seek(t) {
   for (const f of fns) f(t);
 }
 window.T = T; window.CUES = CUES; window.seek = seek;
-window.SEGS = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5, T.s6, T.s7, T.p1, T.p2, T.p3, T.p4, T.p5, T.s8, T.end];
+window.SEGS = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5, T.s6, T.sx, T.s7, T.p1, T.p2, T.p3, T.p4, T.p5, T.s8, T.end];
 document.fonts.load("400 40px LalAr", "مين").then(() => Promise.all([document.fonts.load("400 40px LalLa", "A1"), document.fonts.load("500 40px AlexAr", "مين"), document.fonts.load("800 40px AlexAr", "مين"), document.fonts.load("500 40px AlexLa", "A1"), document.fonts.load("800 40px AlexLa", "A1")])).then(() => document.fonts.ready).then(() => { build(); seek(0); window.READY = true; });
 </script>
 </body>
