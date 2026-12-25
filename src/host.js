@@ -122,7 +122,10 @@ function startHost() {
     return h;
   }
   function lobbyHTML() {
-    var n = G.players.length, ld = G.ld ? E.find(G.ld) : null, L = LENS[G.len], j, p, h;
+    var n = G.players.length, ld = G.ld ? E.find(G.ld) : null, L = LENS[G.len], j, p, h, left = QB.left(G.len), wr = QB.wraps(), note = '';
+    /* تنبيه قبل نفاد الأسئلة الجديدة */
+    if (wr[0] + wr[1] + wr[2] > 0) note = 'بدأ تكرار أسئلة سبق عرضها على هذه الشاشة.';
+    else if (left < 20) note = 'تنبيه: الأسئلة الجديدة تكفي ' + left + ' مباراة بهذا الطول ثم تبدأ بالتكرار.';
     h = '<div class="lobby' + (n > 10 ? ' many' : '') + '"><div class="lob-r"><div class="title dsp">مين الأسرع؟</div>' +
       '<p class="sub">وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.</p>' +
       '<p class="rules">الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، والخاطئة تخصم ' + R.wrong + ' ويبقى السؤال مفتوحاً للبقية.' +
@@ -138,7 +141,7 @@ function startHost() {
         (ld ? 'قائد اللعبة ' + esc(ld.n) + ' والبدء من هاتف القائد. ' : '') + 'لعبة ' + L.n + ' من ' + (L.e + L.m + L.h) + ' سؤالاً.</span></div>';
     }
     h += '</div></div><div class="lob-l"><div class="qrbox">' + qr() + '</div><div class="codeline">رمز الغرفة<b class="dsp">' + esc(G.room) + '</b></div>' +
-      (AC && AC.state === 'running' ? '' : '<div class="snd">لتشغيل الصوت اضغط OK أو انقر على الشاشة</div>') + '</div></div>';
+      (AC && AC.state === 'running' ? '' : '<div class="snd">لتشغيل الصوت اضغط OK أو انقر على الشاشة</div>') + (note ? '<div class="snd warn">' + note + '</div>' : '') + '</div></div>';
     return h;
   }
   function levelHTML() {

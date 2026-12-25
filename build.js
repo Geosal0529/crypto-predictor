@@ -25,7 +25,7 @@ let css = R('src/style.css');
   if (/var\(/.test(css)) throw new Error('var() left in css');
 }
 const qr = R('node_modules/qrcode-generator/dist/qrcode.js');
-const parts = ['common.js', 'engine.js', 'mq.js', 'bank.js', 'puzzles.js', 'qb.js', 'host.js', 'player.js'].map(f => '/* ===== ' + f + ' ===== */\n' + R('src/' + f));
+const parts = ['common.js', 'engine.js', 'mq.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'bank.js', 'puzzles.js', 'bankq.js', 'host.js', 'player.js'].map(f => '/* ===== ' + f + ' ===== */\n' + R('src/' + f));
 const js = '(function () {\n"use strict";\n' + parts.join('\n') + '\nboot();\n})();';
 
 // The game code must stay plain ES5 so that older smart-TV browsers can parse it.
