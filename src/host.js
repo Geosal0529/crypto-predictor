@@ -80,7 +80,7 @@ function startHost() {
         if (f.k === 'fz' && p && tg) lines.push('تجميد في السؤال القادم: ' + p.n + ' ← ' + tg.n);
         else if (f.k === 'block' && p && tg) lines.push('حصانة ' + tg.n + ' صدّت تجميد ' + p.n);
         else if (f.k === 'st' && p && tg) lines.push('سرقة ' + points(f.amt) + ': من ' + tg.n + ' إلى ' + p.n);
-        else if (f.k === 'sc' && p) lines.push('فرصة ثانية: ' + p.n + ' يعود إلى السؤال');
+        else if (f.k === 'sc' && p) lines.push('فرصة ثانية: عودة ' + p.n + ' إلى السؤال');
         else if (f.k === 'immpen' && p) lines.push('حصانة ' + p.n + ' أسقطت عقوبة الكبسة');
         else if (f.k === 'lift' && tg) lines.push('رُفع التجميد عن ' + tg.n);
         beep('join');

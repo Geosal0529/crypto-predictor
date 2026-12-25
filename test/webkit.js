@@ -127,7 +127,7 @@ function client(port) {
     await C.js('var t = document.querySelectorAll(".tgt"); for (var i = 0; i < t.length; i++) if (/كريم/.test(t[i].innerText)) t[i].setAttribute("data-wk", "1")'); await C.click('.tgt[data-wk]');
     await until(() => window.__host.state().led.some(e => e.why === 'steal')); s = await hs();
     ok(by(s, 'كريم').s === before.b - 50 && by(s, 'منى').s === before.c + 50, 'steal moves 50 points');
-    await B.until('return /سرق منك/.test(document.getElementById("pw").innerText)'); ok(true, 'the victim is told');
+    await B.until('return /سُرقت منك/.test(document.getElementById("pw").innerText)'); ok(true, 'the victim is told');
 
     console.log('5. reload and identity in WebKit');
     await B.reload(); await B.until('return !!(window.__player && window.__player.state() && window.__player.state().ps.length === 3)'); s = await hs();

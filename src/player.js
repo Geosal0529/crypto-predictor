@@ -20,8 +20,8 @@ function startPlayer(room) {
     im: 'تصد أول تجميد أو أول حرمان يصيبك.', st: 'خذ حتى 50 نقطة من منافس، بعد أول إجابة صحيحة لك.' };
   var WHY = { none: 'لا استخدامات باقية لهذه القدرة.', off: 'القدرات معطلة في هذه المباراة.', phase: 'لا تُستخدم الآن.', paused: 'اللعبة متوقفة مؤقتاً.', one: 'قدرة واحدة في السؤال.',
     active: 'مفعّلة أصلاً.', inelig: 'لا يحق لك في هذا السؤال.', x2round: 'السؤال مضاعف أصلاً، فاحتفظ بها.', late: 'المضاعفة تُفعَّل قبل الكبسة.', stale: 'انتهى ذلك السؤال.', target: 'اختر لاعباً آخر.',
-    last: 'لا سؤال قادم.', few: 'التجميد يحتاج ثلاثة لاعبين على الأقل.', already: 'سيُجمَّد أصلاً في السؤال القادم.', consec: 'لا يُجمَّد اللاعب نفسه سؤالين متتاليين.', cap: 'بلغ التجميد حده لهذا السؤال.',
-    ended: 'انتهى السؤال.', once: 'محاولتان فقط في السؤال.', noneed: 'تُستخدم بعد جواب خاطئ أو قبل جوابك.', early: 'السرقة بعد أول إجابة صحيحة لك.', zero: 'رصيده صفر، اختر غيره.', lifted: 'رُفع التجميد وعادت القدرة إليك.' };
+    last: 'لا سؤال قادم.', few: 'التجميد يحتاج ثلاثة لاعبين على الأقل.', already: 'على هذا اللاعب تجميد قادم أصلاً.', consec: 'لا يُجمَّد اللاعب نفسه سؤالين متتاليين.', cap: 'بلغ التجميد حده لهذا السؤال.',
+    ended: 'انتهى السؤال.', once: 'محاولتان فقط في السؤال.', noneed: 'تُستخدم بعد جواب خاطئ أو قبل جوابك.', early: 'السرقة بعد أول إجابة صحيحة لك.', zero: 'الرصيد صفر، اختر لاعباً آخر.', lifted: 'رُفع التجميد وعادت القدرة إليك.' };
   sel = (function (a) {                            /* اختيار محفوظ من جلسة سابقة: تُقبل منه المفاتيح المعروفة غير المكررة فقط */
     var r = [], i;
     if (a instanceof Array) for (i = 0; i < a.length && r.length < 3; i++) if (typeof a[i] === 'string' && PWL.hasOwnProperty(a[i]) && r.indexOf(a[i]) < 0) r.push(a[i]);
@@ -114,7 +114,7 @@ function startPlayer(room) {
       h += '<div class="rl' + (o.length > 8 ? ' two' : '') + '">';
       for (i = 0; i < o.length; i++) {
         p = o[i];
-        h += '<button type="button" class="rli tgt" data-act="target" data-v="' + esc(p[0]) + '">' + avHTML(p[3], p[1]) + '<span>' + esc(p[1]) + ((p[10] & 8) ? ' (سيُجمَّد)' : (p[10] & 1) ? ' (مجمَّد الآن)' : '') + '</span><i class="dsp">' + sc(p[2]) + '</i></button>';
+        h += '<button type="button" class="rli tgt" data-act="target" data-v="' + esc(p[0]) + '">' + avHTML(p[3], p[1]) + '<span>' + esc(p[1]) + ((p[10] & 8) ? ' (تجميد قادم)' : (p[10] & 1) ? ' (في تجميد الآن)' : '') + '</span><i class="dsp">' + sc(p[2]) + '</i></button>';
       }
       return h + '</div>';
     }
@@ -160,7 +160,7 @@ function startPlayer(room) {
     if (ph === 'ans') {
       if (S.who !== pid) {
         p = who(S.who);
-        return buzzer('off', 'انتظر', (buzzKey === qKey() ? 'سبقك ' + (p ? esc(p[1]) : 'لاعب آخر') + ' إلى الكبسة.' : 'الجواب الآن عند ' + (p ? esc(p[1]) : 'لاعب آخر') + '.'), m[5] ? '' : 'إذا أخطأ يُفتح السؤال من جديد.');
+        return buzzer('off', 'انتظر', (buzzKey === qKey() ? 'الكبسة ذهبت إلى ' + (p ? esc(p[1]) : 'لاعب آخر') + '.' : 'الجواب الآن عند ' + (p ? esc(p[1]) : 'لاعب آخر') + '.'), m[5] ? '' : 'إذا أخطأ يُفتح السؤال من جديد.');
       }
       o = S.o || []; x = S.x || [];
       h = '<p class="got dsp">الكبسة لك! اختر الجواب' + (S.dz ? ' بنقاط مضاعفة' : '') + '</p><p class="qmini">' + esc(S.q || '') + '</p><div class="pbar"><i id="pfill" class="tm"></i></div><div class="popts">';
@@ -183,7 +183,7 @@ function startPlayer(room) {
     if (ph === 'board') return '<p class="dim">استراحة قصيرة</p><h1 class="dsp">أنت في المركز ' + (ORD[rankOf(S.ps, pid)] || rankOf(S.ps, pid)) + '</h1><p>رصيدك ' + sc(m[2]) + ' نقطة. الأسئلة القادمة أصعب!</p>' + rankList();
     if (ph === 'end') {
       n = rankOf(S.ps, pid);
-      h = n === 1 ? '<h1 class="dsp big ok">مبروك الفوز!</h1>' : '<h1 class="dsp">انتهت اللعبة</h1>';
+      h = n === 1 && m[2] > 0 ? '<h1 class="dsp big ok">مبروك الفوز!</h1>' : '<h1 class="dsp">انتهت اللعبة</h1>';
       h += '<p>أنهيت اللعبة في المركز ' + (ORD[n] || n) + ' برصيد ' + sc(m[2]) + ' نقطة.</p>';
       if (S.ld === pid) h += '<button type="button" class="btn big" data-act="start">لعبة جديدة</button><button type="button" class="link" data-act="lobby">العودة إلى غرفة الانتظار</button>';
       else h += '<p class="dim">لعبة جديدة؟ البدء من هاتف قائد اللعبة.</p>';
@@ -285,7 +285,7 @@ function startPlayer(room) {
         if (e.tg !== pid || !e.ok) continue;
         by = who(e.id); by = by ? by[1] : 'لاعب';
         pwAt = now(); pwGood = e.blocked ? 1 : 0; pwRev = 0; pwCtx = e.k === 'fz' && !e.blocked ? S.g + '/' + S.n : '';
-        pwMsg = e.k === 'st' ? by + ' سرق منك ' + points(e.amt) + '.' : e.blocked ? 'حصانتك صدّت تجميد ' + by + '.' : by + ' جمّدك في السؤال القادم.';
+        pwMsg = e.k === 'st' ? 'سُرقت منك ' + points(e.amt) + ' لصالح ' + by + '.' : e.blocked ? 'حصانتك صدّت تجميد ' + by + '.' : 'تجميد من ' + by + ': لن تكبس في السؤال القادم.';
         continue;
       }
       if (e.r !== pwRid && e.why !== 'lifted') continue;
@@ -297,7 +297,7 @@ function startPlayer(room) {
       else if (e.k === 'x2') pwMsg = 'المضاعفة جاهزة: تُحسب إذا نلت حق الإجابة في هذا السؤال.';
       else if (e.k === 'im') pwMsg = 'الحصانة فعّالة حتى تصد أول تجميد أو عقوبة.';
       else if (e.k === 'sc') pwMsg = e.armed ? 'الفرصة الثانية جاهزة إن أخطأت.' : 'عدت إلى السؤال: اكبس عند فتحه.';
-      else if (e.k === 'fz') pwMsg = e.blocked ? 'حصانة ' + (tg ? tg[1] : 'اللاعب') + ' صدّت التجميد، وذهبت القدرة.' : 'سيُجمَّد ' + (tg ? tg[1] : 'اللاعب') + ' في السؤال القادم.';
+      else if (e.k === 'fz') pwMsg = e.blocked ? 'حصانة ' + (tg ? tg[1] : 'اللاعب') + ' صدّت التجميد، وذهبت القدرة.' : 'التجميد على ' + (tg ? tg[1] : 'اللاعب') + ' في السؤال القادم.';
       else if (e.k === 'st') pwMsg = 'نُقلت ' + points(e.amt) + ' إليك من ' + (tg ? tg[1] : 'اللاعب') + '.';
     }
     pwSeen = top;

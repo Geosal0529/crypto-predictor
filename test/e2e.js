@@ -226,7 +226,7 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   await R.waitForFunction(() => /حصانتك صدّت تجميد نور/.test(document.getElementById('pw').innerText)); ok(true, 'the protected player is told her immunity worked');
   s = await nextQ(); await R.click('.pwc[data-v=fz]'); await R.waitForSelector('.tgt'); await R.click('.tgt:has-text("نور")'); await until(() => window.__host.state().fzq.length === 1);
   ok((await tv('#toast .tb')).join(' ').includes('تجميد'), 'TV announces the freeze without covering the question');
-  await N.waitForFunction(() => /تجميد قادم/.test(document.getElementById('hd').innerText) && /ريم جمّدك/.test(document.getElementById('pw').innerText)); ok(true, 'the target is warned on the phone, with the name of who did it');
+  await N.waitForFunction(() => /تجميد قادم/.test(document.getElementById('hd').innerText) && /تجميد من ريم/.test(document.getElementById('pw').innerText)); ok(true, 'the target is warned on the phone, with the name of who did it');
   s = await hs(); if (s.ph === 'open') { await H.waitForSelector('.buzz.on'); await takeAndAnswer(H, true); }
   s = await nextQ(); ok(by(s, 'نور').fz === 1, 'the target is frozen on the next question');
   await N.waitForFunction(() => /مجمَّد/.test(document.getElementById('bd').innerText)); ok((await N.locator('.buzz.on').count()) === 0, 'a frozen phone has no live button');
@@ -240,8 +240,8 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   const sN = by(s, 'نور').s, sH = by(s, 'هادي').s;
   await H.click('.pwc[data-v=st]'); await H.waitForSelector('.tgt'); await H.click('.tgt:has-text("نور")'); await until(() => window.__host.state().led.some(e => e.why === 'steal'));
   s = await hs(); ok(by(s, 'نور').s === sN - 50 && by(s, 'هادي').s === sH + 50, 'steal moves 50 points from one balance to the other');
-  await N.waitForFunction(() => /هادي سرق منك 50/.test(document.getElementById('pw').innerText)); ok(true, 'the victim is told who took the points');
-  await N.reload(); await N.waitForSelector('.pwc'); await T.sleep(600); ok(!/سرق منك/.test(await N.locator('#pw').innerText()), 'after a phone reload old notices are not replayed');
+  await N.waitForFunction(() => /سُرقت منك 50 نقطة لصالح هادي/.test(document.getElementById('pw').innerText)); ok(true, 'the victim is told who took the points');
+  await N.reload(); await N.waitForSelector('.pwc'); await T.sleep(600); ok(!/سُرقت منك/.test(await N.locator('#pw').innerText()), 'after a phone reload old notices are not replayed');
   const sum3 = {}; s.led.forEach(e => { sum3[e.id] = (sum3[e.id] || 0) + e.d; }); ok(s.players.every(p => (sum3[p.id] || 0) === p.s && p.s >= 0), 'ledger still equals every score');
   await N.click('[data-act=pause]'); await until(() => window.__host.state().paused === 1); await N.click('[data-act=end]'); await T.waitPh(host, 'end');
   await N.click('[data-act=lobby]'); await T.waitPh(host, 'lobby'); await N.click('[data-act=putoggle]'); await until(() => window.__host.state().puOn === 0);
