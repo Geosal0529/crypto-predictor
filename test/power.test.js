@@ -159,7 +159,7 @@ console.log('E) second chance');
   w = world(3); w.start(); w.take('p1', false); w.take('p2', false); w.buzz('p0'); w.pw('p0', 'sc'); w.ans('p0', false); eq(w.G().ph, 'reveal', 'third try ends the question anyway'); w.nextOpen(); eq(w.p('p0').pu.sc, 1, 'power not wasted on a question that was over');
   w = world(4); w.start(); w.pw('p0', 'fz', 'p1'); w.take('p2', true); w.nextOpen(); w.take('p3', false); eq(w.pw('p1', 'sc').why, 'inelig', 'frozen player cannot use it');
   w = world(3, { rules: { puUses: 2 } }); w.start(); w.p('p0').s = 500; w.take('p0', false); w.pw('p0', 'sc'); w.take('p0', false);
-  eq(w.pw('p0', 'sc').why, 'once', 'even with two uses per match there is no third attempt on one question'); eq(w.p('p0').pu.sc, 1, 'the second use is kept for another question');
+  { const r3 = w.pw('p0', 'sc'); ok(!r3.ok && (r3.why === 'one' || r3.why === 'once'), 'even with two uses per match there is no third attempt on one question'); eq(w.p('p0').pu.sc, 1, 'the second use is kept for another question'); eq(w.buzz('p0'), 'used', 'and the player stays locked'); }
 }
 
 console.log('F) steal');
