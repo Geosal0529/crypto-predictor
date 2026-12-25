@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e3b43">
-<meta name="build" content="2.0.0-preview.2 (09d1ab9)">
+<meta name="build" content="2.0.0-preview.2 (aee1422)">
 <title>مين الأسرع؟ مسابقة جماعية على التلفزيون</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%238e2513'/%3E%3Ccircle cx='32' cy='29' r='26' fill='%23e8472b' stroke='%230d1f24' stroke-width='4'/%3E%3C/svg%3E">
 <style>
@@ -283,7 +283,9 @@ html.ph body{background:#0e3b43}
 button.rli.tgt{width:100%;font:inherit;font-size:16px;font-weight:800;color:#fbf1d9;cursor:pointer}
 .mid p.note.pkq{margin:0 0 8px}
 .back{align-self:stretch;height:40px;margin:0 0 10px;border:2px solid #1b5863;border-radius:11px;background:transparent;color:#fbf1d9;font:inherit;font-size:15px;font-weight:800}
-.back.hot{border-color:#f4b62b;color:#f4b62b}
+/* السؤال فُتح أثناء اختيار الهدف: التنبيه بالصنف على الحاوية حتى لا تُعاد كتابة الأزرار تحت الإصبع */
+.mid.hot .back{border-color:#f4b62b;color:#f4b62b}
+.mid.hot .back::after{content:"، السؤال مفتوح الآن"}
 .back + .rl{margin-top:0}
 .rl.two{display:flex;flex-wrap:wrap;justify-content:space-between}
 .rl.two button.rli.tgt{width:49%;padding:3px 6px;margin-bottom:5px;font-size:14px}
@@ -2668,7 +2670,7 @@ var qrcode = function() {
 <script>
 (function () {
 "use strict";
-var BUILD = "2.0.0-preview.2 (09d1ab9)";
+var BUILD = "2.0.0-preview.2 (aee1422)";
 /* ===== common.js ===== */
 /* ---------- أدوات مشتركة ---------- */
 var D = document, W = window;
@@ -4978,7 +4980,7 @@ function startPlayer(room) {
   var sess = Math.random().toString(36).slice(2, 7);     /* يميّز رسائل هذه الجلسة حتى بعد إعادة تحميل الصفحة */
   var buzzKey = '', ansKey = '', ansPick = -1, tries = 0, retryT = null, armT = null, lastPh = '', lastWho = null, everUp = false, t0 = Date.now(), barBase = 0, stale = false;
   /* القدرات: picker = قدرة تنتظر اختيار هدف، pwRid = آخر طلب أُرسل، pwWait = طلب لم يصل حكمه بعد، pwMsg = آخر حكم أو إشعار، pwSeen = آخر حدث عُرض */
-  var picker = '', pwRid = '', pwSeen = -1, pwMsg = '', pwGood = 0, pwAt = 0, pwT = null, pwWait = '', tries2 = 0, selAt = 0, sel = load(SK + 'sel');
+  var picker = '', pickOrder = [], pwCtx = '', pwRid = '', pwSeen = -1, pwMsg = '', pwGood = 0, pwAt = 0, pwT = null, pwWait = '', tries2 = 0, selAt = 0, sel = load(SK + 'sel');
   var PWN = { x2: 'ضعف', fz: 'تجميد', sc: 'فرصة', im: 'حصانة', st: 'سرقة' };
   var PWL = { x2: 'مضاعفة النقاط', fz: 'تجميد منافس', sc: 'فرصة ثانية', im: 'حصانة', st: 'سرقة نقاط' };
   var WHY = { none: 'لا استخدامات باقية لهذه القدرة.', off: 'القدرات معطلة في هذه المباراة.', phase: 'لا تُستخدم الآن.', paused: 'اللعبة متوقفة مؤقتاً.', one: 'قدرة واحدة في السؤال.',
@@ -5037,6 +5039,12 @@ function startPlayer(room) {
     }
     return h + '</div>';
   }
+  function rankIds() {
+    var ps = S.ps.slice(), r = [], i;
+    ps.sort(function (a, b) { return b[2] - a[2]; });
+    for (i = 0; i < ps.length; i++) if (ps[i][0] !== pid) r.push(ps[i][0]);
+    return r;
+  }
   function penNote() { return 'بعد ' + S.r[1] + ' كبسات أولى خاطئة متتالية تُحرم من الكبسة الأولى ' + S.r[2] + ' أسئلة.'; }
   function bdHTML(m) {
     var ph, h = '', i, o, p, ev, mine = null, n, ld, k, cls, x, win, armed;
@@ -5051,12 +5059,16 @@ function startPlayer(room) {
     if (S.pz) return '<h1 class="dsp">إيقاف مؤقت</h1><p>اللعبة متوقفة للحظات.</p>';
     if (picker && ph !== 'lobby' && ph !== 'end') {
       /* اختيار الهدف: المتصدرون أولاً، وزر الرجوع فوق القائمة حتى لا يحتاج إلى تمرير؛ إن فُتح السؤال أثناء الاختيار يُنبَّه اللاعب ولا تتبدل الشاشة تحت إصبعه */
-      o = S.ps.slice(); o.sort(function (a, b) { return b[2] - a[2]; });
-      x = canBuzz() && !m[5] && !(m[10] & 1);
+      /* الترتيب يثبت كما كان عند فتح القائمة (pickOrder) ولو تغيّرت النقاط، حتى لا ينتقل اسم تحت الإصبع؛ من دخل بعدها يُلحق بآخرها */
+      o = [];
+      for (i = 0; i < pickOrder.length; i++) { p = who(pickOrder[i]); if (p) o.push(p); }
+      for (i = 0; i < S.ps.length; i++) if (S.ps[i][0] !== pid && pickOrder.indexOf(S.ps[i][0]) < 0) o.push(S.ps[i]);
       h = '<p class="note pkq">' + (picker === 'fz' ? 'من تجمّد في السؤال القادم؟' : 'ممّن تسرق حتى ' + S.pu[4] + ' نقطة؟') + '</p>' +
-        '<button type="button" class="back' + (x ? ' hot' : '') + '" data-act="nopick">' + (x ? 'السؤال مفتوح الآن: ارجع إلى الزر' : 'رجوع') + '</button><div class="rl' + (o.length > 9 ? ' two' : '') + '">';
+        '<button type="button" class="back" data-act="nopick">رجوع</button>';
+      if (!o.length) return h + '<p class="dim">لا يوجد لاعب آخر في الغرفة الآن.</p>';
+      h += '<div class="rl' + (o.length > 8 ? ' two' : '') + '">';
       for (i = 0; i < o.length; i++) {
-        p = o[i]; if (p[0] === pid) continue;
+        p = o[i];
         h += '<button type="button" class="rli tgt" data-act="target" data-v="' + esc(p[0]) + '">' + avHTML(p[3], p[1]) + '<span>' + esc(p[1]) + ((p[10] & 8) ? ' (سيُجمَّد)' : (p[10] & 1) ? ' (مجمَّد الآن)' : '') + '</span><i class="dsp">' + sc(p[2]) + '</i></button>';
       }
       return h + '</div>';
@@ -5141,7 +5153,7 @@ function startPlayer(room) {
   }
   /* شريط القدرات: الباقي منها وحالتها، وتحته حكم المرجع على آخر طلب (القبول أو سبب الرفض) */
   function pwHTML(m) {
-    var h, k, i = 0, f, cls, show = pwMsg && now() - pwAt < 6000;
+    var h, k, i = 0, f, cls, show = pwMsg && now() - pwAt < 6000 && !(pwCtx && (pwCtx !== S.g + '/' + S.n || S.ph === 'reveal'));
     if (stale || !joined || !S || !m || !S.pu[0] || S.pz || S.ph === 'lobby' || S.ph === 'end' || picker) return '';
     f = m[10]; h = '<div class="pw">';
     for (k in PWN) if (PWN.hasOwnProperty(k)) {
@@ -5158,7 +5170,8 @@ function startPlayer(room) {
     if (up) everUp = true;
     el.className = 'pnet' + (lost && !first ? (everUp ? ' on' : ' on wait') : '');
     el.textContent = !up && !everUp ? 'جارٍ الاتصال بالإنترنت…' : (up ? 'لا إشارة من شاشة اللعبة. تأكد أنها مفتوحة.' : 'انقطع الاتصال، جارٍ إعادة المحاولة…');
-    cls = 'mid' + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end' || (picker && S.ph !== 'lobby')) ? ' up' : '');
+    cls = 'mid' + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end' || (picker && S.ph !== 'lobby')) ? ' up' : '') +
+      (picker && joined && S && m && canBuzz() && !m[5] && !(m[10] & 1) ? ' hot' : '');      /* السؤال مفتوح أثناء اختيار الهدف: تنبيه بالصنف وحده دون إعادة بناء القائمة */
     if (bd.className !== cls) bd.className = cls;
     setHTML($('hd'), hdHTML(m));
     setHTML(bd, bdHTML(m));
@@ -5224,13 +5237,14 @@ function startPlayer(room) {
       if (e.id !== pid) {                           /* قدرة لاعب آخر أصابتني */
         if (e.tg !== pid || !e.ok) continue;
         by = who(e.id); by = by ? by[1] : 'لاعب';
-        pwAt = now(); pwGood = e.blocked ? 1 : 0;
+        pwAt = now(); pwGood = e.blocked ? 1 : 0; pwCtx = '';
         pwMsg = e.k === 'st' ? by + ' سرق منك ' + points(e.amt) + '.' : e.blocked ? 'حصانتك صدّت تجميد ' + by + '.' : by + ' جمّدك في السؤال القادم.';
         continue;
       }
       if (e.r !== pwRid && e.why !== 'lifted') continue;
       if (e.r === pwWait) pwWait = '';              /* وصل حكم المرجع: لا إعادة إرسال */
       pwAt = now(); pwGood = e.ok ? 1 : 0; tg = e.tg ? who(e.tg) : null;
+      pwCtx = e.ok && (e.k === 'x2' || e.k === 'sc') ? S.g + '/' + S.n : '';     /* حكم مرتبط بسؤال بعينه */
       if (!e.ok) pwMsg = WHY[e.why] || 'مرفوضة.';
       else if (e.k === 'x2') pwMsg = 'المضاعفة جاهزة: تُحسب إذا نلت حق الإجابة في هذا السؤال.';
       else if (e.k === 'im') pwMsg = 'الحصانة فعّالة حتى تصد أول تجميد أو عقوبة.';
@@ -5265,7 +5279,7 @@ function startPlayer(room) {
     else if (x.a === 'rename') { joined = false; render(); }
     else if (x.a === 'reload') W.location.reload();
     else if (x.a === 'putoggle') send({ t: 'c', cmd: 'pu', arg: S && S.pu[0] ? 0 : 1 });
-    else if (x.a === 'pw') { if (x.v === 'fz' || x.v === 'st') { if (!(S && S.ph === 'ans' && S.who === pid)) { picker = x.v; render(); } } else usePw(x.v); }
+    else if (x.a === 'pw') { if (x.v === 'fz' || x.v === 'st') { if (!(S && S.ph === 'ans' && S.who === pid)) { picker = x.v; pickOrder = rankIds(); render(); } } else usePw(x.v); }
     else if (x.a === 'target') usePw(picker, x.v);
     else if (x.a === 'nopick') { picker = ''; render(); }
     else if (x.a === 'pick') {
