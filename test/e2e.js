@@ -113,6 +113,15 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   ok(s.room === room && s.players.length === 4 && by(s, 'سامي').s === scoreB, 'TV reload keeps room, players and scores');
   ok(s.qi === qiBefore && (s.ph === phBefore || s.ph === 'reveal'), 'TV reload resumes the same question (' + s.ph + ')');
   await until(() => window.__host.relays() >= 1);
+  // a pause set by the organiser survives a reload of the TV page
+  s = await hs(); let L = null; for (const p of [A, B, C, Dp]) if ((await p.evaluate(() => window.__player.id)) === s.ld) L = p;      // whoever leads at this point
+  await L.waitForSelector('[data-act=pause]', { timeout: 20000 }); await L.click('[data-act=pause]'); await until(() => window.__host.state().paused === 1);
+  const pz0 = await hs();
+  await host.reload(); await host.waitForFunction(() => window.__host && window.__host.state().room, null, { timeout: 15000 }); await T.sleep(2500); s = await hs();
+  ok(s.paused === 1 && s.qi === pz0.qi && s.ph === pz0.ph && Math.abs(s.left - pz0.left) < 5, 'a paused game is still paused after the TV page reloads (' + s.ph + ', ' + s.left + ' ms left)');
+  ok((await host.evaluate(() => document.getElementById('pz').className)).includes('on'), 'TV shows the pause again');
+  await until(() => window.__host.relays() >= 1); await L.waitForSelector('[data-act=resume]', { timeout: 20000 }); await L.click('[data-act=resume]'); await until(() => window.__host.state().paused === 0);
+  ok((await hs()).qi === pz0.qi, 'and it continues with the same question after the leader resumes');
   await B.reload(); await B.waitForFunction(() => window.__player && window.__player.state() && window.__player.state().ps.length === 4, null, { timeout: 15000 });
   s = await hs(); ok(s.players.length === 4 && by(s, 'سامي').s === scoreB, 'phone reload keeps identity and score');
   s = await nextQ(); await T.restartBroker(1200); await until(() => window.__host.relays() === 2, null, 30000);

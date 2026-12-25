@@ -1,0 +1,97 @@
+// Sensitivity check for the engine tests: break one rule at a time and see whether the unit tests notice.
+// A rule whose removal goes unnoticed is either untested or redundant; both are listed at the end.
+// Run: node test/mutate.js        (about three minutes)
+const fs = require('fs'), path = require('path'), os = require('os');
+const { spawnSync } = require('child_process');
+const SRC = fs.readFileSync(path.join(__dirname, '../src/engine.js'), 'utf8');
+
+// [name, exact text in engine.js (must occur once), replacement, optional note for a mutation known to be equivalent]
+const M = [
+  // ----- base rules -----
+  ['wrong answer costs nothing', "d = credit(p, -R.wrong, 'bad');", "d = credit(p, 0, 'bad');"],
+  ['balance may go below zero', 'if (d < 0 && R.floor0 && p.s + d < 0) d = -p.s;', ''],
+  ['ledger accepts the same entry twice', 'for (j = 0; j < G.led.length; j++) if (G.led[j].k === key) return 0;', ''],
+  ['no streak bonus', "b = credit(p, R.streakBonus, 'streak');", 'b = 0;'],
+  ['streak counter never restarts', "if (R.streakN && p.cs >= R.streakN) { p.cs = 0;", "if (R.streakN && p.cs >= R.streakN) {"],
+  ['no lock after a wrong answer', "fx.push({ t: 'pu', k: 'sc', id: p.id }); } else p.lk = 1;", "fx.push({ t: 'pu', k: 'sc', id: p.id }); }"],
+  ['no random-buzz penalty', 'else { p.pen = R.penLen; pen = 1;', 'else { pen = 1;'],
+  ['a correct first answer does not clear the warnings', 'if (G.first) p.fs = 0;', ''],
+  ['penalised player may buzz first', "if (!G.att && p.bq) return 'banned';", ''],
+  ['locked player may buzz again', "if (p.lk) return 'used';", ''],
+  ['buzz for an old question or attempt accepted', "if (G.ph !== 'open' || k !== G.qi || a !== G.att) return 'late';", "if (G.ph !== 'open') return 'late';"],
+  ['answer accepted from someone else', "if (G.ph !== 'ans' || id !== G.who || k !== G.qi) return 'late';", "if (G.ph !== 'ans' || k !== G.qi) return 'late';"],
+  ['struck option may be chosen again', "if (!(i >= 0 && i < q.o.length) || G.x.indexOf(i) >= 0) return 'bad';", "if (!(i >= 0 && i < q.o.length)) return 'bad';"],
+  ['no limit on attempts', "if (G.att >= R.tries || q.o.length - G.x.length < 2 || !eligible(t)) reveal('bad', t);", "if (q.o.length - G.x.length < 2 || !eligible(t)) reveal('bad', t);"],
+  ['penalty not suspended when nobody else can play', "if (any) for (j = 0; j < G.players.length; j++) { p = G.players[j]; if (p.pen > 0) { p.bq = 1; p.pen--; } }", "for (j = 0; j < G.players.length; j++) { p = G.players[j]; if (p.pen > 0) { p.bq = 1; p.pen--; } }"],
+  ['buzz accepted while paused', "if (G.paused) return 'paused';\n    if (G.ph !== 'open'", "if (G.ph !== 'open'"],
+  ['TV reload un-pauses a paused game', 'if (G.paused) G.left = left; else G.until = t + left;', 'G.paused = 0; G.until = t + left;'],
+  ['abandoned game is resumed hours later', "t - savedAt > 20 * 60 * 1000 || ", ''],
+  // ----- surprises -----
+  ['golden question pays normal points', 'return q.gold ? R.gold : (q.pts || R.pts[q.lv]) * (q.x2 ? 2 : 1);', 'return (q.pts || R.pts[q.lv]) * (q.x2 ? 2 : 1);'],
+  ['double-points question pays normal points', '(q.pts || R.pts[q.lv]) * (q.x2 ? 2 : 1);', '(q.pts || R.pts[q.lv]);'],
+  // ----- powers: common checks -----
+  ['powers work when switched off', "if (!G.puOn) return no('off');", ''],
+  ['powers work while paused', "if (G.paused) return no('paused');", ''],
+  ['request for an earlier question accepted', "if (qc !== undefined && qc !== null && qc !== ctx()) return no('stale');", ''],
+  ['power usable with no uses left', "if (!(p.pu[k] > 0)) return no(k === 'im' && p.imOn ? 'active' : 'none');", ''],
+  ['two active powers in one question', "if (p.puq === c) return no('one');", ''],
+  ['same request id runs twice', 'if (rid && G.pur[key]) return G.pur[key];', ''],
+  ['all five powers above ten players', "G.puMode = G.players.length > R.puPickAbove ? 'pick' : 'all';", "G.puMode = 'all';"],
+  ['selection of the wrong size accepted', 'if (!a || a.length !== R.puPickN) return false;', 'if (!a) return false;'],
+  ['selection with a repeated power accepted', 'if (PUK.indexOf(a[j]) < 0 || s[a[j]]) return false;', 'if (PUK.indexOf(a[j]) < 0) return false;'],
+  // ----- double -----
+  ['double armed after winning the buzz', "(G.ph === 'ans' && G.who !== p.id))) return no(G.ph === 'ans' ? 'late' : 'phase');", "G.ph === 'ans')) return no(G.ph === 'ans' ? 'late' : 'phase');"],
+  ['double armed by a locked or frozen player', "if (p.lk || p.fz) return no('inelig');", ''],
+  ['double spent on a double-points question', "if (q.x2) return no('x2round');", ''],
+  ['double stacks to x4', "ptsOf(q) * (G.dbl && !q.x2 ? 2 : 1)", "ptsOf(q) * (G.dbl ? 2 : 1)"],
+  ['double pays nothing extra', "ptsOf(q) * (G.dbl && !q.x2 ? 2 : 1)", 'ptsOf(q)'],
+  ['double not spent when the buzz is won', 'if (p.dbl && p.pu.x2 > 0) { p.pu.x2--; p.dbl = 0; G.dbl = 1; }', 'if (p.dbl && p.pu.x2 > 0) { p.dbl = 0; G.dbl = 1; }'],
+  // ----- second chance -----
+  ['second chance after the reveal', "if (!q || !(G.ph === 'open' || G.ph === 'ans')) return no(G.ph === 'reveal' ? 'ended' : 'phase');", "if (!q) return no('phase');"],
+  ['third attempt through second chance', "if (p.scq) return no('once');", '', 'redundant guard: the one-power-per-question rule refuses the same request first'],
+  ['second chance for a frozen player', "if (p.fz) return no('inelig');", ''],
+  ['second chance without a wrong answer', "if (!p.lk) return no('noneed');", ''],
+  ['second chance not spent', "p.pu.sc--; p.scq = 1; p.lk = 0; p.puq = c;", "p.scq = 1; p.lk = 0; p.puq = c;"],
+  ['pre-armed second chance ignored', 'if (p.scArm && more && p.pu.sc > 0) {', 'if (false && p.scArm && more && p.pu.sc > 0) {'],
+  ['unused second chance not returned', 'if (p.scq === 1) p.pu.sc++;', ''],
+  // ----- immunity -----
+  ['immunity not spent on activation', 'p.pu.im--; p.imOn = 1; return yes();', 'p.imOn = 1; return yes();'],
+  ['immunity does not block a freeze', 'if (tg.imOn) { tg.imOn = 0;', 'if (false) { tg.imOn = 0;'],
+  ['immunity does not block a new penalty', 'if (p.imOn) { p.imOn = 0; imm = 1;', 'if (false) { p.imOn = 0; imm = 1;'],
+  // ----- steal -----
+  ['steal before any correct answer', "if (!(p.ok > 0)) return no('early');", ''],
+  ['steal more than the target has', 'amt = Math.min(R.steal, Math.max(0, tg.s));', 'amt = R.steal;'],
+  ['steal from an empty balance spends the power', "if (amt <= 0) return no('zero');", ''],
+  ['stolen points appear from nothing', 'tg.s -= amt; p.s += amt;', 'p.s += amt;'],
+  ['steal yourself or nobody', "if (!tg || tg === p) return no('target');", "if (!tg) return no('target');"],
+  // ----- freeze -----
+  ['freeze after the last question', "if (G.qi + 1 >= G.qs.length) return no('last');", ''],
+  ['freeze with two players', 'cap = n <= 2 ? 0 : Math.max(1, Math.floor(n * R.fzFrac));', 'cap = Math.max(1, Math.floor(n * R.fzFrac));'],
+  ['freeze stacks on the same player', "if (pending(tg)) return no('already');", ''],
+  ['same player frozen twice in a row', "if (tg.fz) return no('consec');", ''],
+  ['no cap on freezes per question', "if (G.fzq.length >= cap) return no('cap');", ''],
+  ['freeze may leave fewer than two able to buzz', "if (elig < 2) return no('cap');", ''],
+  ['freeze applied even if too few remain at question start', 'if (tg && elig >= 2) tg.fz = 1;', 'if (tg) tg.fz = 1;'],
+  ['lifted freeze not returned to its owner', 'else { if (by) by.pu.fz++;', 'else { if (false) by.pu.fz++;'],
+  ['frozen player may buzz', "if (p.fz) return 'frozen';", ''],
+  ['frozen player counts as able to answer', 'if (!p.lk && !p.fz && isOn(p, t)) return true;', 'if (!p.lk && isOn(p, t)) return true;'],
+  ['freeze not spent', 'p.pu.fz--; p.puq = c;', 'p.puq = c;']
+];
+
+const tmp = path.join(os.tmpdir(), 'engine-mutant-' + process.pid + '.js');
+const run = f => spawnSync(process.execPath, [path.join(__dirname, f)], { env: Object.assign({}, process.env, { ENGINE_SRC: tmp }), encoding: 'utf8', timeout: 120000 });
+let caught = 0; const survived = [], equivalent = [];
+for (const [name, find, rep, note] of M) {
+  const n = SRC.split(find).length - 1;
+  if (n !== 1) { console.error('mutation "' + name + '": the text occurs ' + n + ' times in engine.js; update test/mutate.js'); process.exit(2); }
+  fs.writeFileSync(tmp, SRC.replace(find, rep));
+  const a = run('engine.test.js'), b = a.status === 0 ? run('power.test.js') : null;
+  const hit = a.status !== 0 || (b && b.status !== 0);
+  if (hit) caught++; else if (note) equivalent.push(name + ' (' + note + ')'); else survived.push(name);
+  console.log((hit ? 'caught   ' : note ? 'equiv.   ' : 'SURVIVED ') + name + (hit ? '  [' + (a.status !== 0 ? 'engine.test' : 'power.test') + ']' : ''));
+}
+try { fs.unlinkSync(tmp); } catch (e) {}
+console.log('\n' + caught + ' of ' + M.length + ' broken rules were noticed by the tests.');
+if (equivalent.length) console.log('Known equivalent (no behaviour change): ' + equivalent.join('; '));
+if (survived.length) console.log('NOT noticed: ' + survived.join('; '));
+process.exit(survived.length ? 1 : 0);

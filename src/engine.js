@@ -378,7 +378,7 @@ function makeEngine(o) {
     if (ld !== G.ld) { G.ld = ld; touch(); }
     advance(t);
   }
-  /* بعد إعادة تحميل صفحة المرجع: تُستكمل الحالة كما حُفظت بمهلة جديدة لا تتجاوز ما كان باقياً */
+  /* بعد إعادة تحميل صفحة المرجع: تُستكمل الحالة كما حُفظت (ومنها التوقف المؤقت) بمهلة لا تتجاوز ما كان باقياً */
   function restore(t, savedAt) {
     var j, left;
     for (j = 0; j < G.players.length; j++) G.players[j].seen = t - 4000;
@@ -386,9 +386,9 @@ function makeEngine(o) {
       G.ph = 'lobby'; G.qs = []; G.qi = -1; G.players = []; G.paused = 0; return;
     }
     if (inGame()) {
-      left = G.paused ? G.left : G.until - savedAt;
-      G.paused = 0;
-      G.until = t + Math.max(1500, Math.min(G.dur, left));
+      /* مباراة أوقفها المنظم تبقى موقوفة بعد إعادة التحميل، بالباقي نفسه؛ وغير الموقوفة تُستكمل فوراً */
+      left = Math.max(1500, Math.min(G.dur, G.paused ? G.left : G.until - savedAt));
+      if (G.paused) G.left = left; else G.until = t + left;
     }
   }
   /* العداد كما يُعرض (بلا مدة السماح) */

@@ -238,6 +238,13 @@ console.log('10) presence, leader, late join, restore');
   ok(r2.G().until - r2.t <= r2.G().dur && r2.G().until - r2.t >= 1500, 'fresh but bounded deadline');
   r2.ping(); eq(r2.E.answer(r2.t, 'p1', 0, r2.right()), 'ok', 'holder answers after restore'); eq(r2.p('p1').s, 100, 'points after restore');
   const old = world({ state: JSON.parse(JSON.stringify(r.G())), t0: at + 30 * 60000 }); old.E.restore(old.t, at); eq(old.G().ph, 'lobby', 'abandoned game returns to lobby');
+  // restore while paused: the organiser's pause survives a reload of the TV page
+  const pz = world(); pz.join(3); pz.start(); pz.adv(4000); pz.E.control(pz.t, 'pause'); const leftP = pz.G().left; ok(leftP > 1500, 'paused with time left');
+  const savedP = JSON.parse(JSON.stringify(pz.G())), atP = pz.t;
+  const pz2 = world({ state: savedP, t0: atP + 5 * 60000 }); pz2.E.restore(pz2.t, atP);
+  eq(pz2.G().paused, 1, 'still paused after the TV page reloads'); eq(pz2.G().left, leftP, 'with the same time left'); eq(pz2.G().ph, 'open', 'in the same phase');
+  pz2.ping(); pz2.adv(60000); eq(pz2.G().ph, 'open', 'and it does not run on by itself'); eq(pz2.E.buzz(pz2.t, 'p0', 0, 0), 'paused', 'no buzz until resumed');
+  pz2.ping(); pz2.E.control(pz2.t, 'resume'); eq(pz2.G().until - pz2.t, leftP, 'resume continues from where it stopped'); eq(pz2.E.buzz(pz2.t, 'p0', 0, 0), 'ok', 'buzz after resume');
 }
 
 console.log('11) full games with 2, 10 and 20 players');

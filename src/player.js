@@ -394,7 +394,7 @@ function startDiag() {
   var app = $('app'), h = '<div class="phone"><div class="mid diag"><h1 class="dsp">فحص الاتصال</h1>', i;
   function nm(n) { return (n + 1) + ' ' + RELAYS[n].u.replace(/^wss?:\/\//, ''); }
   for (i = 0; i < RELAYS.length; i++) h += '<p id="dg' + i + '" dir="ltr">' + esc(nm(i)) + ' : …</p>';
-  app.innerHTML = h + '<p class="dim">الإصدار <span dir="ltr">' + esc(BUILD) + '</span></p></div></div>';
+  app.innerHTML = h + '<p class="dim" dir="rtl">الإصدار <span dir="ltr">' + esc(BUILD) + '</span></p></div></div>';
   function test(n) {
     var topic = NS + 'diag/' + Math.random().toString(36).slice(2, 10), t0 = Date.now(), tc = 0, done = false, m;
     function out(s) { $('dg' + n).textContent = nm(n) + ' : ' + s; }

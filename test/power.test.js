@@ -109,6 +109,10 @@ console.log('C) freeze');
   c20.nextOpen(); eq(c20.G().players.filter(p => p.fz).length, 5, 'five players frozen, never more');
   // last question
   const l = world(3); l.start('s'); while (l.G().qi < l.G().qs.length - 1) l.nextOpen(); eq(l.pw('p0', 'fz', 'p1').why, 'last', 'no next question to freeze');
+  // when everyone who is not frozen has already missed, the answer is revealed at once: nobody is left to wait for
+  const nb = world(3); nb.start(); nb.pw('p0', 'fz', 'p2'); nb.nextOpen(); eq(nb.p('p2').fz, 1, 'third player frozen');
+  nb.take('p0', false); eq(nb.G().ph, 'open', 'question reopens while one unfrozen player can still answer'); nb.take('p1', false);
+  eq(nb.G().ph, 'reveal', 'only the frozen player is left: reveal, no empty reopen'); eq(nb.G().att, 2, 'after two attempts, not three');
   // a frozen player who disconnects does not stall anything
   const f = world(4); f.start(); f.pw('p0', 'fz', 'p1'); f.nextOpen(); f.off = { p1: 1 }; f.p('p1').seen = 0; f.take('p2', true); ok(f.nextOpen(), 'game goes on after a frozen player drops'); eq(f.p('p1').fz, 0, 'freeze ended with its question');
   // effect lifted and power refunded when the limit cannot be respected at the moment of applying
