@@ -17,7 +17,7 @@ function world(opts = {}) {
     if (opts.pre) { qs[1].pre = 'memorise'; qs[1].readMs = 5000; qs[1].hide = 1; }
     return qs;
   };
-  const rules = Object.assign({}, RULES, opts.rules || {});
+  const rules = Object.assign({}, RULES, { goldN: 0, x2N: 0 }, opts.rules || {});
   const E = makeEngine({ room: 'ABCDE', rules, build, release: qs => released.push(...qs.map(q => q.id)), state: opts.state });
   const w = { E, R: rules, released, t: opts.t0 || 1000000 };
   w.G = () => E.state();
