@@ -1,0 +1,32 @@
+// Phone layout check on small and landscape screens, plus the chooser and the room-code error page.
+const { setup } = require('./lib');
+(async () => {
+  const T = await setup({ fast: 1 });
+  const host = await T.host({ width: 1280, height: 720 });
+  const room = (await T.st(host)).room;
+  const small = { width: 320, height: 568 }, land = { width: 740, height: 360 };
+  const A = await T.player(room, 'عبد الرحمن خليل', small), B = await T.player(room, 'ميّ', land);
+  const J = await T.player(room, '', small); await J.screenshot({ path: 'test/shots/s-join.png' });
+  await T.sleep(700);
+  await A.screenshot({ path: 'test/shots/s-lobby.png' }); await B.screenshot({ path: 'test/shots/l-lobby.png' });
+  await A.click('[data-act=start]'); await T.waitPh(host, 'level');
+  await host.evaluate(() => { const h = window.__host, G = h.state(), D = h.dev; const longQ = D.BANK.h.find(q => q[1].includes('ثلاثة أطباء')), longO = D.BANK.e.find(q => q[1].includes('محيطات')); G.qs = [D.mk(longQ, 2), D.mk(longO, 0)]; });
+  await T.waitPh(host, 'open', 60000); await T.sleep(300);
+  await A.screenshot({ path: 'test/shots/s-open.png' }); await B.screenshot({ path: 'test/shots/l-open.png' });
+  await A.click('.buzz.on'); await T.waitPh(host, 'ans'); await T.sleep(400);
+  await A.screenshot({ path: 'test/shots/s-ans.png' }); await B.screenshot({ path: 'test/shots/l-wait.png' });
+  const fit = await A.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth }));
+  console.log('small phone answer screen', JSON.stringify(fit));
+  let s = await T.st(host); await A.click(`[data-act=ans][data-v="${(s.qs[0].ok + 1) % 4}"]`);
+  await T.waitPh(host, 'open'); await B.click('.buzz.on'); await T.waitPh(host, 'ans'); await T.sleep(400);
+  await B.screenshot({ path: 'test/shots/l-ans.png' });
+  console.log('landscape answer screen', JSON.stringify(await B.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth }))));
+  const ctx = await T.browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const ch = await ctx.newPage(); await ch.goto(T.BASE + T.q); await T.sleep(400); await ch.screenshot({ path: 'test/shots/p-chooser.png' });
+  console.log('chooser shown on touch phone:', !!(await ch.$('#astv')));
+  const bad = await ctx.newPage(); await bad.goto(T.BASE + T.q + '&r=XX'); await T.sleep(300); await bad.screenshot({ path: 'test/shots/p-badcode.png' });
+  const dg = await ctx.newPage(); await dg.goto(T.BASE + T.q + '&diag=1'); await T.sleep(1200); await dg.screenshot({ path: 'test/shots/p-diag.png' });
+  console.log('diag:', (await dg.evaluate(() => document.querySelector('.diag').innerText)).replace(/\n+/g, ' | '));
+  console.log('errors', JSON.stringify(T.errors));
+  await T.stop();
+})().catch(e => { console.error(e); process.exit(1); });
