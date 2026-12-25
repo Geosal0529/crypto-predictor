@@ -26,7 +26,10 @@ if (typeof DEV !== 'undefined' && DEV && typeof qp === 'function' && qp('lens'))
 var RULES = {
   maxPlayers: 20,
   pts: [100, 200, 300],     /* نقاط الإجابة الصحيحة حسب المستوى */
-  wrong: 50,                /* خصم الإجابة الخاطئة أو انتهاء مهلة صاحب الحق */
+  wrongLv: 1,               /* الإجابة الخاطئة أو انتهاء مهلة صاحب الحق يخصم قيمة السؤال في مرحلته: 100 ثم 200 ثم 300 (طلب المالك) */
+  wrong: 50,                /* الخصم الثابت إذا عُطّل wrongLv */
+  swap: 1,                  /* سؤال لم يكبس عليه أحد لا يُحتسب: يحل مكانه سؤال آخر بالرقم نفسه (طلب المالك). 0 يعطله */
+  swapIdle: 5,              /* بعد هذا العدد من الأسئلة المتتالية بلا أي كبسة تتوقف اللعبة مؤقتاً حتى يتابعها القائد، فلا يُستهلك الرصيد والغرفة خالية */
   floor0: 1,                /* الرصيد لا ينزل تحت الصفر */
   streakN: 3, streakBonus: 200,   /* مكافأة كل ثلاث إجابات صحيحة متتالية (0 يعطلها) */
   penN: 3, penLen: 3,       /* عقوبة الضغط العشوائي: penN أخطاء متتالية في الكبسة الأولى = حرمان منها penLen أسئلة (penN = 0 يعطلها) */
@@ -64,18 +67,22 @@ function makeEngine(o) {
   function fresh(room) {
     return { ver: PROTO, gid: 0, room: room, ph: 'lobby', players: [], len: 'm', qs: [], qi: -1, att: 0, who: null, first: 0, x: [], ev: [], end: '',
       until: 0, dur: 0, paused: 0, left: 0, openAt: 0, ld: null, v: 0, led: [],
-      puOn: R.pu ? 1 : 0, puMode: 'all', fzq: [], pe: [], pseq: 0, pur: {}, sn: 0, dbl: 0 };
+      puOn: R.pu ? 1 : 0, puMode: 'all', fzq: [], pe: [], pseq: 0, pur: {}, sn: 0, dbl: 0, mu: 1, u: 0, rp: 0, sw: 0, idle: 0, nx: null };
   }
   if (!G) G = fresh(o.room);
   (function fill() {          /* حالة محفوظة من نسخة أقدم: تُكمَّل الحقول الناقصة */
     var j;
     if (G.puOn === undefined) G.puOn = R.pu ? 1 : 0;
+    if (G.mu === undefined) G.mu = 1;
+    if (!G.u) G.u = 0; if (!G.rp) G.rp = 0; if (!G.sw) G.sw = 0; if (!G.idle) G.idle = 0; if (G.nx === undefined) G.nx = null;
     if (!G.puMode) G.puMode = 'all';
     if (!G.fzq) G.fzq = []; if (!G.pe) G.pe = []; if (!G.pur) G.pur = {}; if (!G.pseq) G.pseq = 0; if (!G.sn) G.sn = 0;
     for (j = 0; j < G.players.length; j++) if (!G.players[j].pu) G.players[j].pu = { x2: 0, fz: 0, sc: 0, im: 0, st: 0 };
   })();
   /* نقاط السؤال قبل قدرة المضاعفة: الذهبي قيمة ثابتة، والسؤال المضاعف ضعف قيمة مرحلته */
   function ptsOf(q) { return q.gold ? R.gold : (q.pts || R.pts[q.lv]) * (q.x2 ? 2 : 1); }
+  /* الخسارة بقيمة المرحلة نفسها: لا تتضاعف في السؤال الذهبي ولا المضاعف ولا مع قدرة المضاعفة */
+  function lossOf(q) { return R.wrongLv ? (q.pts || R.pts[q.lv]) : R.wrong; }
   function note(e) { G.pseq++; e.n = G.pseq; G.pe.push(e); if (G.pe.length > 10) G.pe.shift(); touch(); }
   function pending(p) { var j; for (j = 0; j < G.fzq.length; j++) if (G.fzq[j].t === p.id) return true; return false; }
   function touch() { dirty = true; }
@@ -88,7 +95,7 @@ function makeEngine(o) {
 
   /* دفتر العمليات: كل تغيير في الرصيد يمر من هنا مرة واحدة بمعرف فريد، فلا تُحتسب النقاط مرتين */
   function credit(p, d, why) {
-    var key = G.gid + ':' + G.qi + ':' + G.att + ':' + why + ':' + p.id, j;
+    var key = G.gid + ':' + G.qi + (G.rp ? '.' + G.rp : '') + ':' + G.att + ':' + why + ':' + p.id, j;
     for (j = 0; j < G.led.length; j++) if (G.led[j].k === key) return 0;
     if (d < 0 && R.floor0 && p.s + d < 0) d = -p.s;
     p.s += d;
@@ -99,7 +106,9 @@ function makeEngine(o) {
   /* ----- سير السؤال ----- */
   function startQ(n, t) {
     var q, j, p, any = false, pend = G.fzq, k, f, tg, by, elig;
-    G.qi = n; G.att = 0; G.who = null; G.first = 0; G.x = []; G.ev = []; G.end = ''; G.dbl = 0; G.fzq = [];
+    if (n !== G.qi) G.rp = 0;                  /* رقم جديد: عدّاد البدائل يبدأ من الصفر */
+    G.u++;                                     /* u: رقم تسلسلي لكل سؤال يُعرض، والبديل سؤال آخر وإن حمل الرقم نفسه */
+    G.qi = n; G.att = 0; G.who = null; G.first = 0; G.x = []; G.ev = []; G.end = ''; G.dbl = 0; G.fzq = []; G.nx = null;
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j];
       if (p.scq === 1) p.pu.sc++;               /* فرصة ثانية فُعّلت ولم تُتح لصاحبها محاولتها قبل نهاية السؤال: تُعاد إليه */
@@ -121,7 +130,23 @@ function makeEngine(o) {
     go('show', (q.pre || q.steps) ? q.readMs : R.beat, t);
   }
   function openQ(t) { var q = curQ(); go('open', q.openMs || R.open[q.lv], t); G.openAt = t; fx.push({ t: 'open' }); }
-  function reveal(kind, t) { var q = curQ(); G.end = kind; G.who = null; go('reveal', q.revMs || R.reveal[q.lv], t); }
+  function reveal(kind, t) {
+    var q = curQ();
+    G.end = kind; G.who = null; G.nx = null;
+    /* سؤال لم يكبس عليه أحد: يُطلب بديله الآن لتعلنه الشاشات مع الجواب، ويحل مكانه عند نهاية الكشف */
+    if (kind === 'time') { G.idle++; if (R.swap && o.extra) G.nx = o.extra(q, G.qs) || null; if (G.nx) fx.push({ t: 'noans' }); }
+    go('reveal', q.revMs || R.reveal[q.lv], t);
+  }
+  /* البديل يأخذ رقم السؤال ومفاجأته (ذهبي أو مضاعف)، وهو سؤال جديد في كل ما عدا ذلك: الحرمان والتجميد يُحتسبان سؤالاً بسؤال */
+  function swapQ(t) {
+    var q = curQ(), nq = G.nx;
+    if (!nq) return false;
+    if (q.gold) nq.gold = 1; if (q.x2) nq.x2 = 1;
+    G.qs[G.qi] = nq; G.rp++; G.sw++;
+    startQ(G.qi, t);
+    fx.push({ t: 'swap' });
+    return true;
+  }
   function eligible(t) { var j, p; for (j = 0; j < G.players.length; j++) { p = G.players[j]; if (!p.lk && !p.fz && isOn(p, t)) return true; } return false; }
   function judge(pick, t) {
     var q = curQ(), p = find(G.who), d = 0, b = 0, pen = 0, imm = 0, sc = 0, more;
@@ -136,7 +161,7 @@ function makeEngine(o) {
       fx.push({ t: 'ok' }); reveal('ok', t); return;
     }
     if (p) {
-      d = credit(p, -R.wrong, 'bad'); p.bad++; p.cs = 0;
+      d = credit(p, -lossOf(q), 'bad'); p.bad++; p.cs = 0;
       /* فرصة ثانية جُهّزت قبل تحرير حق الإجابة: تُبقي اللاعب مؤهلاً إذا كان السؤال سيُعاد فتحه */
       more = G.att + 1 < R.tries && q.o.length - G.x.length - (pick >= 0 && G.x.indexOf(pick) < 0 ? 1 : 0) >= 2;
       if (p.scArm && more && p.pu.sc > 0) { p.pu.sc--; p.scq = 1; sc = 1; fx.push({ t: 'pu', k: 'sc', id: p.id }); } else p.lk = 1;
@@ -157,7 +182,8 @@ function makeEngine(o) {
     else { go('open', R.reopen, t); G.openAt = t; fx.push({ t: 'reopen' }); }
   }
   function endGame() {
-    if (o.release && G.qi < G.qs.length - 1) o.release(G.qs.slice(G.qi + 1));     /* ما لم يُعرض يعود إلى رصيد الأسئلة */
+    if (o.release && (G.nx || G.qi < G.qs.length - 1)) o.release(G.qs.slice(G.qi + 1).concat(G.nx ? [G.nx] : []));     /* ما لم يُعرض يعود إلى رصيد الأسئلة، ومعه بديل طُلب ولم يُعرض */
+    G.nx = null;
     G.ph = 'end'; G.dur = 0; G.paused = 0; G.who = null; fx.push({ t: 'win' }); touch();
   }
   function next(t) {
@@ -170,7 +196,11 @@ function makeEngine(o) {
     else if (ph === 'show') openQ(t);
     else if (ph === 'open') reveal(G.att ? 'bad' : 'time', t);
     else if (ph === 'ans') judge(-1, t);
-    else if (ph === 'reveal') next(t);
+    else if (ph === 'reveal') {
+      if (!swapQ(t)) next(t);
+      /* أسئلة متتالية بلا أي كبسة: لا أحد يلعب الآن، فتتوقف اللعبة حتى يتابعها القائد (paused = 2) */
+      if (R.swap && o.extra && R.swapIdle && G.idle >= R.swapIdle && inGame() && !G.paused) { G.idle = 0; G.paused = 2; G.left = Math.max(0, G.until - t); touch(); }
+    }
     else if (ph === 'board') go('level', R.level, t);
   }
   /* مهلة واحدة على الأكثر في كل نداء: إذا تجمّد المرجع طويلاً لا تتتابع الأسئلة دفعة واحدة */
@@ -204,7 +234,7 @@ function makeEngine(o) {
   function newGame(t) {
     var j, p;
     G.gid++; G.qs = o.build(G.len); G.qi = -1; G.led = []; G.att = 0; G.who = null; G.x = []; G.ev = []; G.end = '';
-    G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0;
+    G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0; G.u = 0; G.rp = 0; G.sw = 0; G.idle = 0; G.nx = null;
     G.puMode = G.players.length > R.puPickAbove ? 'pick' : 'all';
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j]; p.s = 0; p.lk = 0; p.bq = 0; p.pen = 0; p.fs = 0; p.cs = 0; p.ok = 0; p.bad = 0; p.bz = 0; p.rt = 0;
@@ -245,29 +275,29 @@ function makeEngine(o) {
     if (G.ph === 'lobby') { j = G.players.indexOf(p); G.players.splice(j, 1); } else p.seen = 0;
     touch();
   }
-  function buzz(t, id, k, a) {
+  function buzz(t, id, k, a, u) {
     var p = seen(t, id), q;
     if (!p) return 'noplayer';
     advance(t);
     if (G.paused) return 'paused';
-    if (G.ph !== 'open' || k !== G.qi || a !== G.att) return 'late';      /* ضغطة لسؤال أو محاولة سابقة */
+    if (G.ph !== 'open' || k !== G.qi || a !== G.att || (u != null && u !== G.u)) return 'late';      /* ضغطة لسؤال أو محاولة سابقة، أو لسؤال استُبدل */
     if (p.lk) return 'used';
     if (p.fz) return 'frozen';
     if (!G.att && p.bq) return 'banned';
     q = curQ();
-    G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += Math.max(0, t - G.openAt); G.dbl = 0;
+    G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += Math.max(0, t - G.openAt); G.dbl = 0; G.idle = 0;
     if (p.dbl && p.pu.x2 > 0) { p.pu.x2--; p.dbl = 0; G.dbl = 1; }      /* المضاعفة تُستهلك لحظة نيل حق الإجابة */
     if (p.scq === 1) p.scq = 2;                                          /* المحاولة الإضافية بدأت: الفرصة الثانية استُهلكت فعلاً */
     go('ans', (q.ansMs || R.ans[q.lv]) + R.grace * speed, t);
     fx.push({ t: 'buzz', id: id });
     return 'ok';
   }
-  function answer(t, id, k, i) {
+  function answer(t, id, k, i, u) {
     var p = seen(t, id), q;
     if (!p) return 'noplayer';
     advance(t);
     if (G.paused) return 'paused';
-    if (G.ph !== 'ans' || id !== G.who || k !== G.qi) return 'late';
+    if (G.ph !== 'ans' || id !== G.who || k !== G.qi || (u != null && u !== G.u)) return 'late';
     q = curQ(); i = parseInt(i, 10);
     if (!(i >= 0 && i < q.o.length) || G.x.indexOf(i) >= 0) return 'bad';
     judge(i, t);
@@ -281,17 +311,18 @@ function makeEngine(o) {
     else if (cmd === 'start') { if ((ph === 'lobby' || ph === 'end') && G.players.length) newGame(t); }
     else if (cmd === 'lobby') { if (ph === 'end') { G.ph = 'lobby'; touch(); } }
     else if (cmd === 'pause') { if (inGame() && !G.paused) { G.paused = 1; G.left = Math.max(0, G.until - t); touch(); } }
-    else if (cmd === 'resume') { if (G.paused) { G.paused = 0; G.until = t + G.left; touch(); } }
+    else if (cmd === 'resume') { if (G.paused) { G.paused = 0; G.idle = 0; G.until = t + G.left; touch(); } }
     else if (cmd === 'skip') { if (inGame()) { G.paused = 0; if (ph === 'show' || ph === 'open' || ph === 'ans') reveal('skip', t); else timeout(t); } }
     else if (cmd === 'end') { if (inGame()) endGame(); }
     else if (cmd === 'pu') { if (ph === 'lobby' || ph === 'end') { G.puOn = arg ? 1 : 0; touch(); } }
+    else if (cmd === 'mu') { G.mu = arg ? 1 : 0; touch(); }      /* موسيقى الأسئلة على شاشة العرض: يغيّرها القائد في أي وقت */
   }
   /* ----- محرك القدرات: كل الطلبات تمر من هنا بالترتيب الذي تصل به إلى المرجع -----
      ترتيب الفحص: الإعداد والمرحلة ← طلب من سؤال سابق ← الاستخدامات ← قدرة واحدة نشطة في السؤال ← الأهلية والهدف والحد ← الحصانة ← التنفيذ.
      الطلب المرفوض لا يستهلك شيئاً. الطلب المكرر (المعرف نفسه) يعيد النتيجة السابقة. */
   function ctx() { return inQ() ? G.qi : G.qi + 1; }
   function usePower(t, p, k, arg, qc) {
-    var q = curQ(), c = G.gid + ':' + ctx(), tg, n = 0, cap, elig = 0, j, x, amt;
+    var q = curQ(), c = G.gid + ':' + ctx() + (inQ() && G.rp ? '.' + G.rp : ''), tg, n = 0, cap, elig = 0, j, x, amt;
     function no(why) { return { ok: 0, why: why }; }
     function yes(e) { e = e || {}; e.ok = 1; return e; }
     if (!G.puOn) return no('off');
@@ -389,7 +420,7 @@ function makeEngine(o) {
     var j, left;
     for (j = 0; j < G.players.length; j++) G.players[j].seen = t - 4000;
     if (G.ph !== 'lobby' && G.ph !== 'end' && (t - savedAt > 20 * 60 * 1000 || !curQ() && G.ph !== 'level')) {
-      G.ph = 'lobby'; G.qs = []; G.qi = -1; G.players = []; G.paused = 0; return;
+      G.ph = 'lobby'; G.qs = []; G.qi = -1; G.players = []; G.paused = 0; G.nx = null; return;
     }
     if (inGame()) {
       /* مباراة أوقفها المنظم تبقى موقوفة بعد إعادة التحميل، بالباقي نفسه؛ وغير الموقوفة تُستكمل فوراً */
@@ -412,8 +443,8 @@ function makeEngine(o) {
         [usesOf(p, 0), usesOf(p, 1), usesOf(p, 2), usesOf(p, 3), usesOf(p, 4)], (p.fz ? 1 : 0) | (p.imOn ? 2 : 0) | (p.dbl ? 4 : 0) | (pending(p) ? 8 : 0) | (p.scArm ? 16 : 0) | (p.ok > 0 ? 32 : 0), p.sel || 0]);
     }
     G.v = Math.max((G.v || 0) + 1, t);
-    S = { pv: PROTO, v: G.v, g: G.gid, ph: ph, len: G.len, ld: G.ld, ps: ps, N: G.qs.length, n: G.qi + 1, pz: G.paused ? 1 : 0, mx: R.maxPlayers,
-      r: [R.wrong, R.penN, R.penLen], pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, R.puPickAbove, R.steal], pe: G.pe.slice(-6) };
+    S = { pv: PROTO, v: G.v, g: G.gid, ph: ph, len: G.len, ld: G.ld, ps: ps, N: G.qs.length, n: G.qi + 1, u: G.u, pz: G.paused === 2 ? 2 : G.paused ? 1 : 0, mx: R.maxPlayers,
+      r: [R.wrongLv ? (ph === 'level' ? R.pts[G.qs[G.qi + 1].lv] : inGame() && curQ() ? lossOf(curQ()) : R.pts[0]) : R.wrong, R.penN, R.penLen], wl: R.wrongLv ? 1 : 0, pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, R.puPickAbove, R.steal], pe: G.pe.slice(-6), mu: G.mu ? 1 : 0 };
     if (inGame()) { tm = timer(t); S.t = tm.left; S.T = tm.total; }
     if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; }
     else if (ph === 'board' && q) S.lv = q.lv;
@@ -421,7 +452,8 @@ function makeEngine(o) {
       S.lv = q.lv; S.c = q.c; S.a = G.att; S.who = G.who; S.x = G.x; S.pts = ptsOf(q); S.gd = q.gold ? 1 : 0; S.xr = q.x2 ? 1 : 0; S.dz = G.dbl ? 1 : 0;
       if (ph === 'show' && (q.pre || q.steps)) { S.q = q.pre; S.pre = 1; }
       else { S.q = q.q; S.o = q.o; }
-      if (ph === 'reveal') { S.ok = q.ok; S.ev = G.ev; S.end = G.end; }
+      if (ph === 'reveal') { S.ok = q.ok; S.ev = G.ev; S.end = G.end; if (G.nx) S.sw = 1; }      /* sw: السؤال لم يُحتسب وبديله قادم */
+      if (G.rp) S.rp = G.rp;
     }
     return S;
   }

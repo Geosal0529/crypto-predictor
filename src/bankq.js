@@ -310,6 +310,24 @@ var QB = (function () {
     saveU();
     return qs.concat(shuffle(hard));
   }
+  /* بديل لسؤال لم يكبس عليه أحد: من الرصيد نفسه الذي جاء منه (السهل، أو المتوسط المرفوع إلى المرحلة الأولى، أو المتوسط، أو الصعب)،
+     ولا يكرر حقيقة وردت في أسئلة المباراة (qs). اللغز البصري يُستبدل بلغز من نوع آخر. */
+  function more(q, qs) {
+    var facts = {}, j, it, a, nq, kinds;
+    init(); loadU();
+    if (q.kind && PZ[q.kind]) {
+      kinds = []; for (j = 0; j < PZ_KINDS.length; j++) if (PZ_KINDS[j] !== q.kind) kinds.push(PZ_KINDS[j]);
+      nq = PZ[pick(kinds)](); nq.lv = q.lv; nq.revMs = 8000; nq.st = 'calc';
+      return nq;
+    }
+    for (j = 0; j < qs.length; j++) { it = ID[qs[j].id]; if (it) facts[it.f] = 1; }
+    a = draw(q.up ? 1 : q.lv, 1, facts);
+    if (!a.length) return null;
+    nq = realize(a[0]);
+    if (q.up) { nq.lv = 0; nq.up = 1; }
+    saveU();
+    return nq;
+  }
   /* أسئلة مباراة أُنهيت قبل عرضها تعود إلى الرصيد */
   function release(qs) {
     var j, it;
@@ -332,5 +350,5 @@ var QB = (function () {
     s.wraps = U.wraps;
     return s;
   }
-  return { build: build, release: release, left: left, stats: stats, realize: realize, wraps: function () { init(); loadU(); return U.wraps; }, items: function () { init(); return POOL; }, forget: function () { U = null; }, version: VERSION };
+  return { build: build, more: more, release: release, left: left, stats: stats, realize: realize, wraps: function () { init(); loadU(); return U.wraps; }, items: function () { init(); return POOL; }, forget: function () { U = null; }, version: VERSION };
 })();

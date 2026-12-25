@@ -12,6 +12,8 @@ function startPlayer(room) {
   var app = $('app'), key = load(PK + 'key'), pid, name = cleanName(load(PK + 'name') || ''), joined, S = null, sAt = 0, net, up = false, seq = 0;
   var sess = Math.random().toString(36).slice(2, 7);     /* يميّز رسائل هذه الجلسة حتى بعد إعادة تحميل الصفحة */
   var buzzKey = '', ansKey = '', ansPick = -1, tries = 0, retryT = null, armT = null, lastPh = '', lastWho = null, everUp = false, t0 = Date.now(), barBase = 0, stale = false;
+  /* شاشة السؤال: ansAt = لحظة وصول حق الإجابة إلى هذا الهاتف، والخيارات تبقى مقفلة ARM_MS بعدها حتى لا تختار كبسة ثانية بالخطأ جواباً */
+  var ARM_MS = Math.round(450 / SPEED), ansAt = 0, armT2 = null, nudgeAt = 0, nudgeT = null, zoned = false;
   /* القدرات: picker = قدرة تنتظر اختيار هدف، pwRid = آخر طلب أُرسل، pwWait = طلب لم يصل حكمه بعد، pwMsg = آخر حكم أو إشعار، pwSeen = آخر حدث عُرض */
   var picker = '', pickOrder = [], pwCtx = '', pwRev = 0, pwRid = '', pwSeen = -1, pwMsg = '', pwGood = 0, pwAt = 0, pwT = null, pwWait = '', tries2 = 0, selAt = 0, sel = load(PK + 'sel');
   var PWN = { x2: 'ضعف', fz: 'تجميد', sc: 'فرصة', im: 'حصانة', st: 'سرقة' };
@@ -44,7 +46,7 @@ function startPlayer(room) {
   function who(id) { var i; if (!S) return null; for (i = 0; i < S.ps.length; i++) if (S.ps[i][0] === id) return S.ps[i]; return null; }
   function me() { return who(pid); }
   function left() { return S && S.T ? (S.pz ? S.t : Math.max(0, S.t - (now() - sAt))) : 0; }
-  function qKey() { return S.g + '/' + S.n + '/' + (S.a || 0); }
+  function qKey() { return S.g + '/' + S.n + '.' + (S.u || 0) + '/' + (S.a || 0); }      /* u يميز السؤال البديل عن السؤال الذي حل مكانه بالرقم نفسه */
   /* نافذة الضغط تُفتح محلياً عند انتهاء عدّ العرض، حتى لو تأخرت رسالة الفتح في الطريق */
   function canBuzz() { return !!S && !S.pz && (S.ph === 'open' || (S.ph === 'show' && !S.pre && left() <= 0)); }
   function wake() { try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function () {}, function () {}); } catch (e) {} }
@@ -55,15 +57,30 @@ function startPlayer(room) {
     if (!joined || !m) return '<div class="brand"><span class="dsp">مين الأسرع؟</span><small>الغرفة ' + esc(room) + '</small></div>';
     var r = rankOf(S.ps, pid), k = m[7] + (m[6] ? 1 : 0);
     return '<div class="me">' + avHTML(m[3], m[1]) + '<span class="nm">' + esc(m[1]) + '<small>' +
-      (S.ph === 'lobby' ? 'في غرفة الانتظار' : 'المركز ' + (ORD[r] || r) + ' من ' + S.ps.length) + (k ? ' · محروم ' + k : '') + ((m[10] & 8) ? ' · تجميد قادم' : '') + '</small></span><span class="sc dsp">' + sc(m[2]) + '</span></div>';
+      (S.ph === 'lobby' ? 'في غرفة الانتظار' : 'المركز ' + (ORD[r] || r) + ' من ' + S.ps.length) + (k ? ' · محروم ' + k : m[8] && S.r[1] ? ' · إنذار ' + m[8] + ' من ' + S.r[1] : '') + ((m[10] & 8) ? ' · تجميد قادم' : '') + '</small></span><span class="sc dsp">' + sc(m[2]) + '</span></div>';
   }
   function joinHTML() {
     return '<form class="joinf" id="jf"><h1 class="dsp big">مين الأسرع؟</h1><p>اكتب اسمك كما سيظهر على الشاشة.</p>' +
       '<input id="nm" type="text" maxlength="16" autocomplete="off" autocorrect="off" enterkeyhint="go" placeholder="اسمك" value="' + esc(name) + '">' +
       '<button class="btn big" type="submit">ادخل اللعبة</button></form>';
   }
-  function buzzer(cls, label, note, sub) {
-    return (note ? '<p class="note">' + note + '</p>' : '') + '<button type="button" class="buzz ' + cls + '" data-act="buzz"><span class="dsp">' + label + '</span></button>' + (sub ? '<p class="dim">' + sub + '</p>' : '');
+  /* شاشة السؤال منطقتان ثابتتان لا تتقاطعان: الخيارات في الأعلى والزر في الأسفل.
+     الخيارات تظهر من أول السؤال باهتة في مكانها ثم تُفعَّل لصاحب الكبسة وحده (mine)، فلا يظهر شيء تحت الإصبع، والكبسة الثانية بالخطأ تقع على زر خامد لا على جواب. */
+  function buzzer(cls, label, note, mine) {
+    var o = S.o || [], x = S.x || [], k = qKey(), n = o.length || 4, arm = mine && now() - ansAt < ARM_MS, h, i, c, t, off;
+    zoned = true;
+    h = '<div class="zo"><div class="popts' + (mine ? ' live' : '') + (arm ? ' arm' : '') + '">';
+    for (i = 0; i < n; i++) {
+      t = o[i] == null ? '' : String(o[i]); off = x.indexOf(i) >= 0;
+      c = (off ? ' x' : '') + (t.length > 17 ? ' lo' : '');
+      if (mine) h += '<button type="button" class="popt' + c + (ansKey === k && ansPick === i ? ' sel' : '') + '" data-act="ans" data-v="' + i + '"' + (off || arm || ansKey === k ? ' disabled' : '') + '>';
+      else h += '<div class="pgh' + c + '" data-act="ghost">';
+      h += '<b class="dsp">' + LETTERS[i] + '</b><span>' + esc(t) + '</span>' + (mine ? '</button>' : '</div>');
+    }
+    h += '</div><div class="pbar' + (mine ? '' : ' off') + '"><i id="pfill" class="tm"></i></div></div><div class="zb">' +
+      '<p class="note' + (mine ? ' got dsp' : '') + '">' + note + '</p>';
+    /* زر صاحب الكبسة خامد: بلا فعل، ويشير إلى الخيارات فوقه */
+    return h + '<button type="button" class="buzz ' + cls + '"' + (mine ? ' tabindex="-1" aria-hidden="true"' : ' data-act="buzz"') + '><span class="dsp">' + label + '</span></button></div>';
   }
   function rankList() {
     var ps = S.ps.slice(), h = '<div class="rl">', i, p, rk = 0, prev = null;
@@ -100,7 +117,8 @@ function startPlayer(room) {
       return '<h1 class="dsp">لحظة…</h1><p>جارٍ الدخول إلى الغرفة.</p>';
     }
     ph = S.ph;
-    if (S.pz) return '<h1 class="dsp">إيقاف مؤقت</h1><p>اللعبة متوقفة للحظات.</p>';
+    if (S.pz === 2) return '<h1 class="dsp">توقفت اللعبة</h1><p>مرّت أسئلة متتالية بلا أي كبسة. ' + (S.ld === pid ? 'اضغط «متابعة اللعبة» في الأسفل حين تجهزون.' : 'المتابعة من هاتف قائد اللعبة.') + '</p>' + (S.ld === pid ? muHTML() : '');
+    if (S.pz) return '<h1 class="dsp">إيقاف مؤقت</h1><p>اللعبة متوقفة للحظات.</p>' + (S.ld === pid ? muHTML() : '');
     if (picker && ph !== 'lobby' && ph !== 'end') {
       /* اختيار الهدف: المتصدرون أولاً، وزر الرجوع فوق القائمة حتى لا يحتاج إلى تمرير؛ إن فُتح السؤال أثناء الاختيار يُنبَّه اللاعب ولا تتبدل الشاشة تحت إصبعه */
       /* الترتيب يثبت كما كان عند فتح القائمة (pickOrder) ولو تغيّرت النقاط، حتى لا ينتقل اسم تحت الإصبع؛ من دخل بعدها يُلحق بآخرها */
@@ -125,7 +143,7 @@ function startPlayer(room) {
         h += '<p>أنت قائد اللعبة: اختيار المدة والبدء عندك. دخل ' + n + ' من ' + S.mx + ' حتى الآن.</p><div class="seg">';
         for (k in LENS) if (LENS.hasOwnProperty(k)) h += '<button type="button" data-act="len" data-v="' + k + '" class="' + (S.len === k ? 'on' : '') + '">' + LENS[k].n + '<small>' + (LENS[k].e + LENS[k].m + LENS[k].h) + ' سؤالاً</small></button>';
         h += '</div><button type="button" class="btn big" data-act="start">ابدأ اللعبة</button>' +
-          '<button type="button" class="link" data-act="putoggle">القدرات الخاصة: ' + (S.pu[0] ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>';
+          '<button type="button" class="link" data-act="putoggle">القدرات الخاصة: ' + (S.pu[0] ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>' + muHTML();
       } else {
         h += '<p>أنت في اللعبة. ' + (ld ? 'البدء عند قائد اللعبة: ' + esc(ld[1]) + '.' : 'انتظر بدء اللعبة.') + '</p><p class="dim">عدد اللاعبين الآن: ' + n + '</p>';
       }
@@ -148,36 +166,32 @@ function startPlayer(room) {
     }
     if (ph === 'show' || ph === 'open') {
       armed = canBuzz();
-      if (m[10] & 1) return buzzer('off', 'مجمَّد', 'جمّدك منافس في هذا السؤال.', 'تعود في السؤال التالي.');
-      if (S.pre) return buzzer('off', 'ركّز', 'احفظ ما على الشاشة. الزر مقفل الآن.');
+      if (m[10] & 1) return buzzer('off', 'مجمَّد', 'جمّدك منافس. تعود في السؤال التالي.');
+      if (S.pre) return buzzer('off', 'ركّز', 'احفظ ما على الشاشة، الزر مقفل.');
       if (m[5]) return '<h1 class="dsp bad">أخطأت</h1><p>استنفدت فرصتك في هذا السؤال.' + (S.pu[0] && m[9][2] > 0 ? ' عندك «فرصة ثانية» في الأسفل.' : ' انتظر السؤال التالي.') + '</p>';
-      if (!S.a && m[6]) return buzzer('off', 'محروم', 'أنت محروم من الكبسة الأولى في هذا السؤال.', 'إذا أخطأ غيرك يُفتح زرك.' + (m[7] ? ' باقٍ بعد هذا السؤال: ' + m[7] + '.' : ' هذا آخر سؤال في العقوبة.'));
+      if (!S.a && m[6]) return buzzer('off', 'محروم', 'محروم الآن. يُفتح زرك إن أخطأ غيرك.');
       if (!armed) return buzzer('off', 'استعد', 'عينك على الشاشة.');
       if (buzzKey === qKey()) return buzzer('sent', 'تم!', 'وصلت كبستك…');
-      return buzzer('on', 'اكبس!', S.a ? 'السؤال ما زال مفتوحاً! اكبس إذا عرفت الجواب.' : 'اكبس إذا عرفت الجواب.',
-        m[8] ? 'إنذارات الكبسة المتسرعة: ' + m[8] + ' من ' + S.r[1] + '. ' + penNote() : '');
+      if (now() - nudgeAt < 1400) return buzzer('on nudge', 'اكبس!', 'اكبس الزر الأحمر أولاً!');
+      return buzzer('on', 'اكبس!', S.a ? 'السؤال ما زال مفتوحاً، اكبس!' : 'اكبس إذا عرفت الجواب.');
     }
     if (ph === 'ans') {
       if (S.who !== pid) {
         p = who(S.who);
-        return buzzer('off', 'انتظر', (buzzKey === qKey() ? 'الكبسة ذهبت إلى ' + (p ? esc(p[1]) : 'لاعب آخر') + '.' : 'الجواب الآن عند ' + (p ? esc(p[1]) : 'لاعب آخر') + '.'), m[5] ? '' : 'إذا أخطأ يُفتح السؤال من جديد.');
+        p = p ? esc(p[1]) : 'لاعب آخر';
+        return buzzer('off', 'انتظر', m[5] ? 'الجواب الآن عند ' + p + '.' : (buzzKey === qKey() ? 'سبقك ' : 'الجواب عند ') + p + '، استعد إن أخطأ!');
       }
-      o = S.o || []; x = S.x || [];
-      h = '<p class="got dsp">الكبسة لك! اختر الجواب' + (S.dz ? ' بنقاط مضاعفة' : '') + '</p><p class="qmini">' + esc(S.q || '') + '</p><div class="pbar"><i id="pfill" class="tm"></i></div><div class="popts">';
-      for (i = 0; i < o.length; i++) {
-        cls = 'popt' + (x.indexOf(i) >= 0 ? ' x' : '') + (ansKey === qKey() && ansPick === i ? ' sel' : '');
-        h += '<button type="button" class="' + cls + '" data-act="ans" data-v="' + i + '"' + (x.indexOf(i) >= 0 || ansKey === qKey() ? ' disabled' : '') + '><b class="dsp">' + LETTERS[i] + '</b><span>' + esc(o[i]) + '</span></button>';
-      }
-      return h + '</div>';
+      return buzzer('pick', 'اختر', S.dz ? 'الكبسة لك، والنقاط مضاعفة!' : 'الكبسة لك! اختر الجواب', true);
     }
     if (ph === 'reveal') {
       ev = S.ev || [];
       for (i = 0; i < ev.length; i++) { if (ev[i].id === pid) mine = ev[i]; if (ev[i].d > 0) win = who(ev[i].id); }
       if (mine && mine.d > 0) h = '<h1 class="dsp big ok">صح!</h1><p class="delta ok dsp">+' + mine.d + '</p>' + (mine.b ? '<p>ومكافأة الإجابات المتتالية: +' + mine.b + '</p>' : '');
       else if (mine) h = '<h1 class="dsp big bad">' + (mine.i < 0 ? 'انتهى وقتك' : 'خطأ') + '</h1>' + (mine.d < 0 ? '<p class="delta bad dsp">' + sc(mine.d) + '</p>' : '<p>رصيدك صفر فلا خصم.</p>') +
-        (mine.pen ? '<p>' + S.r[1] + ' كبسات أولى خاطئة متتالية: أنت محروم من الكبسة الأولى ' + S.r[2] + ' أسئلة.</p>' : '');
+        (mine.pen ? '<p>' + S.r[1] + ' كبسات أولى خاطئة متتالية: أنت محروم من الكبسة الأولى ' + S.r[2] + ' أسئلة.</p>' : m[8] && S.r[1] ? '<p class="dim">إنذار ' + m[8] + ' من ' + S.r[1] + '. ' + penNote() + '</p>' : '');
       else h = '<h1 class="dsp">' + (win ? 'النقاط لصالح ' + esc(win[1]) : 'الجواب الصحيح') + '</h1>';
       if (S.o && S.ok >= 0) h += '<p class="ansline">الجواب: <b>' + esc(S.o[S.ok]) + '</b></p>';
+      if (S.sw) h += '<p class="dim">لم يكبس أحد، فالسؤال لا يُحتسب: يأتي بديله بالرقم نفسه.</p>';
       return h;
     }
     if (ph === 'board') return '<p class="dim">استراحة قصيرة</p><h1 class="dsp">أنت في المركز ' + (ORD[rankOf(S.ps, pid)] || rankOf(S.ps, pid)) + '</h1><p>رصيدك ' + sc(m[2]) + ' نقطة. الأسئلة القادمة أصعب!</p>' + rankList();
@@ -198,6 +212,8 @@ function startPlayer(room) {
     return '<div class="ctl"><button type="button" data-act="skip">تخطي</button><button type="button" data-act="pause">إيقاف مؤقت</button></div>';
   }
   /* شريط القدرات: الباقي منها وحالتها، وتحته حكم المرجع على آخر طلب (القبول أو سبب الرفض) */
+  /* مفتاح موسيقى الأسئلة للقائد. شاشة عرض بإصدار أقدم لا ترسل حالته، فلا يظهر. */
+  function muHTML() { return S.mu == null ? '' : '<button type="button" class="link" data-act="mutoggle">موسيقى الأسئلة: ' + (S.mu ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>'; }
   function pwHTML(m) {
     var h, k, i = 0, f, cls, show = pwMsg && now() - pwAt < 6000 && !(pwCtx && (pwCtx !== S.g + '/' + S.n || (pwRev && S.ph === 'reveal')));
     if (stale || !joined || !S || !m || !S.pu[0] || S.pz || S.ph === 'lobby' || S.ph === 'end' || picker) return '';
@@ -210,21 +226,38 @@ function startPlayer(room) {
       i++;
     }
     h += '<button type="button" class="pwc av hlp" data-act="pwhelp" aria-label="شرح القدرات">؟</button>';
-    return h + '</div><p class="pwm' + (show ? (pwGood ? ' ok' : ' bad') : '') + '">' + (show ? esc(pwMsg) : 'قدراتك: كل واحدة مرة في المباراة. الشرح في «؟».') + '</p>';
+    return h + '</div><p class="pwm' + (show ? (pwGood ? ' ok' : ' bad') : ' hint') + '">' + (show ? esc(pwMsg) : 'قدراتك: كل واحدة مرة في المباراة. الشرح في «؟».') + '</p>';
   }
   function render() {
-    var m = me(), el = $('pnet'), lost = !up || (joined && S && now() - sAt > 7000), first = !everUp && now() - t0 < 4000, bd = $('bd'), cls;
+    var m = me(), el = $('pnet'), lost = !up || (joined && S && now() - sAt > 7000), first = !everUp && now() - t0 < 4000, bd = $('bd'), cls, html;
     if (up) everUp = true;
     el.className = 'pnet' + (lost && !first ? (everUp ? ' on' : ' on wait') : '');
     el.textContent = !up && !everUp ? 'جارٍ الاتصال بالإنترنت…' : (up ? 'لا إشارة من شاشة اللعبة. تأكد أنها مفتوحة.' : 'انقطع الاتصال، جارٍ إعادة المحاولة…');
-    cls = 'mid' + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end' || (picker && S.ph !== 'lobby')) ? ' up' : '') +
+    zoned = false; html = bdHTML(m);
+    cls = 'mid' + (zoned ? ' qz' : '') + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end' || (picker && S.ph !== 'lobby')) ? ' up' : '') +
       (picker && joined && S && m && canBuzz() && !m[5] && !(m[10] & 1) ? ' hot' : '');      /* السؤال مفتوح أثناء اختيار الهدف: تنبيه بالصنف وحده دون إعادة بناء القائمة */
     if (bd.className !== cls) bd.className = cls;
     setHTML($('hd'), hdHTML(m));
-    setHTML(bd, bdHTML(m));
+    setHTML(bd, html);
     setHTML($('pw'), pwHTML(m));
     setHTML($('ft'), ftHTML(m));
+    fit();
     drawBar();
+  }
+  /* حجم الزر يُحسب من الارتفاع المرئي فعلاً ناقص كل ما عداه، فتبقى المنطقتان كاملتين بلا تمرير على أي هاتف، ولا تدخل الخيارات مكان الزر */
+  function fit() {
+    var bd = $('bd'), ph, bz, zo, zb, cs, row, room, size, max;
+    if (!bd || bd.className.indexOf(' qz') < 0 || !W.getComputedStyle) return;
+    ph = bd.parentNode; bz = bd.querySelector('.buzz'); zo = bd.querySelector('.zo'); zb = bd.querySelector('.zb');
+    if (!bz || !zo || !zb) return;
+    bz.style.display = 'none';                                     /* قياس ما عدا الزر */
+    cs = W.getComputedStyle(bd); row = cs.flexDirection === 'row';
+    room = W.innerHeight - (ph.offsetHeight - bd.offsetHeight) - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - zb.offsetHeight - (row ? 0 : zo.offsetHeight);
+    max = row ? Math.min(330, W.innerWidth * 0.36) : Math.min(330, W.innerWidth * 0.74);
+    bz.style.display = '';
+    cs = W.getComputedStyle(bz);
+    size = Math.floor(Math.max(96, Math.min(max, room - (parseFloat(cs.marginTop) || 0) - (parseFloat(cs.marginBottom) || 0))));      /* الهامش السفلي يحمل ظل الزر */
+    bz.style.width = bz.style.height = size + 'px'; bz.style.fontSize = Math.round(size * 0.262) + 'px';
   }
   /* شريط وقت الإجابة: حركة واحدة متصلة حتى الصفر، ويُعاد ضبطه فقط إذا تغيّر الموعد فعلاً */
   function drawBar() {
@@ -247,18 +280,19 @@ function startPlayer(room) {
     k = qKey();
     if (buzzKey === k) return;
     buzzKey = k;
-    send({ t: 'b', k: S.n - 1, a: S.a || 0 });
+    send({ t: 'b', k: S.n - 1, a: S.a || 0, u: S.u });
     buzzV(30);
     render();
-    retry(function () { if (S && canBuzz() && buzzKey === qKey()) { send({ t: 'b', k: S.n - 1, a: S.a || 0 }); return true; } return false; });
+    retry(function () { if (S && canBuzz() && buzzKey === qKey()) { send({ t: 'b', k: S.n - 1, a: S.a || 0, u: S.u }); return true; } return false; });
   }
   function doAns(i) {
     if (!S || S.ph !== 'ans' || S.who !== pid || S.pz || ansKey === qKey()) return;
+    if (now() - ansAt < ARM_MS) return;             /* قفل قصير بعد وصول حق الإجابة: كبسة ثانية متسرعة لا تُحسب جواباً */
     if ((S.x || []).indexOf(i) >= 0) return;
     ansKey = qKey(); ansPick = i;
-    send({ t: 'a', k: S.n - 1, i: i });
+    send({ t: 'a', k: S.n - 1, i: i, u: S.u });
     render();
-    retry(function () { if (S && S.ph === 'ans' && S.who === pid && ansKey === qKey()) { send({ t: 'a', k: S.n - 1, i: i }); return true; } return false; });
+    retry(function () { if (S && S.ph === 'ans' && S.who === pid && ansKey === qKey()) { send({ t: 'a', k: S.n - 1, i: i, u: S.u }); return true; } return false; });
   }
   function usePw(k, target) {
     var o = { t: 'u', k: k, r: sess + (++seq) };
@@ -323,10 +357,12 @@ function startPlayer(room) {
     if (!x) return;
     if (x.a === 'buzz') { if (!e.detail) doBuzz(); return; }   /* تفعيل من لوحة المفاتيح فقط */
     if (x.a === 'ans') doAns(parseInt(x.v, 10));
+    else if (x.a === 'ghost') { if (canBuzz() && buzzKey !== qKey() && $('bd').querySelector('.buzz.on')) { nudgeAt = now(); clearTimeout(nudgeT); nudgeT = setTimeout(render, 1450); render(); } }
     else if (x.a === 'len') send({ t: 'c', cmd: 'len', arg: x.v });
     else if (x.a === 'rename') { joined = false; render(); }
     else if (x.a === 'reload') W.location.reload();
     else if (x.a === 'putoggle') send({ t: 'c', cmd: 'pu', arg: S && S.pu[0] ? 0 : 1 });
+    else if (x.a === 'mutoggle') send({ t: 'c', cmd: 'mu', arg: S && S.mu ? 0 : 1 });
     else if (x.a === 'pw') { if (x.v === 'fz' || x.v === 'st') { if (!(S && S.ph === 'ans' && S.who === pid)) { picker = x.v; pickOrder = rankIds(); render(); } } else usePw(x.v); }
     else if (x.a === 'pwhelp') { if (!(S && S.ph === 'ans' && S.who === pid)) { picker = 'help'; render(); } }
     else if (x.a === 'target') { if (picker === 'fz' || picker === 'st') usePw(picker, x.v); }
@@ -360,7 +396,7 @@ function startPlayer(room) {
     if (s.pv !== PROTO) { stale = s.pv > PROTO; if (stale) render(); return; }
     if (S && !(s.v > S.v) && now() - sAt < 5000) return;      /* نسخة مكررة أو أقدم وصلت عبر خادم آخر */
     /* تصحيح الانحراف: لا يُعاد ضبط الشريط إلا إذا اختلف الموعد الجديد عن المتوقع بأكثر من 300 مللي ثانية */
-    same = S && S.g === s.g && S.n === s.n && S.a === s.a && S.ph === s.ph && S.pz === s.pz;
+    same = S && S.g === s.g && S.n === s.n && S.u === s.u && S.a === s.a && S.ph === s.ph && S.pz === s.pz;
     pred = same ? left() : -1;
     S = s; sAt = now();
     if (!same || Math.abs(pred - (S.t || 0)) > 300) barBase++; else { S.t = pred; }
@@ -370,7 +406,7 @@ function startPlayer(room) {
     m = me();
     /* اختيار القدرات المحفوظ في الهاتف يُرسل من جديد إذا لم يكن عند المرجع */
     if (m && S.ph === 'lobby' && S.pu[0] && sel.length === S.pu[2] && !m[11] && now() - selAt > 3000) { selAt = now(); send({ t: 'u', k: 'sel', a: sel }); }
-    if (S.ph === 'ans' && S.who === pid && (lastPh !== 'ans' || lastWho !== pid)) buzzV([60, 40, 60]);
+    if (S.ph === 'ans' && S.who === pid && (lastPh !== 'ans' || lastWho !== pid)) { buzzV([60, 40, 60]); ansAt = now(); nudgeAt = 0; clearTimeout(armT2); armT2 = setTimeout(render, ARM_MS + 15); }
     lastPh = S.ph; lastWho = S.who;
     if (joined && !m && S.ps.length < S.mx) send({ t: 'j', n: name });
     clearTimeout(armT);
@@ -383,6 +419,7 @@ function startPlayer(room) {
     if (joined && up && !D.hidden) send({ t: 'p' });
     render();
   }, 3000);
+  W.addEventListener('resize', fit);
   D.addEventListener('visibilitychange', function () { if (!D.hidden) { net.kick(); wake(); barBase++; if (joined && up) send({ t: 'p' }); render(); } });
   W.addEventListener('pagehide', function () { if (joined && S && S.ph === 'lobby') send({ t: 'x' }); });
   render();

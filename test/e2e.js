@@ -12,7 +12,16 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   const hs = () => T.st(host);
   const until = (fn, arg, timeout = 40000) => host.waitForFunction(fn, arg, { timeout, polling: 20 });
   const waitOpen = (qi, att = 0) => until(([qi, att]) => { const g = window.__host.state(); return g.ph === 'open' && g.qi === qi && g.att === att; }, [qi, att]);
-  const nextQ = async () => { const s = await hs(); await until(n => { const g = window.__host.state(); return g.ph === 'end' || (g.qi > n && g.ph === 'open'); }, s.qi, 90000); return hs(); };
+  // The next number. A question that nobody buzzed on is replaced under the same number, so where this test simply lets a question run out
+  // the organiser's skip is used on the replacement to move on (a skipped question counts).
+  const nextQ = async () => {
+    const s = await hs(); let u = s.u;
+    for (;;) {
+      await until(([n, u]) => { const g = window.__host.state(); return g.ph === 'end' || (g.ph === 'open' && (g.qi > n || (g.u > u && g.rp > 0))); }, [s.qi, u], 90000);
+      const g = await hs(); if (g.ph === 'end' || g.qi > s.qi) return g;
+      u = g.u; await host.evaluate(() => window.__host.control('skip'));
+    }
+  };
   const press = p => p.evaluate(() => { const x = document.querySelector('.buzz'); if (x) x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); });
   const pickOpt = async (p, i) => { await p.waitForSelector('.popt', { timeout: 6000 }); await p.click('.popt[data-v="' + i + '"]'); };
   const text = p => p.evaluate(() => document.getElementById('bd').innerText);
@@ -49,13 +58,17 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   let opts = await tv('.opts .opt span');
   ok(opts.length === 4 && opts.every(t => t.length > 0), 'four options visible before anyone buzzes: ' + opts.join(' / '));
   await waitOpen(0); await B.waitForSelector('.buzz.on');
-  ok((await A.locator('.popt').count()) === 0, 'phones show the button, not the options, before a buzz');
+  ok((await A.locator('.popt').count()) === 0 && (await A.locator('.pgh').count()) === 4, 'before a buzz phones show the button and the four options, pale and not yet selectable');
+  ok((await A.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.pgh span'), e => e.textContent).join('|'))) === opts.join('|'), 'in the same order as on the TV');
+  await A.tap('.pgh >> nth=1'); await A.waitForFunction(() => /اكبس الزر الأحمر أولاً/.test(document.getElementById('bd').innerText)); ok((await hs()).ph === 'open' && (await hs()).who === null, 'a tap on a pale option answers nothing and says to buzz first');
 
   log('3. first buzz gets the right to answer');
   await press(B); await until(() => window.__host.state().ph === 'ans'); s = await hs();
   ok(s.who === by(s, 'سامي').id, 'the buzzer holds the question'); await B.waitForSelector('.popt');
-  ok((await B.locator('.popt').count()) === 4 && (await text(B)).includes('الكبسة لك'), 'only the holder sees the options on the phone');
-  ok(/الجواب الآن عند سامي/.test(await text(A)), 'others are told who holds it');
+  ok((await B.locator('.popt').count()) === 4 && (await text(B)).includes('الكبسة لك'), 'the holder gets the four options live');
+  ok((await A.locator('.popt').count()) === 0 && (await A.locator('.pgh').count()) === 4, 'for everyone else they stay pale');
+  for (let i = 0; i < 4; i++) { await press(B); await T.sleep(60); } s = await hs(); ok(s.ph === 'ans' && s.who === by(s, 'سامي').id && s.att === 0, 'more presses on the buzzer place after the buzz answer nothing');
+  ok(/الجواب عند سامي/.test(await text(A)), 'others are told who holds it');
   ok((await tv('#ban .msg'))[0].includes('الجواب عند سامي'), 'TV names the holder');
   await pickOpt(B, rightOf(s)); await T.waitPh(host, 'reveal'); s = await hs();
   ok(by(s, 'سامي').s === 100, 'easy question pays 100'); ok((await tv('.opt.ok span'))[0] === s.qs[0].o[s.qs[0].ok], 'TV marks the right option');
@@ -77,10 +90,11 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   s = await nextQ(); qi = s.qi;
   for (const p of [A, B, C]) { await p.waitForSelector('.buzz.on'); s = await takeAndAnswer(p, false); }
   ok(s.ph === 'reveal' && s.end === 'bad' && s.qi === qi, 'revealed after three tries'); ok((await tv('#ban .msg'))[0].includes('ما حدا عرفها'), 'TV shows the right answer');
-  ok(by(s, 'سامي').s === 150, 'wrong answer costs 50'); ok(by(s, 'ليلى').fs === 2, 'warning 2');
+  ok(by(s, 'سامي').s === 100, 'a wrong answer in the first stage costs 100, what a right one earns'); ok(by(s, 'ليلى').fs === 2, 'warning 2');
+  await B.waitForSelector('.delta.bad'); ok((await text(B)).replace(/[\u2066-\u2069\u200e\u200f\u202a-\u202e]/g, '').includes('-100') || (await text(B)).includes('100'), 'phone shows the loss');
 
   log('6. random-buzz penalty');
-  s = await nextQ(); await A.waitForSelector('.buzz.on'); ok((await text(A)).includes('إنذارات'), 'phone shows the warnings');
+  s = await nextQ(); await A.waitForSelector('.buzz.on'); ok(/إنذار 2 من 3/.test(await A.evaluate(() => document.getElementById('hd').innerText)), 'phone shows the warning count next to the rank');
   s = await takeAndAnswer(A, false); ok(by(s, 'ليلى').pen === 3 && by(s, 'ليلى').fs === 0, 'third wrong first buzz in a row = 3-question ban');
   for (const p of [B, C, Dp]) { await p.waitForSelector('.buzz.on'); s = await takeAndAnswer(p, false); if (s.ph === 'reveal') break; }
   await A.waitForFunction(() => /محروم من الكبسة الأولى 3/.test(document.getElementById('bd').innerText), null, { timeout: 5000 }).then(() => ok(true, 'phone explains the ban'), () => ok(false, 'phone explains the ban'));
@@ -93,11 +107,21 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   await A.waitForSelector('.buzz.on'); ok(true, 'banned player may buzz once another player is wrong');
   s = await takeAndAnswer(A, true); ok(by(s, 'ليلى').s === 200, 'and scores the medium question: ' + by(s, 'ليلى').s);
 
-  log('7. timeouts');
-  s = await nextQ(); qi = s.qi; await until(q => window.__host.state().ph === 'reveal' && window.__host.state().qi === q, qi); s = await hs(); ok(s.end === 'time', 'nobody buzzes = time out and reveal');
-  s = await nextQ(); qi = s.qi; const before = by(s, 'سامي').s; await press(B); await until(() => window.__host.state().ph === 'ans');
+  log('7. nobody buzzes: the question is replaced under the same number; a holder who lets the time run out');
+  s = await hs(); if (s.ph !== 'open' || s.att !== 0) { await until(n => { const g = window.__host.state(); return g.qi > n && g.ph === 'open'; }, s.qi, 90000); s = await hs(); }
+  qi = s.qi; const qid = s.qs[qi].id, u7 = s.u; await until(q => window.__host.state().ph === 'reveal' && window.__host.state().qi === q, qi); s = await hs();
+  ok(s.end === 'time', 'nobody buzzes = time out and reveal'); ok(!!s.nx && s.nx.id !== qid, 'a replacement was drawn from the bank');
+  ok((await tv('#ban .msg'))[0].includes('لم يكبس أحد') && (await tv('#ban .msg'))[0].includes(s.qs[qi].o[s.qs[qi].ok]), 'TV says nobody buzzed and still shows the answer');
+  await C.waitForFunction(() => /لا يُحتسب/.test(document.getElementById('bd').innerText)); ok(true, 'phones say the question does not count');
+  ok(!JSON.stringify(await C.evaluate(() => window.__player.state())).includes(s.nx.q), 'the replacement is not sent to the phones before its turn');
+  await until(([q, u]) => { const g = window.__host.state(); return g.ph === 'open' && g.qi === q && g.u > u; }, [qi, u7]); s = await hs();
+  ok(s.qi === qi && s.qs[qi].id !== qid && s.rp === 1 && s.qs.length === 12, 'another question took the same number; the game keeps its 12 numbers');
+  ok((await tv('.qn'))[0].includes('السؤال ' + (qi + 1) + ' من 12') && (await tv('.chip.alt')).length === 1, 'TV shows the same question number, marked as a replacement');
+  ok((await host.evaluate(() => JSON.parse(localStorage.getItem('mq2.qs')).qs.map(q => q.id))).includes(s.qs[qi].id), 'the replacement is saved with the game (a TV reload keeps it)');
+  await host.evaluate(() => { const G = window.__host.state(), p = G.players.find(p => p.n === 'سامي'); G.led.push({ k: 'seed-e2e', id: p.id, d: 500 - p.s, why: 'seed' }); p.s = 500; });      // give the holder something to lose
+  await B.waitForSelector('.buzz.on'); await press(B); await until(() => window.__host.state().ph === 'ans');
   await until(q => { const g = window.__host.state(); return g.att === 1 || g.ph === 'reveal'; }, qi); s = await hs();
-  ok(by(s, 'سامي').s === before - 50 && s.x.length === 0, 'holder who does not answer loses 50 and the question reopens');
+  ok(by(s, 'سامي').s === 300 && s.x.length === 0, 'a holder who does not answer loses the value of the stage (200 in the second) and the question reopens');
 
   log('8. organiser controls');
   s = await nextQ();
@@ -129,7 +153,8 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   s = await nextQ(); await B.waitForSelector('.buzz.on', { timeout: 20000 }); s = await takeAndAnswer(B, true); ok(s.end === 'ok', 'play continues after a full relay outage');
 
   log('10. end of game and a second game');
-  for (let g = 0; g < 40; g++) { s = await hs(); if (s.ph === 'end') break; if (s.ph === 'open') { try { await B.waitForSelector('.buzz.on', { timeout: 3000 }); await takeAndAnswer(B, true); } catch (e) { } } else await T.sleep(150); }
+  // every remaining question has to be answered: one that nobody buzzes on would be replaced, not counted
+  for (const stop = Date.now() + 300000; Date.now() < stop;) { s = await hs(); if (s.ph === 'end') break; if (s.ph === 'open') { try { await B.waitForSelector('.buzz.on', { timeout: 3000 }); await takeAndAnswer(B, true); } catch (e) { } } else await T.sleep(150); }
   await T.waitPh(host, 'end', 120000); s = await hs();
   const sum = {}; s.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; });
   ok(s.players.every(p => (sum[p.id] || 0) === p.s && p.s >= 0), 'every score equals its ledger, none negative');

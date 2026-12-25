@@ -6,7 +6,7 @@ const FILES = ['common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-kn
 function boot(store) {
   const window = { location: { search: '' }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
   const document = { getElementById: () => null, documentElement: {} };
-  return new Function('window', 'document', FILES.map(read).join('\n') + '\nreturn { QB: QB, LENS: LENS, TABLES: TABLES, DAYS: DAYS, WORDS: WORDS, ABC: ABC };')(window, document);
+  return new Function('window', 'document', FILES.map(read).join('\n') + '\nreturn { QB: QB, LENS: LENS, TABLES: TABLES, DAYS: DAYS, WORDS: WORDS, ABC: ABC, PZ_KINDS: PZ_KINDS };')(window, document);
 }
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); } };
@@ -123,6 +123,35 @@ console.log('6) persistence, release and running out');
   const fresh = boot({}).QB, cap = [fresh.left('s'), fresh.left('m'), fresh.left('l')];
   console.log('   games without repeats from an empty history: short ' + cap[0] + ', normal ' + cap[1] + ', long ' + cap[2]);
   ok(cap[0] >= 100 && cap[1] >= 60 && cap[2] >= 40, 'room for at least 100 short, 60 normal and 40 long games before any repeat');
+}
+console.log('7) a replacement for a question that nobody buzzed on');
+{
+  const store7 = {}, B = boot(store7), Q = B.QB, items = Q.items(), byId = {}; items.forEach(it => { byId[it.id] = it; });
+  const g = Q.build('m'), L = B.LENS.m, ids = new Set(g.filter(q => q.id).map(q => q.id)), facts = new Set(g.filter(q => q.id).map(q => byId[q.id].f));
+  const pick = f => g.find(f), kinds = { easy: pick(q => q.id && q.lv === 0 && !q.up), raised: pick(q => q.up), medium: pick(q => q.id && q.lv === 1), hard: pick(q => q.id && q.lv === 2), puzzle: pick(q => !q.id) };
+  ok(Object.values(kinds).every(Boolean), 'a normal game holds every kind of question: easy, raised from the medium pool, medium, hard, puzzle');
+  const want = { easy: 0, raised: 1, medium: 1, hard: 2 };
+  for (const k of ['easy', 'raised', 'medium', 'hard']) {
+    const f0 = Q.stats().free.slice(), q = kinds[k], r = Q.more(q, g), f1 = Q.stats().free.slice(), it = r && byId[r.id];
+    ok(r && it && it.lv === want[k], k + ': the replacement comes from the same pool');
+    ok(r && r.lv === q.lv && (!!r.up) === (!!q.up), k + ': it is played at the same stage (' + (r && r.lv) + ')');
+    ok(r && !ids.has(r.id) && !facts.has(it.f), k + ': it repeats no question and no fact of this game');
+    ok(r && r.o.length === 4 && new Set(r.o.map(norm)).size === 4 && r.ok >= 0 && r.ok < 4 && r.q && r.openMs > 0, k + ': a complete four-option question');
+    ok(f1[want[k]] === f0[want[k]] - 1 && f1.reduce((a, b) => a + b) === f0.reduce((a, b) => a + b) - 1, k + ': exactly one question leaves the pool');
+    if (r) { ids.add(r.id); facts.add(it.f); g.push(r); }
+  }
+  const seenKinds = new Set(); let okPz = true;
+  for (let i = 0; i < 60; i++) { const r = Q.more(kinds.puzzle, g); if (!r || r.id || r.kind === kinds.puzzle.kind || r.lv !== 2 || r.o.length !== 4 || !(r.ok >= 0 && r.ok < 4) || r.revMs !== 8000) okPz = false; else seenKinds.add(r.kind); }
+  ok(okPz && seenKinds.size === B.PZ_KINDS.length - 1, 'a puzzle is replaced by a puzzle of another kind (' + seenKinds.size + ' kinds seen), at no cost to the bank');
+  // replacements are remembered like any shown question, and an unused one can be returned
+  const f0 = Q.stats().free.slice(), r = Q.more(kinds.medium, g); Q.release([r]); const f1 = Q.stats().free.slice();
+  ok(f0.join() === f1.join(), 'a replacement that was never shown returns to the pool');
+  const again = boot(Object.assign({}, store7)).QB;
+  ok(again.stats().free.join() === Q.stats().free.join(), 'what was drawn as a replacement stays marked as used after the page is reloaded');
+  // even a level that ran dry still yields a replacement (the level starts again, as in build)
+  let n = 0, last = null; const w0 = Q.stats().wraps[2];
+  while (Q.stats().wraps[2] === w0 && n++ < 3000) last = Q.more(kinds.hard, g);
+  ok(last && n < 3000, 'when the hard pool runs dry a replacement still comes (after ' + n + ' draws) and the restart is recorded');
 }
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

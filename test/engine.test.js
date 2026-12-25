@@ -18,8 +18,11 @@ function world(opts = {}) {
     return qs;
   };
   const rules = Object.assign({}, RULES, { goldN: 0, x2N: 0 }, opts.rules || {});
-  const E = makeEngine({ room: 'ABCDE', rules, build, release: qs => released.push(...qs.map(q => q.id)), state: opts.state });
-  const w = { E, R: rules, released, t: opts.t0 || 1000000 };
+  // opts.extra: the bank's hook for a replacement question (true = an endless supply, a number = that many, then none)
+  const extras = []; let left = opts.extra === true ? Infinity : +opts.extra || 0;
+  const extra = !opts.extra ? undefined : q => { if (left-- <= 0) return null; n++; const x = { id: 'x' + n, lv: q.lv, c: 'cat', q: 'X' + n, o: ['a', 'b', 'c', 'd'], ok: n % 4 }; extras.push(x.id); return x; };
+  const E = makeEngine({ room: 'ABCDE', rules, build, release: qs => released.push(...qs.map(q => q.id)), extra, state: opts.state });
+  const w = { E, R: rules, released, extras, t: opts.t0 || 1000000 };
   w.G = () => E.state();
   w.adv = ms => { const end = w.t + ms; while (w.t < end) { w.t = Math.min(end, w.t + 50); E.tick(w.t); } };
   w.to = (ph, max = 200000) => { const end = w.t + max; while (E.state().ph !== ph && w.t < end) { w.t += 50; E.tick(w.t); } return E.state().ph === ph; };
@@ -115,7 +118,7 @@ console.log('3) wrong answer keeps the question open');
   w.nextOpen(); w.adv(w.R.open[0] + 200); eq(w.G().end, 'time', 'no buzz = time out');
   // answer timeout counts as wrong and reopens
   w.nextOpen(); const q3 = w.G().qi; const before = w.p('p2').s; w.p('p2').s = 500; w.E.buzz(w.t, 'p2', q3, 0); w.adv(w.R.ans[0] + w.R.grace + 200);
-  eq(w.G().ph, 'open', 'answer timeout reopens'); eq(w.p('p2').s, 450, 'timeout costs 50'); eq(w.G().x.length, 0, 'no option struck on timeout');
+  eq(w.G().ph, 'open', 'answer timeout reopens'); eq(w.p('p2').s, 500 - w.R.pts[w.q().lv], 'timeout costs the value of the stage'); eq(w.G().x.length, 0, 'no option struck on timeout');
   void before;
   // only one player online and wrong -> reveal immediately
   const s = world(); s.join(1); s.start(); s.E.buzz(s.t, 'p0', 0, 0); s.E.answer(s.t, 'p0', 0, s.wrong()); eq(s.G().ph, 'reveal', 'no one left to try = reveal');
@@ -148,7 +151,7 @@ console.log('5) random-buzz penalty');
   const v = w.E.view(w.t); const row = v.ps.find(r => r[0] === 'p0'); ok(row[6] === 1 && row[7] === 2, 'penalty visible to phones');
   w.E.buzz(w.t, 'p1', qi, 0); w.E.answer(w.t, 'p1', qi, w.wrong());
   eq(w.E.buzz(w.t, 'p0', qi, 1), 'ok', 'penalised player may buzz after another player is wrong');
-  w.E.answer(w.t, 'p0', qi, w.right()); eq(w.p('p0').s, 1000 - 150 + 100, 'gets the points');
+  w.E.answer(w.t, 'p0', qi, w.right()); eq(w.p('p0').s, 1000 - 3 * 100 + 100, 'gets the points');
   w.nextOpen(); eq(w.p('p0').bq, 1, 'banned q2'); eq(w.p('p0').pen, 1, 'one more');
   w.nextOpen(); eq(w.p('p0').bq, 1, 'banned q3'); eq(w.p('p0').pen, 0, 'last one');
   w.nextOpen(); eq(w.p('p0').bq, 0, 'free again'); qi = w.G().qi; eq(w.E.buzz(w.t, 'p0', qi, 0), 'ok', 'first buzz allowed again');
@@ -180,14 +183,14 @@ console.log('6) points: floor at zero, streak bonus, ledger');
   eq(w.p('p1').s, 300 + 200, 'three in a row = +200 bonus'); eq(w.p('p1').cs, 0, 'streak counter restarts after bonus');
   ok(w.G().ev[0].b === 200, 'bonus reported in the reveal event');
   w.nextOpen(); let k = w.G().qi; w.E.buzz(w.t, 'p1', k, 0); w.E.answer(w.t, 'p1', k, w.right()); eq(w.p('p1').cs, 1, 'next streak');
-  w.nextOpen(); k = w.G().qi; w.E.buzz(w.t, 'p1', k, 0); w.E.answer(w.t, 'p1', k, w.wrong()); eq(w.p('p1').cs, 0, 'wrong answer breaks the streak'); eq(w.p('p1').s, 600 - 50, 'wrong = -50');
+  w.nextOpen(); k = w.G().qi; w.E.buzz(w.t, 'p1', k, 0); w.E.answer(w.t, 'p1', k, w.wrong()); eq(w.p('p1').cs, 0, 'wrong answer breaks the streak'); eq(w.p('p1').s, 600 - 100, 'wrong in the first stage = -100');
   ok(ledgerOK(w), 'ledger sums equal scores, no duplicate entries');
   // replayed state: an entry that is already in the ledger can never be paid a second time
   { const z = world(); z.join(2); z.start(); z.E.buzz(z.t, 'p0', 0, 0);
     const snap = JSON.parse(JSON.stringify(z.G())); z.E.answer(z.t, 'p0', 0, z.right());
     snap.led = JSON.parse(JSON.stringify(z.G().led)); snap.players[0].s = z.p('p0').s;
     const z2 = world({ state: snap, t0: z.t }); z2.ping(); z2.E.answer(z2.t, 'p0', 0, z2.q().ok); eq(z2.p('p0').s, 100, 'replayed answer is not paid twice'); }
-  const n = world({ rules: { floor0: 0 } }); n.join(1); n.start(); n.E.buzz(n.t, 'p0', 0, 0); n.E.answer(n.t, 'p0', 0, n.wrong()); eq(n.p('p0').s, -50, 'negative scores when the floor is off');
+  const n = world({ rules: { floor0: 0 } }); n.join(1); n.start(); n.E.buzz(n.t, 'p0', 0, 0); n.E.answer(n.t, 'p0', 0, n.wrong()); eq(n.p('p0').s, -100, 'negative scores when the floor is off');
 }
 
 console.log('7) simultaneous buzz from 20 players');
@@ -308,6 +311,158 @@ console.log('13) identity helpers');
   ok(pubId('abcdefghijklmnop').indexOf('abcdefgh') < 0, 'public id does not contain the key');
   eq(cleanName('a\u0000b<c>   d'), 'abc d', 'name cleaning');
   eq(cleanName('x'.repeat(40)).length, 16, 'name length capped');
+}
+
+console.log('14) a wrong answer costs the value of the stage');
+{
+  // one wrong answer per stage, each by another player, so the "three hasty buzzes" ban never gets in the way
+  let w = world({ rules: { goldN: 1, x2N: 1 } }); w.join(6); w.start();
+  // the surprises are placed at random; pin them to the third question of their stage so that the order below always holds
+  { const qs = w.G().qs; eq(qs.filter(q => q.x2).length + qs.filter(q => q.gold).length, 2, 'one double and one golden question were placed');
+    qs.forEach(q => { delete q.x2; delete q.gold; }); qs.filter(q => q.lv === 1)[2].x2 = 1; qs.filter(q => q.lv === 2)[2].gold = 1; }
+  const seek = f => { while (w.G().ph !== 'end' && !(w.G().ph === 'open' && w.G().att === 0 && f(w.q()))) w.nextOpen(); return w.G().ph === 'open'; };
+  let sn = 0;
+  const give = (id, have) => { const p = w.p(id); w.G().led.push({ k: 'seed' + (++sn), id, d: have - p.s, why: 'seed' }); p.s = have; };   // set a score the ledger knows about
+  const lose = (id, have) => { const k = w.G().qi; give(id, have); w.E.buzz(w.t, id, k, 0); w.E.answer(w.t, id, k, w.wrong()); return have - w.p(id).s; };
+  eq(w.E.view(w.t).r[0], 100, 'phones are told the loss of the current question');
+  ok(seek(q => q.lv === 0), 'first stage'); eq(lose('p0', 2000), 100, 'first stage: a wrong answer loses 100, what a right one earns');
+  eq(w.G().ev[w.G().ev.length - 1].d, -100, 'the loss is reported in the event');
+  ok(seek(q => q.lv === 0), 'still first stage'); eq(lose('p3', 60), 60, 'a score never drops below zero: only what the player has is taken'); eq(w.p('p3').s, 0, 'left with zero');
+  w.to('board'); w.to('level'); eq(w.E.view(w.t).r[0], 200, 'stage card announces the loss of the stage that starts'); eq(w.E.view(w.t).pts, 200, 'next to its gain');
+  ok(seek(q => q.lv === 1 && !q.x2), 'second stage'); eq(lose('p1', 2000), 200, 'second stage: loses 200'); eq(w.E.view(w.t).r[0], 200, 'view agrees');
+  ok(seek(q => q.x2), 'double-points question'); eq(w.E.ptsOf(w.q()), 400, 'it pays double'); eq(lose('p4', 2000), 200, 'but a wrong answer loses the plain stage value');
+  ok(seek(q => q.lv === 2 && !q.gold), 'third stage'); eq(lose('p2', 2000), 300, 'third stage: loses 300');
+  ok(seek(q => q.gold), 'golden question'); eq(w.E.ptsOf(w.q()), 1000, 'it pays 1000'); eq(lose('p5', 2000), 300, 'but a wrong answer loses the stage value, not 1000');
+  // a holder who lets the time run out loses the same
+  ok(seek(q => q.lv === 2 && !q.gold), 'another hard question'); { const k = w.G().qi; give('p0', 900); w.E.buzz(w.t, 'p0', k, 0); w.adv(w.R.ans[2] + w.R.grace + 200); eq(w.p('p0').s, 600, 'running out of time loses the stage value too'); }
+  ok(ledgerOK(w), 'ledger still equals the scores');
+  // the leader's music switch
+  w = world(); w.join(2); eq(w.E.view(w.t).mu, 1, 'question music is on by default'); w.E.control(w.t, 'mu', 0); eq(w.E.view(w.t).mu, 0, 'switched off in the waiting room');
+  w.start(); eq(w.E.view(w.t).mu, 0, 'stays off in the game'); w.E.control(w.t, 'mu', 1); eq(w.E.view(w.t).mu, 1, 'and can be switched back on in the middle of a question');
+  // the old flat penalty stays available as a rule
+  w = world({ rules: { wrongLv: 0 } }); w.join(2); w.start(); eq(w.E.view(w.t).r[0], 50, 'flat rule: view'); eq(lose('p0', 500), 50, 'flat rule: 50 in any stage');
+}
+
+console.log('15) a question nobody buzzed on does not count: another one takes its number');
+{
+  const silent = w => { w.to('open'); w.adv((w.q().openMs || w.R.open[w.q().lv]) + 200); };          // let the buzz window run out
+  const take = (w, id, right) => { const k = w.G().qi; w.E.buzz(w.t, id, k, w.G().att, w.G().u); w.E.answer(w.t, id, k, right ? w.right() : w.wrong(), w.G().u); };
+  let w = world({ extra: true }); w.join(3); w.start();
+  const q0 = w.q().id, N = w.G().qs.length, u0 = w.G().u;
+  silent(w); eq(w.G().ph, 'reveal', 'time is up'); eq(w.G().end, 'time', 'nobody buzzed');
+  let v = w.E.view(w.t); eq(v.sw, 1, 'phones are told that a replacement is coming'); eq(v.n, 1, 'still question 1');
+  ok(JSON.stringify(v).indexOf('"' + w.G().nx.id + '"') < 0 && JSON.stringify(v).indexOf(w.G().nx.q) < 0, 'the replacement itself is not sent before its turn');
+  w.to('show'); eq(w.G().qi, 0, 'the number does not advance'); ok(w.q().id !== q0 && w.q().id === w.extras[0], 'the replacement took its place'); eq(w.G().qs.length, N, 'the game keeps its length');
+  eq(w.G().rp, 1, 'one replacement at this number'); eq(w.G().u, u0 + 1, 'a new serial'); eq(w.G().att, 0, 'fresh attempts'); eq(w.G().nx, null, 'nothing pending');
+  v = w.E.view(w.t); ok(v.n === 1 && v.N === N && v.rp === 1 && v.u === u0 + 1 && v.sw === undefined, 'phones see question 1 again, marked as a replacement');
+  ok(w.released.indexOf(q0) < 0, 'the question that was shown is not returned to the bank');
+  // messages for the question that was replaced are stale
+  w.to('open'); eq(w.E.buzz(w.t, 'p0', 0, 0, u0), 'late', 'a buzz carrying the serial of the replaced question is refused'); eq(w.G().ph, 'open', 'still open');
+  eq(w.E.buzz(w.t, 'p0', 0, 0, u0 + 1), 'ok', 'a buzz for the replacement is accepted'); eq(w.E.answer(w.t, 'p0', 0, w.right(), u0), 'late', 'an answer with the old serial is refused');
+  eq(w.E.answer(w.t, 'p0', 0, w.right(), u0 + 1), 'ok', 'the answer counts'); eq(w.p('p0').s, 100, 'and pays'); eq(w.G().end, 'ok', 'question answered');
+  w.nextOpen(); eq(w.G().qi, 1, 'then the number advances'); eq(w.G().rp, 0, 'replacement counter restarts'); eq(w.E.view(w.t).rp, undefined, 'not marked');
+  eq(w.E.buzz(w.t, 'p1', 1, 0), 'ok', 'a phone that sends no serial (older page) still plays'); w.E.answer(w.t, 'p1', 1, w.right()); eq(w.p('p1').s, 100, 'and is paid');
+  ok(ledgerOK(w), 'ledger equals scores');
+  // two replacements in a row keep the number; a wrong answer makes the question count
+  w.nextOpen(); silent(w); w.to('show'); silent(w); w.to('show'); eq(w.G().qi, 2, 'still question 3 after two replacements'); eq(w.G().rp, 2, 'second replacement'); eq(w.extras.length, 3, 'three drawn so far');
+  w.to('open'); take(w, 'p2', false); eq(w.G().ph, 'open', 'wrong answer reopens'); w.adv(w.R.reopen + 200); eq(w.G().end, 'bad', 'nobody else tried');
+  eq(w.E.view(w.t).sw, undefined, 'no replacement when someone answered'); w.nextOpen(); eq(w.G().qi, 3, 'a question that was answered wrongly counts');
+  // the leader's skip counts the question; during the reveal it only shortens the wait
+  w.E.control(w.t, 'skip'); eq(w.G().end, 'skip', 'skipped'); eq(w.G().nx, null, 'no replacement for a skipped question'); w.nextOpen(); eq(w.G().qi, 4, 'skip moves to the next number');
+  silent(w); const pend = w.G().nx.id; w.E.control(w.t, 'skip'); eq(w.G().ph, 'show', 'skip during the reveal brings the replacement at once'); ok(w.G().qi === 4 && w.q().id === pend, 'same number, pending replacement installed');
+  // ending the game while a replacement is pending returns it to the bank
+  silent(w); const pend2 = w.G().nx.id; w.E.control(w.t, 'end'); ok(w.released.indexOf(pend2) >= 0, 'a replacement that was never shown goes back to the bank'); eq(w.G().nx, null, 'cleared');
+  // the surprise stays at its number
+  w = world({ extra: true, rules: { goldN: 1, x2N: 1 } }); w.join(2); w.start();
+  while (!w.q().x2) { take(w, 'p0', true); w.nextOpen(); }
+  silent(w); w.to('show'); ok(w.q().x2 === 1 && w.q().id === w.extras[0], 'the replacement of the double-points question is double too'); eq(w.E.ptsOf(w.q()), 400, 'pays double');
+  while (!w.q().gold) { w.to('open'); take(w, 'p0', true); w.nextOpen(); }
+  const gi = w.G().qi; silent(w); w.to('show'); ok(w.q().gold === 1 && w.G().qi === gi, 'the replacement of the golden question is golden'); w.to('open'); take(w, 'p1', true); eq(w.G().ev[0].d, 1000, 'and pays 1000');
+  eq(w.G().qs.filter(q => q.gold).length, 1, 'still one golden question in the game');
+  // the bank has nothing left: the question counts as before
+  w = world({ extra: 1 }); w.join(2); w.start(); silent(w); w.to('show'); eq(w.G().qi, 0, 'first one replaced'); silent(w); eq(w.G().nx, null, 'bank is empty'); eq(w.E.view(w.t).sw, undefined, 'no promise');
+  w.nextOpen(); eq(w.G().qi, 1, 'so the game moves on');
+  // rule switched off
+  w = world({ extra: true, rules: { swap: 0 } }); w.join(2); w.start(); silent(w); w.nextOpen(); eq(w.G().qi, 1, 'rule off: unanswered questions count'); eq(w.extras.length, 0, 'bank untouched');
+  // the last number is replaced too: the game ends only after someone tries, or the leader skips
+  w = world({ extra: true }); w.join(2); w.start(); w.G().qi = w.G().qs.length - 2; w.E.control(w.t, 'skip'); w.nextOpen(); eq(w.G().qi, w.G().qs.length - 1, 'last question');
+  silent(w); w.to('show'); eq(w.G().ph, 'show', 'not the end: replaced'); w.to('open'); take(w, 'p0', true); ok(w.to('end'), 'ends after an answer');
+  // bans and freezes are counted per question shown: a replacement uses one up
+  w = world({ extra: true }); w.join(3); w.start();
+  for (let i = 0; i < 3; i++) { take(w, 'p0', false); w.nextOpen(); }
+  eq(w.p('p0').bq, 1, 'banned from the first buzz'); eq(w.p('p0').pen, 2, 'two more'); const bn = w.G().qi;
+  silent(w); w.to('show'); eq(w.G().qi, bn, 'replaced'); ok(w.p('p0').bq === 1 && w.p('p0').pen === 1, 'the replacement uses up the second banned question');
+  silent(w); w.to('show'); ok(w.p('p0').bq === 1 && w.p('p0').pen === 0, 'and the next one the third'); silent(w); w.to('show'); eq(w.p('p0').bq, 0, 'then the ban is over, at the same number');
+  w.to('open'); eq(w.E.buzz(w.t, 'p0', bn, 0, w.G().u), 'ok', 'free to buzz first again');
+  // five questions in a row with no buzz at all: the game pauses itself and waits for the leader
+  w = world({ extra: true }); w.join(2); w.start();
+  for (let i = 0; i < 4; i++) { silent(w); w.to('show'); } eq(w.G().paused, 0, 'four silent questions: still running'); eq(w.G().idle, 4, 'counted');
+  silent(w); w.adv(w.R.reveal[0] + 200); eq(w.G().paused, 2, 'the fifth pauses the game'); eq(w.E.view(w.t).pz, 2, 'phones are told why'); eq(w.G().qi, 0, 'still question 1'); eq(w.G().rp, 5, 'fifth replacement is waiting');
+  const ex = w.extras.length; w.adv(120000); eq(w.extras.length, ex, 'no more questions are used while it waits'); eq(w.G().ph, 'show', 'frozen at the start of the replacement');
+  eq(w.E.buzz(w.t, 'p0', 0, 0, w.G().u), 'paused', 'no buzz while paused');
+  w.E.control(w.t, 'resume'); eq(w.G().paused, 0, 'the leader resumes'); eq(w.G().idle, 0, 'count restarts'); w.to('open'); take(w, 'p0', true); eq(w.p('p0').s, 100, 'play goes on');
+  w.nextOpen(); for (let i = 0; i < 4; i++) { silent(w); w.to('show'); } w.to('open'); take(w, 'p1', false); eq(w.G().idle, 0, 'any buzz, even a wrong one, ends the silent run');
+  w.nextOpen(); for (let i = 0; i < 4; i++) { silent(w); w.to('show'); } eq(w.G().paused, 0, 'four more after a buzz: no pause');
+  // a manual pause is still a plain pause; resuming it shows that someone is there, so the silent count restarts
+  w.E.control(w.t, 'pause'); eq(w.E.view(w.t).pz, 1, 'manual pause reported as before'); w.E.control(w.t, 'resume'); eq(w.G().idle, 0, 'resume restarts the silent count');
+  silent(w); w.to('show'); eq(w.G().paused, 0, 'so the next silent question does not pause the game');
+  // a display reloaded during the reveal still brings the replacement
+  w = world({ extra: true }); w.join(2); w.start(); silent(w); const nxId = w.G().nx.id;
+  const snap = JSON.parse(JSON.stringify(w.G())); const z = world({ extra: true, state: snap, t0: w.t }); z.ping(); z.to('show'); ok(z.G().qi === 0 && z.q().id === nxId, 'restored state installs the pending replacement');
+  // a whole short game where every third question meets silence first
+  w = world({ extra: true }); w.join(3); w.start(); let shown = 0, guard = 0;
+  while (w.G().ph !== 'end' && guard++ < 400) {
+    shown++;
+    if (shown % 3 === 0) { silent(w); w.to('show'); w.to('open'); continue; }      // silence: the question is replaced
+    take(w, 'p' + (shown % 3), shown % 2 === 0);                                      // someone answers, right or wrong
+    w.nextOpen();                                                                     // after a wrong answer the reopened window runs out and the question counts
+  }
+  eq(w.G().ph, 'end', 'the game still ends'); ok(shown > w.G().qs.length, 'more questions were shown (' + shown + ') than the game has numbers (' + w.G().qs.length + ')'); ok(ledgerOK(w), 'ledger equals scores');
+}
+
+console.log('16) seeded fuzz with replacement questions');
+{
+  let bad = 0, stuck = 0, runs = 0, swaps = 0, pauses = 0, ends = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const r = rng(1000 + seed), n = 2 + Math.floor(r() * 9), w = world({ extra: true, rules: { goldN: 1, x2N: 1 } }); w.join(n); w.E.control(w.t, 'len', 's');
+    let last = { gid: -1, qi: -1, N: 0, u: 0 };
+    const inv = why => {
+      const G = w.G(), sum = {}, v = w.E.view(w.t), txt = JSON.stringify(v);
+      let good = G.att <= w.R.tries && G.rp >= 0 && G.idle <= w.R.swapIdle && v.u === G.u && (G.nx === null || G.ph === 'reveal') && !(G.nx && txt.indexOf('"' + G.nx.q + '"') >= 0);
+      G.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; });
+      G.players.forEach(p => { if (p.s < 0 || (sum[p.id] || 0) !== p.s) good = false; });
+      if (new Set(G.led.map(e => e.k)).size !== G.led.length) good = false;                                  // no ledger entry twice
+      if (G.gid === last.gid && G.ph !== 'lobby' && G.ph !== 'end') { if (G.qi < last.qi || G.qs.length !== last.N || G.u < last.u) good = false; }      // numbers never go back, the game keeps its length
+      if (G.ph !== 'lobby') { if (G.qs.filter(q => q.gold).length > 1 || G.qs.filter(q => q.x2).length > 1) good = false; }      // a replacement never adds a second surprise
+      if (G.paused === 2 && !(G.ph !== 'lobby' && G.ph !== 'end')) good = false;
+      last = { gid: G.gid, qi: G.qi, N: G.qs.length, u: G.u };
+      if (!good) { bad++; if (bad < 4) console.log('  invariant broken, seed ' + seed + ' after ' + why + ' ph=' + G.ph + ' qi=' + G.qi + ' rp=' + G.rp); }
+    };
+    for (let step = 0; step < 600; step++) {
+      const G = w.G(), x = r(), id = 'p' + Math.floor(r() * (n + 1)), k = G.qi + (r() < 0.1 ? Math.floor(r() * 3) - 1 : 0), a = G.att + (r() < 0.1 ? Math.floor(r() * 3) - 1 : 0);
+      const u = r() < 0.5 ? undefined : G.u - (r() < 0.2 ? 1 : 0);             // phones with and without the serial, sometimes a stale one
+      let why;
+      if (x < 0.12) { w.E.buzz(w.t, id, k, a, u); why = 'buzz'; }
+      else if (x < 0.30) { w.E.answer(w.t, r() < 0.7 && G.who ? G.who : id, k, Math.floor(r() * 6) - 1, u); why = 'answer'; }
+      else if (x < 0.36) { w.E.control(w.t, ['start', 'pause', 'resume', 'skip', 'resume', 'lobby', 'len', 'resume'][Math.floor(r() * 8)], 's'); why = 'control'; }
+      else if (x < 0.365) { w.E.control(w.t, 'end'); why = 'end'; }
+      else if (x < 0.40) { w.E.power(w.t, id, 'r' + step, ['x2', 'fz', 'sc', 'im', 'st'][Math.floor(r() * 5)], 'p' + Math.floor(r() * n)); why = 'power'; }
+      else { w.t += Math.floor(r() * 9000); if (r() < 0.8) w.ping(); w.E.tick(w.t); why = 'tick'; }
+      if (w.G().paused === 2) pauses++;
+      inv(why);
+    }
+    swaps += w.extras.length;
+    // with no more input the room comes to rest: the game ends, or it pauses itself after a few unanswered questions and waits for the leader
+    w.E.control(w.t, 'resume'); if (w.G().ph === 'lobby' || w.G().ph === 'end') w.E.control(w.t, 'start');
+    const before = w.extras.length; let g = 0; while (w.G().ph !== 'end' && w.G().paused !== 2 && g++ < 4000) { w.t += 500; w.E.tick(w.t); }
+    if (w.G().ph === 'end') ends++; else if (w.G().paused !== 2 || w.extras.length - before > w.R.swapIdle) stuck++;
+    const used = w.extras.length; for (let i = 0; i < 2000; i++) { w.t += 500; w.E.tick(w.t); } if (w.extras.length !== used) stuck++;      // and then it really waits
+    runs++;
+  }
+  eq(bad, 0, 'no invariant broken in ' + runs + ' fuzz runs with replacements (' + swaps + ' replacement questions drawn, the game paused itself in ' + pauses + ' steps)');
+  eq(stuck, 0, 'left alone, a room always comes to rest: ' + ends + ' games ended, the others paused themselves after at most ' + RULES.swapIdle + ' more questions and used nothing further');
+  ok(swaps > 200 && pauses > 0, 'the fuzz really exercised replacements and the automatic pause');
+  console.log('   ' + runs + ' runs, ' + swaps + ' replacement questions, paused itself in ' + pauses + ' steps; left alone: ' + ends + ' games ended, ' + (runs - ends) + ' paused and waited');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

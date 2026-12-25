@@ -3,7 +3,7 @@
 const { setup } = require('./lib');
 const SIZES = [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 390, height: 844 }];
 (async () => {
-  const T = await setup({ fast: 1, rules: 'goldN:0,x2N:0,open0:40' });
+  const T = await setup({ fast: 1, rules: 'goldN:0,x2N:0' });
   const out = [], bad = [];
   const measure = async (p, tag) => {
     const m = await p.evaluate(() => {

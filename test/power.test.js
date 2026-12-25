@@ -11,7 +11,8 @@ function world(n, opts = {}) {
   let c = 0, rid = 0;
   const build = len => { const L = LENS[len], qs = []; [['e', 0], ['m', 1], ['h', 2]].forEach(([k, lv]) => { for (let i = 0; i < L[k]; i++) { c++; qs.push({ id: 'q' + c, lv, c: 'cat', q: 'Q' + c, o: ['a', 'b', 'c', 'd'], ok: c % 4 }); } }); return qs; };
   const rules = Object.assign({}, RULES, { goldN: 0, x2N: 0 }, opts.rules || {});
-  const E = makeEngine({ room: 'ABCDE', rules, build, rnd: rng(opts.seed || 7) });
+  const extra = opts.extra ? q => { c++; return { id: 'x' + c, lv: q.lv, c: 'cat', q: 'X' + c, o: ['a', 'b', 'c', 'd'], ok: c % 4 }; } : undefined;      // the bank's hook for a replacement question
+  const E = makeEngine({ room: 'ABCDE', rules, build, extra, rnd: rng(opts.seed || 7) });
   const w = { E, R: rules, t: 1000000 };
   w.G = () => E.state(); w.p = id => E.find(id);
   for (let i = 0; i < n; i++) E.join(w.t, 'p' + i, 'لاعب ' + i);
@@ -61,8 +62,8 @@ console.log('B) double points');
   eq(w.pw('p1', 'x2').ok, 1, 'another player may arm while someone else holds'); eq(w.pw('p0', 'sc').why, 'one', 'holder already used a power this question');
   w.ans('p0', true); eq(w.p('p0').s, 200, 'easy question pays 200 with double'); eq(w.G().ev[0].x2, 1, 'reveal event carries the double');
   w.nextOpen(); eq(w.p('p1').pu.x2, 1, 'armed but never held: power kept'); ok((w.row('p1')[10] & 4) === 0, 'arming does not carry to the next question');
-  // wrong answer on double: only the normal penalty, power gone
-  w.p('p1').s = 500; w.pw('p1', 'x2'); w.take('p1', false); eq(w.p('p1').s, 450, 'wrong on double costs the normal 50'); eq(w.p('p1').pu.x2, 0, 'and the power is spent');
+  // wrong answer on double: only the stage's own value is lost (never doubled), power gone
+  w.p('p1').s = 500; w.pw('p1', 'x2'); w.take('p1', false); eq(w.p('p1').s, 500 - w.R.pts[w.E.curQ().lv], 'wrong on double costs the plain value of the stage'); eq(w.p('p1').pu.x2, 0, 'and the power is spent');
   eq(w.pw('p1', 'x2').why, 'none', 'no uses left');
   // refused when locked, when holding, on a stale question
   w.nextOpen(); w.take('p2', false); eq(w.pw('p2', 'x2').why, 'inelig', 'locked player cannot arm');
@@ -137,7 +138,7 @@ console.log('D) immunity');
   w.take('p2', true); w.nextOpen(); eq(w.p('p1').fz, 1, 'an effect already accepted is not cancelled'); eq(w.p('p1').imOn, 1, 'immunity stays for a later effect');
   // immunity against a new penalty
   w = world(3); w.start(); w.pw('p0', 'im'); w.p('p0').fs = 2; w.p('p0').s = 300; w.take('p0', false);
-  eq(w.p('p0').pen, 0, 'new penalty blocked'); eq(w.p('p0').imOn, 0, 'immunity spent'); eq(w.p('p0').fs, 0, 'warning count restarts'); eq(w.G().ev[0].imm, 1, 'reported'); eq(w.p('p0').s, 250, 'points already lost are not returned');
+  eq(w.p('p0').pen, 0, 'new penalty blocked'); eq(w.p('p0').imOn, 0, 'immunity spent'); eq(w.p('p0').fs, 0, 'warning count restarts'); eq(w.G().ev[0].imm, 1, 'reported'); eq(w.p('p0').s, 300 - w.R.pts[w.E.curQ().lv], 'points already lost are not returned');
   // immunity does not block a steal
   w = world(3); w.start(); w.take('p0', true); w.nextOpen(); w.p('p1').s = 200; w.pw('p1', 'im'); r = w.pw('p0', 'st', 'p1'); ok(r.ok === 1 && r.amt === 50 && w.p('p1').imOn === 1, 'steal is not a blockable effect');
 }
@@ -241,6 +242,29 @@ console.log('H) full matches and seeded fuzz with powers');
   }
   eq(bad, 0, 'no invariant broken in 250 fuzz runs (' + events + ' events): scores = ledger, nothing negative, power counts 0..1, freeze cap, frozen player never holds');
   eq(lost, 0, 'no power request ever took away or changed an earned right to answer'); eq(stuck, 0, 'no room stuck');
+}
+
+console.log('I) powers and a question that is replaced because nobody buzzed');
+{
+  const silent = w => { w.to('open'); w.adv((w.E.curQ().openMs || w.R.open[w.E.curQ().lv]) + 200); w.to('show'); };      // nobody buzzes; the replacement appears
+  // an armed double is neither spent nor lost, and may be armed again on the replacement
+  let w = world(3, { extra: true }); w.start(); eq(w.pw('p0', 'x2').ok, 1, 'double armed'); const n0 = w.G().qi;
+  silent(w); eq(w.G().qi, n0, 'same number'); eq(w.G().rp, 1, 'replaced'); eq(w.p('p0').pu.x2, 1, 'the double was not spent'); ok((w.row('p0')[10] & 4) === 0, 'and is no longer armed');
+  eq(w.pw('p0', 'x2').ok, 1, 'it can be armed again on the replacement: one power per question, and this is another question');
+  w.to('open'); w.take('p0', true); eq(w.p('p0').s, 200, 'and doubles the replacement'); eq(w.p('p0').pu.x2, 0, 'spent now');
+  // the limit still holds inside one question
+  w = world(3, { extra: true }); w.start(); w.take('p0', true); w.nextOpen(); w.p('p1').s = 300;
+  eq(w.pw('p0', 'st', 'p1').ok, 1, 'steal used'); eq(w.pw('p0', 'x2').why, 'one', 'second power in the same question refused');
+  silent(w); eq(w.pw('p0', 'x2').ok, 1, 'allowed on the replacement');
+  // a freeze covers the next question shown, replaced or not
+  w = world(4, { extra: true }); w.start(); eq(w.pw('p0', 'fz', 'p1').ok, 1, 'freeze accepted'); w.take('p2', true); w.nextOpen(); eq(w.p('p1').fz, 1, 'frozen in the next question');
+  const n1 = w.G().qi; eq(w.buzz('p1'), 'frozen', 'cannot buzz'); silent(w); ok(w.G().qi === n1 && w.G().rp === 1, 'nobody buzzed: replaced');
+  eq(w.p('p1').fz, 0, 'the freeze does not carry to the replacement'); w.to('open'); eq(w.buzz('p1'), 'ok', 'the player buzzes again'); eq(w.p('p0').pu.fz, 0, 'the freeze was used up');
+  // a freeze asked for during the question that gets replaced applies to its replacement
+  w = world(4, { extra: true }); w.start(); eq(w.pw('p0', 'fz', 'p3').ok, 1, 'freeze for the next question'); silent(w); eq(w.p('p3').fz, 1, 'the replacement is the next question'); w.to('open'); eq(w.buzz('p3'), 'frozen', 'frozen there');
+  // second chance and steal keep working on a replacement; the ledger stays exact
+  w = world(3, { extra: true }); w.start(); silent(w); w.to('open'); w.p('p0').s = 0; w.take('p0', false); eq(w.G().ph, 'open', 'wrong on the replacement reopens it');
+  eq(w.pw('p0', 'sc').ok, 1, 'second chance on a replacement'); w.take('p0', true); eq(w.p('p0').s, 100, 'and the second try pays'); ok(ledgerOK(w), 'ledger equals scores');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
