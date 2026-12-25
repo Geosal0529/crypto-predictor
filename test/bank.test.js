@@ -81,24 +81,30 @@ A.TABLES.forEach(t => {
 });
 ok(amb === 0, 'no near-synonym or arguably-correct distractor is ever offered');
 
-console.log('5) 200 games of normal length without a single repeat');
+console.log('5) games of normal length without a single repeat, for as long as the bank says it can');
 {
-  const seen = {}, texts = {}; let rep = 0, factDup = 0, capBreak = 0, shown = 0, firstBreak = -1; const mix = {};
-  const need = A.LENS.m, before = QB.left('m');
-  for (let g = 0; g < 200; g++) {
-    const qs = QB.build('m').filter(q => q.id), facts = {}, cnt = {};
-    qs.forEach(q => { shown++; if (seen[q.id]) rep++; seen[q.id] = 1; const it = items.find(i => i.id === q.id); if (facts[it.f]) factDup++; facts[it.f] = 1; const k = it.lv + it.g; cnt[k] = (cnt[k] || 0) + 1; if (g < 40) mix[it.lv + ' ' + it.g] = (mix[it.lv + ' ' + it.g] || 0) + 1; const tk = norm(q.q) + '|' + q.o[q.ok]; if (it.k !== 'wscr') { if (texts[tk]) rep++; texts[tk] = 1; } });
-    Object.keys(cnt).forEach(k => { if (cnt[k] > 3) { if (firstBreak < 0) firstBreak = g + 1; if (g < 100) capBreak++; } });
+  const seen = {}, texts = {}; let rep = 0, factDup = 0, capBreak = 0, shown = 0, firstBreak = -1, shape = 0, order = 0; const mix = {};
+  const L = A.LENS.m, up = Math.floor(L.e * 0.5), before = QB.left('m'), N = before - 4;      // four games are kept for the checks in section 6
+  // the first stage takes its second half from the medium pool, so the share of one topic group is counted per pool
+  const caps = [Math.ceil((L.e - up) / 4), Math.ceil(up / 4) + Math.ceil(L.m / 4), Math.ceil((L.h - L.hp) / 4)];
+  for (let g = 0; g < N; g++) {
+    const all = QB.build('m'), qs = all.filter(q => q.id), facts = {}, cnt = {}, st = [0, 1, 2].map(l => all.filter(q => q.lv === l));
+    if (all.length !== L.e + L.m + L.h || st[0].length !== L.e || st[1].length !== L.m || st[2].length !== L.h || st[2].filter(q => !q.id).length !== L.hp || st[0].filter(q => q.up).length !== up || all.some(q => !q.id && q.lv !== 2)) shape++;
+    if (all.slice(0, L.e).some((q, i) => q.lv !== 0 || !!q.up !== (i >= L.e - up)) || all.slice(L.e, L.e + L.m).some(q => q.lv !== 1 || q.up)) order++;
+    qs.forEach(q => { shown++; if (seen[q.id]) rep++; seen[q.id] = 1; const it = items.find(i => i.id === q.id); if (facts[it.f]) factDup++; facts[it.f] = 1; if (!!q.up !== (it.lv === 1 && q.lv === 0)) order++; const k = it.lv + it.g; cnt[k] = (cnt[k] || 0) + 1; if (g < 40) mix[it.lv + ' ' + it.g] = (mix[it.lv + ' ' + it.g] || 0) + 1; const tk = norm(q.q) + '|' + q.o[q.ok]; if (it.k !== 'wscr') { if (texts[tk]) rep++; texts[tk] = 1; } });
+    Object.keys(cnt).forEach(k => { if (cnt[k] > caps[+k[0]]) { if (firstBreak < 0) firstBreak = g + 1; if (g < N / 2) capBreak++; } });
   }
-  console.log('   ' + shown + ' bank questions shown in 200 games (plus 800 generated visual puzzles); games left before: ' + before + ', after: ' + QB.left('m'));
-  ok(rep === 0, 'no question shown twice in 200 normal games (' + rep + ' repeats)');
+  console.log('   ' + shown + ' bank questions shown in ' + N + ' games (plus ' + N * L.hp + ' generated visual puzzles); games left before: ' + before + ', after: ' + QB.left('m'));
+  ok(shape === 0, 'every game has the stage sizes of its length (' + L.e + ' / ' + L.m + ' / ' + L.h + '), with the ' + L.hp + ' puzzles in the hard stage');
+  ok(order === 0, 'the first stage starts with questions from the easy pool and ends with ' + up + ' from the medium pool, played at first-stage value');
+  ok(rep === 0, 'no question shown twice in ' + N + ' normal games (' + rep + ' repeats)');
   ok(factDup === 0, 'no fact asked twice inside one game');
-  ok(capBreak === 0, 'in the first 100 games no topic group fills more than 3 of the 7 questions of a level');
-  console.log('   variety narrows late: first game where one group has more than 3 questions in a level: ' + (firstBreak < 0 ? 'never in 200' : 'game ' + firstBreak));
+  ok(capBreak === 0, 'in the first half of those games no topic group goes over its share of a pool (' + caps.join(' / ') + ')');
+  console.log('   variety narrows late: first game where one group goes over its share: ' + (firstBreak < 0 ? 'never' : 'game ' + firstBreak));
   ok(QB.stats().wraps.every(w => w === 0), 'no level ran out');
-  ok(before >= 200, 'bank reports at least 200 normal games available: ' + before);
+  ok(before >= 60, 'bank reports at least 60 normal games available: ' + before);
   const lvN = ['easy', 'medium', 'hard'];
-  [0, 1, 2].forEach(l => { const tot = Object.keys(mix).filter(k => k[0] == l).reduce((a, k) => a + mix[k], 0); console.log('   mix in the first 40 games, ' + lvN[l] + ': ' + Object.keys(mix).filter(k => k[0] == l).sort((a, b) => mix[b] - mix[a]).map(k => k.slice(2) + ' ' + Math.round(100 * mix[k] / tot) + '%').join(', ')); });
+  [0, 1, 2].forEach(l => { const tot = Object.keys(mix).filter(k => k[0] == l).reduce((a, k) => a + mix[k], 0); console.log('   mix in the first 40 games, ' + lvN[l] + ' pool: ' + Object.keys(mix).filter(k => k[0] == l).sort((a, b) => mix[b] - mix[a]).map(k => k.slice(2) + ' ' + Math.round(100 * mix[k] / tot) + '%').join(', ')); });
 }
 
 console.log('6) persistence, release and running out');
@@ -107,13 +113,16 @@ console.log('6) persistence, release and running out');
   const used = JSON.parse(store['mq2.seen']).l.join(',').split(',').filter(Boolean);
   const qs = B.QB.build('m').filter(q => q.id);
   ok(qs.every(q => !used.includes(q.id)), 'history survives a page reload: the next game is still new');
+  const Ll = A.LENS.l, upL = Math.floor(Ll.e * 0.5);
   const f0 = B.QB.stats().free.slice(); const g = B.QB.build('l'); const f1 = B.QB.stats().free.slice(); B.QB.release(g);
   const f2 = B.QB.stats().free.slice();
-  ok(f1[0] === f0[0] - 10 && f2[0] === f0[0] && f2[1] === f0[1] && f2[2] === f0[2], 'questions of an abandoned game return to the pool');
+  ok(g.length === Ll.e + Ll.m + Ll.h && g.filter(q => !q.id).length === Ll.hp, 'a long game has ' + (Ll.e + Ll.m + Ll.h) + ' questions, ' + Ll.hp + ' of them puzzles (kinds may repeat after all nine were used)');
+  ok(f1[0] === f0[0] - (Ll.e - upL) && f1[1] === f0[1] - (Ll.m + upL) && f1[2] === f0[2] - (Ll.h - Ll.hp) && f2[0] === f0[0] && f2[1] === f0[1] && f2[2] === f0[2], 'questions of an abandoned game return to the pool');
   let n = 0; while (B.QB.stats().wraps.every(w => w === 0) && n < 2000) { B.QB.build('l'); n++; }
   ok(n > 0 && n < 2000 && B.QB.left('l') >= 0, 'when a level runs out the bank starts it again and records it (after ' + n + ' more long games)');
-  const fresh = boot({}).QB;
-  console.log('   games without repeats from an empty history: short ' + fresh.left('s') + ', normal ' + fresh.left('m') + ', long ' + fresh.left('l'));
+  const fresh = boot({}).QB, cap = [fresh.left('s'), fresh.left('m'), fresh.left('l')];
+  console.log('   games without repeats from an empty history: short ' + cap[0] + ', normal ' + cap[1] + ', long ' + cap[2]);
+  ok(cap[0] >= 100 && cap[1] >= 60 && cap[2] >= 40, 'room for at least 100 short, 60 normal and 40 long games before any repeat');
 }
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

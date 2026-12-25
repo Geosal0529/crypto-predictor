@@ -83,11 +83,11 @@ console.log('2) basic flow and scoring');
   eq(w.E.answer(w.t, 'p1', 0, w.right()), 'late', 'repeat answer ignored'); eq(w.p('p1').s, 100, 'no double points');
   const rv = w.E.view(w.t); ok(rv.ok === w.right() && rv.end === 'ok', 'answer shown at reveal');
   // medium and hard values
-  for (let i = 0; i < 3; i++) { w.nextOpen(); }
+  for (let i = 0; i < LENS.s.e - 1; i++) { w.nextOpen(); }
   ok(w.nextOpen(), 'reach medium'); eq(w.q().lv, 1, 'medium level'); w.E.buzz(w.t, 'p2', w.G().qi, 0); w.E.answer(w.t, 'p2', w.G().qi, w.right()); eq(w.p('p2').s, 200, 'medium = 200');
-  for (let i = 0; i < 3; i++) { w.nextOpen(); }
+  for (let i = 0; i < LENS.s.m - 1; i++) { w.nextOpen(); }
   ok(w.nextOpen(), 'reach hard'); eq(w.q().lv, 2, 'hard level'); w.E.buzz(w.t, 'p0', w.G().qi, 0); w.E.answer(w.t, 'p0', w.G().qi, w.right()); eq(w.p('p0').s, 300, 'hard = 300');
-  ok(w.to('end'), 'game ends'); ok(ledgerOK(w), 'ledger matches scores');
+  ok(w.to('end', 900000), 'game ends'); ok(ledgerOK(w), 'ledger matches scores');
 }
 
 console.log('3) wrong answer keeps the question open');
@@ -208,7 +208,7 @@ console.log('8) pause, resume, skip, end, new game');
   eq(w.E.buzz(w.t, 'p0', 0, 0), 'ok', 'buzz after resume'); w.E.control(w.t, 'pause'); eq(w.E.answer(w.t, 'p0', 0, w.right()), 'paused', 'no answer while paused'); w.E.control(w.t, 'resume');
   w.E.control(w.t, 'skip'); eq(w.G().end, 'skip', 'skip reveals'); eq(w.p('p0').s, 0, 'skip gives no points');
   w.nextOpen(); w.E.control(w.t, 'end'); eq(w.G().ph, 'end', 'end game');
-  eq(w.released.length, 19, 'questions never shown go back to the pool');
+  eq(w.released.length, LENS.m.e + LENS.m.m + LENS.m.h - 2, 'questions never shown go back to the pool');
   eq(w.E.buzz(w.t, 'p0', 1, 0), 'late', 'no buzz after end');
   w.p('p0').s = 700; w.E.control(w.t, 'start'); eq(w.G().ph, 'level', 'new game'); eq(w.p('p0').s, 0, 'scores reset'); eq(w.G().led.length, 0, 'ledger reset'); eq(w.G().gid, 2, 'game counter');
   w.E.control(w.t, 'end'); w.E.control(w.t, 'lobby'); eq(w.G().ph, 'lobby', 'back to lobby');

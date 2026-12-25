@@ -7,7 +7,7 @@ const log = m => console.log(m);
 const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : -1; };
 (async () => {
   const FAST = 3;
-  const T = await setup({ fast: FAST, rules: 'goldN:0,x2N:0' });      // surprises off so that point checks are exact; they are covered in power.test.js
+  const T = await setup({ fast: FAST, rules: 'goldN:0,x2N:0', lens: 's:4.4.4.2,m:7.7.7.4,l:10.10.10.6' });   // short games keep this test quick; the real lengths are played in soak.js and checked in bank.test.js      // surprises off so that point checks are exact; they are covered in power.test.js
   let host = await T.host();
   const hs = () => T.st(host);
   const until = (fn, arg, timeout = 40000) => host.waitForFunction(fn, arg, { timeout, polling: 20 });

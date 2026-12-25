@@ -8,7 +8,9 @@ var QB = (function () {
   var BG = { 'جغرافيا': 'geo', 'علوم': 'sci', 'حيوانات': 'nature', 'رياضة': 'sport', 'ألعاب': 'gen', 'فن': 'art', 'رياضيات': 'math', 'عامة': 'gen', 'طعام': 'world', 'تاريخ': 'hist',
     'لغة': 'lang', 'أدب': 'art', 'تكنولوجيا': 'sci', 'تركيز': 'logic', 'منطق': 'logic', 'متتاليات': 'logic', 'ألغاز': 'logic', 'دقة ملاحظة': 'logic', 'معلومة': 'gen' };
   /* أوزان الاختيار: وزن المجموعة = المعامل × الجذر التربيعي لما بقي منها. المرحلة الصعبة تميل إلى التركيز والمنطق لا إلى المعلومة النادرة. */
-  var W = [{ math: 0.45, cat: 0.7, cal: 0.6 }, { math: 0.45, cat: 0.7, cal: 0.5, word: 0.6 },
+  var EASY_UP = 0.5;      /* حصة رصيد المتوسط من أسئلة المرحلة الأولى */
+  var SKIP0 = { dya: 1, dyb: 1, mna: 1, mnb: 1, mul: 1, div: 1 };   /* أنواع بديهية لا تُسحب: اليوم والشهر التالي والسابق، وجدول الضرب والقسمة */
+  var W = [{ math: 0.35, cat: 0.3, cal: 0.3 }, { math: 0.45, cat: 0.7, cal: 0.5, word: 0.6 },
     { logic: 4, math: 1.2, word: 1.3, cal: 0.8, geo: 0.4, world: 0.4, sport: 0.4, lang: 0.5, sci: 0.5, nature: 0.5, hist: 0.5, art: 0.5, gen: 0.5, cat: 0.5 }];
 
   function norm(s) { return String(s).replace(/[\u202A\u202C\u0640\s،؟?!.«»"':,-]/g, ''); }
@@ -235,7 +237,7 @@ var QB = (function () {
     addBank(); addCountries();
     for (i = 0; i < TABLES.length; i++) addTable(TABLES[i]);
     addCats(); addMath(); addSeq(); addWords(); addCal();
-    for (i = 0; i < POOL.length; i++) BYLV[POOL[i].lv].push(POOL[i]);
+    for (i = 0; i < POOL.length; i++) if (!(POOL[i].lv === 0 && SKIP0[POOL[i].k])) BYLV[POOL[i].lv].push(POOL[i]);
   }
 
   /* ----- سجل ما عُرض ----- */
@@ -292,14 +294,19 @@ var QB = (function () {
     q.openMs = it.lv === 2 ? Math.min(32000, Math.max(20000, 9000 + len * 170)) : Math.min(26000, Math.max(15000, 6000 + len * 150));
     return q;
   }
+  /* المرحلة الأولى تبدأ بأسئلة الرصيد السهل ثم تكمل بأسئلة من رصيد المتوسط، بقيمة أسئلة المرحلة الأولى: طلب المالك أن تصعب قليلاً */
+  function easyUp(L) { return Math.floor(L.e * EASY_UP); }
   function build(len) {
-    var L = LENS[len], qs = [], hard = [], facts = {}, a, j, kinds, pz;
+    var L = LENS[len], qs = [], hard = [], facts = {}, up = easyUp(L), a, j, kinds, pz, q;
     init(); loadU();
-    a = draw(0, L.e, facts); for (j = 0; j < a.length; j++) qs.push(realize(a[j]));
+    a = draw(0, L.e - up, facts); for (j = 0; j < a.length; j++) qs.push(realize(a[j]));
+    a = draw(1, up, facts); for (j = 0; j < a.length; j++) { q = realize(a[j]); q.lv = 0; q.up = 1; qs.push(q); }
     a = draw(1, L.m, facts); for (j = 0; j < a.length; j++) qs.push(realize(a[j]));
     a = draw(2, L.h - L.hp, facts); for (j = 0; j < a.length; j++) hard.push(realize(a[j]));
-    kinds = shuffle(PZ_KINDS).slice(0, L.hp);
-    for (j = 0; j < kinds.length; j++) { pz = PZ[kinds[j]](); pz.lv = 2; pz.revMs = 8000; pz.st = 'calc'; hard.push(pz); }
+    for (j = 0; j < L.hp; j++) {          /* كل أنواع الألغاز مرة قبل أن يتكرر نوع */
+      if (j % PZ_KINDS.length === 0) kinds = shuffle(PZ_KINDS);
+      pz = PZ[kinds[j % PZ_KINDS.length]](); pz.lv = 2; pz.revMs = 8000; pz.st = 'calc'; hard.push(pz);
+    }
     saveU();
     return qs.concat(shuffle(hard));
   }
@@ -315,7 +322,7 @@ var QB = (function () {
   function left(len) {
     var L = LENS[len];
     init(); loadU();
-    return Math.min(Math.floor(freeCount(0) / L.e), Math.floor(freeCount(1) / L.m), Math.floor(freeCount(2) / Math.max(1, L.h - L.hp)));
+    return Math.min(Math.floor(freeCount(0) / Math.max(1, L.e - easyUp(L))), Math.floor(freeCount(1) / Math.max(1, L.m + easyUp(L))), Math.floor(freeCount(2) / Math.max(1, L.h - L.hp)));
   }
   function stats() {
     var s = { version: VERSION, total: 0, lv: [0, 0, 0], st: { calc: 0, gen: 0, rev: 0 }, g: {}, facts: 0, free: [0, 0, 0], wraps: null, issues: issues }, f = {}, i, it;

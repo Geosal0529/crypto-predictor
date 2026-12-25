@@ -118,11 +118,14 @@ function startHost() {
   }
   function others(k) { return k === 1 ? 'ولاعب آخر' : k === 2 ? 'ولاعبان آخران' : k <= 10 ? 'و' + k + ' لاعبين آخرين' : 'و' + k + ' لاعباً آخر'; }
   function topHTML() {
-    var h = '<div class="logo dsp">مين الأسرع؟</div><div class="prog">', lv, j, cur = -1, q = E.curQ(), dots;
+    var h = '<div class="logo dsp">مين الأسرع؟</div><div class="prog">', lv, j, cur = -1, q = E.curQ(), dots, st, n = [0, 0, 0], d, big;
     if (G.ph === 'level') cur = G.qs[G.qi + 1].lv; else if (q) cur = q.lv;
+    for (j = 0; j < G.qs.length; j++) n[G.qs[j].lv]++;
+    big = Math.max(n[0], n[1], n[2]) > 12;          /* مرحلة طويلة: عدّاد بدل نقطة لكل سؤال */
     for (lv = 0; lv < 3; lv++) {
-      dots = '';
-      for (j = 0; j < G.qs.length; j++) if (G.qs[j].lv === lv) dots += '<i class="' + (j < G.qi || (j === G.qi && G.ph === 'board') ? 'done' : (j === G.qi ? 'now' : '')) + '"></i>';
+      dots = ''; d = 0;
+      for (j = 0; j < G.qs.length; j++) if (G.qs[j].lv === lv) { st = j < G.qi || (j === G.qi && G.ph === 'board') ? 'done' : (j === G.qi ? 'now' : ''); if (st) d++; dots += '<i class="' + st + '"></i>'; }
+      if (big) dots = '<b dir="ltr">' + d + '/' + n[lv] + '</b>';
       h += '<div class="pill lv' + lv + (lv === cur ? ' cur' : '') + '"><span>' + LVN[lv] + '</span>' + dots + '</div>';
     }
     return h + '</div><div class="join"><div class="jt"><small>للانضمام امسح الرمز</small><b class="dsp">' + esc(G.room || '') + '</b></div><div class="qr">' + qr() + '</div></div>';
