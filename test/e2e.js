@@ -171,7 +171,8 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   await until(() => { const p = window.__host.state().players[3]; return !!p.sel && p.sel.length === 3; });
   await P[0].click('[data-act=len][data-v=s]'); await P[0].click('[data-act=start]'); await T.waitPh(host, 'open'); await Promise.all(P.map(p => p.waitForSelector('.buzz.on')));
   s = await hs(); ok(s.puMode === 'pick' && JSON.stringify(s.players[3].pu) === JSON.stringify({ x2: 0, fz: 1, sc: 0, im: 1, st: 1 }) && s.players[4].pu.x2 === 1 && s.players[4].pu.fz === 0, 'picked powers granted, others get the default three');
-  ok((await P[3].locator('.pwc:not(.no)').count()) === 3, 'phone shows three usable powers');
+  ok((await P[3].locator('.pwc[data-act=pw]:not(.no)').count()) === 3, 'phone shows three usable powers');
+  await P[3].click('[data-act=pwhelp]'); await P[3].waitForSelector('.lg'); ok((await P[3].locator('.lg p').count()) === 3, 'the help screen explains exactly the three powers this player has'); await P[3].click('[data-act=nopick]'); await P[3].waitForSelector('.pwc');
   await Promise.all(P.map(press)); await until(() => window.__host.state().ph === 'ans'); await T.sleep(500); s = await hs();
   ok(!!s.who && s.players.filter(p => p.bz === 1).length === 1, '20 simultaneous presses: exactly one holder');
   const side = await host.evaluate(() => { const sd = document.getElementById('side').getBoundingClientRect(); const r = document.querySelectorAll('.side .row'), m = document.querySelector('.side .more'); return { rows: r.length, more: m ? m.innerText : '', fit: m ? m.getBoundingClientRect().bottom <= sd.bottom + 1 : false, act: !!document.querySelector('.side .row.act') }; });
@@ -205,8 +206,10 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   host = await T.host(); rm = (await hs()).room; const tc13 = 'mq2/' + rm + '/c';
   const N = await T.player(rm, 'نور'), H = await T.player(rm, 'هادي'), R = await T.player(rm, 'ريم');
   await until(() => window.__host.state().players.length === 3);
+  ok((await H.locator('.lg p').count()) === 5, 'the waiting room explains the five powers on every phone');
   await N.click('[data-act=start]'); await T.waitPh(host, 'open'); await N.waitForSelector('.buzz.on');
-  ok((await N.locator('.pwc').count()) === 5 && (await N.locator('.pwc.av').count()) === 5, 'each phone shows its five powers');
+  ok((await N.locator('.pwc[data-act=pw]').count()) === 5 && (await N.locator('.pwc.av[data-act=pw]').count()) === 5, 'each phone shows its five powers');
+  await N.click('[data-act=pwhelp]'); await N.waitForSelector('.lg'); ok((await N.locator('.lg p').count()) === 5 && /تضاعفت/.test(await text(N)), 'the «؟» chip explains the five powers'); await N.click('[data-act=nopick]'); await N.waitForSelector('.pwc');
   await N.click('.pwc[data-v=x2]'); await N.waitForSelector('.pwc.on[data-v=x2]'); await N.waitForSelector('.pwm.ok'); ok((await N.locator('.pwm').innerText()).includes('المضاعفة'), 'phone confirms the double is armed');
   await press(N); await until(() => window.__host.state().ph === 'ans'); ok((await tv('#ban .msg'))[0].includes('مضاعفة'), 'TV shows the holder plays for double');
   s = await hs(); await pickOpt(N, rightOf(s)); await T.waitPh(host, 'reveal'); s = await hs();
@@ -267,6 +270,34 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   await Solo.click('.pwc[data-v=st]'); await Solo.waitForSelector('[data-act=nopick]');
   ok(/لا يوجد لاعب آخر/.test(await text(Solo)) && (await Solo.locator('.tgt').count()) === 0, 'alone in the room: the list says so instead of showing nothing');
   await Solo.click('[data-act=nopick]'); await Solo.waitForSelector('.pwc'); ok((await hs()).players[0].pu.st === 1, 'and the power is not spent');
+
+  log('15. several players from one browser (?u=)');
+  for (const p of [Solo]) await p.context().close(); await host.context().close();
+  host = await T.host(); rm = (await hs()).room;
+  const U1 = await T.player(rm, 'أول'); const ctxU = U1.context();
+  const U2 = await ctxU.newPage(); await U2.goto(T.BASE + T.q + '&r=' + rm + '&u=2'); await U2.fill('#nm', 'ثانٍ'); await U2.click('#jf button');
+  const U3 = await ctxU.newPage(); await U3.goto(T.BASE + T.q + '&r=' + rm + '&u=3'); await U3.fill('#nm', 'ثالث'); await U3.click('#jf button');
+  await until(() => window.__host.state().players.length === 3); s = await hs();
+  ok(new Set(s.players.map(p => p.id)).size === 3 && s.players.map(p => p.n).join('|') === 'أول|ثانٍ|ثالث', 'three tabs of one browser are three separate players');
+  await U2.reload(); await U2.waitForFunction(() => window.__player && window.__player.state() && window.__player.state().ps.length === 3); s = await hs();
+  ok(s.players.length === 3 && (await U2.evaluate(() => window.__player.id)) === by(s, 'ثانٍ').id && new Set(s.players.map(p => p.id)).size === 3, 'each tab keeps its own player after a reload');
+  ok((await U1.evaluate(() => JSON.parse(localStorage.getItem('mq2.key')))) !== (await U2.evaluate(() => JSON.parse(localStorage.getItem('mq2.2.key')))), 'with separate secret keys');
+
+  log('16. older phones: no pointer events, storage that refuses to save');
+  for (const p of [U1, U2, U3]) await p.close(); await ctxU.close(); await host.context().close();
+  host = await T.host(); rm = (await hs()).room;
+  const mk = async (name, init) => { const ctx = await T.browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); const pg = await ctx.newPage(); pg.on('pageerror', e => T.errors.push('old ' + name + ': ' + e.message)); await pg.addInitScript(init); await pg.goto(T.BASE + T.q + '&r=' + rm); await pg.fill('#nm', name); await pg.tap('#jf button'); return pg; };
+  const Old = await mk('قديم', () => { try { delete window.PointerEvent; } catch (e) {} window.PointerEvent = undefined; });       // like iOS 12 and older
+  const NoSt = await mk('خاص', () => { const boom = () => { throw new Error('QuotaExceededError'); }; try { Storage.prototype.setItem = boom; Storage.prototype.getItem = boom; } catch (e) {} });      // like private browsing that blocks storage
+  await until(() => window.__host.state().players.length === 2); s = await hs();
+  ok(s.players.map(p => p.n).join('|') === 'قديم|خاص', 'both join: ' + s.players.map(p => p.n).join(' | '));
+  ok((await Old.evaluate(() => typeof window.PointerEvent)) === 'undefined', 'the first phone really has no pointer events');
+  await Old.tap('[data-act=start]'); await T.waitPh(host, 'open'); await Old.waitForSelector('.buzz.on'); await NoSt.waitForSelector('.buzz.on');
+  await Old.tap('.buzz'); await until(() => window.__host.state().ph === 'ans'); s = await hs(); ok(s.who === s.players[0].id, 'a touch on the buzzer works without pointer events');
+  await Old.waitForSelector('.popt'); await Old.tap('.popt[data-v="' + rightOf(s) + '"]'); await T.waitPh(host, 'reveal'); ok((await hs()).players[0].s === 100, 'and the answer counts');
+  s = await nextQ(); await NoSt.waitForSelector('.buzz.on'); await NoSt.tap('.buzz'); await until(() => window.__host.state().ph === 'ans'); s = await hs();
+  ok(s.who === s.players[1].id, 'a phone whose storage refuses to save still plays'); await NoSt.waitForSelector('.popt'); await NoSt.tap('.popt[data-v="' + rightOf(s) + '"]'); await T.waitPh(host, 'reveal'); ok((await hs()).players[1].s === 100, 'and scores');
+  await NoSt.tap('.pwc[data-v=im]'); await NoSt.waitForSelector('.pwc.on[data-v=im]'); ok(true, 'powers work on it too');
 
   const errs = T.errors.filter(e => !/WebSocket connection to/.test(e));      // refused connections are expected while a relay is deliberately down
   ok(errs.length === 0, 'no page errors: ' + errs.slice(0, 3).join(' ; '));

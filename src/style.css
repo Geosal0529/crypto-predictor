@@ -226,6 +226,8 @@ html.tv,html.tv body{overflow:hidden}
 
 /* ================= الهاتف ================= */
 html.ph body{background:var(--petrol)}
+html.ph,html.ph body{overscroll-behavior-y:contain}
+html.ph button{touch-action:manipulation}
 .phone{min-height:100vh;min-height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:14px 16px 18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .pnet{display:none;background:var(--tomato);color:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:800;text-align:center;margin-bottom:10px}
 .pnet.on{display:block}
@@ -260,6 +262,12 @@ html.ph body{background:var(--petrol)}
 .pwc{flex:1;min-width:0;height:40px;margin:0 3px;padding:0 2px;border:2px solid var(--line);border-radius:11px;background:transparent;color:var(--cream);font:inherit;font-size:14px;font-weight:800;white-space:nowrap}
 .pwc.on{background:var(--mustard);border-color:var(--ink);color:var(--ink)}
 .pwc.no{opacity:.35;text-decoration:line-through}
+.pwc.hlp{flex:none;width:36px}
+/* شرح القدرات */
+.lg{align-self:stretch;text-align:right;margin:4px 0 6px}
+.mid .lg p{font-size:14px;line-height:1.5;margin:0 0 7px;max-width:none;color:var(--cream)}
+.lg b{display:inline-block;margin-left:7px;padding:0 7px;border:2px solid var(--line);border-radius:8px;font-size:13px;font-weight:800;white-space:nowrap}
+.mid p.lgt{margin-top:14px}
 .pwm{margin:0 0 8px;min-height:18px;font-size:12.5px;line-height:1.4;text-align:center;color:var(--mute)}
 .pwm.ok{color:var(--mint);font-weight:800}
 .pwm.bad{color:#ff9d8a;font-weight:800}
@@ -329,6 +337,7 @@ html.ph .btn:active,.popt:active,.seg button:active{transform:translate(3px,3px)
 /* شاشات الهاتف الصغيرة والوضع الأفقي (في آخر الملف حتى تغلب القواعد الأساسية) */
 @media (max-height:640px){.mid p.qmini{display:none}.mid p.got{font-size:20px}.popt{min-height:54px;margin-bottom:9px}.mid{padding:12px 2px}}
 @media (max-height:600px){.popt{min-height:50px;margin-bottom:8px}.pwm{margin-bottom:5px}}
+@media (max-width:345px){.pwc{font-size:13px;margin:0 2px}.pwc.hlp{width:30px}}
 @media (max-height:560px){.buzz{width:52vh;height:52vh}.buzz span{font-size:56px}}
 @media (orientation:landscape) and (max-height:500px){
 .phone{max-width:none;padding-top:8px;padding-bottom:8px}

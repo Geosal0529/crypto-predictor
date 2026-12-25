@@ -9,7 +9,7 @@ const SIZES = [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width
     const m = await p.evaluate(() => {
       const de = document.documentElement, vh = window.innerHeight, vw = window.innerWidth, r = [];
       document.querySelectorAll('.pwc, .buzz, .popt, .pctl button, #ft button, .tgt, .pks button, .btn').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && (b.bottom > vh + 0.5 || b.top < -0.5 || b.left < -0.5 || b.right > vw + 0.5)) r.push(e.className + ':' + Math.round(b.top) + '-' + Math.round(b.bottom)); });
-      const small = []; document.querySelectorAll('.pwc').forEach(e => { const b = e.getBoundingClientRect(); if (b.height < 38 || b.width < 44) small.push(Math.round(b.width) + 'x' + Math.round(b.height)); if (e.scrollWidth > e.clientWidth + 1) small.push('clipped ' + e.textContent); });
+      const small = []; document.querySelectorAll('.pwc').forEach(e => { const b = e.getBoundingClientRect(); if (b.height < 38 || b.width < (e.classList.contains('hlp') ? 30 : 44)) small.push(Math.round(b.width) + 'x' + Math.round(b.height)); if (e.scrollWidth > e.clientWidth + 1) small.push('clipped ' + e.textContent); });
       return { scroll: de.scrollHeight - vh, hscroll: de.scrollWidth - vw, outside: r.length, first: r.slice(0, 3), small };
     });
     out.push(tag + ' scroll=' + m.scroll + ' hscroll=' + m.hscroll + ' outside=' + m.outside + (m.first.length ? ' ' + m.first.join(',') : '') + (m.small.length ? ' small:' + m.small.join(',') : ''));
