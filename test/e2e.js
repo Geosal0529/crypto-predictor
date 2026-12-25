@@ -203,7 +203,10 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   s = await hs(); await pickOpt(N, rightOf(s)); await T.waitPh(host, 'reveal'); s = await hs();
   ok(by(s, 'نور').s === 200 && by(s, 'نور').pu.x2 === 0, 'double pays 200 on an easy question and is spent');
   s = await nextQ();
-  await H.click('.pwc[data-v=st]'); await H.waitForSelector('.tgt'); await H.click('.tgt:has-text("نور")'); await H.waitForSelector('.pwm.bad');
+  await H.click('.pwc[data-v=st]'); await H.waitForSelector('.tgt');
+  ok((await H.locator('.tgt').count()) === 2 && (await H.locator('#pw .pwc').count()) === 0, 'the target list shows the other two players and nothing else to tap');
+  ok(await H.evaluate(() => /hot/.test(document.getElementById('bd').className) === (window.__player.state().ph === 'open')), 'the list says when the question is open, without rebuilding the buttons');
+  await H.click('.tgt:has-text("نور")'); await H.waitForSelector('.pwm.bad');
   ok((await H.locator('.pwm').innerText()).includes('بعد أول إجابة صحيحة'), 'a refused request shows its reason'); ok(by(await hs(), 'هادي').pu.st === 1, 'and costs nothing');
   await R.click('.pwc[data-v=im]'); await R.waitForSelector('.pwc.on[data-v=im]');
   await N.click('.pwc[data-v=fz]'); await N.waitForSelector('.tgt'); await N.click('.tgt:has-text("ريم")'); await until(() => window.__host.state().players[0].pu.fz === 0);
@@ -232,6 +235,29 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   await N.click('[data-act=lobby]'); await T.waitPh(host, 'lobby'); await N.click('[data-act=putoggle]'); await until(() => window.__host.state().puOn === 0);
   await N.click('[data-act=start]'); await T.waitPh(host, 'open'); await N.waitForSelector('.buzz.on');
   ok((await N.locator('.pwc').count()) === 0 && (await hs()).players.every(p => p.pu.x2 === 0 && p.pu.fz === 0), 'organiser switched powers off: no power bar and no powers');
+
+  for (const p of [N, H, R]) await p.context().close(); await host.context().close();
+
+  log('14. target list: stable order, empty room');
+  host = await T.host(); rm = (await hs()).room;
+  const X = await T.player(rm, 'أمل'), Y = await T.player(rm, 'باسل'), Z = await T.player(rm, 'جنى');
+  await until(() => window.__host.state().players.length === 3);
+  await X.click('[data-act=start]'); await T.waitPh(host, 'open'); await Y.waitForSelector('.buzz.on');
+  await takeAndAnswer(Y, true); s = await nextQ(); ok(by(s, 'باسل').s === 100, 'one player leads');
+  await Z.waitForSelector('.buzz.on'); await Z.click('.pwc[data-v=fz]'); await Z.waitForSelector('.tgt');
+  const names = () => Z.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.tgt'), e => e.innerText.replace(/\s+/g, ' ').trim()));
+  let nm = await names(); ok(/باسل/.test(nm[0]) && /أمل/.test(nm[1]), 'leaders first when the list opens: ' + nm.join(' | '));
+  await X.click('.pwc[data-v=x2]'); await X.waitForSelector('.pwc.on[data-v=x2]'); await takeAndAnswer(X, true);
+  await until(() => window.__host.state().players[0].s === 200); await Z.waitForFunction(() => /200/.test(document.getElementById('bd').innerText));
+  nm = await names(); ok(/باسل/.test(nm[0]) && /أمل/.test(nm[1]) && /200/.test(nm[1]), 'scores update in place but rows do not move under the finger: ' + nm.join(' | '));
+  await Z.click('.tgt:has-text("أمل")'); await until(() => window.__host.state().fzq.length === 1); ok((await hs()).fzq[0].t === by(await hs(), 'أمل').id, 'the tap reached the player that was aimed at');
+  for (const p of [X, Y, Z]) await p.context().close(); await host.context().close();
+  host = await T.host(); rm = (await hs()).room;
+  const Solo = await T.player(rm, 'وحيد'); await until(() => window.__host.state().players.length === 1);
+  await Solo.click('[data-act=start]'); await T.waitPh(host, 'open'); await Solo.waitForSelector('.buzz.on');
+  await Solo.click('.pwc[data-v=st]'); await Solo.waitForSelector('[data-act=nopick]');
+  ok(/لا يوجد لاعب آخر/.test(await text(Solo)) && (await Solo.locator('.tgt').count()) === 0, 'alone in the room: the list says so instead of showing nothing');
+  await Solo.click('[data-act=nopick]'); await Solo.waitForSelector('.pwc'); ok((await hs()).players[0].pu.st === 1, 'and the power is not spent');
 
   const errs = T.errors.filter(e => !/WebSocket connection to/.test(e));      // refused connections are expected while a relay is deliberately down
   ok(errs.length === 0, 'no page errors: ' + errs.slice(0, 3).join(' ; '));

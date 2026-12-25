@@ -266,7 +266,9 @@ html.ph body{background:var(--petrol)}
 button.rli.tgt{width:100%;font:inherit;font-size:16px;font-weight:800;color:var(--cream);cursor:pointer}
 .mid p.note.pkq{margin:0 0 8px}
 .back{align-self:stretch;height:40px;margin:0 0 10px;border:2px solid var(--line);border-radius:11px;background:transparent;color:var(--cream);font:inherit;font-size:15px;font-weight:800}
-.back.hot{border-color:var(--mustard);color:var(--mustard)}
+/* السؤال فُتح أثناء اختيار الهدف: التنبيه بالصنف على الحاوية حتى لا تُعاد كتابة الأزرار تحت الإصبع */
+.mid.hot .back{border-color:var(--mustard);color:var(--mustard)}
+.mid.hot .back::after{content:"، السؤال مفتوح الآن"}
 .back + .rl{margin-top:0}
 .rl.two{display:flex;flex-wrap:wrap;justify-content:space-between}
 .rl.two button.rli.tgt{width:49%;padding:3px 6px;margin-bottom:5px;font-size:14px}
