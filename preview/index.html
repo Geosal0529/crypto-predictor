@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e3b43">
-<meta name="build" content="2.0.0-preview.2 (aee1422)">
+<meta name="build" content="2.0.0-preview.2 (be38694)">
 <title>مين الأسرع؟ مسابقة جماعية على التلفزيون</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%238e2513'/%3E%3Ccircle cx='32' cy='29' r='26' fill='%23e8472b' stroke='%230d1f24' stroke-width='4'/%3E%3C/svg%3E">
 <style>
@@ -2670,7 +2670,7 @@ var qrcode = function() {
 <script>
 (function () {
 "use strict";
-var BUILD = "2.0.0-preview.2 (aee1422)";
+var BUILD = "2.0.0-preview.2 (be38694)";
 /* ===== common.js ===== */
 /* ---------- أدوات مشتركة ---------- */
 var D = document, W = window;
@@ -3168,7 +3168,7 @@ function makeEngine(o) {
     if (ld !== G.ld) { G.ld = ld; touch(); }
     advance(t);
   }
-  /* بعد إعادة تحميل صفحة المرجع: تُستكمل الحالة كما حُفظت بمهلة جديدة لا تتجاوز ما كان باقياً */
+  /* بعد إعادة تحميل صفحة المرجع: تُستكمل الحالة كما حُفظت (ومنها التوقف المؤقت) بمهلة لا تتجاوز ما كان باقياً */
   function restore(t, savedAt) {
     var j, left;
     for (j = 0; j < G.players.length; j++) G.players[j].seen = t - 4000;
@@ -3176,9 +3176,9 @@ function makeEngine(o) {
       G.ph = 'lobby'; G.qs = []; G.qi = -1; G.players = []; G.paused = 0; return;
     }
     if (inGame()) {
-      left = G.paused ? G.left : G.until - savedAt;
-      G.paused = 0;
-      G.until = t + Math.max(1500, Math.min(G.dur, left));
+      /* مباراة أوقفها المنظم تبقى موقوفة بعد إعادة التحميل، بالباقي نفسه؛ وغير الموقوفة تُستكمل فوراً */
+      left = Math.max(1500, Math.min(G.dur, G.paused ? G.left : G.until - savedAt));
+      if (G.paused) G.left = left; else G.until = t + left;
     }
   }
   /* العداد كما يُعرض (بلا مدة السماح) */
@@ -5363,7 +5363,7 @@ function startDiag() {
   var app = $('app'), h = '<div class="phone"><div class="mid diag"><h1 class="dsp">فحص الاتصال</h1>', i;
   function nm(n) { return (n + 1) + ' ' + RELAYS[n].u.replace(/^wss?:\/\//, ''); }
   for (i = 0; i < RELAYS.length; i++) h += '<p id="dg' + i + '" dir="ltr">' + esc(nm(i)) + ' : …</p>';
-  app.innerHTML = h + '<p class="dim">الإصدار <span dir="ltr">' + esc(BUILD) + '</span></p></div></div>';
+  app.innerHTML = h + '<p class="dim" dir="rtl">الإصدار <span dir="ltr">' + esc(BUILD) + '</span></p></div></div>';
   function test(n) {
     var topic = NS + 'diag/' + Math.random().toString(36).slice(2, 10), t0 = Date.now(), tc = 0, done = false, m;
     function out(s) { $('dg' + n).textContent = nm(n) + ' : ' + s; }
