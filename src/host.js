@@ -123,7 +123,7 @@ function startHost() {
   }
   function lobbyHTML() {
     var n = G.players.length, ld = G.ld ? E.find(G.ld) : null, L = LENS[G.len], j, p, h;
-    h = '<div class="lobby"><div class="lob-r"><div class="title dsp">مين الأسرع؟</div>' +
+    h = '<div class="lobby' + (n > 10 ? ' many' : '') + '"><div class="lob-r"><div class="title dsp">مين الأسرع؟</div>' +
       '<p class="sub">وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.</p>' +
       '<p class="rules">الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، والخاطئة تخصم ' + R.wrong + ' ويبقى السؤال مفتوحاً للبقية.' +
       (R.penN ? ' ' + R.penN + ' كبسات أولى خاطئة متتالية تحرم صاحبها من الكبسة الأولى ' + R.penLen + ' أسئلة.' : '') + '</p>' +
@@ -153,7 +153,7 @@ function startHost() {
     for (j = 0; j < n; j++) {
       p = ps[j];
       if (two && j % per === 0) h += (j ? '</div>' : '') + '<div class="bcol">';
-      w = 30 + Math.round(60 * Math.max(0, p.s) / max);
+      w = two ? 100 : 30 + Math.round(60 * Math.max(0, p.s) / max);      /* في القائمة ذات العمودين كل الأشرطة بعرض كامل ليُقرأ الاسم */
       h += '<div class="brow"><span class="rk dsp">' + p._r + '</span><div class="bbar' + (p.c >= COLORS.length ? ' sq' : '') + '" style="width:' + w + '%;background:' + COLORS[p.c % COLORS.length] + '"><span class="nm">' + esc(p.n) + '</span><span class="sc dsp">' + sc(p.s) + '</span></div></div>';
     }
     return h + (two && n ? '</div>' : '');
@@ -174,6 +174,7 @@ function startHost() {
     for (j = 0; j < 26; j++) conf += '<i style="right:' + (2 + j * 3.7).toFixed(1) + '%;background:' + COLORS[j % COLORS.length] + ';animation-delay:' + ((j * 37 % 20) / 10).toFixed(1) + 's;animation-duration:' + (3 + (j * 13 % 20) / 10).toFixed(1) + 's"></i>';
     h = '<div class="final' + (many ? ' many' : '') + '"><div class="conf">' + conf + '</div><div class="fin-r"><div class="k">' + (win.length > 1 ? 'تعادل على المركز الأول' : 'المركز الأول') + '</div>';
     for (j = 0; j < win.length && j < 3; j++) h += '<div class="winner dsp' + (win.length > 1 || win[j].n.length > (many ? 5 : 8) ? ' sm' : '') + '" style="color:' + COLORS[win[j].c % COLORS.length] + '">' + esc(win[j].n) + '</div>';
+    if (win.length > 3) h += '<div class="r">' + others(win.length - 3) + '</div>';
     h += '<div class="r">' + (win.length ? 'برصيد ' + sc(win[0].s) + ' نقطة' : '') + '</div>';
     if (best || fast) h += '<div class="stats">' + (best ? 'الأكثر إجابات صحيحة: ' + esc(best.n) + ' (' + best.ok + ')' : '') + (best && fast ? '<br>' : '') +
       (fast ? 'الأسرع في الكبس: ' + esc(fast.n) + ' (' + (fast.rt / fast.bz / 1000).toFixed(1) + ' ث)' : '') + '</div>';

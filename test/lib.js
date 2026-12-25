@@ -35,6 +35,8 @@ async function setup(opts = {}) {
   const restartBroker = async (downMs = 1500) => { await broker.stop(); if (broker2) await broker2.stop(); await sleep(downMs); broker = await start(1884); broker2 = await start(1886); };
   const killSecond = async () => { await broker2.stop(); broker2 = null; };
   const startSecond = async () => { broker2 = await start(1886); };
-  return { browser, host, player, st, waitPh, stop, errors, sleep, q, BASE, BROKER, restartBroker, killSecond, startSecond };
+  /* رسالة خام تُنشر مباشرة في خادم الترحيل: لمحاكاة عميل معدَّل أو رسائل مزوَّرة */
+  const raw = (topic, payload) => new Promise(r => broker.aedes.publish({ cmd: 'publish', topic, payload: Buffer.from(typeof payload === 'string' ? payload : JSON.stringify(payload)), qos: 0, retain: false }, r));
+  return { browser, host, player, st, waitPh, stop, errors, sleep, q, BASE, BROKER, restartBroker, killSecond, startSecond, raw };
 }
 module.exports = { setup, sleep };

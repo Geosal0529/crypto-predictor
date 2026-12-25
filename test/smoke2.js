@@ -1,0 +1,25 @@
+const { setup } = require('./lib');
+(async () => {
+  const T = await setup({ fast: 2 });
+  const shot = (p, n) => p.screenshot({ path: __dirname + '/shots/v2-' + n + '.png' });
+  const host = await T.host();
+  const room = (await T.st(host)).room;
+  const a = await T.player(room, 'سامي'), b = await T.player(room, 'ليلى');
+  await T.sleep(700); await shot(host, 'lobby');
+  await a.click('[data-act=start]');
+  await T.waitPh(host, 'open'); await T.sleep(300);
+  await shot(host, 'open'); await shot(a, 'ph-open');
+  const press = p => p.evaluate(() => { const x = document.querySelector('.buzz'); x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); });
+  await press(a); await T.waitPh(host, 'ans'); await T.sleep(1100);
+  await shot(host, 'ans'); await shot(a, 'ph-ans'); await shot(b, 'ph-wait');
+  let s = await T.st(host); const q = s.qs[s.qi]; const wrong = (q.ok + 1) % 4;
+  await a.click('.popt[data-v="' + wrong + '"]');
+  await host.waitForFunction(() => { const g = window.__host.state(); return g.ph === 'open' && g.att === 1; });
+  await T.sleep(300); await shot(host, 'reopen'); await shot(a, 'ph-wrong'); await shot(b, 'ph-reopen');
+  await press(b); await T.waitPh(host, 'ans'); await b.waitForSelector('.popt');
+  await b.click('.popt[data-v="' + q.ok + '"]'); await T.waitPh(host, 'reveal'); await T.sleep(300);
+  await shot(host, 'reveal'); await shot(b, 'ph-ok'); await shot(a, 'ph-other');
+  s = await T.st(host); console.log('scores', s.players.map(p => p.n + ':' + p.s).join(' '), 'ledger', JSON.stringify(s.led));
+  console.log('errors', JSON.stringify(T.errors));
+  await T.stop();
+})().catch(e => { console.error(e); process.exit(1); });
