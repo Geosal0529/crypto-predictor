@@ -7,3 +7,8 @@
 - اللعبة كلها في ملف واحد: `index.html`.
 
 This branch only hosts a single-page Arabic party quiz game through GitHub Pages. It is unrelated to the code on `main`.
+
+## Preview
+
+`preview/index.html` is the 2.0.0 preview build (new rules, up to 20 players, larger question bank): https://geosal0529.github.io/crypto-predictor/preview/
+The page at the root stays on version 1.0.0 until the preview is accepted. Source, tests and docs live on the `quiz/dev` branch.
