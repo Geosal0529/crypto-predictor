@@ -33,3 +33,4 @@ node test/engine.test.js && node test/power.test.js && node test/bank.test.js
 | `docs/ROADMAP.md` | ما تبقى |
 | `docs/CONTENT_LICENSES.md` | تراخيص الخطوط والمكتبات وحالة الأسئلة |
 | `docs/CHANGELOG.md`, `docs/SESSION_LOG.md` | التغييرات وسجل الجلسات |
+| `video/README.md` | مصدر فيديو «هكذا نلعب» وطريقة إعادة صنعه |
