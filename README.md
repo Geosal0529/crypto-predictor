@@ -10,6 +10,7 @@ This branch only hosts a single-page Arabic party quiz game through GitHub Pages
 
 ## Preview
 
-`preview/index.html` is the 2.0.0 preview build (new rules, up to 20 players, larger question bank, five player powers): https://geosal0529.github.io/crypto-predictor/preview/
-Current preview: 2.0.0-preview.5, built from `quiz/dev@5a96200` (the build label is shown in the TV lobby).
+`preview/index.html` is the 2.0.0 preview build (new rules, up to 20 players, generated intelligence and observation puzzles, five player powers): https://geosal0529.github.io/crypto-predictor/preview/
+Current preview: 2.0.0-preview.6, built from `quiz/dev@e96e468` (the build label is shown in the TV lobby).
+The previous preview (2.0.0-preview.5, `quiz/dev@5a96200`) is kept unchanged as a fallback at `preview-5/`: https://geosal0529.github.io/crypto-predictor/preview-5/
 The page at the root stays on version 1.0.0 until the preview is accepted. Source, tests and docs live on the `quiz/dev` branch.

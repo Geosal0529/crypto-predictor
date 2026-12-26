@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e3b43">
-<meta name="build" content="2.0.0-preview.5 (5a96200)">
+<meta name="build" content="2.0.0-preview.6 (e96e468)">
 <title>مين الأسرع؟ مسابقة جماعية على التلفزيون</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%238e2513'/%3E%3Ccircle cx='32' cy='29' r='26' fill='%23e8472b' stroke='%230d1f24' stroke-width='4'/%3E%3C/svg%3E">
 <style>
@@ -80,6 +80,12 @@ html.tv,html.tv body{overflow:hidden}
 .chip.star{background:#0d1f24;color:#f4b62b;border-color:#f4b62b}
 .chip.alt{background:#0a2c33;color:#fbf1d9;border-color:#1b5863}
 .qcard.gold .qtext{color:#f4b62b}
+/* السؤال الذهبي: إطار ذهبي حول الشاشة كلها، وشارة نابضة، وبطاقة إعلان قبله */
+.stage.gold{box-shadow:inset 0 0 0 .75rem #f4b62b,inset 0 0 6rem rgba(244,182,43,.35)}
+.stage.gold .logo{color:#f4b62b}
+.qcard.gold .chip.star{font-size:1.45rem;padding:0 1.3rem;background:#f4b62b;color:#0d1f24;border-color:#0d1f24;animation:glow 1.1s ease-in-out infinite}
+.stage.gold .ban.st-open,.stage.gold .ban.st-read{background:#ffd34d}
+@keyframes glow{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 
 /* بطاقة السؤال */
 .qcard{position:absolute;top:0;right:0;left:0;bottom:0;display:flex;flex-direction:column}
@@ -97,7 +103,14 @@ html.tv,html.tv body{overflow:hidden}
 .qtext.s4{font-size:2.45rem}
 .qtext.v1{font-size:2.45rem}
 .qtext.v2{font-size:2.05rem}
-.vis{margin-top:.9rem;flex:none}
+.qtext.v3{font-size:1.72rem}
+.qtext.s5{font-size:2.1rem}
+.vis{margin-top:.9rem;flex:none;position:relative}
+.vis.sm{margin-top:.6rem}
+.vis.sm .pzsvg{height:19.6rem}
+.why{background:#0d1f24;color:#fbf1d9;border:.16rem solid #f4b62b;border-radius:.7rem;padding:.3rem 1.2rem;font-size:1.5rem;font-weight:800;line-height:1.6;text-align:center}
+.qtext.isw,.qcard.gold .qtext.isw{color:#35c193}
+.qbody>.why{margin-top:1.2rem}
 .opts{margin-top:1rem;display:flex;flex-wrap:wrap;margin-left:-1rem;flex:none}
 .opt{width:calc(50% - 1rem);margin:0 0 1rem 1rem;min-height:5.3rem;display:flex;align-items:center;background:#fbf1d9;color:#0d1f24;border:.2rem solid #0d1f24;border-radius:.9rem;box-shadow:.3rem .3rem 0 #0d1f24;font-size:1.9rem;font-weight:800;line-height:1.25;padding:.5rem 1rem}
 .opt b{width:3.1rem;height:3.1rem;border-radius:50%;background:#f4b62b;border:.16rem solid #0d1f24;display:flex;align-items:center;justify-content:center;margin-left:.9rem;font-size:1.8rem;line-height:1;flex:none}
@@ -128,11 +141,12 @@ html.tv,html.tv body{overflow:hidden}
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-.6rem)}}
 
 /* لحظة السبق */
-.slam{position:absolute;left:0;right:0;top:16.5rem;height:23rem;display:none;align-items:center;justify-content:center;border-top:.45rem solid #0d1f24;border-bottom:.45rem solid #0d1f24;z-index:20}
-.slam.on{display:flex;animation:slam .95s ease-out forwards}
-.slam span{font-size:14rem;line-height:1.1;color:#0d1f24;white-space:nowrap}
-.slam span.sm{font-size:9rem}
-@keyframes slam{0%{transform:scale(1.5);opacity:0}13%{transform:scale(1);opacity:1}80%{transform:scale(1);opacity:1}100%{transform:scale(1.04);opacity:0}}
+/* اسم من كبس يظهر شريطاً فوق ترويسة الشاشة، فلا يحجب السؤال ولا صورته (طلب المالك) */
+.slam{position:absolute;left:0;right:0;top:0;height:6.4rem;display:none;align-items:center;justify-content:center;border-bottom:.4rem solid #0d1f24;z-index:20}
+.slam.on{display:flex;animation:slam 1.15s ease-out forwards}
+.slam span{font-size:5.2rem;line-height:1.1;color:#0d1f24;white-space:nowrap}
+.slam span.sm{font-size:4.4rem}
+@keyframes slam{0%{transform:translateY(-100%)}14%{transform:translateY(0)}85%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
 .pz{position:absolute;left:0;right:0;top:0;bottom:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(10,44,51,.86);z-index:30}
 .pz.on{display:flex}
 .pz span{font-size:9rem;color:#f4b62b;text-shadow:.4rem .4rem 0 #0d1f24}
@@ -146,21 +160,28 @@ html.tv,html.tv body{overflow:hidden}
 .lobby{display:flex}
 .lob-r{flex:1;min-width:0;display:flex;flex-direction:column;padding:1.2rem 1rem .6rem 3rem}
 .title{font-size:11rem;line-height:1.1;color:#f4b62b;text-shadow:.55rem .55rem 0 #0d1f24;white-space:nowrap}
-.sub{font-size:1.85rem;line-height:1.7;max-width:46rem;margin-top:.4rem}
-.rules{font-size:1.45rem;line-height:1.75;color:#9cc2c8;max-width:46rem;margin-top:1rem}
+.sub{font-size:1.85rem;line-height:1.7;max-width:50rem;margin-top:.4rem}
+.rules{font-size:1.45rem;line-height:1.75;color:#9cc2c8;max-width:50rem;margin-top:1rem}
 .plist{margin-top:auto}
 .pcount{font-size:1.4rem;font-weight:800;color:#9cc2c8;margin-bottom:.8rem}
 .chips{min-height:4.4rem}
 .pchip{display:inline-flex;align-items:center;height:3.5rem;padding:0 1.2rem;border-radius:1.75rem;border:.2rem solid #0d1f24;box-shadow:.25rem .25rem 0 #0d1f24;font-size:1.6rem;font-weight:800;color:#0d1f24;margin:0 0 .9rem .9rem;white-space:nowrap}
 .pchip.off{opacity:.4}
 .pchip.sq{border-radius:.7rem}
-.chips.many .pchip{height:2.6rem;padding:0 .8rem;font-size:1.2rem;margin:0 0 .6rem .6rem;border-width:.16rem;box-shadow:.18rem .18rem 0 #0d1f24}
-.chips.many .pchip em{font-size:.85rem}
-.lobby.many .title{font-size:7.4rem}
-.lobby.many .sub{font-size:1.5rem;line-height:1.6}
-.lobby.many .rules{font-size:1.2rem;line-height:1.6;margin-top:.5rem}
-.lobby.many .pcount{margin-top:.8rem;margin-bottom:.5rem}
-.lobby.many .chips{min-height:0}
+.lobby.d1 .title{font-size:9.4rem}
+.lobby.d1 .sub{font-size:1.7rem;line-height:1.6}
+.lobby.d1 .rules{font-size:1.32rem;line-height:1.65;margin-top:.7rem}
+.lobby.d1 .pchip{height:3.1rem;padding:0 1rem;font-size:1.42rem;margin:0 0 .75rem .75rem}
+.lobby.d2 .title,.lobby.d3 .title,.lobby.d4 .title{font-size:7.4rem}
+.lobby.d2 .sub,.lobby.d3 .sub,.lobby.d4 .sub{font-size:1.5rem;line-height:1.6}
+.lobby.d2 .rules,.lobby.d3 .rules{font-size:1.2rem;line-height:1.6;margin-top:.5rem}
+.lobby.d2 .pchip,.lobby.d3 .pchip,.lobby.d4 .pchip{height:2.6rem;padding:0 .8rem;font-size:1.2rem;margin:0 0 .6rem .6rem;border-width:.16rem;box-shadow:.18rem .18rem 0 #0d1f24}
+.lobby.d2 .pchip em,.lobby.d3 .pchip em,.lobby.d4 .pchip em{font-size:.85rem}
+.lobby.d3 .title,.lobby.d4 .title{font-size:6rem}
+.lobby.d3 .pchip,.lobby.d4 .pchip{height:2.3rem;padding:0 .7rem;font-size:1.08rem;margin:0 0 .5rem .5rem}
+.lobby.d4 .rules{display:none}
+.lobby.d1 .pcount,.lobby.d2 .pcount,.lobby.d3 .pcount,.lobby.d4 .pcount{margin-top:.8rem;margin-bottom:.5rem}
+.lobby.d1 .chips,.lobby.d2 .chips,.lobby.d3 .chips,.lobby.d4 .chips{min-height:0}
 .pchip em{font-style:normal;font-size:1rem;background:#0d1f24;color:#fbf1d9;border-radius:.5rem;padding:.1rem .5rem;margin-right:.6rem}
 .startrow{display:flex;align-items:center;margin-top:.6rem;min-height:4.6rem}
 .btn{display:inline-block;background:#f4b62b;color:#0d1f24;border:.22rem solid #0d1f24;border-radius:.9rem;box-shadow:.3rem .3rem 0 #0d1f24;font-size:1.7rem;font-weight:800;padding:.7rem 1.8rem;white-space:nowrap}
@@ -183,6 +204,21 @@ html.tv,html.tv body{overflow:hidden}
 .lvl.lv1 .n{color:#f4b62b}
 .lvl.lv2 .n{color:#e8472b}
 .lvl .r{font-size:2.1rem;line-height:1.7}
+.lvl .r.dimr{color:#9cc2c8;font-size:1.8rem}
+.lvl.gold .k{color:#f4b62b;font-size:2.6rem}
+.lvl.gold .n{font-size:11rem;line-height:1.25;margin-bottom:1.6rem;color:#f4b62b;animation:rise .5s ease-out,glow 1.2s ease-in-out .5s infinite}
+/* إعدادات القائد في غرفة الانتظار: بطاقة تحت رمز الغرفة */
+.cfg{width:27rem;margin-top:1rem;background:#0a2c33;border:.16rem solid #0d1f24;border-radius:1rem;padding:.15rem .8rem}
+.cf{display:flex;align-items:center;justify-content:space-between;height:3.6rem;font-size:1.22rem;font-weight:800;white-space:nowrap}
+.cf+.cf{border-top:.1rem solid #1b5863}
+.cf i{font-style:normal;color:#fbf1d9}
+.stp{display:flex;align-items:center;flex:none}
+.cf b{font-size:2.2rem;line-height:1;min-width:2.6rem;text-align:center;color:#f4b62b}
+.cf u{text-decoration:none;color:#9cc2c8;font-size:1.05rem;margin-left:.5rem}
+.sb{width:2.8rem;height:2.8rem;border-radius:.6rem;background:#fbf1d9;color:#0d1f24;border:.16rem solid #0d1f24;font-size:1.8rem;font-weight:800;line-height:1;padding:0}
+.sb[disabled]{opacity:.35;cursor:default}
+.cf.mx .sb{flex:1;width:auto;height:2.6rem;font-size:1.15rem;margin:0 .2rem;background:transparent;color:#fbf1d9;border-color:#1b5863}
+.cf.mx .sb.on{background:#fbf1d9;color:#0d1f24;border-color:#0d1f24}
 @keyframes rise{0%{transform:translateY(2rem);opacity:0}100%{transform:none;opacity:1}}
 
 /* الترتيب بين المراحل والنهاية */
@@ -243,6 +279,20 @@ html.tv,html.tv body{overflow:hidden}
 .chain span{font-family:'Lalezar',sans-serif;font-size:3rem;line-height:1.2;background:#0a2c33;color:#fbf1d9;border-radius:.7rem;padding:.5rem 1.2rem;margin:0 .5rem 1rem;white-space:nowrap}
 .sent{padding:1.6rem 2rem;font-size:3.3rem;font-weight:800;line-height:1.7;text-align:center}
 .sent small{display:block;font-size:1.6rem;font-weight:500;line-height:1.6;margin-top:.6rem;border-top:.14rem solid #0d1f24;padding-top:.6rem}
+/* أنماط الذكاء الجديدة */
+.fig{padding:.5rem 1rem}
+.seqb{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;padding:2.4rem 1rem 1.4rem}
+.seqb span{font-family:'Lalezar',sans-serif;font-size:4.3rem;line-height:1;background:#0a2c33;color:#fbf1d9;border:.18rem solid #0d1f24;border-radius:.8rem;padding:.9rem 1.2rem .6rem;margin:0 .45rem 1rem;direction:ltr}
+.seqb span.q{background:#e8472b}
+.ops{display:flex;flex-wrap:wrap;justify-content:center;padding:1.6rem 1rem .6rem}
+.ops span{font-family:'Lalezar',sans-serif;font-size:3.7rem;line-height:1.2;background:#0a2c33;color:#fbf1d9;border-radius:.8rem;padding:.6rem 1.8rem;margin:0 .8rem 1rem;white-space:nowrap}
+.ops span.q{background:#e8472b}
+.ops i{display:inline-block;width:.6em;height:.6em;background:#f4b62b;-webkit-transform:rotate(45deg);transform:rotate(45deg);margin:0 .32em .12em;vertical-align:middle}
+.lines{padding:1rem 2rem;text-align:right}
+.lines p{font-size:2.25rem;font-weight:800;line-height:1.95}
+.lines b{display:inline-block;width:1.9rem;height:1.9rem;border:.16rem solid #0d1f24;border-radius:.4rem;margin-left:.9rem;vertical-align:middle}
+.digs{display:flex;justify-content:center;padding:2.2rem 1rem}
+.digs span{font-family:'Lalezar',sans-serif;font-size:7rem;line-height:1;background:#0a2c33;color:#fbf1d9;border:.18rem solid #0d1f24;border-radius:.8rem;width:5.9rem;text-align:center;padding:.9rem 0 .5rem;margin:0 .42rem}
 
 /* ================= الهاتف ================= */
 html.ph body{background:#0e3b43}
@@ -329,6 +379,16 @@ html.ph .btn:active,.popt:active,.seg button:active{transform:translate(3px,3px)
 .seg button small{display:block;font-size:12px;font-weight:500;color:#9cc2c8}
 .seg button.on{background:#fbf1d9;color:#0d1f24;box-shadow:4px 4px 0 #0d1f24}
 .seg button.on small{color:#0d1f24}
+.seg.mxs{margin-top:8px}
+.seg.mxs button{font-size:15px;padding:8px 4px;min-height:44px}
+.cfgp{width:100%;margin-top:6px}
+.cfr{display:flex;align-items:center;background:#0a2c33;border:3px solid #0d1f24;border-radius:14px;padding:4px 10px;margin:8px 4px 0;font-size:15px;font-weight:800}
+.cfr span{flex:1;text-align:right}
+.cfr b{font-size:22px;line-height:1;min-width:58px;text-align:center;color:#f4b62b}
+.cfr button{width:46px;height:44px;border-radius:10px;background:#fbf1d9;color:#0d1f24;border:3px solid #0d1f24;font-size:24px;font-weight:800;line-height:1}
+.cfr button[disabled]{opacity:.35}
+.mid h1.gold{color:#f4b62b}
+.mid.gd{box-shadow:inset 0 0 0 4px #f4b62b;border-radius:18px}
 /* زر السبق */
 .buzz{width:74vw;height:74vw;max-width:330px;max-height:330px;flex:none;font-size:76px;border-radius:50%;border:6px solid #0d1f24;background:#e8472b;color:#fbf1d9;box-shadow:0 14px 0 #8e2513,0 14px 0 6px #0d1f24;margin-bottom:20px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .buzz span{display:block;font-size:1em;line-height:1.1;text-shadow:4px 4px 0 #0d1f24;pointer-events:none}
@@ -2727,7 +2787,7 @@ var qrcode = function() {
 <script>
 (function () {
 "use strict";
-var BUILD = "2.0.0-preview.5 (5a96200)";
+var BUILD = "2.0.0-preview.6 (e96e468)";
 /* ===== common.js ===== */
 /* ---------- أدوات مشتركة ---------- */
 var D = document, W = window;
@@ -2841,6 +2901,7 @@ function beep(k) {
   else if (k === 'open') { tone(880, 0, 0.12, 'sine', 0.14); }
   else if (k === 'join') { tone(660, 0, 0.1, 'sine', 0.1); tone(990, 0.08, 0.12, 'sine', 0.1); }
   else if (k === 'tick') { tone(1200, 0, 0.05, 'square', 0.05); }
+  else if (k === 'gold') { tone(659, 0, 0.16, 'triangle', 0.2); tone(784, 0.15, 0.16, 'triangle', 0.2); tone(988, 0.3, 0.16, 'triangle', 0.2); tone(1319, 0.45, 0.7, 'triangle', 0.24); tone(523, 0.45, 0.7, 'sine', 0.12); }
   else if (k === 'win') { tone(523, 0, 0.15, 'triangle'); tone(659, 0.15, 0.15, 'triangle'); tone(784, 0.3, 0.15, 'triangle'); tone(1046, 0.45, 0.6, 'triangle', 0.22); }
 }
 
@@ -2856,18 +2917,19 @@ function beep(k) {
      reveal كشف الإجابة   board  انتقال بين المراحل   end    نهاية المباراة
    التوقف المؤقت (G.paused) يجمّد مهلة أي حالة داخل المباراة ويرفض الضغط والإجابة. */
 var PROTO = 2;
-var LVN = ['سهل', 'متوسط', 'صعب'];
+var LVN = ['تركيز', 'تحدّي', 'نار'];      /* أسماء المراحل: لا مرحلة سهلة (طلب المالك)، والقيمة تتصاعد 100 ثم 200 ثم 300 */
 var LVORD = ['الأولى', 'الثانية', 'الثالثة'];
-/* أطوال المباراة: e و m و h عدد أسئلة كل مرحلة، و hp عدد ألغاز التركيز ضمن المرحلة الصعبة. المجموع 30 و50 و70. */
+/* أطوال المباراة: e و m و h عدد أسئلة كل مرحلة (المجموع 30 و50 و70).
+   المرحلة الأولى كلها أسئلة ذكاء وملاحظة مولَّدة؛ mp و hp عدد أسئلة الذكاء في المرحلتين الثانية والثالثة (ومنها السؤال الذهبي)، والباقي من رصيد المعلومات. */
 var LENS = {
-  s: { n: 'قصيرة', e: 9, m: 10, h: 11, hp: 6 },
-  m: { n: 'عادية', e: 14, m: 18, h: 18, hp: 10 },
-  l: { n: 'طويلة', e: 20, m: 25, h: 25, hp: 14 }
+  s: { n: 'قصيرة', e: 9, m: 10, h: 11, mp: 5, hp: 7 },
+  m: { n: 'عادية', e: 14, m: 18, h: 18, mp: 9, hp: 11 },
+  l: { n: 'طويلة', e: 20, m: 25, h: 25, mp: 13, hp: 15 }
 };
-/* للاختبار المحلي فقط: أطوال أخرى عبر الرابط، مثل lens=s:4.4.4.2 */
+/* للاختبار المحلي فقط: أطوال أخرى عبر الرابط، مثل lens=s:4.4.4.2 (والخامس اختياري: عدد أسئلة الذكاء في المرحلة الثانية) */
 if (typeof DEV !== 'undefined' && DEV && typeof qp === 'function' && qp('lens')) qp('lens').split(',').forEach(function (x) {
   var a = x.split(':'), v = (a[1] || '').split('.');
-  if (LENS[a[0]] && v.length === 4) { LENS[a[0]].e = +v[0]; LENS[a[0]].m = +v[1]; LENS[a[0]].h = +v[2]; LENS[a[0]].hp = +v[3]; }
+  if (LENS[a[0]] && (v.length === 4 || v.length === 5)) { LENS[a[0]].e = +v[0]; LENS[a[0]].m = +v[1]; LENS[a[0]].h = +v[2]; LENS[a[0]].hp = +v[3]; LENS[a[0]].mp = v.length === 5 ? +v[4] : Math.ceil(+v[1] / 2); }
 });
 /* القواعد الافتراضية. كلها قابلة للتعديل عند إنشاء المحرك. */
 var RULES = {
@@ -2882,11 +2944,16 @@ var RULES = {
   penN: 3, penLen: 3,       /* عقوبة الضغط العشوائي: penN أخطاء متتالية في الكبسة الأولى = حرمان منها penLen أسئلة (penN = 0 يعطلها) */
   tries: 3,                 /* أقصى عدد محاولات على السؤال الواحد */
   beat: 1000,               /* عرض السؤال والاختيارات قبل فتح الضغط */
+  /* الوقت يختاره القائد قبل المباراة (طلب المالك): qt ثواني السؤال المفتوح للكبس، و at ثواني الجواب بعد الكبس. صفر = مُدد كل سؤال كما في السابق */
+  qt: 30, qtMin: 15, qtMax: 50, qtStep: 5,
+  at: 5, atMin: 3, atMax: 15,
+  goldX: 1.5, goldMin: 45000,   /* السؤال الذهبي: وقته مرة ونصف وقت السؤال، ولا يقل عن 45 ثانية */
+  goldIntro: 4500,              /* بطاقة تعلن السؤال الذهبي قبل ظهوره (0 يعطلها) */
   open: [15000, 15000, 20000], ans: [6000, 6000, 8000], reopen: 10000, reveal: [4500, 4500, 6000],
   level: 4200, board: 7000,
   grace: 350,               /* سماح لتأخر الشبكة: تُقبل الإجابة حتى هذه المدة بعد انتهاء العداد المعروض */
   offline: 9000, lobbyDrop: 40000, leaderHold: 20000,
-  gold: 1000, goldN: 1,     /* سؤال ذهبي مفاجئ في المرحلة الصعبة (goldN = 0 يعطله) */
+  gold: 1000, goldN: 1,     /* سؤال ذهبي في المرحلة الثالثة: يحدده بنك الأسئلة (لغز ذكاء صعب)، وإلا اختير عشوائياً (goldN = 0 يعطله) */
   x2N: 1,                   /* سؤال بنقاط مضاعفة في المرحلة المتوسطة (0 يعطله) */
   pu: 1,                    /* القدرات الخمس مفعلة افتراضياً، ويستطيع القائد تعطيلها قبل البدء */
   puUses: 1,                /* استخدام واحد لكل قدرة */
@@ -2914,13 +2981,15 @@ function makeEngine(o) {
   function fresh(room) {
     return { ver: PROTO, gid: 0, room: room, ph: 'lobby', players: [], len: 'm', qs: [], qi: -1, att: 0, who: null, first: 0, x: [], ev: [], end: '',
       until: 0, dur: 0, paused: 0, left: 0, openAt: 0, ld: null, v: 0, led: [],
-      puOn: R.pu ? 1 : 0, puMode: 'all', fzq: [], pe: [], pseq: 0, pur: {}, sn: 0, dbl: 0, mu: 1, u: 0, rp: 0, sw: 0, idle: 0, nx: null };
+      puOn: R.pu ? 1 : 0, puMode: 'all', fzq: [], pe: [], pseq: 0, pur: {}, sn: 0, dbl: 0, mu: 1, u: 0, rp: 0, sw: 0, idle: 0, nx: null,
+      qt: R.qt || 0, ta: R.at || 0, mix: 'mix', gi: 0 };      /* qt وقت السؤال، ta وقت الجواب بعد الكبس (الحقل at محجوز لوقت الحفظ في صفحة العرض) */
   }
   if (!G) G = fresh(o.room);
   (function fill() {          /* حالة محفوظة من نسخة أقدم: تُكمَّل الحقول الناقصة */
     var j;
     if (G.puOn === undefined) G.puOn = R.pu ? 1 : 0;
     if (G.mu === undefined) G.mu = 1;
+    if (G.qt === undefined) G.qt = R.qt || 0; if (G.ta === undefined) G.ta = R.at || 0; if (!G.mix) G.mix = 'mix'; if (!G.gi) G.gi = 0;
     if (!G.u) G.u = 0; if (!G.rp) G.rp = 0; if (!G.sw) G.sw = 0; if (!G.idle) G.idle = 0; if (G.nx === undefined) G.nx = null;
     if (!G.puMode) G.puMode = 'all';
     if (!G.fzq) G.fzq = []; if (!G.pe) G.pe = []; if (!G.pur) G.pur = {}; if (!G.pseq) G.pseq = 0; if (!G.sn) G.sn = 0;
@@ -2930,6 +2999,9 @@ function makeEngine(o) {
   function ptsOf(q) { return q.gold ? R.gold : (q.pts || R.pts[q.lv]) * (q.x2 ? 2 : 1); }
   /* الخسارة بقيمة المرحلة نفسها: لا تتضاعف في السؤال الذهبي ولا المضاعف ولا مع قدرة المضاعفة */
   function lossOf(q) { return R.wrongLv ? (q.pts || R.pts[q.lv]) : R.wrong; }
+  /* مدة فتح السؤال للكبس ومدة الجواب بعد الكبس: ما اختاره القائد، وإلا مدة السؤال نفسه. الذهبي أطول. */
+  function openMs(q) { var ms = G.qt ? G.qt * 1000 : (q.openMs || R.open[q.lv]); return q.gold ? Math.max(R.goldMin || 0, Math.round(ms * (R.goldX || 1))) : ms; }
+  function ansMs(q) { return G.ta ? G.ta * 1000 : (q.ansMs || R.ans[q.lv]); }
   function note(e) { G.pseq++; e.n = G.pseq; G.pe.push(e); if (G.pe.length > 10) G.pe.shift(); touch(); }
   function pending(p) { var j; for (j = 0; j < G.fzq.length; j++) if (G.fzq[j].t === p.id) return true; return false; }
   function touch() { dirty = true; }
@@ -2976,7 +3048,7 @@ function makeEngine(o) {
     q = curQ();
     go('show', (q.pre || q.steps) ? q.readMs : R.beat, t);
   }
-  function openQ(t) { var q = curQ(); go('open', q.openMs || R.open[q.lv], t); G.openAt = t; fx.push({ t: 'open' }); }
+  function openQ(t) { var q = curQ(); go('open', openMs(q), t); G.openAt = t; fx.push({ t: 'open' }); }
   function reveal(kind, t) {
     var q = curQ();
     G.end = kind; G.who = null; G.nx = null;
@@ -3026,7 +3098,7 @@ function makeEngine(o) {
     if (pick >= 0 && G.x.indexOf(pick) < 0) G.x.push(pick);
     G.att++; G.who = null; fx.push({ t: 'bad' });
     if (G.att >= R.tries || q.o.length - G.x.length < 2 || !eligible(t)) reveal('bad', t);
-    else { go('open', R.reopen, t); G.openAt = t; fx.push({ t: 'reopen' }); }
+    else { go('open', G.qt ? Math.max(R.reopen, Math.round(openMs(q) / 2)) : R.reopen, t); G.openAt = t; fx.push({ t: 'reopen' }); }      /* بعد الخطأ: نصف وقت السؤال للبقية، وعشر ثوانٍ على الأقل */
   }
   function endGame() {
     if (o.release && (G.nx || G.qi < G.qs.length - 1)) o.release(G.qs.slice(G.qi + 1).concat(G.nx ? [G.nx] : []));     /* ما لم يُعرض يعود إلى رصيد الأسئلة، ومعه بديل طُلب ولم يُعرض */
@@ -3035,11 +3107,17 @@ function makeEngine(o) {
   }
   function next(t) {
     if (G.qi >= G.qs.length - 1) { endGame(); return; }
-    if (G.qs[G.qi + 1].lv !== curQ().lv) go('board', R.board, t); else startQ(G.qi + 1, t);
+    if (G.qs[G.qi + 1].lv !== curQ().lv) go('board', R.board, t); else if (!goldCard(t)) startQ(G.qi + 1, t);
+  }
+  /* السؤال القادم ذهبي: بطاقة إعلان تسبقه (حالة level مع gi = 1، فالهاتف الذي لم تُحدَّث صفحته يراها بطاقة مرحلة) */
+  function goldCard(t) {
+    if (!R.goldIntro || G.gi || !G.qs[G.qi + 1].gold) return false;
+    G.gi = 1; go('level', R.goldIntro, t); fx.push({ t: 'gold' });
+    return true;
   }
   function timeout(t) {
     var ph = G.ph;
-    if (ph === 'level') startQ(G.qi + 1, t);
+    if (ph === 'level') { if (!goldCard(t)) { G.gi = 0; startQ(G.qi + 1, t); } }
     else if (ph === 'show') openQ(t);
     else if (ph === 'open') reveal(G.att ? 'bad' : 'time', t);
     else if (ph === 'ans') judge(-1, t);
@@ -3080,14 +3158,16 @@ function makeEngine(o) {
   }
   function newGame(t) {
     var j, p;
-    G.gid++; G.qs = o.build(G.len); G.qi = -1; G.led = []; G.att = 0; G.who = null; G.x = []; G.ev = []; G.end = '';
+    G.gid++; G.qs = o.build(G.len, { mix: G.mix }); G.qi = -1; G.gi = 0; G.led = []; G.att = 0; G.who = null; G.x = []; G.ev = []; G.end = '';
     G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0; G.u = 0; G.rp = 0; G.sw = 0; G.idle = 0; G.nx = null;
     G.puMode = G.players.length > R.puPickAbove ? 'pick' : 'all';
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j]; p.s = 0; p.lk = 0; p.bq = 0; p.pen = 0; p.fs = 0; p.cs = 0; p.ok = 0; p.bad = 0; p.bz = 0; p.rt = 0;
       p.fz = 0; p.dbl = 0; p.scq = 0; p.scArm = 0; p.imOn = 0; p.puq = ''; loadout(p);
     }
-    surprise(R.x2N, 1, 'x2'); surprise(R.goldN, 2, 'gold');
+    /* السؤال الذهبي يأتي محدداً من بنك الأسئلة؛ إن لم يحدده اختير عشوائياً من المرحلة الثالثة، وإن عُطّل نُزعت شارته */
+    for (j = 0, p = 0; j < G.qs.length; j++) if (G.qs[j].gold) { if (R.goldN) p = 1; else delete G.qs[j].gold; }
+    surprise(R.x2N, 1, 'x2'); if (!p) surprise(R.goldN, 2, 'gold');
     fx.push({ t: 'start' });
     go('level', R.level, t);
   }
@@ -3135,7 +3215,7 @@ function makeEngine(o) {
     G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += Math.max(0, t - G.openAt); G.dbl = 0; G.idle = 0;
     if (p.dbl && p.pu.x2 > 0) { p.pu.x2--; p.dbl = 0; G.dbl = 1; }      /* المضاعفة تُستهلك لحظة نيل حق الإجابة */
     if (p.scq === 1) p.scq = 2;                                          /* المحاولة الإضافية بدأت: الفرصة الثانية استُهلكت فعلاً */
-    go('ans', (q.ansMs || R.ans[q.lv]) + R.grace * speed, t);
+    go('ans', ansMs(q) + R.grace * speed, t);
     fx.push({ t: 'buzz', id: id });
     return 'ok';
   }
@@ -3162,7 +3242,11 @@ function makeEngine(o) {
     else if (cmd === 'skip') { if (inGame()) { G.paused = 0; if (ph === 'show' || ph === 'open' || ph === 'ans') reveal('skip', t); else timeout(t); } }
     else if (cmd === 'end') { if (inGame()) endGame(); }
     else if (cmd === 'pu') { if (ph === 'lobby' || ph === 'end') { G.puOn = arg ? 1 : 0; touch(); } }
-    else if (cmd === 'mu') { G.mu = arg ? 1 : 0; touch(); }      /* موسيقى الأسئلة على شاشة العرض: يغيّرها القائد في أي وقت */
+    else if (cmd === 'mu') { G.mu = arg ? 1 : 0; touch(); }
+    /* إعدادات القائد قبل المباراة: وقت السؤال، وقت الجواب بعد الكبس، ونوع الأسئلة (مزيج، أو ذكاء وملاحظة فقط) */
+    else if (cmd === 'qt') { arg = Math.round(+arg); if ((ph === 'lobby' || ph === 'end') && arg >= R.qtMin && arg <= R.qtMax) { G.qt = arg; touch(); } }
+    else if (cmd === 'at') { arg = Math.round(+arg); if ((ph === 'lobby' || ph === 'end') && arg >= R.atMin && arg <= R.atMax) { G.ta = arg; touch(); } }
+    else if (cmd === 'mix') { if ((ph === 'lobby' || ph === 'end') && (arg === 'mix' || arg === 'iq')) { G.mix = arg; touch(); } }      /* موسيقى الأسئلة على شاشة العرض: يغيّرها القائد في أي وقت */
   }
   /* ----- محرك القدرات: كل الطلبات تمر من هنا بالترتيب الذي تصل به إلى المرجع -----
      ترتيب الفحص: الإعداد والمرحلة ← طلب من سؤال سابق ← الاستخدامات ← قدرة واحدة نشطة في السؤال ← الأهلية والهدف والحد ← الحصانة ← التنفيذ.
@@ -3291,9 +3375,10 @@ function makeEngine(o) {
     }
     G.v = Math.max((G.v || 0) + 1, t);
     S = { pv: PROTO, v: G.v, g: G.gid, ph: ph, len: G.len, ld: G.ld, ps: ps, N: G.qs.length, n: G.qi + 1, u: G.u, pz: G.paused === 2 ? 2 : G.paused ? 1 : 0, mx: R.maxPlayers,
-      r: [R.wrongLv ? (ph === 'level' ? R.pts[G.qs[G.qi + 1].lv] : inGame() && curQ() ? lossOf(curQ()) : R.pts[0]) : R.wrong, R.penN, R.penLen], wl: R.wrongLv ? 1 : 0, pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, R.puPickAbove, R.steal], pe: G.pe.slice(-6), mu: G.mu ? 1 : 0 };
+      r: [R.wrongLv ? (ph === 'level' ? R.pts[G.qs[G.qi + 1].lv] : inGame() && curQ() ? lossOf(curQ()) : R.pts[0]) : R.wrong, R.penN, R.penLen], wl: R.wrongLv ? 1 : 0, pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, R.puPickAbove, R.steal], pe: G.pe.slice(-6), mu: G.mu ? 1 : 0,
+      cf: [G.qt || 0, G.ta || 0, G.mix === 'iq' ? 1 : 0, R.qtMin, R.qtMax, R.qtStep, R.atMin, R.atMax] };      /* cf: إعدادات الوقت ونوع الأسئلة وحدودها */
     if (inGame()) { tm = timer(t); S.t = tm.left; S.T = tm.total; }
-    if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; }
+    if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; if (G.gi) { S.gi = 1; S.pts = R.gold; S.gt = Math.round(openMs(G.qs[G.qi + 1]) / 1000); } }      /* gi: بطاقة السؤال الذهبي، و gt ثواني وقته */
     else if (ph === 'board' && q) S.lv = q.lv;
     else if (q && inQ()) {
       S.lv = q.lv; S.c = q.c; S.a = G.att; S.who = G.who; S.x = G.x; S.pts = ptsOf(q); S.gd = q.gold ? 1 : 0; S.xr = q.x2 ? 1 : 0; S.dz = G.dbl ? 1 : 0;
@@ -3969,6 +4054,199 @@ T({ k: 'gen', type: 'q4', c: 'عامة', g: 'gen', rows: [
 'في أي اتجاه تشرق الشمس؟|الشرق|الغرب|الشمال|الجنوب|1', 'كم فصلاً في السنة؟|4|2|3|6|1', 'كم أسبوعاً في السنة تقريباً؟|52|48|50|56|1', 'كم ساعة في اليومين؟|48|24|36|72|1', 'ما العدد الذي يسميه الناس «دزينة»؟|12|10|6|20|1'
 ] });
 
+/* ===== data-art.js ===== */
+/* ---------- الأغاني العربية والدراما السورية والفن السوري، وألغاز التفكير (طلب المالك) ----------
+   كلها مكتوبة بالذكاء الاصطناعي ولم يراجعها بشر (st = gen)؛ ما تُحقق منه من مصدر مذكور في docs/CONTENT_LICENSES.md.
+   المستوى 2 = متوسط (المرحلة الثانية)، 3 = صعب (المرحلة الثالثة). لا أسئلة سهلة. */
+
+/* أغنية ← من يغنيها. reg: فئات المطربين، فتأتي الاختيارات الخاطئة من الفئة نفسها غالباً. العمود الرابع: أسماء لا تصلح اختياراً خاطئاً لأنها غنّت الأغنية أيضاً. */
+T({ k: 'sng', c: 'أغانٍ عربية', g: 'song', f: 'من يغني «{0}»؟', near: 2, multi: { n: 3, p: 0.4, wrap: 1, sep: '، ', f: 'ثلاث أغانٍ بصوت واحد: {0}. صوت من؟' },
+  reg: {
+    cf: ['أم كلثوم', 'فيروز', 'وردة الجزائرية', 'نجاة الصغيرة', 'شادية', 'فايزة أحمد', 'أسمهان', 'صباح', 'ليلى مراد', 'ميادة الحناوي'],
+    cm: ['عبد الحليم حافظ', 'فريد الأطرش', 'محمد عبد الوهاب', 'وديع الصافي', 'صباح فخري', 'ناظم الغزالي', 'محمد فوزي', 'فهد بلان', 'ملحم بركات', 'طلال مداح', 'محمد عبده', 'أبو بكر سالم'],
+    mf: ['نانسي عجرم', 'إليسا', 'نجوى كرم', 'نوال الزغبي', 'أصالة', 'شيرين', 'أنغام', 'سميرة سعيد', 'لطيفة', 'ماجدة الرومي', 'جوليا بطرس', 'هيفاء وهبي', 'ميريام فارس', 'كارول سماحة', 'ذكرى'],
+    mm: ['كاظم الساهر', 'جورج وسوف', 'عمرو دياب', 'راغب علامة', 'وائل كفوري', 'عاصي الحلاني', 'فضل شاكر', 'صابر الرباعي', 'تامر حسني', 'محمد حماقي', 'حسين الجسمي', 'ماجد المهندس', 'ناصيف زيتون', 'حسين الديك', 'علي الديك',
+      'سعد لمجرد', 'الشاب خالد', 'مروان خوري', 'فارس كرم', 'ملحم زين', 'رامي عياش', 'محمد منير', 'هاني شاكر', 'محمد فؤاد', 'إيهاب توفيق', 'هشام عباس', 'راشد الماجد', 'عبد المجيد عبد الله', 'علي حميدة']
+  },
+  rows: [
+'إنت عمري|أم كلثوم|2', 'الأطلال|أم كلثوم|2', 'ألف ليلة وليلة|أم كلثوم|2', 'سيرة الحب|أم كلثوم|2', 'أمل حياتي|أم كلثوم|3', 'فكروني|أم كلثوم|3', 'هذه ليلتي|أم كلثوم|3', 'أغداً ألقاك|أم كلثوم|3', 'بعيد عنك|أم كلثوم|3', 'يا مسهرني|أم كلثوم|3',
+'للصبر حدود|أم كلثوم|3', 'ودارت الأيام|أم كلثوم|3', 'حب إيه|أم كلثوم|3', 'لسه فاكر|أم كلثوم|3',
+'قارئة الفنجان|عبد الحليم حافظ|2', 'رسالة من تحت الماء|عبد الحليم حافظ|2', 'زي الهوا|عبد الحليم حافظ|2', 'موعود|عبد الحليم حافظ|3', 'سواح|عبد الحليم حافظ|2', 'جانا الهوى|عبد الحليم حافظ|2', 'أهواك|عبد الحليم حافظ|2',
+'حاول تفتكرني|عبد الحليم حافظ|3', 'أي دمعة حزن لا|عبد الحليم حافظ|3', 'على قد الشوق|عبد الحليم حافظ|3', 'صافيني مرة|عبد الحليم حافظ|3', 'فاتت جنبنا|عبد الحليم حافظ|3', 'نبتدي منين الحكاية|عبد الحليم حافظ|3', 'بتلوموني ليه|عبد الحليم حافظ|3',
+'زهرة المدائن|فيروز|2', 'نسّم علينا الهوى|فيروز|2', 'سألوني الناس|فيروز|2', 'حبيتك بالصيف|فيروز|2', 'كيفك إنت|فيروز|2', 'أعطني الناي وغنِّ|فيروز|2', 'البنت الشلبية|فيروز|2', 'يا مرسال المراسيل|فيروز|3', 'بكتب اسمك يا حبيبي|فيروز|2',
+'آخر أيام الصيفية|فيروز|3', 'نحنا والقمر جيران|فيروز|2', 'شتي يا دنيي|فيروز|3', 'طيري يا طيارة|فيروز|3', 'وحدن|فيروز|3', 'ع هدير البوسطة|فيروز|2', 'سهر الليالي|فيروز|3', 'أنا لحبيبي|فيروز|3',
+'لبنان يا قطعة سما|وديع الصافي|2', 'عندك بحرية يا ريس|وديع الصافي|2', 'الليل يا ليلى|وديع الصافي|3', 'على رمش عيونها|وديع الصافي|3', 'دق باب البيت عالسكيت|وديع الصافي|3',
+'زي العسل|صباح|3', 'ساعات ساعات|صباح|2', 'عالضيعة|صباح|3', 'يانا يانا|صباح|2',
+'قدّك المياس|صباح فخري|2', 'يا مال الشام|صباح فخري|2', 'خمرة الحب|صباح فخري|3', 'يا طيرة طيري يا حمامة|صباح فخري|2', 'ابعتلي جواب|صباح فخري|3',
+'أنا بعشقك|ميادة الحناوي|2', 'الحب اللي كان|ميادة الحناوي|2', 'كان يا ما كان|ميادة الحناوي|2', 'نعمة النسيان|ميادة الحناوي|3', 'سيدي أنا|ميادة الحناوي|3',
+'الهوى سلطان|جورج وسوف|2', 'كلام الناس|جورج وسوف|2', 'طبيب جراح|جورج وسوف|2', 'حلف القمر|جورج وسوف|2', 'سلف ودين|جورج وسوف|2', 'صابر وراضي|جورج وسوف|2', 'ليل العاشقين|جورج وسوف|3', 'لسه الدنيا بخير|جورج وسوف|3', 'روحي يا نسمة|جورج وسوف|3',
+'دول مش حبايب|جورج وسوف|3',
+'سامحتك|أصالة|2', 'يسمحولي الكل|أصالة|2', 'آسفة|أصالة|3', 'قد الحروف|أصالة|3', 'اغضب|أصالة|3', 'ذاك الغبي|أصالة|3', 'بنت أكابر|أصالة|3', 'شخصية عنيدة|أصالة|3',
+'الربيع|فريد الأطرش|2', 'أول همسة|فريد الأطرش|3', 'بساط الريح|فريد الأطرش|2', 'نجوم الليل|فريد الأطرش|3', 'لحن الخلود|فريد الأطرش|3', 'يا زهرة في خيالي|فريد الأطرش|3', 'قلبي ومفتاحه|فريد الأطرش|2', 'جميل جمال|فريد الأطرش|2',
+'نورا نورا|فريد الأطرش|2', 'يا عوازل فلفلوا|فريد الأطرش|2', 'حبيب العمر|فريد الأطرش|3',
+'ليالي الأنس في فيينا|أسمهان|2', 'يا طيور|أسمهان|3', 'إمتى حتعرف|أسمهان|3', 'دخلت مرة في جنينة|أسمهان|3', 'يا حبيبي تعال الحقني|أسمهان|2',
+'واشرح لها|فهد بلان|2', 'لركب حدك يا الموتور|فهد بلان|2', 'جس الطبيب|فهد بلان|3',
+'طالعة من بيت أبوها|ناظم الغزالي|2', 'فوق النخل|ناظم الغزالي|2|صباح فخري', 'ميحانة ميحانة|ناظم الغزالي|3', 'عيّرتني بالشيب|ناظم الغزالي|3',
+'أنا وليلى|كاظم الساهر|2', 'زيديني عشقاً|كاظم الساهر|2', 'مدرسة الحب|كاظم الساهر|2', 'هل عندك شك|كاظم الساهر|2', 'إني خيرتك فاختاري|كاظم الساهر|2', 'سلّمتك بيد الله|كاظم الساهر|3', 'عبرت الشط|كاظم الساهر|2', 'ها حبيبي|كاظم الساهر|3',
+'قولي أحبك|كاظم الساهر|2', 'أحبيني|كاظم الساهر|3', 'المستبدة|كاظم الساهر|3', 'صباحك سكر|كاظم الساهر|3',
+'بتونس بيك|وردة الجزائرية|2', 'في يوم وليلة|وردة الجزائرية|2', 'حرمت أحبك|وردة الجزائرية|2', 'أكذب عليك|وردة الجزائرية|2', 'العيون السود|وردة الجزائرية|3', 'لولا الملامة|وردة الجزائرية|3', 'خليك هنا|وردة الجزائرية|3',
+'وحشتوني|وردة الجزائرية|3', 'اسمعوني|وردة الجزائرية|3',
+'أيظن|نجاة الصغيرة|2', 'ماذا أقول له|نجاة الصغيرة|3', 'عيون القلب|نجاة الصغيرة|2', 'أنا بعشق البحر|نجاة الصغيرة|3|محمد منير', 'ساكن قصادي|نجاة الصغيرة|3',
+'يا حبيبتي يا مصر|شادية|2', 'غاب القمر يا ابن عمي|شادية|3', 'إن راح منك يا عين|شادية|3', 'مخاصمني بقاله مدة|شادية|3',
+'ست الحبايب|فايزة أحمد|2', 'أنا قلبي إليك ميال|فايزة أحمد|3', 'تمر حنة|فايزة أحمد|3',
+'يا مسافر وحدك|محمد عبد الوهاب|2', 'النهر الخالد|محمد عبد الوهاب|3', 'الجندول|محمد عبد الوهاب|3', 'كليوباترا|محمد عبد الوهاب|3', 'من غير ليه|محمد عبد الوهاب|3', 'جفنه علّم الغزل|محمد عبد الوهاب|3',
+'ماما زمانها جاية|محمد فوزي|2', 'ذهب الليل|محمد فوزي|2', 'مال القمر ماله|محمد فوزي|3', 'تملي في قلبي|محمد فوزي|3',
+'أنا قلبي دليلي|ليلى مراد|2', 'ليه خليتني أحبك|ليلى مراد|3', 'سنتين وأنا أحايل فيك|ليلى مراد|3',
+'شبابيك|محمد منير|3', 'علّي صوتك بالغنا|محمد منير|2', 'حدوتة مصرية|محمد منير|3', 'الليلة يا سمرا|محمد منير|3',
+'تملي معاك|عمرو دياب|2', 'نور العين|عمرو دياب|2', 'قمرين|عمرو دياب|2', 'ليلي نهاري|عمرو دياب|2', 'وياه|عمرو دياب|3', 'العالم الله|عمرو دياب|3', 'ميّال|عمرو دياب|2', 'راجعين|عمرو دياب|3', 'عودوني|عمرو دياب|3',
+'حبيبي ولا على باله|عمرو دياب|3', 'يوم تلات|عمرو دياب|3', 'برج الحوت|عمرو دياب|3',
+'لولاكي|علي حميدة|2', 'الحب الحقيقي|محمد فؤاد|3', 'فاكرك يا ناسيني|محمد فؤاد|3', 'ناري نارين|هشام عباس|2', 'تترجى فيا|إيهاب توفيق|3', 'سحراني|إيهاب توفيق|3', 'يا بنت الإيه|تامر حسني|3', 'عيش بشوقك|تامر حسني|3',
+'أحلى حاجة فيكي|محمد حماقي|3', 'واحدة واحدة|محمد حماقي|3',
+'آه يا ليل|شيرين|2', 'جرح تاني|شيرين|2', 'صبري قليل|شيرين|2', 'مشاعر|شيرين|3', 'على بالي|شيرين|3', 'مشربتش من نيلها|شيرين|3',
+'سيدي وصالك|أنغام|3', 'شنطة سفر|أنغام|3', 'في الركن البعيد الهادي|أنغام|3',
+'يوم ورا يوم|سميرة سعيد|2', 'مش حتنازل عنك|سميرة سعيد|3', 'قال جاني بعد يومين|سميرة سعيد|3', 'محصلش حاجة|سميرة سعيد|3',
+'حبك هادي|لطيفة|3', 'ما تروحش بعيد|لطيفة|3', 'أكتر من روحي بحبك|لطيفة|3',
+'سيدي منصور|صابر الرباعي|2', 'برشا برشا|صابر الرباعي|2', 'أتحدى العالم|صابر الرباعي|3', 'عزة نفسي|صابر الرباعي|3',
+'وحياتي عندك|ذكرى|3', 'الأسامي|ذكرى|3', 'يوم ليك ويوم عليك|ذكرى|3',
+'ديدي|الشاب خالد|2', 'عايشة|الشاب خالد|2', 'سي لا في|الشاب خالد|3', 'إنت معلم|سعد لمجرد|2', 'غلطانة|سعد لمجرد|2', 'غزالي|سعد لمجرد|3', 'كازابلانكا|سعد لمجرد|3',
+'كلمات|ماجدة الرومي|2', 'عم بحلمك يا حلم يا لبنان|ماجدة الرومي|3', 'خدني حبيبي|ماجدة الرومي|3', 'اعتزلت الغرام|ماجدة الرومي|2', 'يا بيروت يا ست الدنيا|ماجدة الرومي|2', 'مطرحك بقلبي|ماجدة الرومي|3', 'طوق الياسمين|ماجدة الرومي|3',
+'غابت شمس الحق|جوليا بطرس|2', 'أنا بتنفس حرية|جوليا بطرس|2', 'على ما يبدو|جوليا بطرس|3', 'نحنا الثورة والغضب|جوليا بطرس|3', 'أحبائي|جوليا بطرس|3',
+'على بابي واقف قمرين|ملحم بركات|2', 'حبيبي إنت|ملحم بركات|3', 'يا حبي اللي غاب|ملحم بركات|3', 'تعا ننسى|ملحم بركات|3',
+'قلبي عشقها|راغب علامة|2', 'نسيني الدنيا|راغب علامة|2', 'يا ريت فيي خبيها|راغب علامة|3', 'سهروني الليل|راغب علامة|3', 'توأم روحي|راغب علامة|3',
+'واني مارق مريت|عاصي الحلاني|2', 'بيكفي إنك لبناني|عاصي الحلاني|3',
+'تبكي الطيور|وائل كفوري|2', 'عمري كلو|وائل كفوري|2', 'لو حبنا غلطة|وائل كفوري|2', 'البنت القوية|وائل كفوري|3', 'ما وعدتك بنجوم الليل|وائل كفوري|3', 'يا ضلي يا روحي|وائل كفوري|3',
+'ما بسمحلك|نجوى كرم|2', 'خليني شوفك بالليل|نجوى كرم|2', 'عاشقة|نجوى كرم|3', 'ندمانة|نجوى كرم|3', 'روح روحي|نجوى كرم|3',
+'الليالي|نوال الزغبي|2', 'ماندم عليك|نوال الزغبي|3', 'طول عمري|نوال الزغبي|3', 'عينيك كدابين|نوال الزغبي|3',
+'عايشالك|إليسا|2', 'بدي دوب|إليسا|2', 'أجمل إحساس|إليسا|2', 'بتمون|إليسا|2', 'أسعد واحدة|إليسا|2', 'تعبت منك|إليسا|3', 'يا مرايتي|إليسا|3', 'حب كل حياتي|إليسا|3', 'ع بالي حبيبي|إليسا|3',
+'أخاصمك آه|نانسي عجرم|2', 'آه ونص|نانسي عجرم|2', 'يا طبطب ودلع|نانسي عجرم|2', 'إنت إيه|نانسي عجرم|2', 'لون عيونك|نانسي عجرم|3', 'شخبط شخابيط|نانسي عجرم|2', 'في حاجات|نانسي عجرم|3', 'ابن الجيران|نانسي عجرم|3', 'شيخ الشباب|نانسي عجرم|3',
+'ما تيجي هنا|نانسي عجرم|3',
+'بوس الواوا|هيفاء وهبي|2', 'رجب|هيفاء وهبي|2', 'أنا والشوق|ميريام فارس|3', 'مكانه وين|ميريام فارس|3', 'اطلع فيي هيك|كارول سماحة|3', 'خليك بحالك|كارول سماحة|3', 'كل القصايد|مروان خوري|2', 'قصر الشوق|مروان خوري|3',
+'يا غايب|فضل شاكر|2', 'الله أعلم|فضل شاكر|3', 'لو على قلبي|فضل شاكر|3', 'معقول|فضل شاكر|3', 'بياع القلوب|فضل شاكر|3',
+'التنورة|فارس كرم|2', 'نسونجي|فارس كرم|3', 'الغربة|فارس كرم|3', 'غيبي يا شمس|ملحم زين|3', 'علواه|ملحم زين|3', 'مبروك|رامي عياش|2', 'الناس الرايقة|رامي عياش|3',
+'الأماكن|محمد عبده|2', 'أبعاد|محمد عبده|3', 'مذهلة|محمد عبده|3', 'ليلة خميس|محمد عبده|3', 'شبيه الريح|محمد عبده|3', 'مقادير|طلال مداح|3', 'زمان الصمت|طلال مداح|3', 'وطني الحبيب|طلال مداح|3',
+'يا طيب القلب|عبد المجيد عبد الله|3', 'رهيب|عبد المجيد عبد الله|3', 'المسافر|راشد الماجد|2', 'مشكلني|راشد الماجد|3',
+'بشرة خير|حسين الجسمي|2', 'ستة الصبح|حسين الجسمي|3', 'بالبنط العريض|حسين الجسمي|2', 'فقدتك|حسين الجسمي|3', 'يا مروح بلادك|أبو بكر سالم|3', 'سر حبي فيك غامض|أبو بكر سالم|3', 'أنا بلياك|ماجد المهندس|3', 'على مودك|ماجد المهندس|3',
+'مجبور|ناصيف زيتون|2', 'نامي عصدري|ناصيف زيتون|2', 'مش عم تزبط معي|ناصيف زيتون|2', 'بربك|ناصيف زيتون|2', 'تكة|ناصيف زيتون|3', 'قدها وقدود|ناصيف زيتون|3', 'ما ودعتك|ناصيف زيتون|3', 'أزمة ثقة|ناصيف زيتون|3',
+'غيرك ما بختار|حسين الديك|2', 'معك عالموت|حسين الديك|3', 'علوش|علي الديك|2', 'الحاصودي|علي الديك|2',
+'نسيانك صعب أكيد|هاني شاكر|3', 'علّي الضحكاية|هاني شاكر|3', 'كده برضه يا قمر|هاني شاكر|2'
+] });
+
+/* ألقاب الفنانين */
+T({ k: 'nick', c: 'ألقاب الفنانين', g: 'song', f: 'من الفنان الملقّب بـ«{0}»؟', rows: [
+'سلطان الطرب|جورج وسوف|2', 'ملك العود|فريد الأطرش|2', 'القيصر|كاظم الساهر|2', 'الشحرورة|صباح|2', 'فنان العرب|محمد عبده|2', 'صوت الأرض|طلال مداح|3', 'الهضبة|عمرو دياب|2', 'الكينج|محمد منير|2',
+'أمير الغناء العربي|هاني شاكر|3', 'مطربة الجيل|ميادة الحناوي|3', 'شمس الأغنية اللبنانية|نجوى كرم|3', 'ملكة الإحساس|إليسا|2', 'الزعيم|عادل إمام|2', 'سيدة الشاشة العربية|فاتن حمامة|3', 'السندريلا|سعاد حسني|3', 'بلبل الخليج|نبيل شعيل|3'
+] });
+
+/* شخصيات الدراما السورية ← من أدّاها */
+T({ k: 'sact', c: 'دراما سورية', g: 'drama', f: 'من أدّى شخصية {0}؟', near: 2, multi: { n: 2, p: 0.5, wrap: 0, sep: '، و', f: 'من أدّى الشخصيتين: {0}؟' },
+  reg: { am: ['عباس النوري', 'سامر المصري', 'وائل شرف', 'بسام كوسا', 'زهير رمضان', 'مصطفى الخاني', 'محمد خير الجراح', 'عبد الرحمن آل رشي', 'نضال سيجري', 'باسم ياخور', 'دريد لحام', 'نهاد قلعي', 'ناجي جبر', 'ياسين بقوش', 'رفيق سبيعي',
+      'عبد اللطيف فتحي', 'سلوم حداد', 'عابد فهد', 'جمال سليمان', 'تيم حسن', 'سامر إسماعيل', 'أيمن زيدان', 'مكسيم خليل'],
+    af: ['وفاء موصللي', 'صباح الجزائري', 'نجاح حفيظ', 'أمل عرفة', 'شكران مرتجى', 'نورمان أسعد', 'سلاف فواخرجي', 'منى واصف', 'سلافة معمار'] },
+  rows: [
+'«أبو عصام» في «باب الحارة»|عباس النوري|2', '«العكيد أبو شهاب» في «باب الحارة»|سامر المصري|2', '«معتز» في «باب الحارة»|وائل شرف|2', '«الإدعشري» في «باب الحارة»|بسام كوسا|2', '«أبو جودت» رئيس المخفر في «باب الحارة»|زهير رمضان|2',
+'«النمس» في «باب الحارة»|مصطفى الخاني|2', '«أبو بدر» في «باب الحارة»|محمد خير الجراح|3', '«فريال» في «باب الحارة»|وفاء موصللي|3', '«أم عصام» في «باب الحارة»|صباح الجزائري|3', '«الزعيم أبو صالح» في «باب الحارة»|عبد الرحمن آل رشي|3',
+'«أسعد خرشوف» في «ضيعة ضايعة»|نضال سيجري|2', '«جودة أبو خميس» في «ضيعة ضايعة»|باسم ياخور|2', '«غوار الطوشة»|دريد لحام|2', '«حسني البورظان»|نهاد قلعي|2', '«أبو عنتر» في «صح النوم»|ناجي جبر|2', '«فطوم حيص بيص»|نجاح حفيظ|3',
+'«ياسينو» في «صح النوم»|ياسين بقوش|2', '«أبو صياح» قبضاي الحارة|رفيق سبيعي|3', '«بدري أبو كلبشة»|عبد اللطيف فتحي|3', '«الزير سالم» في المسلسل الذي يحمل اسمه|سلوم حداد|2', '«جساس» في «الزير سالم»|عابد فهد|3',
+'«صلاح الدين الأيوبي» في مسلسل حاتم علي|جمال سليمان|2', '«المنصور بن أبي عامر» في «ربيع قرطبة»|تيم حسن|3', '«جبل شيخ الجبل» في «الهيبة»|تيم حسن|2', '«الملك فاروق» في المسلسل الذي يحمل اسمه|تيم حسن|2', '«عاصي الزند»|تيم حسن|3',
+'«عمر بن الخطاب» في مسلسل «عمر»|سامر إسماعيل|3', '«نصار ابن عريبي» في «الخوالي»|بسام كوسا|3', '«مفيد الوحش» في «نهاية رجل شجاع»|أيمن زيدان|3', '«دنيا» في المسلسل الكوميدي الذي يحمل اسمها|أمل عرفة|2', '«طرفة» صديقة «دنيا»|شكران مرتجى|3',
+'«أبو الهنا» في «أحلام أبو الهنا»|دريد لحام|3', '«جميل» في «جميل وهناء»|أيمن زيدان|2', '«هناء» في «جميل وهناء»|نورمان أسعد|2', '«أبو جانتي» ملك التاكسي|سامر المصري|2', '«أسمهان» في المسلسل الذي يحمل اسمها|سلاف فواخرجي|2',
+'«الظاهر بيبرس» في المسلسل الذي يحمل اسمه|عابد فهد|3', '«الحجاج» في المسلسل الذي يحمل اسمه|عابد فهد|3', '«هند بنت عتبة» في فيلم «الرسالة»|منى واصف|2', '«أم جبل» في «الهيبة»|منى واصف|2', '«بثينة» في «زمن العار»|سلافة معمار|3',
+'«عبود» في «الانتظار»|تيم حسن|3', '«عبدو» في «العربجي»|باسم ياخور|3', '«مهند» بصوته في دبلجة المسلسل التركي «نور»|مكسيم خليل|3', 'المدير في «يوميات مدير عام»|أيمن زيدان|2'
+] });
+
+/* مخرجو المسلسلات السورية وكتّابها */
+T({ k: 'sdir', type: 'qa', c: 'دراما سورية', g: 'drama', rows: [
+'من أخرج الأجزاء الأولى من «باب الحارة»؟|بسام الملا|2', 'من أخرج مسلسل «أيام شامية»؟|بسام الملا|3', 'من أخرج مسلسل «الخوالي»؟|بسام الملا|3', 'من أخرج مسلسل «ليالي الصالحية»؟|بسام الملا|3',
+'من أخرج مسلسل «ضيعة ضايعة»؟|الليث حجو|2', 'من أخرج مسلسل «الخربة»؟|الليث حجو|3', 'من أخرج مسلسل «الانتظار»؟|الليث حجو|3', 'من أخرج مسلسل «الندم»؟|الليث حجو|3', 'من أخرج مسلسل «ضبوا الشناتي»؟|الليث حجو|3',
+'من أخرج مسلسل «التغريبة الفلسطينية»؟|حاتم علي|2', 'من أخرج مسلسل «الزير سالم»؟|حاتم علي|2', 'من أخرج مسلسل «الفصول الأربعة»؟|حاتم علي|2', 'من أخرج ثلاثية الأندلس «صقر قريش» و«ربيع قرطبة» و«ملوك الطوائف»؟|حاتم علي|2',
+'من أخرج مسلسل «عمر» عن الخليفة عمر بن الخطاب؟|حاتم علي|3', 'من أخرج مسلسل «أحلام كبيرة»؟|حاتم علي|3',
+'من أخرج مسلسل «نهاية رجل شجاع»؟|نجدة أنزور|2', 'من أخرج مسلسل «الجوارح»؟|نجدة أنزور|2', 'من أخرج مسلسل «إخوة التراب»؟|نجدة أنزور|3', 'من أخرج مسلسل «الكواسر»؟|نجدة أنزور|3',
+'من أخرج مسلسل «خان الحرير»؟|هيثم حقي|3', 'من أخرج مسلسل «يوميات مدير عام»؟|هشام شربتجي|3', 'من أخرج مسلسل «جميل وهناء»؟|هشام شربتجي|3', 'من أخرج مسلسل «عيلة خمس نجوم»؟|هشام شربتجي|3',
+'من أخرج مسلسل «الولادة من الخاصرة»؟|رشا شربتجي|3', 'من أخرج مسلسل «غزلان في غابة الذئاب»؟|رشا شربتجي|3', 'من أخرج مسلسل «زمن العار»؟|رشا شربتجي|3', 'من أخرج مسلسل «تخت شرقي»؟|رشا شربتجي|3',
+'من أخرج مسلسل «الهيبة»؟|سامر البرقاوي|3', 'من أخرج مسلسل «الزند: ذئب العاصي»؟|سامر البرقاوي|3', 'من أخرج المسلسل الكوميدي «صح النوم»؟|خلدون المالح|3', 'من أخرج مسلسل «حمام القيشاني»؟|هاني الروماني|3',
+'من أخرج مسلسل «نزار قباني»؟|باسل الخطيب|3'
+] });
+T({ k: 'swri', type: 'qa', c: 'دراما سورية', g: 'drama', rows: [
+'من كتب مسلسل «ضيعة ضايعة»؟|ممدوح حمادة|3', 'من كتب مسلسل «الخربة»؟|ممدوح حمادة|3', 'من كتب مسلسل «التغريبة الفلسطينية»؟|وليد سيف|3', 'من كتب ثلاثية الأندلس التي أخرجها حاتم علي؟|وليد سيف|3',
+'من كتب مسلسل «الزير سالم»؟|ممدوح عدوان|3', 'من كتب مسلسلي الفانتازيا «الجوارح» و«الكواسر»؟|هاني السعدي|3', 'من كتب مسلسل «خان الحرير»؟|نهاد سيريس|3', 'من كتب مسلسل «الولادة من الخاصرة»؟|سامر رضوان|3',
+'من كتب مسلسل «غزلان في غابة الذئاب»؟|فؤاد حميرة|3', 'من كتب مسلسلي «تخت شرقي» و«قلم حمرة»؟|يم مشهدي|3', 'من كتب لوحات «مرايا» وأدّى بطولتها؟|ياسر العظمة|2', 'من كتب مسلسل «حمام القيشاني»؟|دياب عيد|3',
+'من الروائي الذي أُخذ مسلسل «نهاية رجل شجاع» عن روايته؟|حنا مينه|3'
+] });
+
+/* متفرقات الدراما والمسرح والسينما في سورية */
+T({ k: 'sdr', type: 'q4', c: 'دراما سورية', g: 'drama', rows: [
+'ما اسم القرية التي تدور فيها أحداث «ضيعة ضايعة»؟|أم الطنافس الفوقا|أم النور|تل الزيتون|عين الغزال|2', 'ما اسم الحارة الدمشقية التي تدور فيها أحداث «باب الحارة»؟|حارة الضبع|حارة القصب|حارة الورد|حارة السروجي|2',
+'في أي مدينة تدور أحداث مسلسل «خان الحرير»؟|حلب|دمشق|حمص|حماة|3', 'بلهجة أي منطقة يتكلم أهل قرية مسلسل «الخربة»؟|السويداء|الساحل|حلب|دير الزور|3', 'بلهجة أي منطقة يتكلم أهل «ضيعة ضايعة»؟|الساحل السوري|السويداء|حلب|حوران|2',
+'أي مسلسل سوري من لوحات ناقدة ساخرة قدّمه ياسر العظمة سنوات طويلة؟|مرايا|بقعة ضوء|عيلة خمس نجوم|يوميات مدير عام|2', 'أي مسلسل لحاتم علي روى نكبة فلسطين من خلال حكاية أسرة فلاحين؟|التغريبة الفلسطينية|صلاح الدين الأيوبي|الزير سالم|الفصول الأربعة|2',
+'من كتب مع دريد لحام مسرحيات «ضيعة تشرين» و«غربة» و«كاسك يا وطن»؟|محمد الماغوط|سعد الله ونوس|ممدوح عدوان|نزار قباني|2', 'أي فيلم لدريد لحام يروي حكاية مسافر علق بين حدّي بلدين بعدما أضاع جواز سفره؟|الحدود|التقرير|كفرون|الآباء الصغار|3',
+'أي ممثل سوري لُقّب بـ«فنان الشعب»؟|رفيق سبيعي|دريد لحام|ياسر العظمة|نهاد قلعي|3', 'أي ممثل سوري لقّبه محمود درويش «أنطوني كوين العرب»؟|خالد تاجا|سلوم حداد|بسام كوسا|عبد الرحمن آل رشي|3',
+'ما اسم شخصية دريد لحام الشهيرة بالطربوش والقبقاب والمقالب؟|غوار الطوشة|أبو عنتر|حسني البورظان|ياسينو|2', 'في «صح النوم»، من صاحبة الفندق التي يتنافس غوار وحسني على قلبها؟|فطوم حيص بيص|أم كامل|فريال|سعاد|3',
+'أي مسلسل كوميدي سوري من لوحات قصيرة انطلق عام 2001 واستمر أجزاء كثيرة؟|بقعة ضوء|مرايا|ضيعة ضايعة|صح النوم|3', 'في أي مدينة وُلد الفنان دريد لحام؟|دمشق|حلب|حمص|اللاذقية|3',
+'مسلسل «الزير سالم» يروي حرباً جاهلية طويلة. ما اسمها؟|حرب البسوس|حرب داحس والغبراء|يوم ذي قار|حرب الفجار|2', 'أي مسلسل عن حارات دمشق القديمة بدأ عرضه في رمضان 2006 وصار له أجزاء كثيرة؟|باب الحارة|ليالي الصالحية|أيام شامية|الخوالي|2',
+'من الثنائي الذي أدّى بطولة «ضيعة ضايعة»؟|باسم ياخور ونضال سيجري|دريد لحام ونهاد قلعي|أيمن زيدان وسامر المصري|قصي خولي وباسل خياط|2', 'في المسلسل التركي المدبلج «نور»، ما اسم البطل الذي أدّى صوته مكسيم خليل؟|مهند|يحيى|كريم|مراد|2',
+'ثلاثية الأندلس التلفزيونية تبدأ بمسلسل «صقر قريش». من هو «صقر قريش» في التاريخ؟|عبد الرحمن الداخل|طارق بن زياد|موسى بن نصير|المنصور بن أبي عامر|3', 'في أي مسلسل سوري ظهرت شخصيتا «جودة» و«أسعد»؟|ضيعة ضايعة|الخربة|بقعة ضوء|مرايا|2',
+'بأي مسلسل ارتبطت أغنية الشارة «مجبور» لناصيف زيتون؟|الهيبة|الزند|تاج|كسر عضم|3', 'في أي عقد بدأ عرض المسلسل الكوميدي «صح النوم»؟|السبعينيات|الخمسينيات|التسعينيات|الثمانينيات|3',
+'من كتب مسلسل «الفصول الأربعة» مع ريم حنا؟|دلع الرحبي|يم مشهدي|أمل حنا|كوليت خوري|3'
+] });
+
+/* الأدب السوري: الكتاب ← مؤلفه */
+T({ k: 'sbook', c: 'أدب سوري', g: 'art', f: 'من مؤلف «{0}»؟', multi: { n: 2, p: 0.4, wrap: 1, sep: ' و', f: 'كتابان لمؤلف واحد: {0}. من هو؟' }, rows: [
+'الياطر|حنا مينه|3', 'الشراع والعاصفة|حنا مينه|3', 'المصابيح الزرق|حنا مينه|3', 'بيروت 75|غادة السمان|3', 'كوابيس بيروت|غادة السمان|3', 'النمور في اليوم العاشر|زكريا تامر|3', 'دمشق الحرائق|زكريا تامر|3',
+'سأخون وطني|محمد الماغوط|2', 'حزن في ضوء القمر|محمد الماغوط|3', 'الملك هو الملك|سعد الله ونوس|3', 'مغامرة رأس المملوك جابر|سعد الله ونوس|3', 'طقوس الإشارات والتحولات|سعد الله ونوس|3', 'مديح الكراهية|خالد خليفة|3',
+'لا سكاكين في مطابخ هذه المدينة|خالد خليفة|3', 'أيام معه|كوليت خوري|3', 'دمشق يا بسمة الحزن|ألفة الإدلبي|3', 'وليمة لأعشاب البحر|حيدر حيدر|3', 'أغاني مهيار الدمشقي|أدونيس|3', 'قالت لي السمراء|نزار قباني|2',
+'الرسم بالكلمات|نزار قباني|3', 'هوامش على دفتر النكسة|نزار قباني|3', 'القوقعة|مصطفى خليفة|3'
+] });
+
+/* الموسيقا والفنون والتراث في سورية والعالم العربي */
+T({ k: 'sart', type: 'q4', c: 'فن وتراث', g: 'art', rows: [
+'في أي مدينة وُلد المطرب صباح فخري؟|حلب|دمشق|حمص|اللاذقية|2', 'أي فن غنائي سوري أدرجته اليونسكو في قائمة التراث الثقافي غير المادي عام 2021؟|القدود الحلبية|الموشحات الأندلسية|العتابا|الزجل|3',
+'من رائد المسرح الغنائي العربي الذي وُلد في دمشق في القرن التاسع عشر؟|أبو خليل القباني|سيد درويش|مارون النقاش|يعقوب صنوع|3', 'أي رسام حلبي اشتهر بلوحات الباعة والصيادين والبسطاء ورحل عام 1978؟|لؤي كيالي|فاتح المدرس|نذير نبعة|محمود حماد|3',
+'أي فنان تشكيلي سوري وُلد في حلب عام 1922 ويُعد من رواد الحداثة في الرسم؟|فاتح المدرس|لؤي كيالي|علي فرزات|يوسف عبدلكي|3', 'أي رسام كاريكاتير سوري من حماة نال جائزة ساخاروف لحرية الفكر عام 2011؟|علي فرزات|ناجي العلي|يوسف عبدلكي|فاتح المدرس|3',
+'من كتب كلمات النشيد السوري «حماة الديار»؟|خليل مردم بك|نزار قباني|عمر أبو ريشة|بدوي الجبل|3', 'من كتب كلمات نشيد «بلاد العرب أوطاني»؟|فخري البارودي|إبراهيم طوقان|أحمد شوقي|خليل مردم بك|3',
+'من كتب قصيدة «موطني»؟|إبراهيم طوقان|محمود درويش|فخري البارودي|أبو القاسم الشابي|3', 'في أي موقع أثري سوري عُثر على أقدم تدوين موسيقي معروف في العالم؟|أوغاريت|تدمر|ماري|إيبلا|3',
+'أي آلة تُلقّب بـ«سلطان الآلات» في الموسيقا العربية؟|العود|القانون|الناي|الكمان|2', 'أي آلة وترية شرقية توضع أفقياً أمام العازف وتُنقر أوتارها الكثيرة بالإصبعين؟|القانون|العود|البزق|الربابة|2',
+'ما اسم الاستعراض الشعبي الدمشقي بالهتاف والسيف والترس في الأعراس؟|العراضة الشامية|الدبكة|السماح|الميجانا|2', 'أي قماش حريري دمشقي فاخر تُنسج فيه خيوط الذهب والفضة؟|البروكار|الكتّان|الجوخ|المخمل|3',
+'في أي مدينة سورية وُلد الشاعر نزار قباني؟|دمشق|حلب|حمص|اللاذقية|2', 'ما الاسم الأدبي للشاعر السوري علي أحمد سعيد إسبر؟|أدونيس|بدوي الجبل|الأخطل الصغير|عمر أبو ريشة|2',
+'أي موسيقي أسس الفرقة السيمفونية الوطنية السورية وقادها؟|صلحي الوادي|صباح فخري|سهيل عرفة|رياض السنباطي|3', 'أي مطربة سورية انتقلت طفلةً مع أهلها إلى السويد، وانطلقت بأغنية «أحب يديك» التي موّلها جمهورها؟|فايا يونان|لينا شماميان|أصالة|ميادة الحناوي|3',
+'من شقيقة الموسيقار فريد الأطرش التي اشتهرت بالغناء في مصر؟|أسمهان|ليلى مراد|صباح|نور الهدى|2', 'ما الاسم الحقيقي للمطربة أسمهان؟|آمال الأطرش|فاطمة البلتاجي|نهاد حداد|جانيت فغالي|3',
+'أي مطرب سوري فاز بلقب «أراب آيدول» عام 2014؟|حازم شريف|ناصيف زيتون|حسين الديك|محمد عساف|3', 'أي مطرب سوري فاز ببرنامج «ستار أكاديمي» في موسمه السابع؟|ناصيف زيتون|حازم شريف|حسين الديك|علي الديك|3',
+'من لحّن «إنت عمري» في أول لقاء له مع أم كلثوم؟|محمد عبد الوهاب|رياض السنباطي|بليغ حمدي|محمد الموجي|2', 'من شاعر قصيدة «الأطلال» التي غنّتها أم كلثوم؟|إبراهيم ناجي|أحمد رامي|أحمد شوقي|نزار قباني|3',
+'من شاعر «قارئة الفنجان» التي غنّاها عبد الحليم حافظ؟|نزار قباني|أحمد شوقي|إبراهيم ناجي|محمود درويش|2', 'من لحّن «قارئة الفنجان» لعبد الحليم حافظ؟|محمد الموجي|بليغ حمدي|محمد عبد الوهاب|كمال الطويل|3',
+'من شاعر قصيدة «أنا وليلى» التي غنّاها كاظم الساهر؟|حسن المرواني|نزار قباني|كريم العراقي|بدر شاكر السياب|3', 'أي مدينة تغنّت بها فيروز في «زهرة المدائن»؟|القدس|دمشق|بيروت|مكة|2',
+'من ابن فيروز الذي لحّن لها أغنيات مثل «كيفك إنت»؟|زياد الرحباني|منصور الرحباني|إلياس الرحباني|مروان الرحباني|2', 'من لحّن لميادة الحناوي «أنا بعشقك» و«الحب اللي كان»؟|بليغ حمدي|محمد عبد الوهاب|رياض السنباطي|محمد الموجي|3',
+'أي مطربة تزوّجت الملحن بليغ حمدي وغنّت من ألحانه «العيون السود»؟|وردة الجزائرية|ميادة الحناوي|نجاة الصغيرة|شادية|3', 'في أي فيلم غنّت أسمهان «ليالي الأنس في فيينا»؟|غرام وانتقام|انتصار الشباب|حبيب العمر|لحن الخلود|3',
+'أي شاعر لبناني كتب لفيروز قصائد دمشق مثل «سائليني يا شآم»؟|سعيد عقل|جبران خليل جبران|إيليا أبو ماضي|الأخطل الصغير|3', 'أين يقع المسرح الروماني الذي يقام عليه أشهر مهرجان فني في جنوب سورية؟|بصرى الشام|تدمر|جبلة|أفاميا|2',
+'ما اسم فن الغناء الجبلي المرتجل المشهور في بلاد الشام وتبدأ أبياته غالباً بـ«أوف»؟|العتابا|القدود|الموشح|الطقطوقة|3'
+] });
+
+/* ألغاز التفكير: الجواب يحتاج قراءة متأنية لا معلومة */
+T({ k: 'rid', type: 'q4', c: 'ألغاز', g: 'logic', rows: [
+'دخل رجل غرفة مظلمة ومعه عود ثقاب واحد، وفيها شمعة وقنديل ومدفأة حطب. ماذا يشعل أولاً؟|عود الثقاب|الشمعة|القنديل|المدفأة|2', 'كم شهراً في السنة فيه 28 يوماً؟|كل الأشهر|شهر واحد|شهران|11 شهراً|2',
+'مزارع عنده 17 خروفاً، ماتت كلها إلا 9. كم خروفاً بقي حياً؟|9|8|17|0|2', 'باض ديك بيضة على قمة سطح مائل. إلى أي جهة تتدحرج البيضة؟|الديك لا يبيض|إلى اليمين|إلى اليسار|تبقى مكانها|2',
+'قطار كهربائي يتجه شمالاً والريح تهب نحو الغرب. إلى أين يتجه دخانه؟|لا دخان للقطار الكهربائي|إلى الغرب|إلى الجنوب|إلى الشرق|2', 'لأبي سعيد أربعة أبناء: شمال، وجنوب، وشرق. ما اسم الابن الرابع؟|سعيد|غرب|وسط|شمال الصغير|2',
+'سقطت طائرة على الحدود تماماً بين بلدين. في أي بلد يُدفن الناجون؟|الناجون لا يُدفنون|في البلد الأول|في البلد الثاني|على الحدود|2', 'خرج رجل تحت المطر بلا مظلة ولا قبعة، ولم تبتلّ شعرة واحدة من رأسه. كيف؟|لأنه أصلع|لأن المطر خفيف|لأنه ركض بسرعة|لأنه مشى تحت الأشجار|2',
+'بثلاثة خطوط مستقيمة، ما أكبر عدد من الأجزاء يمكن تقسيم دائرة مرسومة إليه؟|7|6|8|9|3', 'ساعة رقمية تعرض الوقت من 00:00 إلى 23:59. كم مرة في اليوم تتطابق أرقامها الأربعة كلها؟|3|2|4|24|3',
+'في غرفة أربع زوايا، وفي كل زاوية قطة، وكل قطة ترى ثلاث قطط. كم قطة في الغرفة؟|4|12|16|7|2', 'أبوان وابنان اصطاد كل واحد منهم سمكة واحدة، فكان الصيد كله ثلاث سمكات. كم شخصاً كانوا؟|3|4|2|6|3',
+'في سلة 5 تفاحات. وزّعناها على 5 أولاد فأخذ كل ولد تفاحة، وبقيت تفاحة في السلة. كيف؟|أخذ الأخير تفاحته مع السلة|قُطعت تفاحة نصفين|لم يأخذ أحدهم شيئاً|كانت في السلة 6 تفاحات|2',
+'أخوان وُلدا في اليوم نفسه من السنة نفسها ومن الأبوين نفسيهما، وليسا توأمين. كيف؟|هما اثنان من ثلاثة توائم|أحدهما متبنّى|وُلدا في بلدين مختلفين|في السجل خطأ|3',
+'قميص مبلول يجف على حبل الغسيل في ساعة. في كم ساعة تجف 5 قمصان منشورة معاً؟|ساعة واحدة|5 ساعات|ساعتان ونصف|نصف ساعة|2', 'حفرة طولها متر وعرضها متر وعمقها متر. كم متراً مكعباً من التراب فيها؟|لا تراب في الحفرة|متر واحد|ثلاثة أمتار|نصف متر|2',
+'سائق شاحنة سار عكس السير في شارع باتجاه واحد، ومرّ أمام شرطي المرور فلم يخالفه. لماذا؟|كان يمشي على قدميه|كان الشرطي نائماً|كان الشارع فارغاً|كانت الشاحنة صغيرة|2', 'ما الذي يُكسر من دون أن يُلمس؟|الوعد|الزجاج|الغصن|البيضة|2',
+'شيء إذا نطقتَ باسمه كسرته. ما هو؟|الصمت|الزجاج|الظلام|الحلم|2', 'ما الشيء الذي كلما زاد نقص؟|العمر|المال|الماء|الوزن|2', 'أسير بلا قدمين وأبكي بلا عينين. من أنا؟|الغيمة|الجبل|الشجرة|الطريق|2',
+'أخت خالك وليست خالتك. من تكون؟|أمك|عمتك|جدتك|ابنة خالك|2', 'ابن أمك وأبيك، وليس أخاك ولا أختك. من يكون؟|أنت نفسك|ابن عمك|خالك|جدك|2', 'حماة زوجة أخيك الشقيق، ماذا تكون بالنسبة إليك؟|أمك|خالتك|جدتك|أختك|3',
+'نظر رجل إلى صورة وقال: «ليس لي إخوة ولا أخوات، وأبو صاحب هذه الصورة هو ابن أبي». من في الصورة؟|ابنه|هو نفسه|أبوه|عمه|3', 'لوالد سلمى خمس بنات: نانا، نيني، نونو، نينا. ما اسم الخامسة؟|سلمى|نانو|نونا|نينو|2',
+'قبل اكتشاف قمة إفرست، ما كان أعلى جبل في العالم؟|إفرست نفسه|كليمنجارو|مون بلان|كي 2|2', 'طوينا ورقة نصفين، ثم نصفين، ثم نصفين. كم طبقة صارت؟|8|6|3|16|2',
+'قصصنا زاوية صغيرة من ورقة مربعة بقصّة مستقيمة واحدة. كم زاوية صار للورقة؟|5|3|4|6|2', 'عدد إذا قلبتَه رأساً على عقب نقص 3. ما هو؟|9|6|8|3|2', 'ما العدد الذي إذا ضربته في أي عدد آخر بقي الناتج هو نفسه دائماً؟|صفر|واحد|عشرة|مئة|2',
+'اشترى تاجر حصاناً بـ60 ديناراً وباعه بـ70، ثم عاد فاشتراه بـ80 وباعه بـ90. كم ديناراً ربح؟|20|10|30|0|3', 'ما نصف ربع العدد 80؟|10|20|40|5|2', 'ثلث عدد يساوي 12. كم يساوي نصف هذا العدد؟|18|6|24|36|2',
+'عمر جدي 80 سنة ولم يحلّ يوم ميلاده إلا 20 مرة. في أي يوم وُلد؟|29 شباط|31 كانون الأول|1 كانون الثاني|30 شباط|2', 'أمام بطة بطتان، وخلف بطة بطتان، وبين بطتين بطة. ما أقل عدد ممكن من البط؟|3|5|4|7|3',
+'لدينا 9 كرات متشابهة، واحدة منها أثقل قليلاً، وميزان ذو كفتين. ما أقل عدد من الوزنات يكفي دائماً لمعرفتها؟|2|3|4|1|3', 'ما العدد التالي في هذه المتتالية؟ 1 ، 11 ، 21 ، 1211 ، 111221 ، …|312211|1112221|122111|211211|3',
+'كم مربعاً في رقعة الشطرنج إذا عددنا المربعات بكل الأحجام؟|204|64|128|65|3', 'ما أصغر عدد يقبل القسمة على كل الأعداد من 1 إلى 6؟|60|30|120|720|3', 'كم مرة يشكّل عقربا الساعة زاوية قائمة خلال 12 ساعة؟|22|12|24|11|3',
+'أحمد ينظر إلى سلمى، وسلمى تنظر إلى جاد. أحمد متزوج وجاد أعزب. هل ينظر شخص متزوج إلى شخص أعزب؟|نعم حتماً|لا|لا يمكن أن نعرف|فقط إن كانت سلمى عزباء|3', 'كم مرة يتطابق عقربا الساعات والدقائق في يوم كامل (24 ساعة)؟|22|24|12|23|3',
+'ما الذي يملأ الغرفة كلها ولا يشغل منها حيزاً؟|الضوء|الماء|الدخان|الأثاث|2', 'أي يوم ننتظره دائماً ولا يصل أبداً؟|الغد|الأمس|العيد|الجمعة|2',
+'ما الذي يمشي على أربع في الصباح، وعلى اثنتين في الظهر، وعلى ثلاث في المساء؟|الإنسان|القرد|الدب|الضفدع|2', 'كلما أخذتَ منها أكثر تركتَ وراءك أكثر. ما هي؟|الخطوات|النقود|الأنفاس|الأحلام|3',
+'خفيف كالريشة، ولا يستطيع أقوى الرجال أن يحبسه أكثر من دقائق. ما هو؟|النَّفَس|الظل|الصدى|الدخان|3', 'ما الذي يبتلّ أكثر كلما جفّف أكثر؟|المنشفة|الشمس|المروحة|الهواء|2',
+'عندي مدن بلا بيوت، وجبال بلا صخور، وبحار بلا ماء. من أنا؟|الخريطة|الحلم|الصحراء|القصيدة|2', 'له مفاتيح كثيرة ولا يفتح باباً واحداً. ما هو؟|البيانو|السجّان|الخزنة|القفل|2', 'يسمع بلا أذن ويتكلم بلا لسان. ما هو؟|الهاتف|الكتاب|الحائط|القلم|2'
+] });
+
 /* ===== bank.js ===== */
 /* ---------- بنك الأسئلة ----------
    كل سؤال: [الفئة، السؤال، الإجابة الصحيحة، خطأ، خطأ، خطأ]
@@ -4133,7 +4411,7 @@ var BANK = { e: [
 ] };
 
 /* ===== puzzles.js ===== */
-/* ---------- ألغاز المرحلة الصعبة: تُولَّد عشوائياً في كل لعبة ----------
+/* ---------- أسئلة التركيز والذاكرة المرسومة: تُولَّد عشوائياً في كل لعبة (بقية الأنماط في iq-fig.js و iq-txt.js) ----------
    كل مولِّد يعيد: {c, q, o[4], ok, vis, rev, pre, hide, steps, readMs, openMs} */
 var INK = '#0d1f24';
 var PCOL = [
@@ -4157,6 +4435,8 @@ function shapeBody(k, r) {
   if (k === 'cir') return '<circle r="' + f1(r * 0.9) + '"/>';
   if (k === 'sq') { s = r * 0.82; return '<rect x="' + f1(-s) + '" y="' + f1(-s) + '" width="' + f1(2 * s) + '" height="' + f1(2 * s) + '" rx="3"/>'; }
   if (k === 'tri') return '<polygon points="0,' + f1(-r) + ' ' + f1(r * 0.95) + ',' + f1(r * 0.72) + ' ' + f1(-r * 0.95) + ',' + f1(r * 0.72) + '"/>';
+  if (k === 'dia') return '<polygon points="0,' + f1(-r) + ' ' + f1(r * 0.72) + ',0 0,' + f1(r) + ' ' + f1(-r * 0.72) + ',0"/>';
+  if (k === 'hex') { for (i = 0; i < 6; i++) { a = Math.PI / 3 * i; pts.push(f1(Math.cos(a) * r * 0.98) + ',' + f1(Math.sin(a) * r * 0.98)); } return '<polygon points="' + pts.join(' ') + '"/>'; }
   for (i = 0; i < 10; i++) {
     a = Math.PI / 5 * i - Math.PI / 2; rr = i % 2 ? r * 0.46 : r * 1.05;
     pts.push(f1(Math.cos(a) * rr) + ',' + f1(Math.sin(a) * rr));
@@ -4183,8 +4463,8 @@ function win4(k, min) {
 var PZ = {};
 
 /* 1) عدّ الأشكال: شكل ولون محددان بين أشكال متشابهة */
-PZ.count = function () {
-  var cols = 10, rows = 4, n = cols * rows, S = pick(PSHP), C = pick(PCOL), k = 4 + rnd(5), raw = [], cells = [], i, a, b, s2, c2, w;
+PZ.count = function (d) {
+  var cols = 10, rows = 4, n = cols * rows, S = pick(PSHP), C = pick(PCOL), k = d ? 5 + rnd(5) : 3 + rnd(4), raw = [], cells = [], i, a, b, s2, c2, w;
   for (i = 0; i < k; i++) raw.push([S, C, 1]);
   a = 6 + rnd(3); b = 6 + rnd(3);
   for (i = 0; i < a; i++) raw.push([S, pickOther(PCOL, C), 0]);
@@ -4314,11 +4594,11 @@ PZ.stroop = function () {
 };
 
 /* 8) سلسلة حسابية تظهر خطوة خطوة ثم تختفي */
-PZ.chain = function () {
-  var v, steps, exprs, last, i, types, t, n, divs, d, nv, hasMul, cand, o, guard = 0;
+PZ.chain = function (deg) {
+  var v, steps, exprs, last, i, types, t, n, divs, d, nv, hasMul, cand, o, guard = 0, ops = deg >= 2 ? 5 : 4;
   do {
     v = 3 + rnd(10); steps = ['ابدأ بالعدد ' + v]; exprs = []; last = ''; hasMul = false;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < ops; i++) {
       divs = [];
       for (d = 2; d <= 5; d++) if (v % d === 0 && v / d >= 2) divs.push(d);
       types = [];
@@ -4343,39 +4623,945 @@ PZ.chain = function () {
     readMs: steps.length * 2800 + 300, openMs: 14000 };
 };
 
-/* 9) عدّ حرف في جملة */
-PZ.letters = function () {
-  var sents = [
-    'محمد معلم ماهر يحب مدرسته ومهنته',
-    'سارت سلمى مساء السبت إلى سوق السمك مسرعة',
-    'ركب رامي القطار البارحة ورأى أنهاراً وأشجاراً كثيرة',
-    'بعد الغروب عبر العصفور البعيد فوق البيوت القريبة',
-    'تذكرت تالا أن تشتري تفاحاً وتوتاً وتمراً من المتجر',
-    'درس داود دروسه في دار جده ثم عاد مسروراً',
-    'قال قاسم لصديقه إن القهوة قرب الموقد قليلة',
-    'كتب كريم كلمات كثيرة في كراسته عن الكواكب',
-    'جلس خليل قليلاً ثم حمل السلة',
-    'نزل عدنان من القطار ونظر إلى النهر والبستان',
-    'سمع سامر صوت الجرس فأسرع إلى المدرسة'
-  ];
-  var cands = 'مسلرنبعتدقك', s, L, k, opts = [], i, j, w, words, parts = [], cw, guard = 0;
-  function cnt(str, ch) { var x = 0, y; for (y = 0; y < str.length; y++) if (str.charAt(y) === ch) x++; return x; }
-  do {
-    s = pick(sents); opts = [];
-    for (i = 0; i < cands.length; i++) { k = cnt(s, cands.charAt(i)); if (k >= 4 && k <= 10) opts.push(cands.charAt(i)); }
-  } while (!opts.length && ++guard < 50);
-  L = opts.length ? pick(opts) : 'م';
-  k = cnt(s, L);
-  words = s.split(' ');
-  for (j = 0; j < words.length; j++) { cw = cnt(words[j], L); if (cw) parts.push(words[j] + ' ' + cw); }
-  w = win4(k, 1);
-  return { kind: 'letters', c: 'دقة ملاحظة', q: 'كم مرة ورد حرف «' + L + '» في هذه الجملة؟', o: w.o, ok: w.ok,
-    vis: '<div class="pzbox sent">' + s + '</div>',
-    rev: '<div class="pzbox sent">' + s + '<small>' + parts.join(' + ') + ' = ' + k + '</small></div>',
-    readMs: 3500, openMs: 35000 };
+
+/* ===== iq-fig.js ===== */
+/* ---------- أنماط الذكاء ودقة الملاحظة المرسومة (تُولَّد عشوائياً) ----------
+   كل مولِّد يأخذ درجة الصعوبة d (0 أخف، 3 للسؤال الذهبي) ويعيد:
+   {c, q, o[4], ok, vis, rev, why, pre, hide, readMs, dbg}  ·  why: شرح قصير يظهر عند كشف الجواب  ·  dbg: معطيات تعيد الاختبارات حساب الجواب منها */
+var FW = 960, FH = 320;
+var SHN = { tri: 'المثلث', sq: 'المربع', cir: 'الدائرة', star: 'النجمة', dia: 'المعيّن', hex: 'السداسي' };
+var DARK = ['#c8341c', '#2a58b0', '#1f7a57', '#8a5a00', '#0d1f24', '#7a3fb0'];
+var CREAM = '#fbf1d9';
+
+function ri(a, b) { return a + rnd(b - a + 1); }
+function LT(s) { return '\u202A' + s + '\u202C'; }
+function fig(body, cls) { return '<div class="pzbox fig' + (cls ? ' ' + cls : '') + '"><svg class="pzsvg" viewBox="0 0 ' + FW + ' ' + FH + '" xmlns="http://www.w3.org/2000/svg">' + body + '</svg></div>'; }
+function tx(x, y, s, size, fill, extra) {
+  return '<text x="' + f1(x) + '" y="' + f1(y + size * 0.35) + '" font-size="' + size + '" text-anchor="middle" font-family="Lalezar,Alexandria,sans-serif" fill="' + (fill || INK) + '"' + (extra || '') + '>' + s + '</text>';
+}
+function ln(x1, y1, x2, y2, w, col, extra) {
+  return '<line x1="' + f1(x1) + '" y1="' + f1(y1) + '" x2="' + f1(x2) + '" y2="' + f1(y2) + '" stroke="' + (col || INK) + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>';
+}
+function grp(x, y, rot, fill, body, extra) {
+  return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ')' + (rot ? ' rotate(' + rot + ')' : '') + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"' + (extra || '') + '>' + body + '</g>';
+}
+function badge(x, y, n) { return '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="24" fill="' + INK + '"/>' + tx(x, y, n, 32, CREAM); }
+/* الجواب مع ثلاثة أعداد أخرى مرتبة تصاعدياً. موضع الجواب بين الاختيارات عشوائي حتى لا يُستدل عليه من ترتيبه؛
+   الفخ الأول يبقى دائماً، وبقية الأفخاخ تدخل ما وافقت الموضع، ثم أعداد قريبة بخطوة step. */
+function optN(v, traps, min, step) {
+  var lo = [], hi = [], o = [v], i, x, r, k;
+  if (min === undefined) min = 0;
+  step = step || 1;
+  for (i = 0; traps && i < traps.length; i++) { x = traps[i]; if (x === Math.round(x) && x >= min && x !== v && lo.indexOf(x) < 0 && hi.indexOf(x) < 0) (x < v ? lo : hi).push(x); }
+  r = traps && traps.length && lo.indexOf(traps[0]) >= 0 ? [1, 2, 3, 3][rnd(4)] : traps && traps.length && hi.indexOf(traps[0]) >= 0 ? [0, 0, 1, 2][rnd(4)] : rnd(4);      /* r: كم اختياراً تحت الجواب */
+  for (i = 0; i < lo.length && o.length - 1 < r; i++) o.push(lo[i]);
+  for (k = 1; o.length - 1 < r; k++) { x = v - k * step; if (x < min) break; if (o.indexOf(x) < 0) o.push(x); }
+  for (i = 0; i < hi.length && o.length < 4; i++) o.push(hi[i]);
+  for (k = 1; o.length < 4; k++) { x = v + k * step; if (o.indexOf(x) < 0) o.push(x); }
+  o.sort(function (a, b) { return a - b; });
+  return { o: o.map(String), ok: o.indexOf(v) };
+}
+/* الجواب مع ثلاثة نصوص أخرى مختلفة، بترتيب عشوائي */
+function optS(right, wrong) {
+  var o = [right], i;
+  for (i = 0; i < wrong.length && o.length < 4; i++) if (o.indexOf(wrong[i]) < 0) o.push(wrong[i]);
+  o = shuffle(o);
+  return { o: o, ok: o.indexOf(right) };
+}
+
+/* ===== فروق بين صورتين ===== */
+PZ.diff = function (d) {
+  var cols = 5, rows = 3, n = cols * rows, K = d >= 2 ? ri(4, 7) : ri(2, 5), A = [], B = [], idx = [], i, j, c, t, w;
+  for (i = 0; i < n; i++) { A.push({ s: rnd(4), c: rnd(4), r: 0 }); idx.push(i); }
+  idx = shuffle(idx).slice(0, K);
+  for (i = 0; i < n; i++) B.push({ s: A[i].s, c: A[i].c, r: 0, hit: 0 });
+  for (j = 0; j < K; j++) {
+    c = B[idx[j]]; c.hit = 1; t = rnd(3);
+    if (t === 0 && PSHP[c.s].k === 'tri') c.r = 180;
+    else if (t === 1) c.s = (c.s + 1 + rnd(3)) % 4;
+    else c.c = (c.c + 1 + rnd(3)) % 4;
+  }
+  function panel(list, x0, mark) {
+    var out = '', k, x, y, it;
+    for (k = 0; k < n; k++) {
+      it = list[k]; x = x0 + (k % cols) * 88 + 44; y = Math.floor(k / cols) * 100 + 60;
+      if (mark && B[k].hit) out += '<circle cx="' + x + '" cy="' + y + '" r="45" fill="none" stroke="' + INK + '" stroke-width="5" stroke-dasharray="9 7"/>';
+      out += grp(x, y, it.r, PCOL[it.c].hex, shapeBody(PSHP[it.s].k, 29), mark && !B[k].hit ? ' opacity="0.22"' : '');
+    }
+    return out;
+  }
+  function draw(mark) { return fig(panel(A, 500, mark) + ln(480, 16, 480, 304, 6, INK, ' stroke-dasharray="2 14"') + panel(B, 20, mark)); }
+  w = win4(K, 1);
+  return { c: 'دقة ملاحظة', q: 'كم فرقاً بين الصورتين؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), dbg: { A: A, B: B } };
 };
 
-var PZ_KINDS = ['count', 'arrows', 'odd', 'memWords', 'memNums', 'memColors', 'stroop', 'chain', 'letters'];
+/* ===== بناء من المكعبات: كل عمود لا يعلو ما خلفه، فالصورة تحدد الارتفاعات كلها ===== */
+PZ.cubes = function (d) {
+  var a = d >= 3 ? 4 : 3, b = d >= 2 ? 4 : 3, c = d >= 2 ? 4 : 3, lo = [8, 8, 14, 22][d], hi = [14, 16, 26, 38][d],
+    pal = pick([['#a9cdff', '#3f7ef0', '#2a58b0'], ['#ffb9ad', '#e8472b', '#a83220'], ['#a8ebd0', '#2fae7d', '#1f7a57'], ['#fff0a8', '#f4b62b', '#b9851a']]),
+    h, i, j, k, S, hid, guard = 0, A, B, ox, oy, w;
+  do {
+    h = []; S = 0; hid = 0;
+    for (i = 0; i < a; i++) {
+      h.push([]);
+      for (j = 0; j < b; j++) {
+        k = Math.min(i ? h[i - 1][j] : c, j ? h[i][j - 1] : c);
+        if (i || j) k = Math.max(0, k - (rnd(5) < 2 ? 1 : 0) - (rnd(6) === 0 ? 1 : 0));
+        h[i].push(k); S += k;
+      }
+    }
+    for (i = 0; i < a - 1; i++) for (j = 0; j < b - 1; j++) for (k = 0; k < h[i][j] - 1; k++) if (h[i + 1][j] > k && h[i][j + 1] > k) hid++;
+  } while ((S < lo || S > hi || hid < (d >= 2 ? 2 : 1)) && ++guard < 500);
+  A = Math.min(46, Math.floor(280 / ((a + b) / 2 + c))); B = A / 2;
+  ox = FW / 2 - (a - b) * A / 2; oy = 22 + c * A;
+  function P(x, y, z) { return f1(ox + (x - y) * A) + ',' + f1(oy + (x + y) * B - z * A); }
+  function draw(mark) {
+    var s = '', t = '', x, y, z, hh;
+    for (x = 0; x < a; x++) for (y = 0; y < b; y++) {
+      hh = h[x][y];
+      if (!hh) continue;
+      for (z = y + 1 < b ? h[x][y + 1] : 0; z < hh; z++) s += '<polygon points="' + P(x, y + 1, z + 1) + ' ' + P(x + 1, y + 1, z + 1) + ' ' + P(x + 1, y + 1, z) + ' ' + P(x, y + 1, z) + '" fill="' + pal[1] + '"/>';
+      for (z = x + 1 < a ? h[x + 1][y] : 0; z < hh; z++) s += '<polygon points="' + P(x + 1, y, z + 1) + ' ' + P(x + 1, y + 1, z + 1) + ' ' + P(x + 1, y + 1, z) + ' ' + P(x + 1, y, z) + '" fill="' + pal[2] + '"/>';
+      s += '<polygon points="' + P(x, y, hh) + ' ' + P(x + 1, y, hh) + ' ' + P(x + 1, y + 1, hh) + ' ' + P(x, y + 1, hh) + '" fill="' + pal[0] + '"/>';
+      if (mark) t += tx(ox + (x - y) * A, oy + (x + y + 1) * B - hh * A, hh, Math.round(A * 0.72));
+    }
+    return fig('<g stroke="' + INK + '" stroke-width="3" stroke-linejoin="round">' + s + '</g>' + t);
+  }
+  w = optN(S, [S - hid, S + 1, S - 1], 1);
+  return { c: 'ذكاء بصري', q: 'كم مكعباً في هذا البناء؟ عُدّ المخفيّ منها أيضاً.', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), why: 'الرقم على كل عمود ارتفاعه، والمجموع ' + S, dbg: { h: h } };
+};
+
+/* ===== عدّ المثلثات والمربعات والمستطيلات في شكل مقسَّم =====
+   المثلث: خطوط مائلة من القمة، وخطوط أفقية بعضها لا يمتد على العرض كله. كل مثلث يحدّه خطان مائلان وخط أفقي يصل بينهما. */
+PZ.tri = function (d) {
+  var s = [ri(2, 3), ri(3, 4), ri(4, 5), ri(4, 6)][d], nl = [1, ri(1, 2), 2, 3][d], lines = [], i, a, b, k, v = s * (s + 1) / 2, parts = [s * (s + 1) / 2], cells = s,
+    ax = 480, ay = 20, by = 300, hw = 290, body, t, w;
+  for (i = 0; i < nl; i++) {
+    if (s < 3 || rnd(3) === 0) { a = 0; b = s; } else { k = ri(1, s - 1); a = rnd(s - k + 1); b = a + k; }
+    lines.push([a, b]); k = b - a; v += k * (k + 1) / 2; parts.push(k * (k + 1) / 2); cells += k;
+  }
+  body = '<polygon points="' + ax + ',' + ay + ' ' + (ax + hw) + ',' + by + ' ' + (ax - hw) + ',' + by + '" fill="#ffe9a6" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round"/>';
+  for (i = 1; i < s; i++) body += ln(ax, ay, ax - hw + i * 2 * hw / s, by, 5);
+  for (i = 0; i < nl; i++) { t = (i + 1) / (nl + 1); body += ln(ax - hw * t + lines[i][0] * 2 * hw * t / s, ay + (by - ay) * t, ax - hw * t + lines[i][1] * 2 * hw * t / s, ay + (by - ay) * t, 5); }
+  w = optN(v, [cells, v - 1, v + s], 1);
+  return { c: 'دقة ملاحظة', q: 'كم مثلثاً في هذا الشكل؟ عُدّ الصغير والكبير.', o: w.o, ok: w.ok, vis: fig(body),
+    why: 'كل مثلث يحدّه خطان مائلان وخط أفقي. نعدّ عند كل خط أفقي من الأسفل: ' + LT(parts.join(' + ') + ' = ' + v), dbg: { s: s, lines: lines } };
+};
+/* الشبكة: حدودها كاملة، وبعض خطوطها الداخلية محذوف. المربع أو المستطيل يُحسب إذا كانت حدوده الأربعة مرسومة كاملة. */
+function gridMake(m, n, rm) {
+  var H = [], V = [], x, y, cand = [], c;
+  for (y = 0; y <= n; y++) { H.push([]); for (x = 0; x < m; x++) { H[y].push(1); if (y > 0 && y < n) cand.push([0, y, x]); } }
+  for (x = 0; x <= m; x++) { V.push([]); for (y = 0; y < n; y++) { V[x].push(1); if (x > 0 && x < m) cand.push([1, x, y]); } }
+  cand = shuffle(cand).slice(0, rm);
+  for (c = 0; c < cand.length; c++) if (cand[c][0]) V[cand[c][1]][cand[c][2]] = 0; else H[cand[c][1]][cand[c][2]] = 0;
+  return { m: m, n: n, H: H, V: V };
+}
+function gridCount(g, squares) {
+  var by = {}, tot = 0, x1, x2, y1, y2, x, y, full;
+  for (x1 = 0; x1 < g.m; x1++) for (x2 = x1 + 1; x2 <= g.m; x2++) for (y1 = 0; y1 < g.n; y1++) for (y2 = y1 + 1; y2 <= g.n; y2++) {
+    if (squares && x2 - x1 !== y2 - y1) continue;
+    full = true;
+    for (x = x1; x < x2 && full; x++) if (!g.H[y1][x] || !g.H[y2][x]) full = false;
+    for (y = y1; y < y2 && full; y++) if (!g.V[x1][y] || !g.V[x2][y]) full = false;
+    if (full) { tot++; by[x2 - x1] = (by[x2 - x1] || 0) + 1; }
+  }
+  return { tot: tot, by: by };
+}
+function gridFig(g) {
+  var z = Math.min(86, Math.floor(284 / g.n), Math.floor(780 / g.m)), x0 = FW / 2 - g.m * z / 2, y0 = FH / 2 - g.n * z / 2, x, y,
+    body = '<rect x="' + x0 + '" y="' + y0 + '" width="' + (g.m * z) + '" height="' + (g.n * z) + '" fill="#cfe8ff" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round"/>';
+  for (y = 1; y < g.n; y++) for (x = 0; x < g.m; x++) if (g.H[y][x]) body += ln(x0 + x * z, y0 + y * z, x0 + (x + 1) * z, y0 + y * z, 5);
+  for (x = 1; x < g.m; x++) for (y = 0; y < g.n; y++) if (g.V[x][y]) body += ln(x0 + x * z, y0 + y * z, x0 + x * z, y0 + (y + 1) * z, 5);
+  return fig(body);
+}
+PZ.sq = function (d) {
+  var p = pick([[[2, 2], [3, 2]], [[3, 3], [4, 2], [4, 3]], [[4, 3], [3, 3], [5, 3], [4, 4]], [[4, 4], [5, 3], [5, 4]]][d]), g, c, parts = [], k, w, guard = 0;
+  do { g = gridMake(p[0], p[1], [ri(0, 1), ri(0, 2), ri(1, 3), ri(2, 4)][d]); c = gridCount(g, 1); } while (c.tot < 3 && ++guard < 20);
+  for (k = 1; k <= Math.min(g.m, g.n); k++) if (c.by[k]) parts.push(LT(k + '×' + k) + ': ' + c.by[k]);
+  w = optN(c.tot, [g.m * g.n, c.tot - 1, c.tot + 2], 1);
+  return { c: 'دقة ملاحظة', q: 'كم مربعاً في هذا الشكل؟ عُدّ المربعات بكل الأحجام.', o: w.o, ok: w.ok, vis: gridFig(g), why: 'مربعات حدودها مرسومة كاملة: ' + parts.join('، ') + '، والمجموع ' + c.tot, dbg: { g: g } };
+};
+PZ.rect = function (d) {
+  var p = pick([[[2, 1]], [[3, 1], [2, 2], [4, 1], [3, 2]], [[3, 2], [4, 2], [5, 1], [3, 3]], [[3, 3], [4, 2], [4, 3]]][d]), g, c, w, guard = 0;
+  do { g = gridMake(p[0], p[1], [0, ri(0, 1), ri(0, 2), ri(1, 3)][d]); c = gridCount(g, 0); } while (c.tot < 4 && ++guard < 20);
+  w = optN(c.tot, [g.m * g.n, gridCount(g, 1).tot, c.tot + 2], 1);
+  return { c: 'دقة ملاحظة', q: 'كم مستطيلاً في هذا الشكل؟ المربع مستطيل أيضاً.', o: w.o, ok: w.ok, vis: gridFig(g), why: 'كل مستطيل حدوده الأربعة مرسومة كاملة يُحسب، صغيراً كان أو كبيراً: المجموع ' + c.tot, dbg: { g: g } };
+};
+
+/* ===== العدد الغائب والعدد المكرر ===== */
+PZ.missnum = function (d) {
+  var N = d ? 30 : 20, rows = N / 10, x = ri(2, N - 1), list = [], i, cw = 94, ch = 300 / rows, body = '', cx, cy, c, o;
+  for (i = 1; i <= N; i++) if (i !== x) list.push(i);
+  list = shuffle(list); list.splice(rnd(N), 0, 0);      /* 0 = خانة فارغة */
+  for (i = 0; i < N; i++) if (list[i]) {
+    cx = 10 + (i % 10) * cw + cw / 2 + ri(-10, 10); cy = 10 + Math.floor(i / 10) * ch + ch / 2 + ri(-9, 9);
+    body += tx(cx, cy, list[i], d ? 50 : 60, pick(DARK), ' transform="rotate(' + ri(-20, 20) + ' ' + cx + ' ' + cy + ')"');
+  }
+  c = shuffle([x - 2, x - 1, x + 1, x + 2, x + 10, x - 10].filter(function (y) { return y >= 1 && y <= N; })).slice(0, 3);
+  o = [x].concat(c); o.sort(function (p, q) { return p - q; });
+  return { c: 'دقة ملاحظة', q: 'عدد واحد من 1 إلى ' + N + ' غائب عن الصورة. ما هو؟', o: o.map(String), ok: o.indexOf(x), vis: fig(body), why: 'العدد الغائب هو ' + x, dbg: { list: list, N: N } };
+};
+PZ.dupnum = function (d) {
+  var n = d ? 29 : 23, cols = d ? 10 : 8, nums = [], x, i, list, jit = [], cw = 940 / cols, o;
+  while (nums.length < n) { x = ri(11, 99); if (nums.indexOf(x) < 0) nums.push(x); }
+  x = nums[0]; list = shuffle(nums.concat([x]));
+  for (i = 0; i < list.length; i++) jit.push([ri(-10, 10), ri(-9, 9), ri(-18, 18), pick(DARK)]);
+  function draw(mark) {
+    var s = '', k, cx, cy;
+    for (k = 0; k < list.length; k++) {
+      cx = 10 + (k % cols) * cw + cw / 2 + jit[k][0]; cy = 10 + Math.floor(k / cols) * 100 + 50 + jit[k][1];
+      if (mark && list[k] === x) s += '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="44" fill="#ffe55e" stroke="' + INK + '" stroke-width="5"/>';
+      s += tx(cx, cy, list[k], d ? 48 : 54, jit[k][3], ' transform="rotate(' + jit[k][2] + ' ' + f1(cx) + ' ' + f1(cy) + ')"' + (mark && list[k] !== x ? ' opacity="0.3"' : ''));
+    }
+    return fig(s);
+  }
+  o = [x].concat(shuffle(nums.slice(1)).slice(0, 3)); o.sort(function (p, q) { return p - q; });
+  return { c: 'دقة ملاحظة', q: 'عدد واحد ظهر في الصورة مرتين. ما هو؟', o: o.map(String), ok: o.indexOf(x), vis: draw(0), rev: draw(1), dbg: { list: list } };
+};
+
+/* ===== مجموع الأعداد بلون محدد ===== */
+PZ.sumcol = function (d) {
+  var C = rnd(4), k = d ? 4 : 3, n = 12, items = [], i, S = 0, parts = [], w;
+  for (i = 0; i < n; i++) items.push({ c: i < k ? C : (C + 1 + rnd(3)) % 4, v: ri(1, 9) });
+  for (i = 0; i < k; i++) { S += items[i].v; parts.push(items[i].v); }
+  items = shuffle(items);
+  function draw(mark) {
+    var s = '', j, cx, cy, it;
+    for (j = 0; j < n; j++) {
+      it = items[j]; cx = 80 + (j % 6) * 160; cy = 85 + Math.floor(j / 6) * 150;
+      s += '<g' + (mark && it.c !== C ? ' opacity="0.22"' : '') + '><circle cx="' + cx + '" cy="' + cy + '" r="56" fill="' + PCOL[it.c].hex + '" stroke="' + INK + '" stroke-width="5"/>' + tx(cx, cy, it.v, 64, it.c === 2 ? INK : CREAM) + '</g>';
+    }
+    return fig(s);
+  }
+  w = optN(S, [], 1);
+  return { c: 'تركيز', q: 'ما مجموع الأعداد داخل الدوائر ال' + PCOL[C].f + '؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), why: LT(parts.join(' + ') + ' = ' + S), dbg: { items: items, C: C } };
+};
+
+/* ===== الأكثر عدداً: شكل أو لون ===== */
+PZ.mode = function (d) {
+  var byShape = rnd(2), cnt = shuffle(d ? [11, 10, 10, 9] : [12, 10, 9, 9]), raw = [], cells = [], i, j, best = 0, names, parts = [];
+  for (i = 0; i < 4; i++) { if (cnt[i] > cnt[best]) best = i; for (j = 0; j < cnt[i]; j++) raw.push(i); }
+  raw = shuffle(raw);
+  for (i = 0; i < 40; i++) cells.push({ body: shapeBody(PSHP[byShape ? raw[i] : rnd(4)].k, 31), fill: PCOL[byShape ? rnd(4) : raw[i]].hex, rot: rnd(12) * 30, dx: rnd(15) - 7, dy: rnd(13) - 6, hit: raw[i] === best ? 1 : 0 });
+  names = byShape ? ['المثلث', 'المربع', 'الدائرة', 'النجمة'] : ['الأحمر', 'الأزرق', 'الأصفر', 'الأخضر'];
+  for (i = 0; i < 4; i++) parts.push(names[i] + ' ' + cnt[i]);
+  return { kind: 'count', c: 'دقة ملاحظة', q: byShape ? 'أي شكل هو الأكثر عدداً في الصورة؟' : 'أي لون هو الأكثر ظهوراً في الصورة؟', o: names, ok: best,
+    vis: '<div class="pzbox">' + gridSvg(cells, 10, 4, 0) + '</div>', rev: '<div class="pzbox">' + gridSvg(cells, 10, 4, 1) + '</div>', why: parts.join('، '), dbg: { cnt: cnt } };
+};
+
+/* ===== تتبّع الخطوط والجسور ===== */
+PZ.amida = function (d) {
+  var n = d >= 2 ? 5 : 4, R = d <= 1 ? ri(6, 8) : d === 2 ? ri(9, 11) : ri(12, 14), need = d <= 1 ? 2 : 4, ys = [], xs = [], g, i, k, a, cur, hops, path, guard = 0, labs = [], drop, x0 = 850, x1 = 110;
+  for (i = 0; i < n; i++) ys.push(44 + i * 232 / (n - 1));
+  for (k = 0; k < R; k++) xs.push(790 - k * 620 / (R - 1));
+  do {
+    g = [];
+    for (k = 0; k < R; k++) { do { i = rnd(n - 1); } while (k && i === g[k - 1]); g.push(i); }
+    a = rnd(n); cur = a; hops = 0; path = [[x0, ys[cur]]];
+    for (k = 0; k < R; k++) {
+      if (g[k] === cur) { path.push([xs[k], ys[cur]]); cur++; path.push([xs[k], ys[cur]]); hops++; }
+      else if (g[k] === cur - 1) { path.push([xs[k], ys[cur]]); cur--; path.push([xs[k], ys[cur]]); hops++; }
+    }
+    path.push([x1, ys[cur]]);
+  } while (hops < need && ++guard < 200);
+  function draw(mark) {
+    var s = '', j;
+    for (j = 0; j < n; j++) s += ln(x0, ys[j], x1, ys[j], 6);
+    for (j = 0; j < R; j++) s += ln(xs[j], ys[g[j]], xs[j], ys[g[j] + 1], 6);
+    if (mark) s += '<polyline points="' + path.map(function (p) { return f1(p[0]) + ',' + f1(p[1]); }).join(' ') + '" fill="none" stroke="#e8472b" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>';
+    for (j = 0; j < n; j++) {
+      s += badge(x0 + 44, ys[j], j + 1);
+      s += j === cur ? grp(x1 - 42, ys[j], 0, '#f4b62b', shapeBody('star', 25)) : '<circle cx="' + (x1 - 20) + '" cy="' + f1(ys[j]) + '" r="8" fill="' + INK + '"/>';
+    }
+    return fig(s);
+  }
+  for (i = 0; i < n; i++) labs.push(i + 1);
+  if (n > 4) { do { drop = rnd(n); } while (drop === a); labs.splice(drop, 1); }
+  return { c: 'تركيز', q: 'كل رقم يسير على خطه من اليمين إلى اليسار، وكلما صادف جسراً عبره إلى الخط الآخر. أي رقم يصل إلى النجمة؟',
+    o: labs.map(String), ok: labs.indexOf(a + 1), vis: draw(0), rev: draw(1), dbg: { n: n, g: g, a: a, e: cur } };
+};
+
+/* ===== الشكل المقلوب بين أشكال مدوَّرة ===== */
+function polyNorm(c) {
+  var mx = 99, my = 99, i, o = [];
+  for (i = 0; i < c.length; i++) { if (c[i][0] < mx) mx = c[i][0]; if (c[i][1] < my) my = c[i][1]; }
+  for (i = 0; i < c.length; i++) o.push([c[i][0] - mx, c[i][1] - my]);
+  o.sort(function (p, q) { return p[1] - q[1] || p[0] - q[0]; });
+  return o;
+}
+function polyRot(c) { return polyNorm(c.map(function (p) { return [-p[1], p[0]]; })); }
+function polyFlip(c) { return polyNorm(c.map(function (p) { return [-p[0], p[1]]; })); }
+PZ.rotodd = function (d) {
+  var m = d <= 1 ? ri(4, 5) : d === 2 ? ri(5, 6) : ri(6, 7), base, R, M, keys, i, j, good, guard = 0, shapes = [], odd = rnd(4), rots, col = pick(PCOL).hex, z = 40, p, q, c, has;
+  do {
+    base = [[0, 0]];
+    while (base.length < m) {
+      p = pick(base); q = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); c = [p[0] + q[0], p[1] + q[1]]; has = false;
+      for (j = 0; j < base.length; j++) if (base[j][0] === c[0] && base[j][1] === c[1]) has = true;
+      if (!has) base.push(c);
+    }
+    base = polyNorm(base);
+    R = [base]; for (i = 0; i < 3; i++) R.push(polyRot(R[i]));
+    M = [polyFlip(base)]; for (i = 0; i < 3; i++) M.push(polyRot(M[i]));
+    keys = {}; good = true;
+    for (i = 0; i < 4; i++) { if (keys[R[i].join(';')]) good = false; keys[R[i].join(';')] = 1; }
+    for (i = 0; i < 4; i++) if (keys[M[i].join(';')]) good = false;
+    for (i = 0; i < base.length; i++) if (base[i][0] > 3 || base[i][1] > 3) good = false;
+  } while (!good && ++guard < 500);
+  rots = shuffle([0, 1, 2, 3]);
+  for (i = 0; i < 4; i++) shapes.push(i === odd ? M[rnd(4)] : R[rots.pop()]);
+  function draw(mark) {
+    var s = '', k, t, cx, w, h, cells;
+    for (k = 0; k < 4; k++) {
+      cells = shapes[k]; cx = 840 - k * 240; w = 0; h = 0;
+      for (t = 0; t < cells.length; t++) { if (cells[t][0] + 1 > w) w = cells[t][0] + 1; if (cells[t][1] + 1 > h) h = cells[t][1] + 1; }
+      s += '<g' + (mark && k !== odd ? ' opacity="0.25"' : '') + ' fill="' + col + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round">';
+      for (t = 0; t < cells.length; t++) s += '<rect x="' + f1(cx - w * z / 2 + cells[t][0] * z) + '" y="' + f1(186 - h * z / 2 + cells[t][1] * z) + '" width="' + z + '" height="' + z + '"/>';
+      s += '</g>' + badge(cx, 38, k + 1);
+    }
+    return fig(s);
+  }
+  return { c: 'ذكاء بصري', q: 'ثلاثة من هذه الأشكال شكلٌ واحد دُوِّر، والرابع صورته في المرآة. أيّها المختلف؟', o: ['الشكل 1', 'الشكل 2', 'الشكل 3', 'الشكل 4'], ok: odd,
+    vis: draw(0), rev: draw(1), why: 'الشكل ' + (odd + 1) + ' لا ينطبق على البقية مهما دوّرته', dbg: { shapes: shapes, odd: odd } };
+};
+
+/* ===== الساعة: في المرآة، وبعد مدة ===== */
+function clockSvg(cx, cy, r, t) {
+  var s = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#fff8e6" stroke="' + INK + '" stroke-width="8"/>', i, a, l, ha = ((t / 60) % 12) * 30 * Math.PI / 180, ma = (t % 60) * 6 * Math.PI / 180;
+  for (i = 0; i < 12; i++) {
+    a = i * 30 * Math.PI / 180; l = i % 3 ? 13 : 25;
+    s += ln(cx + Math.sin(a) * (r - 9 - l), cy - Math.cos(a) * (r - 9 - l), cx + Math.sin(a) * (r - 9), cy - Math.cos(a) * (r - 9), i % 3 ? 5 : 9);
+  }
+  s += ln(cx, cy, cx + Math.sin(ha) * r * 0.5, cy - Math.cos(ha) * r * 0.5, 13) + ln(cx, cy, cx + Math.sin(ma) * r * 0.78, cy - Math.cos(ma) * r * 0.78, 7, '#c8341c');
+  return s + '<circle cx="' + cx + '" cy="' + cy + '" r="10" fill="' + INK + '"/>';
+}
+function hm(t) { var h, m; t = ((t % 720) + 720) % 720; h = Math.floor(t / 60); m = t % 60; return (h || 12) + ':' + (m < 10 ? '0' : '') + m; }
+function timeOpts(right, cands) {
+  var o = [hm(right)], i;
+  for (i = 0; i < cands.length && o.length < 4; i++) if (o.indexOf(hm(cands[i])) < 0) o.push(hm(cands[i]));
+  o = shuffle(o);
+  return { o: o, ok: o.indexOf(hm(right)) };
+}
+PZ.clockmir = function (d) {
+  var t, mt, w, guard = 0;
+  do { t = d >= 3 ? ri(1, 143) * 5 : ri(1, 47) * 15; mt = (720 - t) % 720; } while ((Math.abs(t - mt) < 45 || t % 360 === 0) && ++guard < 100);
+  w = timeOpts(t, [mt, t + 60, mt + 60, t - 60, t + 30, mt - 60]);
+  return { c: 'ذكاء بصري', q: 'هذه ساعة كما تظهر في المرآة. كم الوقت الحقيقي؟', o: w.o, ok: w.ok,
+    vis: fig('<rect x="290" y="6" width="380" height="308" rx="26" fill="#cfe8ee" stroke="' + INK + '" stroke-width="6"/>' + clockSvg(480, 160, 136, mt)),
+    rev: fig('<rect x="110" y="6" width="340" height="308" rx="26" fill="#cfe8ee" stroke="' + INK + '" stroke-width="6"/>' + clockSvg(280, 160, 130, mt) + ln(480, 160, 520, 160, 8) + clockSvg(690, 160, 130, t)),
+    why: 'في المرآة تبدو ' + LT(hm(mt)) + '، والوقت الحقيقي ' + LT(hm(t)), dbg: { t: t, shown: mt } };
+};
+PZ.clockadd = function (d) {
+  var t0, dh = ri(1, 3), dm, res, w, guard = 0;
+  do { t0 = ri(0, 143) * 5; dm = d ? pick([35, 40, 45, 50, 55]) : pick([10, 15, 20, 25]); } while (((t0 % 60) + dm >= 60) !== !!d && ++guard < 200);
+  res = t0 + dh * 60 + dm;
+  w = timeOpts(res, [res - 60, res + 60, res + 10, res - 10, res + 30]);
+  return { c: 'تركيز', q: 'الساعة الآن كما في الصورة. كم تصير بعد ' + (dh === 1 ? 'ساعة' : dh === 2 ? 'ساعتين' : '3 ساعات') + ' و' + dm + (dm <= 10 ? ' دقائق؟' : ' دقيقة؟'), o: w.o, ok: w.ok,
+    vis: fig(clockSvg(480, 160, 140, t0)), why: 'الساعة الآن ' + LT(hm(t0)) + '، وتصير ' + LT(hm(res)), dbg: { t0: t0, add: dh * 60 + dm } };
+};
+
+/* ===== النرد: الأوجه التي لا نراها ===== */
+function dieSvg(cx, cy, z, v) {
+  var u = z * 0.27, P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[v], i,
+    s = '<rect x="' + (cx - z / 2) + '" y="' + (cy - z / 2) + '" width="' + z + '" height="' + z + '" rx="' + (z * 0.16) + '" fill="#fff8e6" stroke="' + INK + '" stroke-width="6"/>';
+  for (i = 0; i < P.length; i++) s += '<circle cx="' + f1(cx + P[i][0] * u) + '" cy="' + f1(cy + P[i][1] * u) + '" r="' + f1(z * 0.095) + '" fill="' + INK + '"/>';
+  return s;
+}
+PZ.dice = function (d) {
+  var n = d === 0 ? 3 : d === 1 ? 4 : 5, all = d >= 2, per = all ? 21 : 7, v = [], i, s = 0, ans, body = '', z = 140, w;
+  for (i = 0; i < n; i++) { v.push(ri(1, 6)); s += v[i]; body += dieSvg(FW / 2 + (i - (n - 1) / 2) * 172, 160, z, v[i]); }
+  ans = per * n - s;
+  w = optN(ans, [s, per * n, ans + 7], 1);
+  return { c: 'ذكاء', q: all ? 'نرى من كل نرد وجهه العلوي فقط. ما مجموع نقاط الأوجه الخمسة الأخرى في النردات كلها؟ (مجموع أوجه النرد الواحد 21)'
+    : 'نرى الوجه العلوي لكل نرد. ما مجموع النقاط على الأوجه السفلية الملامسة للطاولة؟ (في النرد كل وجهين متقابلين مجموعهما 7)',
+    o: w.o, ok: w.ok, vis: fig(body), why: LT(per + ' × ' + n + ' − ' + s + ' = ' + ans), dbg: { v: v, all: all } };
+};
+
+/* ===== معادلات الأشكال ===== */
+function eqFig(rows, mark) {
+  var s = '', r, i, t, x, y, row;
+  for (r = 0; r < rows.length; r++) {
+    row = rows[r]; y = 46 + r * 76;
+    for (i = 0; i < row.length; i++) {
+      t = row[i]; x = FW / 2 + (i - (row.length - 1) / 2) * 96;
+      if (typeof t === 'function') s += t(x, y, mark);
+      else if (t === '؟') s += '<circle cx="' + x + '" cy="' + y + '" r="31" fill="#e8472b" stroke="' + INK + '" stroke-width="5"/>' + tx(x, y - 2, '؟', 44, CREAM);
+      else s += tx(x, y, t, typeof t === 'number' ? 54 : 48);
+    }
+  }
+  return fig(s);
+}
+PZ.eq = function (d) {
+  var sh = shuffle(PSHP).slice(0, 3), co = shuffle(PCOL).slice(0, 3), a, b, c, v, S = [], rows, last, trap, w, guard = 0;
+  do { a = ri(2, 9); b = ri(2, 9); c = ri(2, 9); v = d === 0 ? a + b + c : d === 1 ? a * b - c : c + a * b; } while ((a === b || b === c || a === c || v < 2) && ++guard < 100);
+  [0, 1, 2].forEach(function (i) { S.push(function (x, y) { return grp(x, y, 0, co[i].hex, shapeBody(sh[i].k, 27)); }); });
+  last = d === 0 ? [S[0], '+', S[1], '+', S[2], '=', '؟'] : d === 1 ? [S[0], '×', S[1], '−', S[2], '=', '؟'] : [S[2], '+', S[0], '×', S[1], '=', '؟'];
+  trap = d === 2 ? (c + a) * b : d === 1 ? a * (b - c) : a + b;
+  rows = [[S[0], '+', S[0], '+', S[0], '=', 3 * a], [S[0], '+', S[1], '+', S[1], '=', a + 2 * b], [S[1], '+', S[2], '+', S[2], '=', b + 2 * c], last];
+  w = optN(v, [trap, v + a, v - c], 1);
+  return { c: 'ذكاء', q: 'كل شكل يساوي عدداً. ما ناتج السطر الأخير؟', o: w.o, ok: w.ok, vis: eqFig(rows, 0),
+    why: SHN[sh[0].k] + ' ' + a + '، ' + SHN[sh[1].k] + ' ' + b + '، ' + SHN[sh[2].k] + ' ' + c + (d === 2 ? '، والضرب قبل الجمع' : '') + '، فالناتج ' + v, dbg: { a: a, b: b, c: c, d: d } };
+};
+/* معادلات بخدعة في الرسم: قيمة الرمز تتبع عدد أجزائه، وفي السطر الأخير ينقص جزء من بعض الرموز */
+PZ.eqtrick = function (d) {
+  var p0 = ri(5, 6), k0 = ri(3, 4), m0 = ri(3, 4), wF = ri(2, 4), wD = ri(2, 3), wB = ri(1, 3), alt = shuffle(['F', 'D', 'B']).slice(0, d >= 3 ? ri(2, 3) : 1),
+    p1 = alt.indexOf('F') >= 0 ? p0 - 1 : p0, k1 = alt.indexOf('D') >= 0 ? k0 - 1 : k0, m1 = alt.indexOf('B') >= 0 ? m0 - 1 : m0,
+    F = wF * p0, D = wD * k0, B = wB * m0, v = wB * m1 + wF * p1 * wD * k1, col = shuffle(PCOL), parts = [], rows, w;
+  function ring(x, y, on) { return on ? '<circle cx="' + x + '" cy="' + y + '" r="37" fill="none" stroke="#e8472b" stroke-width="5" stroke-dasharray="8 6"/>' : ''; }
+  function flower(p, hit) {
+    return function (x, y, mark) {
+      var s = ring(x, y, mark && hit), i, a;
+      for (i = 0; i < p; i++) { a = Math.PI * 2 * i / p - Math.PI / 2; s += '<circle cx="' + f1(x + Math.cos(a) * 19) + '" cy="' + f1(y + Math.sin(a) * 19) + '" r="11.5" fill="' + col[0].hex + '" stroke="' + INK + '" stroke-width="3"/>'; }
+      return s + '<circle cx="' + x + '" cy="' + y + '" r="9.5" fill="#f4b62b" stroke="' + INK + '" stroke-width="3"/>';
+    };
+  }
+  function box(k, hit) {
+    return function (x, y, mark) {
+      var P = k === 2 ? [[-11, -11], [11, 11]] : k === 3 ? [[-12, -12], [0, 0], [12, 12]] : [[-11, -11], [11, -11], [-11, 11], [11, 11]], i,
+        s = ring(x, y, mark && hit) + '<rect x="' + (x - 27) + '" y="' + (y - 27) + '" width="54" height="54" rx="9" fill="' + col[1].hex + '" stroke="' + INK + '" stroke-width="4"/>';
+      for (i = 0; i < P.length; i++) s += '<circle cx="' + (x + P[i][0]) + '" cy="' + (y + P[i][1]) + '" r="6.5" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="2"/>';
+      return s;
+    };
+  }
+  function bars(m, hit) {
+    return function (x, y, mark) {
+      var s = ring(x, y, mark && hit) + '<rect x="' + (x - 31) + '" y="' + (y - 26) + '" width="62" height="52" rx="8" fill="#fff8e6" stroke="' + INK + '" stroke-width="4"/>', i;
+      for (i = 0; i < m; i++) s += '<rect x="' + f1(x + (i - (m - 1) / 2) * 13 - 4) + '" y="' + (y - 17) + '" width="8" height="34" rx="2" fill="' + col[2].hex + '" stroke="' + INK + '" stroke-width="2"/>';
+      return s;
+    };
+  }
+  rows = [[flower(p0), '+', flower(p0), '+', flower(p0), '=', 3 * F], [flower(p0), '+', box(k0), '+', box(k0), '=', F + 2 * D], [box(k0), '+', bars(m0), '+', bars(m0), '=', D + 2 * B],
+    [bars(m1, m1 !== m0), '+', flower(p1, p1 !== p0), '×', box(k1, k1 !== k0), '=', '؟']];
+  if (p1 !== p0) parts.push('الزهرة ' + p1 + ' بتلات لا ' + p0);
+  if (k1 !== k0) parts.push('نقاط المربع ' + k1 + ' لا ' + k0);
+  if (m1 !== m0) parts.push('الأعمدة ' + m1 + ' لا ' + m0);
+  w = optN(v, [B + F * D, (wB * m1 + wF * p1) * wD * k1, (B + F) * D], 1);
+  return { c: 'دقة ملاحظة', q: 'كل رسم يساوي عدداً. ما ناتج السطر الأخير؟', o: w.o, ok: w.ok, vis: eqFig(rows, 0), rev: eqFig(rows, 1),
+    why: 'في السطر الأخير ' + parts.join('، و') + '؛ والضرب قبل الجمع: ' + LT((wB * m1) + ' + ' + (wF * p1) + ' × ' + (wD * k1) + ' = ' + v),
+    dbg: { p0: p0, k0: k0, m0: m0, wF: wF, wD: wD, wB: wB, p1: p1, k1: k1, m1: m1 } };
+};
+
+/* ===== هرم الأعداد ===== */
+PZ.pyramid = function (d) {
+  var n = d === 0 || d === 2 ? 3 : 4, hide = d >= 2, base = [], rows, i, r, T, ans, qi = 1, trap = 0, w, guard = 0;
+  do {
+    base = []; for (i = 0; i < n; i++) base.push(ri(1, hide ? 9 : n === 3 ? 12 : 7));
+    rows = [base];
+    for (r = 1; r < n; r++) { rows.push([]); for (i = 0; i < n - r; i++) rows[r].push(rows[r - 1][i] + rows[r - 1][i + 1]); }
+    T = rows[n - 1][0];
+  } while (T > 99 && ++guard < 50);
+  if (hide) { ans = base[qi]; for (i = 0; i < n; i++) if (i !== qi) trap += base[i]; trap = T - trap; } else { ans = T; for (i = 0; i < n; i++) trap += base[i]; }
+  function draw(full) {
+    var s = '', rr, k, x, y, bw = 150, bh = n === 3 ? 84 : 66, isQ, show, val;
+    for (rr = 0; rr < n; rr++) for (k = 0; k < rows[rr].length; k++) {
+      x = FW / 2 + (k - (rows[rr].length - 1) / 2) * bw; y = FH - 26 - rr * bh - bh / 2; val = rows[rr][k];
+      isQ = hide ? (rr === 0 && k === qi) : rr === n - 1;
+      show = full || (hide ? (rr === n - 1 || rr === 0) : rr === 0);
+      s += '<rect x="' + (x - bw / 2 + 4) + '" y="' + (y - bh / 2 + 4) + '" width="' + (bw - 8) + '" height="' + (bh - 8) + '" rx="10" fill="' + (isQ ? '#e8472b' : '#ffe9a6') + '" stroke="' + INK + '" stroke-width="5"/>';
+      if (isQ) s += tx(x, y - 2, full ? val : '؟', 46, CREAM); else if (show) s += tx(x, y, val, 46);
+    }
+    return fig(s);
+  }
+  w = optN(ans, [trap, ans + 2], 1);
+  return { c: 'ذكاء', q: 'كل حجر يساوي مجموع الحجرين اللذين تحته. ما العدد مكان علامة الاستفهام؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), dbg: { base: base, hide: hide, qi: qi } };
+};
+
+/* ===== عملية مجهولة: قاعدة واحدة تربط كل سطر ===== */
+var OPF = [
+  { t: 'الأول × 2 + الثاني', f: function (a, b) { return 2 * a + b; }, d: 1 }, { t: 'الأول + الثاني × 2', f: function (a, b) { return a + 2 * b; }, d: 1 },
+  { t: '(الأول + الثاني) × 2', f: function (a, b) { return (a + b) * 2; }, d: 1 }, { t: 'الأول × الثاني + 1', f: function (a, b) { return a * b + 1; }, d: 1 },
+  { t: 'الأول × الثاني − 1', f: function (a, b) { return a * b - 1; }, d: 1 }, { t: 'الأول × 3 − الثاني', f: function (a, b) { return 3 * a - b; }, d: 1 },
+  { t: 'الأول × الثاني + الأول', f: function (a, b) { return a * b + a; }, d: 2 }, { t: 'الأول × الثاني + الثاني', f: function (a, b) { return a * b + b; }, d: 2 },
+  { t: 'مربع الأول + الثاني', f: function (a, b) { return a * a + b; }, d: 2 }, { t: 'الأول + مربع الثاني', f: function (a, b) { return a + b * b; }, d: 2 },
+  { t: '(الأول + الثاني) × 3', f: function (a, b) { return (a + b) * 3; }, d: 2 }, { t: 'الأول × الثاني + الأول + الثاني', f: function (a, b) { return a * b + a + b; }, d: 2 },
+  { t: 'مربع الأول − الثاني', f: function (a, b) { return a * a - b; }, d: 3 }, { t: 'الأول × (الأول + الثاني)', f: function (a, b) { return a * (a + b); }, d: 3 },
+  { t: 'مربع الأول + مربع الثاني', f: function (a, b) { return a * a + b * b; }, d: 3 }, { t: '(الأول − الثاني) × (الأول + الثاني)', f: function (a, b) { return (a - b) * (a + b); }, d: 3, gt: 1 },
+  { t: 'الأول × الثاني × 2 − الأول', f: function (a, b) { return 2 * a * b - a; }, d: 3 }
+];
+/* كل قاعدة بسيطة توافق الأمثلة الثلاثة يجب أن تعطي الناتج نفسه في السطر الأخير، وإلا صار للسؤال جوابان */
+function operClash(ex, qa, qb, ans) {
+  var i, j, p, q, r, fit;
+  function test(f) { for (j = 0; j < ex.length; j++) if (f(ex[j][0], ex[j][1]) !== ex[j][2]) return false; return true; }
+  for (i = 0; i < OPF.length; i++) if (test(OPF[i].f) && OPF[i].f(qa, qb) !== ans) return true;
+  for (p = -3; p <= 4; p++) for (q = -3; q <= 4; q++) for (r = -6; r <= 6; r++) {
+    fit = true;
+    for (j = 0; j < ex.length; j++) if (p * ex[j][0] + q * ex[j][1] + r !== ex[j][2]) { fit = false; break; }
+    if (fit && p * qa + q * qb + r !== ans) return true;
+  }
+  for (r = -4; r <= 4; r++) {
+    if (test(function (a, b) { return a * b + r; }) && qa * qb + r !== ans) return true;
+    if (test(function (a, b) { return a * a + b + r; }) && qa * qa + qb + r !== ans) return true;
+    if (test(function (a, b) { return a + b * b + r; }) && qa + qb * qb + r !== ans) return true;
+    if (test(function (a, b) { return a * b + a + r; }) && qa * qb + qa + r !== ans) return true;
+    if (test(function (a, b) { return a * b + b + r; }) && qa * qb + qb + r !== ans) return true;
+    if (test(function (a, b) { return a * a + r; }) && qa * qa + r !== ans) return true;
+    if (test(function (a, b) { return b * b + r; }) && qb * qb + r !== ans) return true;
+  }
+  return false;
+}
+PZ.oper = function (d) {
+  var list = OPF.filter(function (x) { return x.d === Math.max(1, d); }), F, ex, i, a, b, qa, qb, ans, used, guard = 0, h, w;
+  do {
+    F = pick(list); ex = []; used = {};
+    while (ex.length < 4) {
+      a = ri(2, 9); b = ri(2, 9);
+      if (a === b || used['a' + a] || used['b' + b] || (F.gt && a <= b)) continue;
+      used['a' + a] = 1; used['b' + b] = 1; ex.push([a, b, F.f(a, b)]);
+    }
+    qa = ex[3][0]; qb = ex[3][1]; ans = ex[3][2]; ex.pop();
+  } while ((ans < 1 || ans > 150 || operClash(ex, qa, qb, ans)) && ++guard < 300);
+  function draw(full) {
+    h = '<div class="pzbox ops">';
+    for (i = 0; i < 3; i++) h += '<span dir="ltr">' + ex[i][0] + ' <i></i> ' + ex[i][1] + ' = ' + ex[i][2] + '</span>';
+    return h + '<span dir="ltr" class="q">' + qa + ' <i></i> ' + qb + ' = ' + (full ? ans : '؟') + '</span></div>';
+  }
+  w = optN(ans, [qa * qb, qa + qb, F.f(qb, qa)], 1);
+  return { c: 'ذكاء', q: 'المعيّن عملية حسابية مجهولة، وقاعدتها واحدة في كل الأسطر. ما ناتج السطر الأخير؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1),
+    why: 'القاعدة: ' + F.t, dbg: { ex: ex, qa: qa, qb: qb, t: F.t } };
+};
+
+/* ===== المربع المتساوي المجاميع ===== */
+PZ.magic = function (d) {
+  var M = [[8, 1, 6], [3, 5, 7], [4, 9, 2]], k = ri(0, d ? 12 : 5), mul = d ? ri(1, 2) : 1, ro = shuffle([0, 1, 2]), co = shuffle([0, 1, 2]), g = [], r, c, S = mul * (15 + 3 * k), qr = rnd(3), qc = rnd(3), hr = (qr + 1 + rnd(2)) % 3, w;
+  for (r = 0; r < 3; r++) { g.push([]); for (c = 0; c < 3; c++) g[r].push(mul * (M[ro[r]][co[c]] + k)); }
+  function draw(full) {
+    var s = '', i, j, x, y, z = 92, q, hid;
+    for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) {
+      x = FW / 2 + (j - 1) * z; y = FH / 2 + (i - 1) * z; q = i === qr && j === qc; hid = i === hr && j === qc;
+      s += '<rect x="' + (x - z / 2) + '" y="' + (y - z / 2) + '" width="' + z + '" height="' + z + '" fill="' + (q ? '#e8472b' : '#ffe9a6') + '" stroke="' + INK + '" stroke-width="5"/>';
+      if (q) s += tx(x, y - 2, full ? g[i][j] : '؟', 48, CREAM); else if (!hid || full) s += tx(x, y, g[i][j], 48);
+    }
+    return fig(s);
+  }
+  w = optN(g[qr][qc], [g[hr][qc]], 1);
+  return { c: 'ذكاء', q: 'في هذا المربع مجموع كل صف يساوي مجموع كل عمود. ما العدد مكان علامة الاستفهام؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1),
+    why: 'مجموع كل صف وكل عمود ' + S, dbg: { g: g, qr: qr, qc: qc, hr: hr } };
+};
+
+/* ===== المسنّنات: المتلاصقان يدوران في اتجاهين متعاكسين ===== */
+function gearPath(cx, cy, phase) {
+  var pts = [], i, a, r;
+  for (i = 0; i < 48; i++) { a = (i * 7.5 + phase) * Math.PI / 180; r = i % 4 < 2 ? 53 : 39; pts.push(f1(cx + Math.cos(a) * r) + ',' + f1(cy + Math.sin(a) * r)); }
+  return pts.join(' ');
+}
+function spin(cx, cy, cw) {
+  var r = 22, a0 = (cw ? -150 : -30) * Math.PI / 180, a1 = (cw ? 60 : 240) * Math.PI / 180, x0 = cx + Math.cos(a0) * r, y0 = cy + Math.sin(a0) * r, x1 = cx + Math.cos(a1) * r, y1 = cy + Math.sin(a1) * r,
+    tx1 = (cw ? -1 : 1) * Math.sin(a1), ty1 = (cw ? 1 : -1) * Math.cos(a1), nx = Math.cos(a1), ny = Math.sin(a1);
+  return '<path d="M' + f1(x0) + ' ' + f1(y0) + ' A' + r + ' ' + r + ' 0 1 ' + (cw ? 1 : 0) + ' ' + f1(x1) + ' ' + f1(y1) + '" fill="none" stroke="' + INK + '" stroke-width="6" stroke-linecap="round"/>' +
+    '<polygon points="' + f1(x1 + tx1 * 13) + ',' + f1(y1 + ty1 * 13) + ' ' + f1(x1 + nx * 9) + ',' + f1(y1 + ny * 9) + ' ' + f1(x1 - nx * 9) + ',' + f1(y1 - ny * 9) + '" fill="' + INK + '"/>';
+}
+PZ.gears = function (d) {
+  var n = d === 0 ? ri(5, 6) : d === 1 ? ri(7, 8) : ri(9, 11), cols = 9, rows = 3, z = 96, cells, i, p, q, c, has, same, guard = 0, cl = [], w;
+  do {
+    cells = [[rnd(cols), rnd(rows)]];
+    while (cells.length < n) {
+      p = pick(cells); q = pick([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 0], [-1, 0]]); c = [p[0] + q[0], p[1] + q[1]]; has = c[0] < 0 || c[0] >= cols || c[1] < 0 || c[1] >= rows;
+      for (i = 0; i < cells.length; i++) if (cells[i][0] === c[0] && cells[i][1] === c[1]) has = true;
+      if (!has) cells.push(c);
+    }
+    same = 0; for (i = 1; i < n; i++) if ((cells[i][0] + cells[i][1]) % 2 === (cells[0][0] + cells[0][1]) % 2) same++;
+  } while ((same < 1 || same > n - 2) && ++guard < 100);
+  for (i = 0; i < n; i++) cl.push(i ? PCOL[1 + rnd(3)].hex : PCOL[0].hex);
+  function draw(mark) {
+    var s = '', k, cx, cy, par, sm;
+    for (k = 0; k < n; k++) {
+      cx = 48 + cells[k][0] * z + z / 2; cy = 16 + cells[k][1] * z + z / 2; par = (cells[k][0] + cells[k][1]) % 2; sm = par === (cells[0][0] + cells[0][1]) % 2;
+      s += '<g' + (mark && !sm ? ' opacity="0.3"' : '') + '><polygon points="' + gearPath(cx, cy, par ? 11.25 : -3.75) + '" fill="' + cl[k] + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+        (k === 0 || mark ? '<circle cx="' + cx + '" cy="' + cy + '" r="31" fill="#fff8e6" stroke="' + INK + '" stroke-width="3"/>' + spin(cx, cy, sm) : '<circle cx="' + cx + '" cy="' + cy + '" r="10" fill="' + INK + '"/>') + '</g>';
+    }
+    return fig(s);
+  }
+  w = win4(same, 0);
+  return { c: 'ذكاء', q: 'المسنّن الأحمر يدور مع عقارب الساعة. كم مسنّناً آخر يدور في الاتجاه نفسه؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1),
+    why: 'كل مسنّنين متلاصقين يدوران في اتجاهين متعاكسين', dbg: { cells: cells } };
+};
+
+/* ===== ذاكرة: أشكال بألوانها ومواضعها ===== */
+PZ.memShapes = function (d) {
+  var kinds = shuffle(['tri', 'sq', 'cir', 'star', 'dia', 'hex']), n = d === 0 ? 4 : 5, shown = kinds.slice(0, n), cols = [], i, t, body = '', q, w, uniq = [], cnt = [0, 0, 0, 0], x;
+  for (i = 0; i < n; i++) { cols.push(rnd(4)); cnt[cols[i]]++; }
+  for (i = 0; i < n; i++) { if (cnt[cols[i]] === 1) uniq.push(i); body += grp(FW / 2 + ((n - 1) / 2 - i) * 176, 160, 0, PCOL[cols[i]].hex, shapeBody(shown[i], 64)); }
+  t = rnd(uniq.length && n < 6 ? 4 : 3);
+  if (t === 0) { x = rnd(n); q = 'ما لون ' + SHN[shown[x]] + '؟'; w = { o: [PCOL[0].m, PCOL[1].m, PCOL[2].m, PCOL[3].m], ok: cols[x] }; }
+  else if (t === 1) { x = pick(n === 5 ? [0, 2, 4] : [0, n - 1]); q = 'أي شكل كان ' + (x === 0 ? 'في أقصى اليمين' : x === n - 1 ? 'في أقصى اليسار' : 'في الوسط تماماً') + '؟'; w = optS(SHN[shown[x]], shuffle(shown.filter(function (s, j) { return j !== x; })).slice(0, 3).map(function (s) { return SHN[s]; })); }
+  else if (t === 2) { q = 'أي شكل لم يكن في الصورة؟'; w = optS(SHN[kinds[n]], shuffle(shown).slice(0, 3).map(function (s) { return SHN[s]; })); }
+  else { x = pick(uniq); q = 'أي شكل كان لونه ' + PCOL[cols[x]].m + '؟'; w = optS(SHN[shown[x]], shuffle(shown.filter(function (s, j) { return j !== x; })).slice(0, 3).map(function (s) { return SHN[s]; })); }
+  return { c: 'ذاكرة', pre: 'احفظ الأشكال بألوانها ومواضعها!', q: q, o: w.o, ok: w.ok, vis: fig(body), rev: fig(body), hide: 1, readMs: d >= 2 ? 5000 : 6500, dbg: { shown: shown, cols: cols, absent: kinds[n] } };
+};
+/* ذاكرة: أرقام متكررة */
+PZ.memDig = function (d) {
+  var n = d >= 2 ? 9 : 8, x = rnd(10), k = ri(1, 4), rest = [], seq = [], i, h = '<div class="pzbox digs" dir="ltr">', q, w, absent;
+  for (i = 0; i < 10; i++) if (i !== x) rest.push(i);
+  rest = shuffle(rest); absent = rest[n - k];
+  for (i = 0; i < k; i++) seq.push(x);
+  for (i = 0; i < n - k; i++) seq.push(rest[i]);
+  seq = shuffle(seq);
+  for (i = 0; i < n; i++) h += '<span>' + seq[i] + '</span>';
+  h += '</div>';
+  if (rnd(2)) { q = 'كم مرة ظهر الرقم ' + x + '؟'; w = { o: ['1', '2', '3', '4'], ok: k - 1 }; }
+  else { q = 'أي رقم لم يظهر على الشاشة؟'; w = optS(String(absent), shuffle(seq.filter(function (v, j) { return seq.indexOf(v) === j; })).slice(0, 3).map(String)); }
+  return { c: 'ذاكرة', pre: 'احفظ هذه الأرقام جيداً!', q: q, o: w.o, ok: w.ok, vis: h, rev: h, hide: 1, readMs: 6500, dbg: { seq: seq, x: x, absent: absent } };
+};
+/* لمحة خاطفة: نقاط ملونة تظهر لحظات */
+PZ.flash = function (d) {
+  var nc = d ? 3 : 2, cs = shuffle([0, 1, 2, 3]).slice(0, nc), cnt = [], i, j, cellsAll = [], pts = [], T = rnd(nc), w;
+  for (i = 0; i < nc; i++) cnt.push(ri(4, d ? 7 : 8));
+  for (i = 0; i < 48; i++) cellsAll.push(i);
+  cellsAll = shuffle(cellsAll);
+  for (i = 0, j = 0; i < nc; i++) for (w = 0; w < cnt[i]; w++, j++) pts.push({ c: cs[i], x: 40 + (cellsAll[j] % 12) * 80 + ri(-14, 14), y: 40 + Math.floor(cellsAll[j] / 12) * 80 + ri(-12, 12) });
+  function draw(mark) {
+    var s = '', k;
+    for (k = 0; k < pts.length; k++) s += '<circle cx="' + pts[k].x + '" cy="' + pts[k].y + '" r="24" fill="' + PCOL[pts[k].c].hex + '" stroke="' + INK + '" stroke-width="5"' + (mark && pts[k].c !== cs[T] ? ' opacity="0.2"' : '') + '/>';
+    return fig(s);
+  }
+  w = win4(cnt[T], 1);
+  return { c: 'دقة ملاحظة', pre: 'لمحة خاطفة: نقاط ملوّنة تظهر لحظات ثم تختفي. انتبه لعدد كل لون!', q: 'كم نقطة ' + PCOL[cs[T]].f + ' ظهرت؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), hide: 1, readMs: d ? 4200 : 3600,
+    dbg: { pts: pts, c: cs[T] } };
+};
+
+/* ===== صناديق وعبارات: واحدة فقط صادقة (أو واحدة فقط كاذبة) ===== */
+PZ.truth = function (d) {
+  var names = ['الأحمر', 'الأزرق', 'الأصفر', 'الأخضر'], oneTrue = d >= 3 ? rnd(2) : 1, st, i, p, cntT, sols, guard = 0, h, kinds;
+  function val(s, i, p) { return s.t === 0 ? p === i : s.t === 1 ? p !== i : s.t === 2 ? p === s.x : p !== s.x; }
+  do {
+    st = []; kinds = {};
+    for (i = 0; i < 4; i++) { st.push({ t: rnd(4), x: (i + 1 + rnd(3)) % 4 }); kinds[st[i].t] = 1; }
+    sols = [];
+    for (p = 0; p < 4; p++) { cntT = 0; for (i = 0; i < 4; i++) if (val(st[i], i, p)) cntT++; if (oneTrue ? cntT === 1 : cntT === 3) sols.push(p); }
+  } while ((sols.length !== 1 || (!kinds[2] && !kinds[3]) || (!kinds[0] && !kinds[1])) && ++guard < 2000);
+  h = '<div class="pzbox lines">';
+  for (i = 0; i < 4; i++) h += '<p><b style="background:' + PCOL[i].hex + '"></b>الصندوق ' + names[i] + ': «' + (st[i].t === 0 ? 'الجائزة في داخلي' : st[i].t === 1 ? 'الجائزة ليست في داخلي' : st[i].t === 2 ? 'الجائزة في الصندوق ' + names[st[i].x] : 'الجائزة ليست في الصندوق ' + names[st[i].x]) + '»</p>';
+  h += '</div>';
+  return { c: 'منطق', q: 'في أحد الصناديق جائزة، وعلى كل صندوق عبارة. ' + (oneTrue ? 'عبارة واحدة فقط صادقة' : 'عبارة واحدة فقط كاذبة') + '. أين الجائزة؟', o: names, ok: sols[0], vis: h,
+    why: 'في أي صندوق آخر لا يصحّ شرط «' + (oneTrue ? 'واحدة فقط صادقة' : 'واحدة فقط كاذبة') + '»', dbg: { st: st, oneTrue: oneTrue } };
+};
+
+/* ===== ترتيب أشخاص من معلومات متفرقة ===== */
+PZ.order = function (d) {
+  var pool = shuffle(['سامي', 'رامي', 'هادي', 'كريم', 'ليلى', 'سلمى', 'نور', 'تالا', 'ماهر', 'زياد', 'يارا', 'جود']), n = d >= 2 ? 5 : 4, ppl = pool.slice(0, n),
+    A = pick([['أطول', 'أقصر', 'الأطول', 'الأقصر', 'طولاً'], ['أكبر', 'أصغر', 'الأكبر سناً', 'الأصغر سناً', 'سناً'], ['أسرع', 'أبطأ', 'الأسرع', 'الأبطأ', 'سرعةً']]),
+    clues = [], i, h, t, target, q, opts;
+  /* ppl مرتبون من الأكثر إلى الأقل؛ المعلومات المتتالية تحدد الترتيب كله */
+  for (i = 0; i < n - 1; i++) clues.push(rnd(2) ? ppl[i] + ' ' + A[0] + ' من ' + ppl[i + 1] : ppl[i + 1] + ' ' + A[1] + ' من ' + ppl[i]);
+  clues = shuffle(clues);
+  t = d <= 1 ? rnd(2) : d === 2 ? pick([0, 1, 2]) : 3;
+  if (t === 0) { target = 0; q = 'من ' + A[2] + '؟'; } else if (t === 1) { target = n - 1; q = 'من ' + A[3] + '؟'; }
+  else if (t === 2) { target = 1; q = 'من الثاني ' + A[4] + ' بعد ' + A[2] + '؟'; } else { target = 2; q = 'من يقع في الوسط تماماً بينهم؟'; }
+  h = '<div class="pzbox lines">';
+  for (i = 0; i < clues.length; i++) h += '<p>' + clues[i] + '</p>';
+  h += '</div>';
+  opts = shuffle(ppl.filter(function (x, j) { return j !== target; })).slice(0, 3).concat([ppl[target]]); opts = shuffle(opts);
+  return { c: 'منطق', q: 'اقرأ المعلومات كلها ثم أجب: ' + q, o: opts, ok: opts.indexOf(ppl[target]), vis: h,
+    why: 'الترتيب: ' + ppl.join('، ثم '), dbg: { ppl: ppl, clues: clues, target: target, more: A[0], less: A[1] } };
+};
+
+/* ===== iq-txt.js ===== */
+/* ---------- أنماط الذكاء النصية: ألغاز حسابية ومنطقية ومتتاليات، بأرقام تتبدل في كل مرة ----------
+   ثم سجل الأنماط كلها (IQ): لكل نمط أسرة ودرجات صعوبة يصلح لها (0 للمرحلة الأولى … 3 للسؤال الذهبي). */
+var UM = ['أمتار', 'متراً', 'متر', 'مترين'], USEC = ['ثوانٍ', 'ثانية', 'ثانية', 'ثانيتين'], UMIN = ['دقائق', 'دقيقة', 'دقيقة', 'دقيقتين'], UYR = ['سنوات', 'سنة', 'سنة', 'سنتين'];
+/* عدد مع معدوده: f = [جمع للأعداد 3-10، مفرد منصوب 11-99، مفرد للمئات، مثنى] */
+function ar(n, f) {
+  var m = n % 100;
+  if (n === 2 && f[3]) return f[3];
+  if (m >= 3 && m <= 10) return n + ' ' + f[0];
+  if (m >= 11) return n + ' ' + f[1];
+  return n + ' ' + f[2];
+}
+function sortedOpts(right, others, step) { return optN(right, others, 1, step); }
+
+var TQ = {};
+TQ.bat = function () {
+  var it = pick([['دفتر وقلم', 'الدفتر', 'القلم'], ['مضرب وكرة', 'المضرب', 'الكرة'], ['قميص وربطة عنق', 'القميص', 'ربطة العنق'], ['حذاء وجوارب', 'الحذاء', 'الجوارب']]),
+    D = pick([100, 200, 300]), x = pick([5, 10, 15, 20, 25, 30, 40]), T = D + 2 * x, w = sortedOpts(x, [2 * x].concat(shuffle([3 * x, x + 5, x - 5, x + 10])), 5);
+  return { c: 'ذكاء', q: 'ثمن ' + it[0] + ' معاً ' + T + ' ليرة، و' + it[1] + ' أغلى من ' + it[2] + ' بـ' + D + ' ليرة. كم ليرة ثمن ' + it[2] + '؟', o: w.o, ok: w.ok,
+    why: it[2] + ' ' + x + ' و' + it[1] + ' ' + (x + D) + '، ومجموعهما ' + T, dbg: { T: T, D: D } };
+};
+TQ.mach = function () {
+  var s = pick([['عمّال', 'عاملاً', 'يدهنون', 'جدران', 'جداراً', 'ساعات', 'ساعة', 'لدهن'], ['خبّازين', 'خبّازاً', 'يخبزون', 'أرغفة', 'رغيفاً', 'دقائق', 'دقيقة', 'لخبز'], ['خيّاطين', 'خيّاطاً', 'يخيطون', 'قمصان', 'قميصاً', 'أيام', 'يوماً', 'لخياطة']]),
+    n = ri(3, 7), m = pick([12, 20, 30, 50]), w = optN(n, [m, 1, m - n, 2 * n], 1);
+  return { c: 'ذكاء', q: n + ' ' + s[0] + ' ' + s[2] + ' ' + n + ' ' + s[3] + ' في ' + n + ' ' + s[5] + '. كم ' + s[6] + ' يحتاج ' + m + ' ' + s[1] + ' ' + s[7] + ' ' + m + ' ' + s[4] + '؟', o: w.o, ok: w.ok,
+    why: 'كل واحد ينجز واحداً في ' + n + ' ' + s[5] + '، وكثرتهم لا تغيّر المدة', dbg: { n: n, m: m } };
+};
+TQ.lily = function (d) {
+  var D = ri(6, 30) * 2, quarter = d >= 2, ans = D - (quarter ? 2 : 1), w = optN(ans, [D / 2, D / 4, D - (quarter ? 1 : 2)], 1);
+  return { c: 'ذكاء', q: 'بقعة طحالب يتضاعف حجمها كل يوم، وغطّت البركة كلها في اليوم ' + D + '. في أي يوم كانت تغطي ' + (quarter ? 'ربعها' : 'نصفها') + '؟', o: w.o, ok: w.ok,
+    why: quarter ? 'قبل يوم كانت تغطي النصف، وقبل يومين الربع' : 'قبل يوم واحد فقط كان حجمها النصف', dbg: { D: D, quarter: quarter } };
+};
+TQ.race = function () {
+  var k = ri(2, 6), s = Math.max(1, k - rnd(4));
+  return { c: 'ذكاء', q: 'في سباق جري تجاوزتَ صاحب المركز ' + ORD[k] + '. في أي مركز صرت؟', o: [ORD[s], ORD[s + 1], ORD[s + 2], ORD[s + 3]], ok: k - s,
+    why: 'أخذتَ مكانه هو: المركز ' + ORD[k], dbg: { k: k } };
+};
+TQ.queue = function () {
+  var a = ri(3, 9), b = ri(3, 9), w;
+  if (rnd(2)) {
+    w = optN(a + b + 1, [a + b, a + b + 2], 1);
+    return { c: 'ذكاء', q: 'في طابور أمامك ' + a + ' أشخاص وخلفك ' + b + ' أشخاص. كم شخصاً في الطابور؟', o: w.o, ok: w.ok, why: 'لا تنسَ نفسك: ' + LT(a + ' + ' + b + ' + 1'), dbg: { v: a + b + 1 } };
+  }
+  w = optN(a + b - 1, [a + b, a + b + 1], 1);
+  return { c: 'ذكاء', q: 'ترتيب سلمى في الطابور ' + ORD[a] + ' من الأمام و' + ORD[b] + ' من الخلف. كم شخصاً في الطابور؟', o: w.o, ok: w.ok, why: 'سلمى عُدّت مرتين: ' + LT(a + ' + ' + b + ' − 1'), dbg: { v: a + b - 1 } };
+};
+TQ.snail = function () {
+  var u, v, H, days, w;
+  do { u = ri(3, 5); v = u - ri(1, 2); H = ri(9, 20); } while (H === 10 && u === 3 && v === 2);
+  days = Math.ceil((H - u) / (u - v)) + 1;
+  w = optN(days, [Math.ceil(H / (u - v)), days + 1], 1);
+  return { c: 'ذكاء', q: 'حلزون في قاع بئر عمقها ' + ar(H, UM) + '. يصعد ' + ar(u, UM) + ' كل نهار وينزلق ' + (v === 1 ? 'متراً واحداً' : ar(v, UM)) + ' كل ليلة. في أي يوم يخرج من البئر؟', o: w.o, ok: w.ok,
+    why: 'في نهاره الأخير يصعد ' + ar(u, UM) + ' ويخرج قبل أن ينزلق', dbg: { H: H, u: u, v: v } };
+};
+TQ.posts = function () {
+  var len = pick([40, 50, 60, 80, 100, 120]), s = pick([5, 10]), v = len / s + 1, w = optN(v, [len / s, len / s - 1], 1);
+  return { c: 'ذكاء', q: 'رصيف طوله ' + ar(len, UM) + '، نزرع عليه شجرة كل ' + ar(s, UM) + ' من أوله إلى آخره. كم شجرة نحتاج؟', o: w.o, ok: w.ok,
+    why: 'المسافات ' + (len / s) + '، والأشجار تزيد عليها واحدة', dbg: { len: len, s: s } };
+};
+TQ.cuts = function () {
+  var n = ri(4, 9), t = ri(2, 5), v = (n - 1) * t, w = sortedOpts(v, [n * t, (n + 1) * t, (n - 2) * t], t);
+  return { c: 'ذكاء', q: 'نجّار يقصّ لوحاً طويلاً إلى ' + n + ' قطع، وكل قصّة تستغرق ' + ar(t, UMIN) + '. كم دقيقة يحتاج؟', o: w.o, ok: w.ok,
+    why: n + ' قطع تحتاج ' + (n - 1) + ' قصّات فقط', dbg: { n: n, t: t } };
+};
+TQ.floors = function () {
+  var a = pick([3, 4, 5]), per = pick([10, 12, 15, 20]), b = pick([7, 8, 9, 10]), v = per * (b - 1), w = sortedOpts(v, [per * b, per * (b - 2), per * (b + 1)], per);
+  return { c: 'ذكاء', q: 'يصعد سامر الدرج بسرعة ثابتة، فيصل من الطابق الأول إلى الطابق ' + ORD[a] + ' في ' + ar(per * (a - 1), USEC) + '. كم ثانية يحتاج من الطابق الأول إلى الطابق ' + ORD[b] + '؟', o: w.o, ok: w.ok,
+    why: 'بين الطابق الأول و' + ORD[a] + ' ' + (a === 3 ? 'دوران فقط' : (a - 1) + ' أدوار فقط') + '، فكل دور ' + ar(per, USEC), dbg: { a: a, t: per * (a - 1), b: b } };
+};
+TQ.strikes = function () {
+  var a, g, b, t, v, w;
+  do { a = ri(3, 6); g = ri(1, 3); b = ri(8, 12); } while (a === 6 && g === 1 && b === 12);
+  t = g * (a - 1); v = g * (b - 1);
+  w = sortedOpts(v, [g * b, g * (b - 2), g * (b + 1)], g);
+  return { c: 'ذكاء', q: 'ساعة جدارية تدق ' + a + ' دقات في ' + ar(t, USEC) + '. كم ثانية تحتاج لتدق ' + b + (b <= 10 ? ' دقات' : ' دقة') + '؟', o: w.o, ok: w.ok,
+    why: 'نحسب الفواصل بين الدقات لا الدقات: ' + LT((b - 1) + ' × ' + g + ' = ' + v), dbg: { a: a, t: t, b: b } };
+};
+TQ.socks = function (d) {
+  var a = ri(4, 10), b = ri(4, 10), c = ri(2, 4), w;
+  if (d >= 2) {
+    w = optN(b + 2, [3, 2, a], 1);
+    return { c: 'ذكاء', q: 'في درج مظلم ' + a + ' جوارب سوداء و' + b + ' جوارب بيضاء. ما أقل عدد تسحبه دون أن ترى لتضمن جوربين أسودين؟', o: w.o, ok: w.ok,
+      why: 'في أسوأ حظ تسحب البيضاء كلها (' + b + ') أولاً ثم أسودين', dbg: { v: b + 2 } };
+  }
+  c = ri(2, 5); a = ri(2, 3); b = c * (a - 1) + 1;
+  w = optN(b, [a, c * a, c + 1 === b ? c : c + 1], 1);
+  return { c: 'ذكاء', q: 'في درج مظلم جوارب كثيرة مخلوطة من ' + (c === 2 ? 'لونين' : c + ' ألوان') + '. ما أقل عدد تسحبه دون أن ترى لتضمن ' + (a === 2 ? 'جوربين' : '3 جوارب') + ' من لون واحد؟', o: w.o, ok: w.ok,
+    why: 'في أسوأ حظ تسحب ' + (a === 2 ? 'جورباً' : 'جوربين') + ' من كل لون (' + (c * (a - 1)) + ')، والذي بعده يحسم', dbg: { v: b } };
+};
+TQ.shake = function () {
+  var n = ri(4, 12), v = n * (n - 1) / 2, w = optN(v, [n * (n - 1), n * n, n], 1);
+  return { c: 'ذكاء', q: n + ' أصدقاء التقوا، وصافح كل واحد منهم كل الآخرين مرة واحدة. كم مصافحة جرت؟', o: w.o, ok: w.ok,
+    why: LT(n + ' × ' + (n - 1) + ' ÷ 2 = ' + v) + '، فالمصافحة بين اثنين تُحسب مرة', dbg: { n: n } };
+};
+TQ.knock = function (d) {
+  var n = d >= 2 ? pick([ri(21, 60), 64, 100, 128]) : ri(6, 20), w = optN(n - 1, [n / 2, n, n - 2], 1);
+  return { c: 'ذكاء', q: 'بطولة بخروج المغلوب يشارك فيها ' + ar(n, ['لاعبين', 'لاعباً', 'لاعب']) + ' ولا تعادل فيها. كم مباراة تُلعب حتى يُعرف البطل؟', o: w.o, ok: w.ok,
+    why: 'كل مباراة تُخرج لاعباً واحداً، ويخرج الجميع إلا البطل', dbg: { n: n } };
+};
+TQ.pills = function () {
+  var n = ri(3, 6), m = pick([20, 30, 40]), v = (n - 1) * m, w = sortedOpts(v, [n * m, (n - 2) * m, (n + 1) * m], m);
+  return { c: 'ذكاء', q: 'وصف لك الطبيب ' + n + ' حبات: الأولى الآن، ثم حبة كل ' + m + ' دقيقة. بعد كم دقيقة تأخذ الحبة الأخيرة؟', o: w.o, ok: w.ok,
+    why: 'بين ' + n + ' حبات ' + (n - 1) + ' فواصل فقط', dbg: { n: n, m: m } };
+};
+TQ.pct = function () {
+  var P = pick([100, 200, 300, 400, 500]), p = pick([10, 20, 30, 40, 50]), up = P + P * p / 100, v = up - up * p / 100, w = sortedOpts(v, [P, 2 * P - v, 2 * v - P], P - v);
+  return { c: 'ذكاء', q: 'سعر سلعة ' + P + ' ليرة. ارتفع ' + LT(p + '%') + ' ثم انخفض ' + LT(p + '%') + ' من السعر الجديد. كم صار السعر؟', o: w.o, ok: w.ok,
+    why: 'الانخفاض يُحسب من السعر الأعلى: صار ' + up + ' ثم ' + v, dbg: { P: P, p: p } };
+};
+TQ.half = function () {
+  var a, b, v, w;
+  do { a = pick([10, 20, 30, 40, 50, 60]); b = pick([5, 10, 15, 20]); } while (a === 30 && b === 10);
+  v = 2 * a + b; w = sortedOpts(v, [a / 2 + b, a + b, 2 * a], 5);
+  return { c: 'ذكاء', q: 'اقسم ' + a + ' على نصف، ثم أضف ' + b + '. كم الناتج؟', o: w.o, ok: w.ok, why: 'القسمة على نصف تضاعف العدد: ' + (2 * a) + ' ثم ' + v, dbg: { a: a, b: b } };
+};
+TQ.chick = function () {
+  var H = ri(8, 14), r = ri(2, H - 2), w = optN(r, [H - r, 2 * r], 1);
+  return { c: 'ذكاء', q: 'في مزرعة دجاج وأرانب: عدد الرؤوس ' + H + ' وعدد الأرجل ' + (2 * H + 2 * r) + '. كم أرنباً في المزرعة؟', o: w.o, ok: w.ok,
+    why: 'لو كانت كلها دجاجاً لكانت الأرجل ' + (2 * H) + '، والزيادة ' + (2 * r) + ' تعني ' + r + ' من الأرانب', dbg: { H: H, legs: 2 * H + 2 * r } };
+};
+TQ.sis = function () {
+  var a = pick([4, 6, 8, 10]), b = pick([20, 30, 40, 50, 60, 70]), who = pick(['أخي', 'أختي']), v = b - a / 2, w = optN(v, [b / 2, b - a, b / 2 + a / 2], 1);
+  return { c: 'ذكاء', q: 'عندما كان عمري ' + a + ' سنوات كان عمر ' + who + ' نصف عمري. عمري الآن ' + b + ' سنة. كم عمر ' + who + ' الآن؟', o: w.o, ok: w.ok,
+    why: 'الفرق بين العمرين ' + (a / 2) + ' ولا يتغير مع السنين', dbg: { a: a, b: b } };
+};
+TQ.sibs = function () {
+  var k = ri(3, 6), m = ri(2, 4), w;
+  if (rnd(2)) {
+    w = optN(m, [k * m, m + 1, m - 1, k], 1);
+    return { c: 'ذكاء', q: 'لسلمى ' + k + ' إخوة ذكور، ولكل أخ منهم ' + (m === 2 ? 'أختان' : m + ' أخوات') + '. كم بنتاً في العائلة؟', o: w.o, ok: w.ok,
+      why: 'أخوات كل أخ هنّ البنات أنفسهن، وسلمى واحدة منهن', dbg: { v: m } };
+  }
+  k = ri(3, 7); w = optN(k + 1, [2 * k, k, k + 2], 1);
+  return { c: 'ذكاء', q: 'في عائلة ' + k + ' بنات، ولكل بنت أخ واحد. كم ابناً وابنة في العائلة؟', o: w.o, ok: w.ok, why: 'الأخ نفسه أخٌ لكل البنات', dbg: { v: k + 1 } };
+};
+TQ.day2 = function (d) {
+  var phr = { '-3': 'قبل ثلاثة أيام', '-2': 'أول أمس', '-1': 'أمس', '1': 'غداً', '2': 'بعد غد', '3': 'بعد ثلاثة أيام' }, g, q, x = rnd(7), n, ans, text, o = [], offs, i, guard = 0;
+  if (d >= 2) {
+    g = pick([-2, -1, 1, 2]); n = pick([9, 10, 12, 16, 20, 30, 40]); q = n;
+    text = 'إذا كان ' + phr[g] + ' يوم ' + DAYS[x] + '، فأي يوم يكون بعد ' + n + (n <= 10 ? ' أيام' : ' يوماً') + ' من اليوم؟';
+  } else {
+    do { g = pick(d ? [-3, -2, 2, 3] : [-1, 1]); q = pick([-3, -2, -1, 1, 2, 3]); } while ((q === g || Math.abs(q - g) < (d ? 3 : 2)) && ++guard < 100);
+    text = 'إذا كان ' + phr[g] + ' يوم ' + DAYS[x] + '، فأي يوم ' + (q < 0 ? 'كان ' : 'يكون ') + phr[q] + '؟';
+  }
+  ans = ((x + q - g) % 7 + 7) % 7;
+  offs = shuffle([1, 2, 3, 4, 5, 6]).slice(0, 3); offs.push(0);
+  for (i = 0; i < 4; i++) o.push((ans + offs[i]) % 7);
+  o.sort(function (a, b) { return a - b; });
+  return { c: 'منطق', q: text, o: o.map(function (k) { return DAYS[k]; }), ok: o.indexOf(ans), why: 'اليوم هو ' + DAYS[((x - g) % 7 + 7) % 7], dbg: { g: g, q: q, x: x } };
+};
+TQ.cal = function () {
+  var len = pick([30, 31]), x = rnd(7), y = rnd(7), extra = len - 28, v = ((y - x + 7) % 7) < extra ? 5 : 4, s0 = v - rnd(4);
+  return { c: 'منطق', q: 'شهر من ' + len + ' يوماً يبدأ يوم ' + DAYS[x] + '. كم مرة يأتي فيه يوم ' + DAYS[y] + '؟', o: [String(s0), String(s0 + 1), String(s0 + 2), String(s0 + 3)], ok: v - s0,
+    why: 'الشهر أربعة أسابيع و' + (extra === 2 ? 'يومان' : '3 أيام') + '، فأول ' + (extra === 2 ? 'يومين' : '3 أيام') + ' منه تتكرر 5 مرات', dbg: { len: len, x: x, y: y } };
+};
+TQ.weights = function () {
+  var a = pick([100, 150, 200, 250, 300, 400, 500]), th = pick([['قالب صابون', 'القالب', 'نصف قالب'], ['لوح شوكولاتة', 'اللوح', 'نصف لوح'], ['حجر بناء', 'الحجر', 'نصف حجر']]),
+    w = sortedOpts(2 * a, shuffle([a, 1.5 * a, 2.5 * a, 3 * a]), a / 2);
+  return { c: 'ذكاء', q: 'يزن ' + th[0] + ' ' + ar(a, ['غرامات', 'غراماً', 'غرام']) + ' زائد ' + th[2] + '. كم غراماً يزن ' + th[1] + ' كله؟', o: w.o, ok: w.ok,
+    why: 'نصف ' + th[1] + ' يزن ' + a + '، فكله ' + (2 * a), dbg: { a: a } };
+};
+TQ.book = function (d) {
+  var N = d >= 3 ? ri(101, 250) : ri(20, 99), v = N <= 99 ? 9 + (N - 9) * 2 : 189 + (N - 99) * 3, w = optN(v, [2 * N, N, 3 * N, v + 9], 1);
+  return { c: 'ذكاء', q: 'رقّمنا صفحات دفتر من 1 إلى ' + N + '. كم خانة رقمية كتبنا في المجموع؟ (العدد 12 مثلاً خانتان)', o: w.o, ok: w.ok,
+    why: N <= 99 ? LT('9 + ' + (N - 9) + ' × 2 = ' + v) : LT('9 + 180 + ' + (N - 99) + ' × 3 = ' + v), dbg: { N: N } };
+};
+TQ.fson = function () {
+  var F, S, x, w;
+  do { F = ri(30, 48); S = ri(5, 16); x = F - 2 * S; } while (x < 2 || x > 20);
+  w = optN(x, [S, x + 2], 1);
+  return { c: 'ذكاء', q: 'عمر الأب ' + F + ' سنة وعمر ابنه ' + ar(S, UYR) + '. بعد كم سنة يصير عمر الأب ضعف عمر ابنه؟', o: w.o, ok: w.ok,
+    why: 'بعد ' + x + ' يصير الأب ' + (F + x) + ' والابن ' + (S + x), dbg: { F: F, S: S } };
+};
+TQ.sumdiff = function () {
+  var big = ri(12, 45), small = ri(3, big - 2), s = big + small, dd = big - small, w = optN(big, [small, s / 2, dd], 1);
+  return { c: 'ذكاء', q: 'عددان مجموعهما ' + s + ' والفرق بينهما ' + dd + '. ما العدد الأكبر؟', o: w.o, ok: w.ok, why: LT('(' + s + ' + ' + dd + ') ÷ 2 = ' + big), dbg: { s: s, dd: dd } };
+};
+TQ.revop = function () {
+  var x = ri(3, 12), m = ri(2, 6), a = ri(3, 20), r = x * m + a, w = optN(x, [(r + a) / m, r - a, x + 1], 1);
+  return { c: 'ذكاء', q: 'فكّرتُ في عدد، ضربته في ' + m + ' ثم أضفت ' + a + ' فصار الناتج ' + r + '. ما العدد الذي فكّرت فيه؟', o: w.o, ok: w.ok, why: LT('(' + r + ' − ' + a + ') ÷ ' + m + ' = ' + x), dbg: { m: m, a: a, r: r } };
+};
+TQ.digsum = function () {
+  var s = ri(5, 16), v = s <= 9 ? 10 + (s - 1) : (s - 9) * 10 + 9, rev = (v % 10) * 10 + Math.floor(v / 10), c = shuffle([v - 1, v + 9, v + 18, rev, v + 1, v - 2].filter(function (x) { return x >= 10 && x <= 99; })), w = sortedOpts(v, c);
+  return { c: 'ذكاء', q: 'ما أصغر عدد من رقمين مجموع رقميه ' + s + '؟', o: w.o, ok: w.ok, why: 'نجعل رقم العشرات أصغر ما يمكن: ' + v, dbg: { s: s } };
+};
+
+/* ----- المتتاليات ----- */
+function seqOut(terms, next, why, trap) {
+  var n = terms.length, w = optN(next, [trap === undefined ? terms[n - 1] + (terms[n - 1] - terms[n - 2]) : trap, next + (terms[n - 1] - terms[n - 2])], 1, Math.max(1, Math.round(Math.abs(next - terms[n - 1]) / 10)));
+  /* الأعداد في خانات تُقرأ من اليمين إلى اليسار، وخانة الاستفهام آخرها */
+  function box(full) { var s = '<div class="pzbox seqb">', i; for (i = 0; i < n; i++) s += '<span>' + terms[i] + '</span>'; return s + '<span class="q">' + (full ? next : '؟') + '</span></div>'; }
+  return { c: 'متتاليات', q: 'ما العدد الذي يكمل هذه المتتالية؟', o: w.o, ok: w.ok, vis: box(0), rev: box(1), why: why, dbg: { terms: terms, next: next } };
+}
+var SQ = {};
+SQ.alt = function () {
+  var a, m, k, t, i, shown, guard = 0, next;
+  do {
+    a = ri(2, 5); m = pick([2, 3]); k = ri(1, 4); t = [a]; shown = ri(5, 6);
+    for (i = 0; i < shown; i++) t.push(i % 2 ? t[i] - k : t[i] * m);
+    next = t.pop();
+  } while ((next > 600 || t[1] - k <= a) && ++guard < 100);
+  return seqOut(t, next, 'القاعدة تتناوب: × ' + m + ' ثم − ' + k);
+};
+SQ.two = function () {
+  var a = ri(2, 9), da = ri(2, 5), b = ri(40, 70), db = ri(3, 7), t = [], i;
+  for (i = 0; i < 4; i++) { t.push(a + i * da); if (i < 3) t.push(b - i * db); }
+  return seqOut(t, b - 3 * db, 'متتاليتان متداخلتان: واحدة تزيد ' + da + ' والأخرى تنقص ' + db, a + 4 * da);
+};
+SQ.inc = function (d) {
+  var a = ri(1, 9), d0 = ri(1, 4), e = d ? ri(2, 4) : ri(1, 2), t = [a], i, dif = [];
+  for (i = 0; i < 4; i++) { dif.push(d0 + i * e); t.push(t[i] + d0 + i * e); }
+  return seqOut(t, t[4] + d0 + 4 * e, 'الفرق يكبر كل مرة: ' + dif.join('، ') + ' ثم ' + (d0 + 4 * e));
+};
+SQ.dec = function (d) {
+  var a = ri(70, 100), d0 = ri(1, 3), e = d ? ri(2, 3) : 1, t = [a], i, dif = [];
+  for (i = 0; i < 4; i++) { dif.push(d0 + i * e); t.push(t[i] - d0 - i * e); }
+  return seqOut(t, t[4] - d0 - 4 * e, 'ننقص كل مرة أكثر: ' + dif.join('، ') + ' ثم ' + (d0 + 4 * e));
+};
+SQ.fact = function () {
+  var a = ri(1, 3), m0 = ri(1, 2), t = [a], i, ms = [];
+  for (i = 0; i < 4; i++) { ms.push(m0 + 1 + i); t.push(t[i] * (m0 + 1 + i)); }
+  return seqOut(t, t[4] * (m0 + 5), 'نضرب في ' + ms.join(' ثم ') + '، فالتالي × ' + (m0 + 5), t[4] * (m0 + 4));
+};
+SQ.cube = function () {
+  var k = ri(-3, 5), n0 = ri(1, 2), t = [], i;
+  for (i = n0; i < n0 + 4; i++) t.push(i * i * i + k);
+  return seqOut(t, Math.pow(n0 + 4, 3) + k, 'مكعبات الأعداد من ' + n0 + ' إلى ' + (n0 + 3) + (k > 0 ? ' مضافاً إليها ' + k : k < 0 ? ' مطروحاً منها ' + (-k) : '') + '، والتالي مكعب ' + (n0 + 4));
+};
+function digSum(n) { var s = 0; while (n > 0) { s += n % 10; n = Math.floor(n / 10); } return s; }
+SQ.dig = function () {
+  var t = [ri(11, 40)], i;
+  for (i = 0; i < 5; i++) t.push(t[i] + digSum(t[i]));
+  return seqOut(t.slice(0, 5), t[5], 'كل عدد يساوي سابقه مضافاً إليه مجموع رقميه');
+};
+SQ.trib = function () {
+  var t = [ri(1, 3), ri(1, 3), ri(2, 4)], i;
+  for (i = 3; i < 7; i++) t.push(t[i - 1] + t[i - 2] + t[i - 3]);
+  return seqOut(t.slice(0, 6), t[6], 'كل عدد مجموع الثلاثة التي قبله', t[5] + t[4]);
+};
+var PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
+SQ.prim = function (d) {
+  var i0 = ri(0, 6), t = PRIMES.slice(i0, i0 + 5), nx = PRIMES[i0 + 5];
+  if (d >= 2) return seqOut(t.map(function (p) { return 2 * p; }), 2 * nx, 'ضِعف الأعداد الأولية المتتالية');
+  return seqOut(t, nx, 'أعداد أولية متتالية: لا تقبل القسمة إلا على نفسها وعلى 1');
+};
+SQ.mul = function () {
+  var a, m, k, t, i, guard = 0;
+  do { a = ri(1, 5); m = pick([2, 3]); k = pick([-2, -1, 2, 3]); t = [a]; for (i = 0; i < 5; i++) t.push(t[i] * m + k); } while ((t[1] <= a || t[5] > 900 || (m === 2 && k === 1)) && ++guard < 100);
+  return seqOut(t.slice(0, 5), t[5], 'كل عدد يساوي سابقه × ' + m + (k > 0 ? ' + ' + k : ' − ' + (-k)), t[4] * m);
+};
+
+/* ----- العدد الدخيل: صفة واحدة تجمع ثلاثة أعداد، ولا صفة أخرى من القائمة تعزل عدداً غيره ----- */
+function isPrime(n) { var i; if (n < 2) return false; for (i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; }
+function isPal(n) { var s = String(n); return s.length > 1 && s === s.split('').reverse().join(''); }
+var NPROP = {
+  even: function (n) { return n % 2 === 0; }, m3: function (n) { return n % 3 === 0; }, m5: function (n) { return n % 5 === 0; }, m7: function (n) { return n % 7 === 0; }, m11: function (n) { return n % 11 === 0; },
+  prime: isPrime, square: function (n) { var r = Math.round(Math.sqrt(n)); return r * r === n; }, cube: function (n) { var r = Math.round(Math.pow(n, 1 / 3)); return r * r * r === n; }, pal: isPal
+};
+var NLAB = { m3: 'مضاعفات العدد 3', m5: 'مضاعفات العدد 5', m7: 'مضاعفات العدد 7', m11: 'مضاعفات العدد 11', prime: 'أعداد أولية', square: 'مربعات كاملة', cube: 'مكعبات كاملة', pal: 'تُقرأ من الجهتين بالقيمة نفسها' };
+var NRNG = { m3: [12, 99], m5: [15, 95], m7: [14, 98], m11: [11, 198], prime: [11, 97], square: [16, 225], cube: [8, 343], pal: [101, 989] };
+TQ.oddnum = function (d) {
+  var M, rng, set, x, out, k, S, i, good, guard = 0, o;
+  do {
+    M = pick(d >= 2 ? ['prime', 'pal', 'm11', 'square'] : ['m3', 'm7', 'square', 'm5']); rng = NRNG[M]; set = []; good = true; k = 0;
+    while (set.length < 3 && k++ < 400) { x = ri(rng[0], rng[1]); if (NPROP[M](x) && set.indexOf(x) < 0) set.push(x); }
+    k = 0; out = 0;
+    while (!out && k++ < 400) { x = ri(Math.min(set[0], set[1], set[2]), Math.max(set[0], set[1], set[2]) + 9); if (!NPROP[M](x) && set.indexOf(x) < 0 && String(x).length === String(set[0]).length) out = x; }
+    if (set.length < 3 || !out || String(set[1]).length !== String(set[0]).length || String(set[2]).length !== String(set[0]).length) { good = false; continue; }
+    for (k in NPROP) if (NPROP.hasOwnProperty(k)) {
+      S = []; for (i = 0; i < 3; i++) if (NPROP[k](set[i])) S.push(set[i]);
+      if (NPROP[k](out)) { if (S.length === 2) good = false; if (S.length === 0) { /* الدخيل وحده له الصفة: تعزله هو، لا بأس */ } }
+      else if (S.length === 1) good = false;      /* صفة أخرى تعزل عدداً غير الدخيل */
+    }
+  } while (!good && ++guard < 400);
+  o = set.concat([out]); o.sort(function (a, b) { return a - b; });
+  return { c: 'ذكاء', q: 'ثلاثة من هذه الأعداد تجمعها صفة حسابية واحدة. أيّها الدخيل؟', o: o.map(String), ok: o.indexOf(out), why: 'الثلاثة الأخرى ' + NLAB[M], dbg: { M: M, set: set, out: out } };
+};
+
+/* ---------- سجل الأنماط ---------- */
+var IQ = (function () {
+  var P = [], BY = {}, n = 0, k;
+  function reg(pk, fam, lo, hi, fn, kind) { var e = { pk: pk, f: fam, lo: lo, hi: hi, fn: fn, kind: kind || pk }; P.push(e); BY[pk] = e; }
+  reg('count', 'scan', 0, 1, PZ.count); reg('arrows', 'scan', 0, 1, PZ.arrows); reg('odd', 'scan', 0, 1, PZ.odd); reg('mode', 'scan', 0, 1, PZ.mode, 'count');
+  reg('missnum', 'scan', 0, 1, PZ.missnum); reg('dupnum', 'scan', 0, 1, PZ.dupnum); reg('sumcol', 'scan', 0, 1, PZ.sumcol); reg('diff', 'scan', 1, 2, PZ.diff);
+  reg('stroop', 'stroop', 0, 1, PZ.stroop); reg('chain', 'chain', 1, 2, PZ.chain);
+  reg('memColors', 'mem', 0, 1, PZ.memColors); reg('memWords', 'mem', 1, 2, PZ.memWords); reg('memNums', 'mem', 1, 2, PZ.memNums); reg('memShapes', 'mem', 0, 2, PZ.memShapes); reg('memDig', 'mem', 1, 2, PZ.memDig); reg('flash', 'mem', 0, 1, PZ.flash);
+  reg('cubes', 'geo', 1, 3, PZ.cubes); reg('tri', 'geo', 0, 3, PZ.tri); reg('sq', 'geo', 0, 3, PZ.sq); reg('rect', 'geo', 1, 3, PZ.rect);
+  reg('amida', 'amida', 1, 3, PZ.amida); reg('rotodd', 'rotodd', 1, 3, PZ.rotodd); reg('clockmir', 'clock', 2, 3, PZ.clockmir); reg('clockadd', 'clock', 0, 1, PZ.clockadd);
+  reg('dice', 'dice', 0, 2, PZ.dice); reg('eq', 'eq', 0, 2, PZ.eq); reg('eqtrick', 'eq', 2, 3, PZ.eqtrick);
+  reg('pyramid', 'grid', 0, 3, PZ.pyramid); reg('magic', 'grid', 0, 1, PZ.magic); reg('oper', 'oper', 1, 3, PZ.oper);
+  reg('gears', 'gears', 0, 2, PZ.gears); reg('truth', 'logic', 2, 3, PZ.truth); reg('order', 'logic', 1, 3, PZ.order);
+  var T = { bat: [1, 2], mach: [1, 2], lily: [1, 2], race: [0, 1], queue: [0, 1], snail: [1, 2], posts: [0, 1], cuts: [0, 1], floors: [1, 2], strikes: [1, 2], socks: [1, 2], shake: [0, 1], knock: [1, 2], pills: [0, 1],
+    pct: [1, 2], half: [0, 1], chick: [2, 3], sis: [1, 2], sibs: [1, 2], day2: [0, 2], cal: [1, 1], weights: [2, 2], book: [2, 3], fson: [1, 2], sumdiff: [0, 1], revop: [0, 1], digsum: [0, 1] };
+  for (k in T) if (T.hasOwnProperty(k)) reg(k, 'txt', T[k][0], T[k][1], TQ[k]);
+  reg('oddnum', 'oddnum', 1, 2, TQ.oddnum);
+  var S = { alt: [1, 2], two: [1, 2], inc: [0, 1], dec: [0, 1], fact: [2, 2], cube: [2, 2], dig: [2, 3], trib: [2, 3], prim: [1, 2], mul: [1, 2] };
+  for (k in S) if (S.hasOwnProperty(k)) reg('seq.' + k, 'seq', S[k][0], S[k][1], SQ[k], 'seq');
+  /* توليد سؤال من نمط بدرجة t؛ الدرجة تُقصر على ما يصلح له النمط */
+  function gen(pk, t, keep) {
+    var e = BY[pk], q = e.fn(Math.max(e.lo, Math.min(e.hi, t)));
+    q.kind = q.kind || e.kind; q.pk = pk; q.fam = e.f; q.tr = t; q.st = 'calc'; q.id = 'iq' + (++n) + rnd(1679616).toString(36);
+    q.revMs = t >= 3 ? 12000 : (q.rev || q.why) ? 8000 : 6000;
+    if (!keep) delete q.dbg;
+    return q;
+  }
+  return { list: P, by: BY, gen: gen };
+})();
 
 /* ===== bankq.js ===== */
 /* ---------- بنك الأسئلة ----------
@@ -4384,14 +5570,14 @@ var PZ_KINDS = ['count', 'arrows', 'odd', 'memWords', 'memNums', 'memColors', 's
    حالات التحقق: calc = الجواب محسوب آلياً ومفحوص بالاختبارات · gen = مكتوب بالذكاء الاصطناعي ولم يراجعه بشر · rev = راجعه بشر (لا شيء بعد).
    يختار أسئلة كل مباراة متنوعةً، ويسجّل ما عُرض في تخزين الشاشة حتى لا يتكرر. */
 var QB = (function () {
-  var VERSION = '2026.12.25', POOL = null, BYLV = null, ID = null, seenText = null, U = null, REG = null, issues = [];
+  var VERSION = '2026.12.26', POOL = null, BYLV = null, ID = null, seenText = null, U = null, REG = null, issues = [];
   var BG = { 'جغرافيا': 'geo', 'علوم': 'sci', 'حيوانات': 'nature', 'رياضة': 'sport', 'ألعاب': 'gen', 'فن': 'art', 'رياضيات': 'math', 'عامة': 'gen', 'طعام': 'world', 'تاريخ': 'hist',
     'لغة': 'lang', 'أدب': 'art', 'تكنولوجيا': 'sci', 'تركيز': 'logic', 'منطق': 'logic', 'متتاليات': 'logic', 'ألغاز': 'logic', 'دقة ملاحظة': 'logic', 'معلومة': 'gen' };
-  /* أوزان الاختيار: وزن المجموعة = المعامل × الجذر التربيعي لما بقي منها. المرحلة الصعبة تميل إلى التركيز والمنطق لا إلى المعلومة النادرة. */
-  var EASY_UP = 0.5;      /* حصة رصيد المتوسط من أسئلة المرحلة الأولى */
-  var SKIP0 = { dya: 1, dyb: 1, mna: 1, mnb: 1, mul: 1, div: 1 };   /* أنواع بديهية لا تُسحب: اليوم والشهر التالي والسابق، وجدول الضرب والقسمة */
-  var W = [{ math: 0.35, cat: 0.3, cal: 0.3 }, { math: 0.45, cat: 0.7, cal: 0.5, word: 0.6 },
-    { logic: 4, math: 1.2, word: 1.3, cal: 0.8, geo: 0.4, world: 0.4, sport: 0.4, lang: 0.5, sci: 0.5, nature: 0.5, hist: 0.5, art: 0.5, gen: 0.5, cat: 0.5 }];
+  /* أوزان اختيار أسئلة المعلومات: وزن المجموعة = المعامل × الجذر التربيعي لما بقي منها (المعامل 1 إن لم يُذكر).
+     الأغاني والدراما والفن بوزن عالٍ (طلب المالك)، والقوالب المتكررة (حساب، تقويم، تصنيف، مفردات) بوزن منخفض: أسئلة الذكاء المولَّدة تغطي التفكير. */
+  var W = [{}, { math: 0.3, cat: 0.4, cal: 0.3, word: 0.4, lang: 0.5, geo: 0.7, sci: 0.8, world: 0.8, hist: 0.8, sport: 0.7, nature: 0.7, gen: 0.7, logic: 1.6, song: 3.2, drama: 4.2, art: 2.6 },
+    { logic: 2.2, math: 0.5, word: 0.4, cal: 0.4, geo: 0.5, world: 0.5, sport: 0.5, lang: 0.5, sci: 0.7, nature: 0.6, hist: 0.7, gen: 0.6, cat: 0.4, song: 3, drama: 4, art: 2.4 }];
+  var SKIP0 = { dya: 1, dyb: 1, mna: 1, mnb: 1, mul: 1, div: 1 };   /* أنواع بديهية من الرصيد السهل (لم يعد يُسحب منه في المباريات) */
 
   function norm(s) { return String(s).replace(/[\u202A\u202C\u0640\s،؟?!.«»"':,-]/g, ''); }
   function ltr(s) { return LRE + s + PDF; }
@@ -4431,12 +5617,13 @@ var QB = (function () {
     if (c.length < 3) { issues.push('اختيارات غير كافية: ' + t.k + ' ' + right); while (c.length < 3) c.push('—' + c.length); }
     if (!t.near) return sample(c, 3);
     for (i = 0; i < c.length; i++) (region(c[i]) === region(right) ? near : far).push(c[i]);
-    out = sample(near, 2);
+    out = sample(near, t.near === 2 ? 3 : 2);      /* near: 2 = الثلاثة من الفئة نفسها (مطربون من الجيل نفسه، ممثلون أو ممثلات) */
     return out.concat(sample(far, 3 - out.length)).concat(sample(near, 3)).filter(function (v, j, a) { return a.indexOf(v) === j; }).slice(0, 3);
   }
   function uniq(a) { var o = [], i; for (i = 0; i < a.length; i++) if (o.indexOf(a[i]) < 0) o.push(a[i]); return o; }
   function addTable(t) {
-    var rows = [], i, type = t.type || 'pair', A = [], B = [], cB = {}, cA = {};
+    var rows = [], i, type = t.type || 'pair', A = [], B = [], cB = {}, cA = {}, sib = {}, tag;
+    if (t.reg) for (tag in t.reg) if (t.reg.hasOwnProperty(tag)) for (i = 0; i < t.reg[tag].length; i++) REG[t.reg[tag][i]] = tag;      /* فئات الأسماء: الاختيارات الخاطئة من الفئة نفسها غالباً */
     for (i = 0; i < t.rows.length; i++) rows.push(t.rows[i].split('|'));
     function base(r, dir, text, lv) { return { id: hid(t.k + dir + r[0]), lv: lv, g: t.g || 'gen', k: t.k, f: t.k + '|' + r[0], st: 'gen', c: t.c, text: text }; }
     rows.forEach(function (r) {
@@ -4444,6 +5631,7 @@ var QB = (function () {
       if (type === 'q4') { it = base(r, '|', r[0], +r[5] - 1); it.mk = function () { return mc(r[0], r[1], [r[2], r[3], r[4]]); }; add(it); return; }
       if (type === 'qa') { B.push(r[1]); return; }
       A.push(r[0]); B.push(r[1]); cA[r[0]] = (cA[r[0]] || 0) + 1; cB[r[1]] = (cB[r[1]] || 0) + 1;
+      (sib[r[1]] = sib[r[1]] || []).push(r);
       void ex;
     });
     if (type === 'q4') return;
@@ -4452,7 +5640,23 @@ var QB = (function () {
       var it, ex = r[3] ? r[3].split(',') : null, lv = +r[2] - 1, q;
       if (type === 'qa') { it = base(r, '|', r[0], lv); it.mk = function () { return mc(r[0], r[1], choose(t, B, r[1], ex)); }; add(it); return; }
       if (cA[r[0]] > 1) issues.push('صف مكرر: ' + t.k + ' ' + r[0]);
-      if (t.f) { q = t.f.replace('{0}', r[0]); it = base(r, '>', q, lv); it.mk = function () { return mc(q, r[1], choose(t, B, r[1], ex)); }; add(it); }
+      if (t.f) {
+        q = t.f.replace('{0}', r[0]); it = base(r, '>', q, lv);
+        /* طرح ثانٍ للحقيقة نفسها (t.multi): عدة أطراف لها الجواب نفسه في سؤال واحد، مثل ثلاث أغانٍ بصوت واحد. يبدأ بطرف هذا السؤال، والبقية عشوائية */
+        it.mk = function () {
+          var m = t.multi, others, pick, exAll, j;
+          if (m && Math.random() < m.p) {
+            others = sib[r[1]].filter(function (x) { return x[0] !== r[0]; });
+            if (others.length >= m.n - 1) {
+              pick = sample(others, m.n - 1); exAll = ex ? ex.slice() : [];
+              for (j = 0; j < pick.length; j++) if (pick[j][3]) exAll = exAll.concat(pick[j][3].split(','));
+              return mc(m.f.replace('{0}', [r].concat(pick).map(function (x) { return m.wrap ? '«' + x[0] + '»' : x[0]; }).join(m.sep)), r[1], choose(t, B, r[1], exAll.length ? exAll : null));
+            }
+          }
+          return mc(q, r[1], choose(t, B, r[1], ex));
+        };
+        add(it);
+      }
       /* الاتجاه المعاكس فقط حين يكون الطرف الثاني فريداً، وإلا صار للسؤال أكثر من جواب */
       if (t.r && cB[r[1]] === 1) { (function () { var q2 = t.r.replace('{1}', r[1]); var it2 = base(r, '<', q2, lv); it2.mk = function () { return mc(q2, r[0], choose(t, A, r[0], null)); }; add(it2); })(); }
     });
@@ -4564,28 +5768,14 @@ var QB = (function () {
     WORDS.forEach(function (w) { (byLen[w.length] = byLen[w.length] || []).push(w); });
     function key(w) { return w.split('').sort().join(''); }
     WORDS.forEach(function (w) {
-      var L = w.length, q, q2, n, ch, letters, same;
+      var L = w.length, same;      /* أسئلة «كم حرفاً» و«ما الحرف الثالث» وترتيب الحروف حُذفت بطلب المالك؛ بقي ترتيب الحروف المبعثرة */
       if (L < 5) return;
-      q = 'كم حرفاً في كلمة «' + w + '»؟';
-      G('wlen', w, L >= 8 ? 2 : 1, 'word', 'دقة ملاحظة', q, function () { return numQ(q, L, 1, 3); });
-      letters = uniq(w.split(''));
-      if (L >= 6 && letters.length >= 4) {
-        n = 3 + (L % 3); ch = w.charAt(n - 1);
-        q2 = 'ما الحرف ' + ['', '', '', 'الثالث', 'الرابع', 'الخامس'][n] + ' في كلمة «' + w + '»؟';
-        G('wnth', w, 1, 'word', 'دقة ملاحظة', q2, function () { return mc(q2, ch, sample(letters.filter(function (x) { return x !== ch; }), 3)); });
-      }
       same = (byLen[L] || []).filter(function (x) { return x !== w && key(x) !== key(w); });
       if (same.length >= 3) G('wscr', w, 2, 'word', 'تركيز', null, function () {
         var s, guard = 0;
         do { s = shuffle(w.split('')); } while (s.join('') === w && guard++ < 20);
         return mc('رتّب هذه الحروف لتحصل على كلمة:  ' + s.join(' - '), w, sample(same, 3));
       });
-    });
-    ABC.forEach(function (ch, i) {
-      var q = 'ما ترتيب الحرف «' + ch + '» في الأبجدية العربية؟', q2, q3;
-      G('abcn', ch, 2, 'word', 'تركيز', q, function () { return numQ(q, i + 1, 1, 1); });
-      if (i < 27) { q2 = 'ما الحرف الذي يأتي بعد «' + ch + '» في الأبجدية؟'; G('abca', ch, 1, 'cal', 'لغة', q2, function () { return mc(q2, ABC[i + 1], sample(ABC.filter(function (x, j) { return j !== i + 1 && j !== i && Math.abs(j - i) <= 5; }), 3)); }); }
-      if (i > 0) { q3 = 'ما الحرف الذي يأتي قبل «' + ch + '» في الأبجدية؟'; G('abcb', ch, 1, 'cal', 'لغة', q3, function () { return mc(q3, ABC[i - 1], sample(ABC.filter(function (x, j) { return j !== i - 1 && j !== i && Math.abs(j - i) <= 5; }), 3)); }); }
     });
   }
   function addCal() {
@@ -4640,18 +5830,18 @@ var QB = (function () {
   }
   function freeCount(lv) { var n = 0, i; for (i = 0; i < BYLV[lv].length; i++) if (!U.ids[BYLV[lv][i].id]) n++; return n; }
   /* اختيار أسئلة مرحلة: تنوع بين المجموعات والمصادر، ولا حقيقة واحدة مرتين في المباراة، والأولوية لما لم تُعرض حقيقته من قبل */
-  function draw(lv, n, facts) {
+  function draw(lv, n, facts, onlyLogic) {
     var out = [], cnt = {}, tcnt = {}, cap = Math.max(1, Math.ceil(n / 4)), guard = 0, by, g, i, it, names, tot, r, list, fresh, pool, strict;
     while (out.length < n && guard++ < 500) {
       by = {}; names = [];
       for (i = 0; i < BYLV[lv].length; i++) {
         it = BYLV[lv][i];
-        if (U.ids[it.id] || facts[it.f]) continue;
+        if (U.ids[it.id] || facts[it.f] || (onlyLogic && it.g !== 'logic')) continue;
         if (!by[it.g]) { by[it.g] = []; names.push(it.g); }
         by[it.g].push(it);
       }
       if (!names.length) {          /* نفد رصيد المرحلة: يبدأ من جديد، ويُسجَّل ذلك ليظهر التنبيه */
-        for (i = 0; i < BYLV[lv].length; i++) { delete U.ids[BYLV[lv][i].id]; }
+        for (i = 0; i < BYLV[lv].length; i++) if (!onlyLogic || BYLV[lv][i].g === 'logic') { delete U.ids[BYLV[lv][i].id]; }
         U.facts = {}; for (i in U.ids) if (U.ids.hasOwnProperty(i) && ID[i]) U.facts[ID[i].f] = 1;
         U.wraps[lv]++;
         continue;
@@ -4674,37 +5864,87 @@ var QB = (function () {
     q.openMs = it.lv === 2 ? Math.min(32000, Math.max(20000, 9000 + len * 170)) : Math.min(26000, Math.max(15000, 6000 + len * 150));
     return q;
   }
-  /* المرحلة الأولى تبدأ بأسئلة الرصيد السهل ثم تكمل بأسئلة من رصيد المتوسط، بقيمة أسئلة المرحلة الأولى: طلب المالك أن تصعب قليلاً */
-  function easyUp(L) { return Math.floor(L.e * EASY_UP); }
-  function build(len) {
-    var L = LENS[len], qs = [], hard = [], facts = {}, up = easyUp(L), a, j, kinds, pz, q;
-    init(); loadU();
-    a = draw(0, L.e - up, facts); for (j = 0; j < a.length; j++) qs.push(realize(a[j]));
-    a = draw(1, up, facts); for (j = 0; j < a.length; j++) { q = realize(a[j]); q.lv = 0; q.up = 1; qs.push(q); }
-    a = draw(1, L.m, facts); for (j = 0; j < a.length; j++) qs.push(realize(a[j]));
-    a = draw(2, L.h - L.hp, facts); for (j = 0; j < a.length; j++) hard.push(realize(a[j]));
-    for (j = 0; j < L.hp; j++) {          /* كل أنواع الألغاز مرة قبل أن يتكرر نوع */
-      if (j % PZ_KINDS.length === 0) kinds = shuffle(PZ_KINDS);
-      pz = PZ[kinds[j % PZ_KINDS.length]](); pz.lv = 2; pz.revMs = 8000; pz.st = 'calc'; hard.push(pz);
+
+  /* ----- أسئلة الذكاء والملاحظة المولَّدة: أي الأنماط تدخل هذه المباراة -----
+     الأولوية للنمط الأقدم ظهوراً على هذه الشاشة (ومنه ما لم يظهر قط)، فتتبدل الأنماط من مباراة إلى أخرى.
+     لا يتكرر نمط في المباراة ما دام غيره متاحاً، ولكل أسرة أنماط حصة قصوى من كل مرحلة حتى لا تطغى. */
+  var FCAP = { txt: 0.36, scan: 0.22, mem: 0.12, geo: 0.12, seq: 0.1, logic: 0.1, grid: 0.1, clock: 0.08, eq: 0.08 };
+  function planIQ(nT, used, avoid, sameGame) {
+    var H = load(SK + 'kinds'), famN = {}, out = [[], [], [], []], t, i;
+    if (!H || !H.k) H = { n: 0, k: {} };
+    if (!sameGame) H.n++;
+    used = used || {};
+    function take(t) {
+      var c = [], j, e, best = null, bs = 0, s, relax;
+      for (relax = 0; relax < 3 && !c.length; relax++) for (j = 0; j < IQ.list.length; j++) {
+        e = IQ.list[j];
+        if (e.lo > t || e.hi < t) continue;
+        if (relax < 2 && used[e.pk]) continue;
+        if (relax < 1 && (e.f === avoid || (FCAP[e.f] && (famN[t + e.f] || 0) >= Math.max(1, Math.ceil(nT[t] * FCAP[e.f]))))) continue;
+        c.push(e);
+      }
+      for (j = 0; j < c.length; j++) { s = (H.k[c[j].pk] || 0) + Math.random() * 1.5; if (!best || s < bs) { best = c[j]; bs = s; } }
+      used[best.pk] = 1; famN[t + best.f] = (famN[t + best.f] || 0) + 1; H.k[best.pk] = H.n;
+      return best.pk;
     }
-    saveU();
-    return qs.concat(shuffle(hard));
+    for (t = 3; t >= 0; t--) for (i = 0; i < nT[t]; i++) out[t].push(take(t));
+    save(SK + 'kinds', H);
+    return out;
   }
-  /* بديل لسؤال لم يكبس عليه أحد: من الرصيد نفسه الذي جاء منه (السهل، أو المتوسط المرفوع إلى المرحلة الأولى، أو المتوسط، أو الصعب)،
-     ولا يكرر حقيقة وردت في أسئلة المباراة (qs). اللغز البصري يُستبدل بلغز من نوع آخر. */
-  function more(q, qs) {
-    var facts = {}, j, it, a, nq, kinds;
+  function fam(q) { return q.pk ? q.fam : 'b:' + q.c; }
+  /* ترتيب أسئلة المرحلة: الأسرة الأكثر بقاءً تتقدم (بعشوائية) فلا تتراكم في آخرها؛ لا نمطان من أسرة واحدة متتاليان ما أمكن،
+     ولا ثلاثة أسئلة معلومات على التوالي، ولا سؤالا ذاكرة متتاليان. */
+  function arrange(a) {
+    var rest = shuffle(a), out = [], i, best, bw, w, f, prev, cnt;
+    while (rest.length) {
+      cnt = {}; for (i = 0; i < rest.length; i++) { f = fam(rest[i]); cnt[f] = (cnt[f] || 0) + 1; }
+      prev = out.length ? out[out.length - 1] : null; best = 0; bw = -1e9;
+      for (i = 0; i < rest.length; i++) {
+        f = fam(rest[i]); w = cnt[f] * (0.5 + Math.random());
+        if (prev && f === fam(prev)) w -= 100;
+        if (prev && !prev.pk && !rest[i].pk) w -= (out.length > 1 && !out[out.length - 2].pk) ? 60 : 3;
+        if (prev && prev.hide && rest[i].hide) w -= 5;
+        if (w > bw) { bw = w; best = i; }
+      }
+      out.push(rest.splice(best, 1)[0]);
+    }
+    return out;
+  }
+  /* تركيب المباراة: المرحلة الأولى كلها ذكاء وملاحظة (لا أسئلة سهلة، طلب المالك)، والثانية والثالثة مزيج مع المعلومات.
+     الطور «ذكاء فقط»: لا معلومات، وفي المرحلة الثالثة قليل من ألغاز التفكير المكتوبة. */
+  function counts(len, mix) {
+    var L = LENS[len], iq = mix === 'iq', mp = iq ? L.m : Math.min(L.m, L.mp === undefined ? Math.ceil(L.m / 2) : L.mp), hp = iq ? L.h - Math.round(L.h * 0.16) : Math.min(L.h, L.hp);
+    return { e: L.e, mp: mp, hp: hp, mb: L.m - mp, hb: L.h - hp, iq: iq };
+  }
+  function build(len, opt) {
+    var C = counts(len, opt && opt.mix), facts = {}, plan, st = [[], [], []], gold = null, a, j, t, q, at;
     init(); loadU();
-    if (q.kind && PZ[q.kind]) {
-      kinds = []; for (j = 0; j < PZ_KINDS.length; j++) if (PZ_KINDS[j] !== q.kind) kinds.push(PZ_KINDS[j]);
-      nq = PZ[pick(kinds)](); nq.lv = q.lv; nq.revMs = 8000; nq.st = 'calc';
+    plan = planIQ([C.e, C.mp, Math.max(0, C.hp - 1), C.hp > 0 ? 1 : 0]);
+    for (t = 0; t < 3; t++) for (j = 0; j < plan[t].length; j++) { q = IQ.gen(plan[t][j], t); q.lv = t; st[t].push(q); }
+    if (plan[3].length) { gold = IQ.gen(plan[3][0], 3); gold.lv = 2; gold.gold = 1; }      /* السؤال الذهبي: لغز ذكاء أو ملاحظة من أصعب درجة */
+    a = draw(1, C.mb, facts); for (j = 0; j < a.length; j++) st[1].push(realize(a[j]));
+    a = draw(2, C.hb, facts, C.iq); for (j = 0; j < a.length; j++) { q = realize(a[j]); if (C.iq) q.lg = 1; st[2].push(q); }
+    saveU();
+    for (t = 0; t < 3; t++) st[t] = arrange(st[t]);
+    if (gold) { at = st[2].length < 2 ? st[2].length : Math.ceil(st[2].length / 2) + rnd(Math.floor(st[2].length / 2) + 1); st[2].splice(at, 0, gold); }      /* في النصف الثاني من المرحلة الثالثة */
+    return st[0].concat(st[1], st[2]);
+  }
+  /* بديل لسؤال لم يكبس عليه أحد: سؤال الذكاء يُستبدل بنمط آخر من الدرجة نفسها ومن أسرة أخرى لم تظهر في المباراة،
+     وسؤال المعلومات بسؤال من رصيد مرحلته لا يكرر حقيقة وردت في أسئلة المباراة (qs). */
+  function more(q, qs) {
+    var facts = {}, used = {}, j, it, a, nq, plan, t;
+    init(); loadU();
+    if (q.pk) {
+      for (j = 0; j < qs.length; j++) if (qs[j].pk) used[qs[j].pk] = 1;
+      t = q.gold ? 3 : (q.tr || 0);
+      plan = planIQ([t === 0 ? 1 : 0, t === 1 ? 1 : 0, t === 2 ? 1 : 0, t === 3 ? 1 : 0], used, q.fam, 1);
+      nq = IQ.gen(plan[t][0], t); nq.lv = q.lv;
       return nq;
     }
     for (j = 0; j < qs.length; j++) { it = ID[qs[j].id]; if (it) facts[it.f] = 1; }
-    a = draw(q.up ? 1 : q.lv, 1, facts);
+    a = draw(q.lv, 1, facts, q.lg);
     if (!a.length) return null;
-    nq = realize(a[0]);
-    if (q.up) { nq.lv = 0; nq.up = 1; }
+    nq = realize(a[0]); if (q.lg) nq.lg = 1;
     saveU();
     return nq;
   }
@@ -4716,21 +5956,21 @@ var QB = (function () {
     U.facts = {}; for (j in U.ids) if (U.ids.hasOwnProperty(j) && ID[j]) U.facts[ID[j].f] = 1;
     saveU();
   }
-  /* كم مباراة بهذا الطول بقيت قبل أن يبدأ التكرار */
-  function left(len) {
-    var L = LENS[len];
+  /* كم مباراة بهذا الطول بقيت قبل أن يبدأ تكرار أسئلة المعلومات (أسئلة الذكاء تُولَّد بلا حد) */
+  function left(len, mix) {
+    var C = counts(len, mix);
     init(); loadU();
-    return Math.min(Math.floor(freeCount(0) / Math.max(1, L.e - easyUp(L))), Math.floor(freeCount(1) / Math.max(1, L.m + easyUp(L))), Math.floor(freeCount(2) / Math.max(1, L.h - L.hp)));
+    return Math.min(C.mb ? Math.floor(freeCount(1) / C.mb) : 999, C.hb ? Math.floor(freeCount(2) / C.hb) : 999);
   }
   function stats() {
-    var s = { version: VERSION, total: 0, lv: [0, 0, 0], st: { calc: 0, gen: 0, rev: 0 }, g: {}, facts: 0, free: [0, 0, 0], wraps: null, issues: issues }, f = {}, i, it;
+    var s = { version: VERSION, total: 0, lv: [0, 0, 0], st: { calc: 0, gen: 0, rev: 0 }, g: {}, facts: 0, free: [0, 0, 0], wraps: null, issues: issues, iq: IQ.list.length }, f = {}, i, it;
     init(); loadU();
     for (i = 0; i < POOL.length; i++) { it = POOL[i]; s.total++; s.lv[it.lv]++; s.st[it.st]++; s.g[it.g] = (s.g[it.g] || 0) + 1; if (!f[it.f]) { f[it.f] = 1; s.facts++; } }
     for (i = 0; i < 3; i++) s.free[i] = freeCount(i);
     s.wraps = U.wraps;
     return s;
   }
-  return { build: build, more: more, release: release, left: left, stats: stats, realize: realize, wraps: function () { init(); loadU(); return U.wraps; }, items: function () { init(); return POOL; }, forget: function () { U = null; }, version: VERSION };
+  return { build: build, more: more, release: release, left: left, stats: stats, realize: realize, counts: counts, wraps: function () { init(); loadU(); return U.wraps; }, items: function () { init(); return POOL; }, forget: function () { U = null; }, version: VERSION };
 })();
 
 /* ===== music.js ===== */
@@ -4840,7 +6080,7 @@ function startHost() {
     '<div class="pz" id="pz"><span class="dsp">إيقاف مؤقت</span></div><div class="net" id="net"></div></div>';
   var stage = $('stage'), elTop = $('top'), elMain = $('main'), elSide = $('side'), elBan = $('ban'), elSlam = $('slam'), elPz = $('pz'), elNet = $('net'), elToast = $('toast');
   var E, G, R, net = null, up = false, everUp = false, t0 = Date.now(), dirty = false, lastBeat = 0, slamT = null, toastT = null, dlT = null,
-    qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, qsSaved = '', saved, sq;
+    qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, qsSaved = '', saved, sq, cfgKey;
 
   function fit() {
     var w = W.innerWidth || D.documentElement.clientWidth, h = W.innerHeight || D.documentElement.clientHeight;
@@ -4866,10 +6106,13 @@ function startHost() {
   E = makeEngine({ state: saved, room: newCode(), rules: rules, speed: SPEED, colors: COLORS.length, build: QB.build, release: QB.release, extra: QB.more });
   G = E.state(); R = E.rules;
   if (saved) { qsSaved = G.gid + '/' + G.qs.length + '/' + (G.sw || 0); E.restore(now(), saved.at); }
+  else { sq = load(SK + 'cfg'); if (sq) { E.control(now(), 'qt', sq.qt); E.control(now(), 'at', sq.at); E.control(now(), 'mix', sq.mix); } }      /* غرفة جديدة: إعدادات الوقت ونوع الأسئلة كما تُركت آخر مرة على هذه الشاشة */
+  cfgKey = G.qt + '/' + G.ta + '/' + G.mix;
 
   function persist() {
     var qs = G.qs, key = G.gid + '/' + qs.length + '/' + (G.sw || 0);      /* sw: عدد الأسئلة التي استُبدلت، فيُحفظ البديل أيضاً */
     G.at = now(); G.dev = DEV;
+    if (cfgKey !== G.qt + '/' + G.ta + '/' + G.mix) { cfgKey = G.qt + '/' + G.ta + '/' + G.mix; save(SK + 'cfg', { qt: G.qt, at: G.ta, mix: G.mix }); }
     if (qsSaved !== key) { qsSaved = key; save(SK + 'qs', { gid: G.gid, room: G.room, qs: qs }); }   /* أسئلة المباراة تُحفظ عند بدئها وعند استبدال سؤال، لا مع كل تغيير */
     G.qs = undefined; save(SK + 'host', G); G.qs = qs;
   }
@@ -4982,16 +6225,16 @@ function startHost() {
     return h;
   }
   function lobbyHTML() {
-    var n = G.players.length, ld = G.ld ? E.find(G.ld) : null, L = LENS[G.len], j, p, h, left = QB.left(G.len), wr = QB.wraps(), note = '';
+    var n = G.players.length, ld = G.ld ? E.find(G.ld) : null, L = LENS[G.len], j, p, h, left = QB.left(G.len, G.mix), wr = QB.wraps(), note = '';
     /* تنبيه قبل نفاد الأسئلة الجديدة */
     if (wr[0] + wr[1] + wr[2] > 0) note = 'بدأ تكرار أسئلة سبق عرضها على هذه الشاشة.';
     else if (left < 20) note = 'تنبيه: الأسئلة الجديدة تكفي ' + left + ' مباراة بهذا الطول ثم تبدأ بالتكرار.';
-    h = '<div class="lobby' + (n > 10 ? ' many' : '') + '"><div class="lob-r"><div class="title dsp">مين الأسرع؟</div>' +
+    h = '<div class="lobby"><div class="lob-r"><div class="title dsp">مين الأسرع؟</div>' +
       '<p class="sub">وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.</p>' +
-      '<p class="rules">الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، ' + (R.wrongLv ? 'والخاطئة تخسر مثلها،' : 'والخاطئة تخصم ' + R.wrong) + ' ويبقى السؤال مفتوحاً للبقية.' + (R.swap ? ' سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.' : '') +
+      '<p class="rules">' + (G.mix === 'iq' ? 'كل الأسئلة ذكاء ودقة ملاحظة. ' : 'أسئلة ذكاء ودقة ملاحظة ومعلومات. ') + 'الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، ' + (R.wrongLv ? 'والخاطئة تخسر مثلها،' : 'والخاطئة تخصم ' + R.wrong) + ' ويبقى السؤال مفتوحاً للبقية.' + (R.swap ? ' سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.' : '') +
       (R.penN ? ' ' + R.penN + ' كبسات أولى خاطئة متتالية تحرم صاحبها من الكبسة الأولى ' + R.penLen + ' أسئلة.' : '') +
       (G.puOn ? ' لكل لاعب قدرات تُستخدم مرة واحدة من هاتفه: مضاعفة، تجميد، فرصة ثانية، حصانة، سرقة' + (n > R.puPickAbove ? '، ويختار كل لاعب ثلاثاً منها.' : '.') : '') + '</p>' +
-      '<div class="plist"><div class="pcount">' + (n ? 'اللاعبون: ' + n + ' من ' + R.maxPlayers : 'بانتظار أول لاعب…') + '</div><div class="chips' + (n > 10 ? ' many' : '') + '">';
+      '<div class="plist"><div class="pcount">' + (n ? 'اللاعبون: ' + n + ' من ' + R.maxPlayers : 'بانتظار أول لاعب…') + '</div><div class="chips">';
     for (j = 0; j < n; j++) {
       p = G.players[j];
       h += '<span class="pchip' + (E.isOn(p, now()) ? '' : ' off') + (p.c >= COLORS.length ? ' sq' : '') + '" style="background:' + COLORS[p.c % COLORS.length] + '">' + esc(p.n) + (p.id === G.ld ? '<em>القائد</em>' : '') + '</span>';
@@ -5001,15 +6244,42 @@ function startHost() {
       h += '<div class="startrow"><button class="btn" id="go" type="button">ابدأ اللعبة</button><span class="hint">' +
         (ld ? 'قائد اللعبة ' + esc(ld.n) + ' والبدء من هاتف القائد. ' : '') + 'لعبة ' + L.n + ' من ' + (L.e + L.m + L.h) + ' سؤالاً.</span></div>';
     }
-    h += '</div></div><div class="lob-l"><div class="qrbox">' + qr() + '</div><div class="codeline">رمز الغرفة<b class="dsp">' + esc(G.room) + '</b></div>' +
+    h += '</div></div><div class="lob-l"><div class="qrbox">' + qr() + '</div><div class="codeline">رمز الغرفة<b class="dsp">' + esc(G.room) + '</b></div>' + cfgHTML() +
       (AC && AC.state === 'running' ? '' : '<div class="snd">لتشغيل الصوت اضغط OK أو انقر على الشاشة</div>') + (note ? '<div class="snd warn">' + note + '</div>' : '') + '<div class="ver">الإصدار <span dir="ltr">' + esc(BUILD) + '</span></div></div></div>';
     return h;
   }
+  /* إعدادات القائد قبل المباراة: بطاقة تحت رمز الغرفة، يراها الجميع، ويمكن تعديلها من الشاشة نفسها باللمس أو الفأرة */
+  function stepHTML(label, cmd, v, min, max, step) {
+    return '<div class="cf"><i>' + label + '</i><span class="stp"><button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + ' aria-label="أقل">−</button><b class="dsp">' + v + '</b><u>ث</u>' +
+      '<button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + ' aria-label="أكثر">+</button></span></div>';
+  }
+  function cfgHTML() {
+    if (!G.qt || !G.ta) return '';
+    return '<div class="cfg">' + stepHTML('وقت السؤال', 'qt', G.qt, R.qtMin, R.qtMax, R.qtStep) + stepHTML('وقت الجواب بعد الكبس', 'at', G.ta, R.atMin, R.atMax, 1) +
+      '<div class="cf mx"><button type="button" class="sb' + (G.mix !== 'iq' ? ' on' : '') + '" data-c="mix" data-v="mix">ذكاء ومعلومات</button><button type="button" class="sb' + (G.mix === 'iq' ? ' on' : '') + '" data-c="mix" data-v="iq">ذكاء فقط</button></div></div>';
+  }
+  /* غرفة الانتظار تبقى في شاشة واحدة مهما كثر اللاعبون وطالت أسماؤهم: تُجرَّب درجات التصغير حتى يظهر صف البدء كاملاً */
+  var lobFit = '';
+  function fitLobby(html) {
+    var lb = elMain.firstChild, low, d, pl;
+    if (!lb || lb.className.indexOf('lobby') < 0) { lobFit = ''; return; }
+    if (lobFit === html) return;
+    lobFit = html;
+    low = stage.getBoundingClientRect().bottom; pl = lb.querySelector('.plist');
+    for (d = 0; d <= 4; d++) {
+      lb.className = 'lobby' + (d ? ' d' + d : '');
+      if (pl.getBoundingClientRect().bottom <= low - 2) break;
+    }
+  }
+  function secs(n) { return n + (n >= 3 && n <= 10 ? ' ثوانٍ' : ' ثانية'); }
   function levelHTML() {
     var lv = G.qs[G.qi + 1].lv;
+    if (G.gi) return '<div class="lvl gold"><div class="k">استعدوا…</div><div class="n dsp">السؤال الذهبي</div><div class="r">' + points(R.gold) + ' لمن يجيب، والخطأ يخسر ' + points(R.wrongLv ? R.pts[lv] : R.wrong) + ' فقط.</div>' +
+      '<div class="r">سؤال ذكاء ودقة ملاحظة من أصعب درجة' + (G.qt ? '، ووقته ' + Math.round(Math.max(R.goldMin, G.qt * 1000 * R.goldX) / 1000) + ' ثانية' : '') + '. دقّقوا قبل أن تكبسوا!</div></div>';
     return '<div class="lvl lv' + lv + '"><div class="k">المرحلة ' + LVORD[lv] + '</div><div class="n dsp">' + LVN[lv] + '</div>' +
       '<div class="r">الإجابة الصحيحة تربح ' + points(R.pts[lv]) + '، والخاطئة تخسر ' + points(R.wrongLv ? R.pts[lv] : R.wrong) + '.</div>' +
-      (lv === 2 ? '<div class="r">أسئلة تحتاج تركيزاً ودقة ملاحظة. عيونكم على الشاشة!</div>' : '') + '</div>';
+      '<div class="r">' + (lv === 0 ? 'أسئلة ذكاء ودقة ملاحظة. اقرأ السؤال جيداً قبل أن تكبس!' : lv === 1 ? (G.mix === 'iq' ? 'أسئلة ذكاء أصعب.' : 'ذكاء ودقة ملاحظة ومعلومات.') : 'أصعب الأسئلة' + (R.goldN ? '، وبينها السؤال الذهبي بـ' + points(R.gold) + '.' : '. عيونكم على الشاشة!')) + '</div>' +
+      (lv === 0 && G.qt && G.ta ? '<div class="r dimr">وقت السؤال ' + secs(G.qt) + '، ووقت الجواب بعد الكبس ' + secs(G.ta) + '.</div>' : '') + '</div>';
   }
   function standings(two) {
     var ps = ranked(), n = ps.length, per = two ? Math.ceil(n / 2) : n, h = '', j, p, max = 1, w;
@@ -5047,20 +6317,22 @@ function startHost() {
     return h;
   }
   function qHTML() {
-    var q = E.curQ(), ph = G.ph, pre, txt, sz, vis = '', h, j, cls, r4 = true;
+    var q = E.curQ(), ph = G.ph, pre, txt, sz, vis = '', h, j, cls, r4 = true, why;
     if (!q) return '';
     pre = ph === 'show' && (q.pre || q.steps);
-    txt = pre ? q.pre : q.q;
-    if (q.kind) sz = txt.length <= 44 ? 'v1' : 'v2';
-    else sz = txt.length <= 34 ? 's1' : txt.length <= 70 ? 's2' : txt.length <= 110 ? 's3' : 's4';
+    why = ph === 'reveal' && q.why ? q.why : '';                 /* شرح قصير للجواب عند كشفه */
+    /* سؤال مع رسم: الشرح يحل مكان نص السؤال عند الكشف فيبقى الرسم ظاهراً كله؛ وسؤال بلا رسم: الشرح سطر تحته */
+    txt = pre ? q.pre : (why && (q.vis || q.rev) ? 'الشرح: ' + why : q.q);
+    if (q.vis || q.steps || q.hide || q.rev) sz = txt.length <= 44 ? 'v1' : txt.length <= 78 ? 'v2' : 'v3';      /* سؤال مع رسم: النص أصغر ليتسع الرسم */
+    else sz = txt.length <= 34 ? 's1' : txt.length <= 70 ? 's2' : txt.length <= 110 ? 's3' : txt.length <= 165 ? 's4' : 's5';
     h = '<div class="qcard' + (q.gold ? ' gold' : '') + '"><div class="qhead"><span class="chip">' + esc(q.c) + '</span><span class="chip pts lv' + q.lv + '">' + points(E.ptsOf(q)) + '</span>' +
       (q.gold ? '<span class="chip star">السؤال الذهبي</span>' : q.x2 ? '<span class="chip star">نقاط مضاعفة</span>' : '') + (G.rp ? '<span class="chip alt">سؤال بديل</span>' : '') +
-      '<span class="qn">السؤال ' + (G.qi + 1) + ' من ' + G.qs.length + '</span></div><div class="qbody"><div class="qtext ' + sz + '">' + esc(txt) + '</div>';
+      '<span class="qn">السؤال ' + (G.qi + 1) + ' من ' + G.qs.length + '</span></div><div class="qbody"><div class="qtext ' + sz + (why && (q.vis || q.rev) ? ' isw' : '') + '">' + esc(txt) + '</div>';
     if (q.steps && pre) vis = '<div class="pzbox stepbox"><span class="dsp" id="step"></span></div>';
     else if (ph === 'reveal' && q.rev) vis = q.rev;
     else if (q.hide && !pre) vis = '<div class="pzbox veil"><span class="dsp">؟</span></div>';
     else if (q.vis) vis = q.vis;
-    if (vis) h += '<div class="vis k-' + q.kind + '">' + vis + '</div>';
+    if (vis) h += '<div class="vis k-' + q.kind + (sz === 'v3' ? ' sm' : '') + '">' + vis + '</div>'; else if (why) h += '<div class="why">' + esc(why) + '</div>';
     h += '</div>';
     if (pre) return h + '</div>';
     /* الاختيارات ظاهرة للجميع من لحظة ظهور السؤال */
@@ -5077,7 +6349,7 @@ function startHost() {
     var ph = G.ph, q = E.curQ(), cls = 'ban', msg = '', col = '', p, j, win = null, ans, last;
     if (!q || !E.inQ()) { elBan.className = 'ban off'; setHTML(elBan, ''); return; }
     if (ph === 'show') { cls += ' st-read'; msg = (q.pre || q.steps) ? 'ركّزوا جيداً واحفظوا ما على الشاشة' : 'استعدوا…'; }
-    else if (ph === 'open' && !G.att) { cls += ' st-open'; msg = 'اكبس الزر إذا عرفت الجواب!'; }
+    else if (ph === 'open' && !G.att) { cls += ' st-open'; msg = q.gold ? 'السؤال الذهبي: اكبس إذا عرفت الجواب!' : 'اكبس الزر إذا عرفت الجواب!'; }
     else if (ph === 'open') {
       last = G.ev[G.ev.length - 1]; p = last ? E.find(last.id) : null;
       cls += ' st-open st-re';
@@ -5099,11 +6371,13 @@ function startHost() {
     setHTML(elBan, '<i class="fill tm" id="fill"></i><span class="msg dsp">' + esc(msg) + '</span><span class="cnt dsp" id="cnt"></span>');
   }
   function render() {
-    var ph = G.ph, cls = 'stage';
+    var ph = G.ph, cls = 'stage', mainH;
     if (ph === 'lobby' || ph === 'end') cls += ' wide notop'; else if (ph === 'level' || ph === 'board') cls += ' wide';
+    if ((ph === 'level' && G.gi) || (E.inQ() && E.curQ() && E.curQ().gold)) cls += ' gold';      /* إطار ذهبي حول الشاشة طوال السؤال الذهبي وبطاقته */
     if (stage.className !== cls) stage.className = cls;
     setHTML(elTop, (ph === 'lobby' || ph === 'end') ? '' : topHTML());
-    setHTML(elMain, ph === 'lobby' ? lobbyHTML() : ph === 'level' ? levelHTML() : ph === 'board' ? boardHTML() : ph === 'end' ? finalHTML() : qHTML());
+    mainH = ph === 'lobby' ? lobbyHTML() : ph === 'level' ? levelHTML() : ph === 'board' ? boardHTML() : ph === 'end' ? finalHTML() : qHTML();
+    setHTML(elMain, mainH); fitLobby(ph === 'lobby' ? mainH : '');
     setHTML(elSide, (ph === 'lobby' || ph === 'end' || ph === 'level' || ph === 'board') ? '' : sideHTML());
     renderBan();
     elPz.className = 'pz' + (G.paused ? ' on' : '');
@@ -5192,6 +6466,7 @@ function startHost() {
     if (!was) setTimeout(changed, 300);
     if (t && (t.id === 'go' || t.id === 'again')) control('start');
     else if (t && t.id === 'resume') control('resume');
+    else if (t && t.getAttribute && t.getAttribute('data-c')) control(t.getAttribute('data-c'), t.getAttribute('data-v'));
   });
   D.addEventListener('visibilitychange', function () { if (!D.hidden) { wake(); if (net) net.kick(); tick(); } });
   wake();
@@ -5201,7 +6476,7 @@ function startHost() {
 
   render(); arm();
   setInterval(tick, 100);
-  W.__host = { state: function () { return G; }, engine: E, control: control, relays: function () { return net ? net.count() : 0; }, mus: MUS, ac: function (c) { if (c !== undefined) AC = c; return AC; }, dev: DEV ? { PZ: PZ, QB: QB, BANK: BANK } : null };
+  W.__host = { state: function () { return G; }, engine: E, control: control, relays: function () { return net ? net.count() : 0; }, mus: MUS, ac: function (c) { if (c !== undefined) AC = c; return AC; }, dev: DEV ? { PZ: PZ, QB: QB, BANK: BANK, IQ: IQ } : null };
 }
 
 /* ===== player.js ===== */
@@ -5350,7 +6625,7 @@ function startPlayer(room) {
       if (S.ld === pid) {
         h += '<p>أنت قائد اللعبة: اختيار المدة والبدء عندك. دخل ' + n + ' من ' + S.mx + ' حتى الآن.</p><div class="seg">';
         for (k in LENS) if (LENS.hasOwnProperty(k)) h += '<button type="button" data-act="len" data-v="' + k + '" class="' + (S.len === k ? 'on' : '') + '">' + LENS[k].n + '<small>' + (LENS[k].e + LENS[k].m + LENS[k].h) + ' سؤالاً</small></button>';
-        h += '</div><button type="button" class="btn big" data-act="start">ابدأ اللعبة</button>' +
+        h += '</div>' + cfgHTML() + '<button type="button" class="btn big" data-act="start">ابدأ اللعبة</button>' +
           '<button type="button" class="link" data-act="putoggle">القدرات الخاصة: ' + (S.pu[0] ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>' + muHTML();
       } else {
         h += '<p>أنت في اللعبة. ' + (ld ? 'البدء عند قائد اللعبة: ' + esc(ld[1]) + '.' : 'انتظر بدء اللعبة.') + '</p><p class="dim">عدد اللاعبين الآن: ' + n + '</p>';
@@ -5369,6 +6644,8 @@ function startPlayer(room) {
       return h + '<button type="button" class="link" data-act="rename">تغيير الاسم</button>';
     }
     if (ph === 'level') {
+      if (S.gi) return '<p class="dim">استعد…</p><h1 class="dsp big gold">السؤال الذهبي</h1><p>' + points(S.pts) + ' للجواب الصحيح، والخطأ يخسر ' + points(S.r[0]) + ' فقط.</p>' +
+        '<p class="dim">سؤال ذكاء ودقة ملاحظة من أصعب درجة' + (S.gt ? '، ووقته ' + S.gt + ' ثانية' : '') + '. دقّق قبل أن تكبس!</p>';
       return '<p class="dim">المرحلة ' + LVORD[S.lv] + '</p><h1 class="dsp big lvc' + S.lv + '">' + LVN[S.lv] + '</h1><p>الصحيحة تربح ' + points(S.pts) + '، والخاطئة تخسر ' + points(S.r[0]) + '.</p>' +
         (S.r[1] ? '<p class="dim">' + penNote() + '</p>' : '');
     }
@@ -5381,7 +6658,7 @@ function startPlayer(room) {
       if (!armed) return buzzer('off', 'استعد', 'عينك على الشاشة.');
       if (buzzKey === qKey()) return buzzer('sent', 'تم!', 'وصلت كبستك…');
       if (now() - nudgeAt < 1400) return buzzer('on nudge', 'اكبس!', 'اكبس الزر الأحمر أولاً!');
-      return buzzer('on', 'اكبس!', S.a ? 'السؤال ما زال مفتوحاً، اكبس!' : 'اكبس إذا عرفت الجواب.');
+      return buzzer('on', 'اكبس!', S.a ? 'السؤال ما زال مفتوحاً، اكبس!' : S.gd ? 'سؤال ذهبي: ' + points(S.pts) + '!' : 'اكبس إذا عرفت الجواب.');
     }
     if (ph === 'ans') {
       if (S.who !== pid) {
@@ -5421,6 +6698,17 @@ function startPlayer(room) {
   }
   /* شريط القدرات: الباقي منها وحالتها، وتحته حكم المرجع على آخر طلب (القبول أو سبب الرفض) */
   /* مفتاح موسيقى الأسئلة للقائد. شاشة عرض بإصدار أقدم لا ترسل حالته، فلا يظهر. */
+  /* إعدادات القائد قبل المباراة: وقت السؤال، وقت الجواب بعد الكبس، ونوع الأسئلة. cf = [qt, at, iq, qtMin, qtMax, qtStep, atMin, atMax] */
+  function cfgHTML() {
+    var c = S.cf;
+    if (!c || !c[0] || !c[1]) return '';
+    function row(label, k, v, min, max, step) {
+      return '<div class="cfr"><span>' + label + '</span><button type="button" data-act="cfg" data-v="' + k + ':' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + '>−</button><b class="dsp">' + v + ' ث</b>' +
+        '<button type="button" data-act="cfg" data-v="' + k + ':' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + '>+</button></div>';
+    }
+    return '<div class="cfgp">' + row('وقت السؤال', 'qt', c[0], c[3], c[4], c[5]) + row('وقت الجواب بعد الكبس', 'at', c[1], c[6], c[7], 1) +
+      '<div class="seg mxs"><button type="button" data-act="cfg" data-v="mix:mix" class="' + (c[2] ? '' : 'on') + '">ذكاء ومعلومات</button><button type="button" data-act="cfg" data-v="mix:iq" class="' + (c[2] ? 'on' : '') + '">ذكاء فقط</button></div></div>';
+  }
   function muHTML() { return S.mu == null ? '' : '<button type="button" class="link" data-act="mutoggle">موسيقى الأسئلة: ' + (S.mu ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>'; }
   function pwHTML(m) {
     var h, k, i = 0, f, cls, show = pwMsg && now() - pwAt < 6000 && !(pwCtx && (pwCtx !== S.g + '/' + S.n || (pwRev && S.ph === 'reveal')));
@@ -5443,7 +6731,8 @@ function startPlayer(room) {
     el.textContent = !up && !everUp ? 'جارٍ الاتصال بالإنترنت…' : (up ? 'لا إشارة من شاشة اللعبة. تأكد أنها مفتوحة.' : 'انقطع الاتصال، جارٍ إعادة المحاولة…');
     zoned = false; html = bdHTML(m);
     cls = 'mid' + (zoned ? ' qz' : '') + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end' || (picker && S.ph !== 'lobby')) ? ' up' : '') +
-      (picker && joined && S && m && canBuzz() && !m[5] && !(m[10] & 1) ? ' hot' : '');      /* السؤال مفتوح أثناء اختيار الهدف: تنبيه بالصنف وحده دون إعادة بناء القائمة */
+      (picker && joined && S && m && canBuzz() && !m[5] && !(m[10] & 1) ? ' hot' : '') +
+      (joined && S && m && S.gd && (S.ph === 'show' || S.ph === 'open' || S.ph === 'ans') ? ' gd' : '');      /* إطار ذهبي للسؤال الذهبي، لا يغيّر المقاسات */      /* السؤال مفتوح أثناء اختيار الهدف: تنبيه بالصنف وحده دون إعادة بناء القائمة */
     if (bd.className !== cls) bd.className = cls;
     setHTML($('hd'), hdHTML(m));
     setHTML(bd, html);
@@ -5571,6 +6860,7 @@ function startPlayer(room) {
     if (x.a === 'ans') doAns(parseInt(x.v, 10));
     else if (x.a === 'ghost') { if (canBuzz() && buzzKey !== qKey() && $('bd').querySelector('.buzz.on')) { nudgeAt = now(); clearTimeout(nudgeT); nudgeT = setTimeout(render, 1450); render(); } }
     else if (x.a === 'len') send({ t: 'c', cmd: 'len', arg: x.v });
+    else if (x.a === 'cfg') { v = x.v.split(':'); send({ t: 'c', cmd: v[0], arg: v[0] === 'mix' ? v[1] : +v[1] }); }
     else if (x.a === 'rename') { joined = false; render(); }
     else if (x.a === 'reload') W.location.reload();
     else if (x.a === 'putoggle') send({ t: 'c', cmd: 'pu', arg: S && S.pu[0] ? 0 : 1 });
