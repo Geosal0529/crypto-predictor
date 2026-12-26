@@ -76,6 +76,22 @@ function client(port) {
     const lay = await B.js('var d = document.documentElement; return [d.scrollWidth - innerWidth, getComputedStyle(document.querySelector(".phone")).display, getComputedStyle(document.body).direction]');
     ok(lay[0] <= 0 && lay[1] === 'flex' && lay[2] === 'rtl', 'no sideways scroll, flex layout, right-to-left: ' + JSON.stringify(lay));
     await B.shot(path.join(shots, 'wk-lobby.png'));
+    // preview.6: the leader's time settings and question mix, with real clicks in WebKit
+    ok(await A.has('.cfgp') && !(await B.has('.cfgp')) && !(await C.has('.cfgp')), 'only the leader\'s phone shows the time settings');
+    // the phone redraws its settings rows when the new state arrives, so each tap waits for the phone's own view before the next one
+    const setCfg = async (v, idx, val) => {
+      for (let k = 0; ; k++) { try { await A.click('[data-act=cfg][data-v="' + v + '"]'); break; } catch (e) { if (k >= 3 || !/stale|no such element/i.test(e.message)) throw e; await sleep(150); } }
+      await A.until('var c = window.__player.state().cf; return !!c && c[' + idx + '] === ' + val);
+      await sleep(150);
+    };
+    await setCfg('qt:35', 0, 35); await setCfg('at:4', 1, 4); await setCfg('mix:iq', 2, 1);
+    s = await hs(); ok(s.qt === 35 && s.ta === 4 && s.mix === 'iq', 'the steppers and the mix switch work in WebKit: ' + s.qt + ' s / ' + s.ta + ' s / ' + s.mix);
+    ok((await A.js('return document.querySelector(".cfr b").textContent')).indexOf('35') === 0, 'and the leader\'s phone shows the new value');
+    const cfw = await A.js('var r = [].map.call(document.querySelectorAll(".cfgp button"), function (b) { var x = b.getBoundingClientRect(); return [Math.round(x.width), Math.round(x.height), x.left >= 0 && x.right <= innerWidth]; }); return [r, document.documentElement.scrollWidth - innerWidth]');
+    ok(cfw[0].length === 6 && cfw[0].every(b => b[0] >= 44 && b[1] >= 44 && b[2]) && cfw[1] <= 0, 'six setting buttons, each inside the screen and at least 44 px each way: ' + JSON.stringify(cfw));
+    await A.shot(path.join(shots, 'wk-lobby-leader.png'));
+    await setCfg('qt:30', 0, 30); await setCfg('at:5', 1, 5); await setCfg('mix:mix', 2, 0);
+    s = await hs(); ok(s.qt === 30 && s.ta === 5 && s.mix === 'mix', 'back to the defaults for the rest of this test');
 
     console.log('2. start, buzz with a real click, answer');
     await A.click('[data-act=len][data-v=s]'); await A.until('return window.__player.state().len === "s"'); await A.click('[data-act=start]');

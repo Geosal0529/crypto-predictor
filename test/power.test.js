@@ -10,7 +10,7 @@ function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79
 function world(n, opts = {}) {
   let c = 0, rid = 0;
   const build = len => { const L = LENS[len], qs = []; [['e', 0], ['m', 1], ['h', 2]].forEach(([k, lv]) => { for (let i = 0; i < L[k]; i++) { c++; qs.push({ id: 'q' + c, lv, c: 'cat', q: 'Q' + c, o: ['a', 'b', 'c', 'd'], ok: c % 4 }); } }); return qs; };
-  const rules = Object.assign({}, RULES, { goldN: 0, x2N: 0 }, opts.rules || {});
+  const rules = Object.assign({}, RULES, { goldN: 0, x2N: 0, qt: 0, at: 0 }, opts.rules || {});
   const extra = opts.extra ? q => { c++; return { id: 'x' + c, lv: q.lv, c: 'cat', q: 'X' + c, o: ['a', 'b', 'c', 'd'], ok: c % 4 }; } : undefined;      // the bank's hook for a replacement question
   const E = makeEngine({ room: 'ABCDE', rules, build, extra, rnd: rng(opts.seed || 7) });
   const w = { E, R: rules, t: 1000000 };

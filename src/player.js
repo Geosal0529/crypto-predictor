@@ -143,7 +143,7 @@ function startPlayer(room) {
       if (S.ld === pid) {
         h += '<p>أنت قائد اللعبة: اختيار المدة والبدء عندك. دخل ' + n + ' من ' + S.mx + ' حتى الآن.</p><div class="seg">';
         for (k in LENS) if (LENS.hasOwnProperty(k)) h += '<button type="button" data-act="len" data-v="' + k + '" class="' + (S.len === k ? 'on' : '') + '">' + LENS[k].n + '<small>' + (LENS[k].e + LENS[k].m + LENS[k].h) + ' سؤالاً</small></button>';
-        h += '</div><button type="button" class="btn big" data-act="start">ابدأ اللعبة</button>' +
+        h += '</div>' + cfgHTML() + '<button type="button" class="btn big" data-act="start">ابدأ اللعبة</button>' +
           '<button type="button" class="link" data-act="putoggle">القدرات الخاصة: ' + (S.pu[0] ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>' + muHTML();
       } else {
         h += '<p>أنت في اللعبة. ' + (ld ? 'البدء عند قائد اللعبة: ' + esc(ld[1]) + '.' : 'انتظر بدء اللعبة.') + '</p><p class="dim">عدد اللاعبين الآن: ' + n + '</p>';
@@ -162,6 +162,8 @@ function startPlayer(room) {
       return h + '<button type="button" class="link" data-act="rename">تغيير الاسم</button>';
     }
     if (ph === 'level') {
+      if (S.gi) return '<p class="dim">استعد…</p><h1 class="dsp big gold">السؤال الذهبي</h1><p>' + points(S.pts) + ' للجواب الصحيح، والخطأ يخسر ' + points(S.r[0]) + ' فقط.</p>' +
+        '<p class="dim">سؤال ذكاء ودقة ملاحظة من أصعب درجة' + (S.gt ? '، ووقته ' + S.gt + ' ثانية' : '') + '. دقّق قبل أن تكبس!</p>';
       return '<p class="dim">المرحلة ' + LVORD[S.lv] + '</p><h1 class="dsp big lvc' + S.lv + '">' + LVN[S.lv] + '</h1><p>الصحيحة تربح ' + points(S.pts) + '، والخاطئة تخسر ' + points(S.r[0]) + '.</p>' +
         (S.r[1] ? '<p class="dim">' + penNote() + '</p>' : '');
     }
@@ -174,7 +176,7 @@ function startPlayer(room) {
       if (!armed) return buzzer('off', 'استعد', 'عينك على الشاشة.');
       if (buzzKey === qKey()) return buzzer('sent', 'تم!', 'وصلت كبستك…');
       if (now() - nudgeAt < 1400) return buzzer('on nudge', 'اكبس!', 'اكبس الزر الأحمر أولاً!');
-      return buzzer('on', 'اكبس!', S.a ? 'السؤال ما زال مفتوحاً، اكبس!' : 'اكبس إذا عرفت الجواب.');
+      return buzzer('on', 'اكبس!', S.a ? 'السؤال ما زال مفتوحاً، اكبس!' : S.gd ? 'سؤال ذهبي: ' + points(S.pts) + '!' : 'اكبس إذا عرفت الجواب.');
     }
     if (ph === 'ans') {
       if (S.who !== pid) {
@@ -214,6 +216,17 @@ function startPlayer(room) {
   }
   /* شريط القدرات: الباقي منها وحالتها، وتحته حكم المرجع على آخر طلب (القبول أو سبب الرفض) */
   /* مفتاح موسيقى الأسئلة للقائد. شاشة عرض بإصدار أقدم لا ترسل حالته، فلا يظهر. */
+  /* إعدادات القائد قبل المباراة: وقت السؤال، وقت الجواب بعد الكبس، ونوع الأسئلة. cf = [qt, at, iq, qtMin, qtMax, qtStep, atMin, atMax] */
+  function cfgHTML() {
+    var c = S.cf;
+    if (!c || !c[0] || !c[1]) return '';
+    function row(label, k, v, min, max, step) {
+      return '<div class="cfr"><span>' + label + '</span><button type="button" data-act="cfg" data-v="' + k + ':' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + '>−</button><b class="dsp">' + v + ' ث</b>' +
+        '<button type="button" data-act="cfg" data-v="' + k + ':' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + '>+</button></div>';
+    }
+    return '<div class="cfgp">' + row('وقت السؤال', 'qt', c[0], c[3], c[4], c[5]) + row('وقت الجواب بعد الكبس', 'at', c[1], c[6], c[7], 1) +
+      '<div class="seg mxs"><button type="button" data-act="cfg" data-v="mix:mix" class="' + (c[2] ? '' : 'on') + '">ذكاء ومعلومات</button><button type="button" data-act="cfg" data-v="mix:iq" class="' + (c[2] ? 'on' : '') + '">ذكاء فقط</button></div></div>';
+  }
   function muHTML() { return S.mu == null ? '' : '<button type="button" class="link" data-act="mutoggle">موسيقى الأسئلة: ' + (S.mu ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>'; }
   function pwHTML(m) {
     var h, k, i = 0, f, cls, show = pwMsg && now() - pwAt < 6000 && !(pwCtx && (pwCtx !== S.g + '/' + S.n || (pwRev && S.ph === 'reveal')));
@@ -236,7 +249,8 @@ function startPlayer(room) {
     el.textContent = !up && !everUp ? 'جارٍ الاتصال بالإنترنت…' : (up ? 'لا إشارة من شاشة اللعبة. تأكد أنها مفتوحة.' : 'انقطع الاتصال، جارٍ إعادة المحاولة…');
     zoned = false; html = bdHTML(m);
     cls = 'mid' + (zoned ? ' qz' : '') + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end' || (picker && S.ph !== 'lobby')) ? ' up' : '') +
-      (picker && joined && S && m && canBuzz() && !m[5] && !(m[10] & 1) ? ' hot' : '');      /* السؤال مفتوح أثناء اختيار الهدف: تنبيه بالصنف وحده دون إعادة بناء القائمة */
+      (picker && joined && S && m && canBuzz() && !m[5] && !(m[10] & 1) ? ' hot' : '') +
+      (joined && S && m && S.gd && (S.ph === 'show' || S.ph === 'open' || S.ph === 'ans') ? ' gd' : '');      /* إطار ذهبي للسؤال الذهبي، لا يغيّر المقاسات */      /* السؤال مفتوح أثناء اختيار الهدف: تنبيه بالصنف وحده دون إعادة بناء القائمة */
     if (bd.className !== cls) bd.className = cls;
     setHTML($('hd'), hdHTML(m));
     setHTML(bd, html);
@@ -364,6 +378,7 @@ function startPlayer(room) {
     if (x.a === 'ans') doAns(parseInt(x.v, 10));
     else if (x.a === 'ghost') { if (canBuzz() && buzzKey !== qKey() && $('bd').querySelector('.buzz.on')) { nudgeAt = now(); clearTimeout(nudgeT); nudgeT = setTimeout(render, 1450); render(); } }
     else if (x.a === 'len') send({ t: 'c', cmd: 'len', arg: x.v });
+    else if (x.a === 'cfg') { v = x.v.split(':'); send({ t: 'c', cmd: v[0], arg: v[0] === 'mix' ? v[1] : +v[1] }); }
     else if (x.a === 'rename') { joined = false; render(); }
     else if (x.a === 'reload') W.location.reload();
     else if (x.a === 'putoggle') send({ t: 'c', cmd: 'pu', arg: S && S.pu[0] ? 0 : 1 });

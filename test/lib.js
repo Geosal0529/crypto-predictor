@@ -37,6 +37,20 @@ async function setup(opts = {}) {
   const startSecond = async () => { broker2 = await start(1886); };
   /* رسالة خام تُنشر مباشرة في خادم الترحيل: لمحاكاة عميل معدَّل أو رسائل مزوَّرة */
   const raw = (topic, payload) => new Promise(r => broker.aedes.publish({ cmd: 'publish', topic, payload: Buffer.from(typeof payload === 'string' ? payload : JSON.stringify(payload)), qos: 0, retain: false }, r));
-  return { browser, host, player, st, waitPh, stop, errors, sleep, q, BASE, BROKER, restartBroker, killSecond, startSecond, raw };
+  /* A memory question shows what must be memorised first and its options only when the buzzers open. Checks that look at the question
+     before the buzzers open call this right after a game starts: every memory question still to come is swapped for another pattern
+     of the same degree, and the stored copy of the game's questions is updated so that a reload of the display keeps the swap. */
+  const noMem = page => page.evaluate(() => {
+    const h = window.__host, G = h.state(), IQ = h.dev.IQ, used = {}; let n = 0;
+    G.qs.forEach(x => { if (x.pk) used[x.pk] = 1; });
+    G.qs.forEach((x, i) => {
+      if (i <= G.qi || x.fam !== 'mem') return;
+      const fits = IQ.list.filter(e => e.f !== 'mem' && e.lo <= x.tr && x.tr <= e.hi), alt = fits.filter(e => !used[e.pk])[0] || fits[0];
+      const nq = IQ.gen(alt.pk, x.tr); nq.lv = x.lv; if (x.gold) nq.gold = 1; if (x.x2) nq.x2 = 1; used[alt.pk] = 1; G.qs[i] = nq; n++;
+    });
+    if (n) localStorage.setItem('mq2.qs', JSON.stringify({ gid: G.gid, room: G.room, qs: G.qs }));
+    return n;
+  });
+  return { browser, host, player, st, waitPh, stop, errors, sleep, q, BASE, BROKER, restartBroker, killSecond, startSecond, raw, noMem };
 }
 module.exports = { setup, sleep };

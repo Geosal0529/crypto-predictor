@@ -11,19 +11,21 @@ function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79
 function world(opts = {}) {
   const released = [];
   let n = 0;
-  const build = len => {
-    const L = LENS[len], qs = [];
+  let lastOpt = null;
+  const build = (len, opt) => {
+    const L = LENS[len], qs = []; lastOpt = opt;
     [['e', 0], ['m', 1], ['h', 2]].forEach(([k, lv]) => { for (let i = 0; i < L[k]; i++) { n++; qs.push({ id: 'q' + n, lv, c: 'cat', q: 'Q' + n, o: ['a', 'b', 'c', 'd'], ok: n % 4 }); } });
     if (opts.pre) { qs[1].pre = 'memorise'; qs[1].readMs = 5000; qs[1].hide = 1; }
+    if (opts.goldAt !== undefined) qs[opts.goldAt].gold = 1;      // the bank marks its own golden question
     return qs;
   };
-  const rules = Object.assign({}, RULES, { goldN: 0, x2N: 0 }, opts.rules || {});
+  const rules = Object.assign({}, RULES, { goldN: 0, x2N: 0, qt: 0, at: 0 }, opts.rules || {});
   // opts.extra: the bank's hook for a replacement question (true = an endless supply, a number = that many, then none)
   const extras = []; let left = opts.extra === true ? Infinity : +opts.extra || 0;
   const extra = !opts.extra ? undefined : q => { if (left-- <= 0) return null; n++; const x = { id: 'x' + n, lv: q.lv, c: 'cat', q: 'X' + n, o: ['a', 'b', 'c', 'd'], ok: n % 4 }; extras.push(x.id); return x; };
   const E = makeEngine({ room: 'ABCDE', rules, build, release: qs => released.push(...qs.map(q => q.id)), extra, state: opts.state });
   const w = { E, R: rules, released, extras, t: opts.t0 || 1000000 };
-  w.G = () => E.state();
+  w.G = () => E.state(); w.buildOpt = () => lastOpt;
   w.adv = ms => { const end = w.t + ms; while (w.t < end) { w.t = Math.min(end, w.t + 50); E.tick(w.t); } };
   w.to = (ph, max = 200000) => { const end = w.t + max; while (E.state().ph !== ph && w.t < end) { w.t += 50; E.tick(w.t); } return E.state().ph === ph; };
   w.join = k => { for (let i = 0; i < k; i++) E.join(w.t, 'p' + i, 'لاعب ' + i); };
@@ -463,6 +465,82 @@ console.log('16) seeded fuzz with replacement questions');
   eq(stuck, 0, 'left alone, a room always comes to rest: ' + ends + ' games ended, the others paused themselves after at most ' + RULES.swapIdle + ' more questions and used nothing further');
   ok(swaps > 200 && pauses > 0, 'the fuzz really exercised replacements and the automatic pause');
   console.log('   ' + runs + ' runs, ' + swaps + ' replacement questions, paused itself in ' + pauses + ' steps; left alone: ' + ends + ' games ended, ' + (runs - ends) + ' paused and waited');
+}
+
+console.log('17) times chosen by the leader, the question mix, and the golden card');
+{
+  const T = { qt: RULES.qt, at: RULES.at };
+  let w = world({ rules: T }); w.join(3);
+  eq(JSON.stringify(w.E.view(w.t).cf), JSON.stringify([30, 5, 0, 15, 50, 5, 3, 15]), 'phones are told both times, the mix, and the limits of each');
+  w.E.control(w.t, 'qt', 40); w.E.control(w.t, 'at', 3); eq(w.G().qt, 40, 'leader sets the question time'); eq(w.G().ta, 3, 'and the answer time');
+  [['qt', 55], ['qt', 10], ['qt', 'abc'], ['qt', null], ['at', 2], ['at', 16], ['at', NaN], ['mix', 'x'], ['mix', 1]].forEach(([c, a]) => w.E.control(w.t, c, a));
+  eq(w.G().qt + '/' + w.G().ta + '/' + w.G().mix, '40/3/mix', 'values outside the limits, and unknown mixes, are refused');
+  w.E.control(w.t, 'qt', '45'); eq(w.G().qt, 45, 'a number sent as text is accepted'); w.E.control(w.t, 'qt', 40);
+  w.E.control(w.t, 'mix', 'iq'); eq(w.E.view(w.t).cf[2], 1, 'intelligence-only mix chosen');
+  w.start(); eq(w.buildOpt() && w.buildOpt().mix, 'iq', 'the bank is asked for that mix');
+  eq(w.G().dur, 40000, 'a question stays open for the chosen time, whatever its own default');
+  w.E.control(w.t, 'qt', 20); w.E.control(w.t, 'at', 9); w.E.control(w.t, 'mix', 'mix'); eq(w.G().qt + '/' + w.G().ta + '/' + w.G().mix, '40/3/iq', 'the settings are fixed once the game runs');
+  let k = w.G().qi; w.E.buzz(w.t, 'p0', k, 0); eq(w.G().dur, 3000 + w.R.grace, 'after the buzz the holder has the chosen answer time (plus the network grace)');
+  eq(w.E.timer(w.t).total, 3000, 'the counter shown is the chosen time itself');
+  w.E.answer(w.t, 'p0', k, w.wrong()); eq(w.G().ph + '/' + w.G().dur, 'open/20000', 'after a wrong answer the others get half the question time');
+  w.adv(19900); eq(w.G().ph, 'open', 'still open just before that'); w.adv(200); eq(w.G().ph, 'reveal', 'then the answer is shown');
+  w = world({ rules: T }); w.join(2); w.E.control(w.t, 'qt', 15); w.start(); k = w.G().qi; w.E.buzz(w.t, 'p0', k, 0); w.E.answer(w.t, 'p0', k, w.wrong());
+  eq(w.G().dur, w.R.reopen, 'with a short question time the reopening never goes below ten seconds');
+  w = world({ rules: T, pre: 1 }); w.join(2); w.start(); w.nextOpen(); eq(w.q().hide + '/' + w.G().dur, '1/30000', 'a memory question keeps its own showing time, then opens for the chosen time');
+  w = world(); w.join(2); w.start(); eq(w.G().qt + '/' + w.G().dur, '0/' + w.R.open[0], 'with the setting off (0) every question keeps its own time, as before');
+  eq(w.E.view(w.t).cf[0], 0, 'and phones are told so');
+  { const st = JSON.parse(JSON.stringify(world({ rules: T }).G())); delete st.qt; delete st.ta; delete st.mix; delete st.gi; st.at = 1234567;      // a state saved by the previous version: "at" there is the save time
+    const E2 = makeEngine({ room: 'ABCDE', rules: Object.assign({}, RULES), build: () => [], state: st }); eq(E2.state().qt + '/' + E2.state().ta + '/' + E2.state().mix + '/' + E2.state().at, '30/5/mix/1234567', 'a saved game from the previous version gets the defaults, and its save time is left alone'); }
+
+  // the golden question: a card before it, more time, and the bank's own choice
+  const answer = (id) => { const kk = w.G().qi; w.E.buzz(w.t, id, kk, 0); w.E.answer(w.t, id, kk, w.right()); };
+  const L = LENS.m, first3 = L.e + L.m;
+  w = world({ rules: Object.assign({ goldN: 1 }, T), goldAt: first3 + 2 }); w.join(4); w.start();
+  eq(w.G().qs.filter(q => q.gold).length, 1, 'the bank marked the golden question, and no second one is drawn'); ok(w.G().qs[first3 + 2].gold === 1, 'it is the one the bank chose');
+  while (w.G().qi < first3 + 1) { answer('p' + (w.G().qi % 4)); w.nextOpen(); }
+  eq(w.G().qi, first3 + 1, 'at the question before the golden one'); answer('p0'); ok(w.to('level', 30000), 'after its reveal a card comes');
+  let v = w.E.view(w.t);
+  eq(v.ph + '/' + v.gi + '/' + v.pts + '/' + v.r[0] + '/' + v.lv + '/' + v.gt, 'level/1/1000/300/2/45', 'the card: golden, 1000 for a right answer, 300 for a wrong one, 45 seconds');
+  eq(w.G().dur, w.R.goldIntro, 'it stays for its own time'); eq(w.G().qi, first3 + 1, 'the question has not started yet');
+  ok(JSON.stringify(v).indexOf('Q' + (first3 + 3)) < 0, 'the golden question is not sent to phones during the card');
+  w.to('show', 30000); eq(w.G().qi + '/' + w.G().gi, (first3 + 2) + '/0', 'then the golden question itself'); w.to('open');
+  eq(w.G().dur, 45000, 'open for one and a half times the question time (30 s → 45 s)');
+  v = w.E.view(w.t); eq(v.gd + '/' + v.pts, '1/1000', 'phones are told it is golden');
+  k = w.G().qi; w.E.buzz(w.t, 'p1', k, 0); eq(w.G().dur, 5000 + w.R.grace, 'the answer time after the buzz is the chosen one, golden or not');
+  const before = w.p('p1').s; w.E.answer(w.t, 'p1', k, w.wrong()); eq(before - w.p('p1').s, Math.min(300, before), 'a wrong golden answer loses the stage value');
+  eq(w.G().ph + '/' + w.G().dur, 'open/22500', 'reopened for half the golden time');
+  w.E.buzz(w.t, 'p2', k, 1); w.E.answer(w.t, 'p2', k, w.right()); eq(w.G().ev[w.G().ev.length - 1].d, 1000, 'a right one earns 1000');
+  ok(ledgerOK(w), 'ledger equals the scores');
+  // time limits of the golden question
+  for (const [qt, want] of [[15, 45000], [40, 60000], [50, 75000]]) {
+    w = world({ rules: Object.assign({ goldN: 1 }, T), goldAt: first3 + 1 }); w.join(2); w.E.control(w.t, 'qt', qt); w.start();
+    while (w.G().qi < first3 + 1 && w.G().ph !== 'end') { if (w.G().ph === 'open') answer('p0'); w.adv(200); }
+    w.to('open'); eq(w.q().gold + '/' + w.G().dur, '1/' + want, 'question time ' + qt + ' s: golden question open ' + want / 1000 + ' s');
+  }
+  // golden question first in its stage: standings, stage card, golden card, question
+  w = world({ rules: Object.assign({ goldN: 1 }, T), goldAt: first3 }); w.join(2); w.start();
+  while (w.G().qi < first3 - 1) { answer('p0'); w.nextOpen(); }
+  answer('p1'); const seq = []; let lastPh = '';
+  while (w.G().ph !== 'open' || w.G().qi !== first3) { const tag = w.G().ph + (w.G().ph === 'level' ? (w.G().gi ? ':gold' : ':stage') : ''); if (tag !== lastPh) { seq.push(tag); lastPh = tag; } w.adv(100); if (seq.length > 12) break; }
+  eq(seq.join(' > '), 'reveal > board > level:stage > level:gold > show', 'first of its stage: standings, stage card, golden card, then the question');
+  // skipping the card, pausing on it, and the rule that switches it off
+  w = world({ rules: Object.assign({ goldN: 1 }, T), goldAt: first3 + 1 }); w.join(2); w.start();
+  while (w.G().qi < first3) { answer('p0'); w.nextOpen(); }
+  answer('p0'); w.to('level', 30000); eq(w.G().gi, 1, 'on the golden card');
+  w.E.control(w.t, 'pause'); w.adv(20000); eq(w.G().ph + '/' + w.G().gi, 'level/1', 'a pause holds the card'); w.E.control(w.t, 'resume');
+  w.E.control(w.t, 'skip'); eq(w.G().ph + '/' + w.G().qi + '/' + w.G().gi, 'show/' + (first3 + 1) + '/0', 'skipping the card starts the golden question, not a second card');
+  w = world({ rules: Object.assign({ goldN: 1, goldIntro: 0 }, T), goldAt: first3 + 1 }); w.join(2); w.start();
+  while (w.G().qi < first3) { answer('p0'); w.nextOpen(); }
+  answer('p0'); { const sq = []; let last = ''; while (w.G().ph !== 'show' && sq.length < 6) { if (w.G().ph !== last) { last = w.G().ph; sq.push(last); } w.adv(100); }
+    eq(sq.join(' > ') + ' > ' + w.G().ph + '/' + w.G().qi + '/' + (w.q().gold || 0), 'reveal > show/' + (first3 + 1) + '/1', 'with the card switched off the golden question follows its predecessor directly, with no card'); }
+  w = world({ rules: Object.assign({ goldN: 0 }, T), goldAt: first3 + 1 }); w.join(2); w.start(); eq(w.G().qs.filter(q => q.gold).length, 0, 'golden question switched off by rule: the bank\'s mark is removed');
+  w = world({ rules: Object.assign({ goldN: 1 }, T) }); w.join(2); w.start(); eq(w.G().qs.filter(q => q.gold && q.lv === 2).length, 1, 'a bank that marks none still gets one, drawn from the last stage');
+  // a golden question nobody buzzed on: the replacement is golden too, and no second card
+  w = world({ rules: Object.assign({ goldN: 1 }, T), goldAt: first3 + 1, extra: true }); w.join(2); w.start();
+  while (w.G().qi < first3) { answer('p0'); w.nextOpen(); }
+  answer('p0'); w.to('open', 60000); eq(w.q().gold, 1, 'golden question open'); const gid = w.q().id;
+  w.to('reveal', 60000); eq(w.G().end, 'time', 'nobody buzzed'); w.to('show', 30000);
+  eq(w.G().qi + '/' + w.q().gold + '/' + (w.q().id !== gid) + '/' + w.G().rp, (first3 + 1) + '/1/true/1', 'its replacement keeps the number and is golden'); w.to('open'); eq(w.G().dur, 45000, 'with the golden time');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

@@ -6,7 +6,7 @@ function startHost() {
     '<div class="pz" id="pz"><span class="dsp">إيقاف مؤقت</span></div><div class="net" id="net"></div></div>';
   var stage = $('stage'), elTop = $('top'), elMain = $('main'), elSide = $('side'), elBan = $('ban'), elSlam = $('slam'), elPz = $('pz'), elNet = $('net'), elToast = $('toast');
   var E, G, R, net = null, up = false, everUp = false, t0 = Date.now(), dirty = false, lastBeat = 0, slamT = null, toastT = null, dlT = null,
-    qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, qsSaved = '', saved, sq;
+    qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, qsSaved = '', saved, sq, cfgKey;
 
   function fit() {
     var w = W.innerWidth || D.documentElement.clientWidth, h = W.innerHeight || D.documentElement.clientHeight;
@@ -32,10 +32,13 @@ function startHost() {
   E = makeEngine({ state: saved, room: newCode(), rules: rules, speed: SPEED, colors: COLORS.length, build: QB.build, release: QB.release, extra: QB.more });
   G = E.state(); R = E.rules;
   if (saved) { qsSaved = G.gid + '/' + G.qs.length + '/' + (G.sw || 0); E.restore(now(), saved.at); }
+  else { sq = load(SK + 'cfg'); if (sq) { E.control(now(), 'qt', sq.qt); E.control(now(), 'at', sq.at); E.control(now(), 'mix', sq.mix); } }      /* غرفة جديدة: إعدادات الوقت ونوع الأسئلة كما تُركت آخر مرة على هذه الشاشة */
+  cfgKey = G.qt + '/' + G.ta + '/' + G.mix;
 
   function persist() {
     var qs = G.qs, key = G.gid + '/' + qs.length + '/' + (G.sw || 0);      /* sw: عدد الأسئلة التي استُبدلت، فيُحفظ البديل أيضاً */
     G.at = now(); G.dev = DEV;
+    if (cfgKey !== G.qt + '/' + G.ta + '/' + G.mix) { cfgKey = G.qt + '/' + G.ta + '/' + G.mix; save(SK + 'cfg', { qt: G.qt, at: G.ta, mix: G.mix }); }
     if (qsSaved !== key) { qsSaved = key; save(SK + 'qs', { gid: G.gid, room: G.room, qs: qs }); }   /* أسئلة المباراة تُحفظ عند بدئها وعند استبدال سؤال، لا مع كل تغيير */
     G.qs = undefined; save(SK + 'host', G); G.qs = qs;
   }
@@ -148,16 +151,16 @@ function startHost() {
     return h;
   }
   function lobbyHTML() {
-    var n = G.players.length, ld = G.ld ? E.find(G.ld) : null, L = LENS[G.len], j, p, h, left = QB.left(G.len), wr = QB.wraps(), note = '';
+    var n = G.players.length, ld = G.ld ? E.find(G.ld) : null, L = LENS[G.len], j, p, h, left = QB.left(G.len, G.mix), wr = QB.wraps(), note = '';
     /* تنبيه قبل نفاد الأسئلة الجديدة */
     if (wr[0] + wr[1] + wr[2] > 0) note = 'بدأ تكرار أسئلة سبق عرضها على هذه الشاشة.';
     else if (left < 20) note = 'تنبيه: الأسئلة الجديدة تكفي ' + left + ' مباراة بهذا الطول ثم تبدأ بالتكرار.';
-    h = '<div class="lobby' + (n > 10 ? ' many' : '') + '"><div class="lob-r"><div class="title dsp">مين الأسرع؟</div>' +
+    h = '<div class="lobby"><div class="lob-r"><div class="title dsp">مين الأسرع؟</div>' +
       '<p class="sub">وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.</p>' +
-      '<p class="rules">الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، ' + (R.wrongLv ? 'والخاطئة تخسر مثلها،' : 'والخاطئة تخصم ' + R.wrong) + ' ويبقى السؤال مفتوحاً للبقية.' + (R.swap ? ' سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.' : '') +
+      '<p class="rules">' + (G.mix === 'iq' ? 'كل الأسئلة ذكاء ودقة ملاحظة. ' : 'أسئلة ذكاء ودقة ملاحظة ومعلومات. ') + 'الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، ' + (R.wrongLv ? 'والخاطئة تخسر مثلها،' : 'والخاطئة تخصم ' + R.wrong) + ' ويبقى السؤال مفتوحاً للبقية.' + (R.swap ? ' سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.' : '') +
       (R.penN ? ' ' + R.penN + ' كبسات أولى خاطئة متتالية تحرم صاحبها من الكبسة الأولى ' + R.penLen + ' أسئلة.' : '') +
       (G.puOn ? ' لكل لاعب قدرات تُستخدم مرة واحدة من هاتفه: مضاعفة، تجميد، فرصة ثانية، حصانة، سرقة' + (n > R.puPickAbove ? '، ويختار كل لاعب ثلاثاً منها.' : '.') : '') + '</p>' +
-      '<div class="plist"><div class="pcount">' + (n ? 'اللاعبون: ' + n + ' من ' + R.maxPlayers : 'بانتظار أول لاعب…') + '</div><div class="chips' + (n > 10 ? ' many' : '') + '">';
+      '<div class="plist"><div class="pcount">' + (n ? 'اللاعبون: ' + n + ' من ' + R.maxPlayers : 'بانتظار أول لاعب…') + '</div><div class="chips">';
     for (j = 0; j < n; j++) {
       p = G.players[j];
       h += '<span class="pchip' + (E.isOn(p, now()) ? '' : ' off') + (p.c >= COLORS.length ? ' sq' : '') + '" style="background:' + COLORS[p.c % COLORS.length] + '">' + esc(p.n) + (p.id === G.ld ? '<em>القائد</em>' : '') + '</span>';
@@ -167,15 +170,42 @@ function startHost() {
       h += '<div class="startrow"><button class="btn" id="go" type="button">ابدأ اللعبة</button><span class="hint">' +
         (ld ? 'قائد اللعبة ' + esc(ld.n) + ' والبدء من هاتف القائد. ' : '') + 'لعبة ' + L.n + ' من ' + (L.e + L.m + L.h) + ' سؤالاً.</span></div>';
     }
-    h += '</div></div><div class="lob-l"><div class="qrbox">' + qr() + '</div><div class="codeline">رمز الغرفة<b class="dsp">' + esc(G.room) + '</b></div>' +
+    h += '</div></div><div class="lob-l"><div class="qrbox">' + qr() + '</div><div class="codeline">رمز الغرفة<b class="dsp">' + esc(G.room) + '</b></div>' + cfgHTML() +
       (AC && AC.state === 'running' ? '' : '<div class="snd">لتشغيل الصوت اضغط OK أو انقر على الشاشة</div>') + (note ? '<div class="snd warn">' + note + '</div>' : '') + '<div class="ver">الإصدار <span dir="ltr">' + esc(BUILD) + '</span></div></div></div>';
     return h;
   }
+  /* إعدادات القائد قبل المباراة: بطاقة تحت رمز الغرفة، يراها الجميع، ويمكن تعديلها من الشاشة نفسها باللمس أو الفأرة */
+  function stepHTML(label, cmd, v, min, max, step) {
+    return '<div class="cf"><i>' + label + '</i><span class="stp"><button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + ' aria-label="أقل">−</button><b class="dsp">' + v + '</b><u>ث</u>' +
+      '<button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + ' aria-label="أكثر">+</button></span></div>';
+  }
+  function cfgHTML() {
+    if (!G.qt || !G.ta) return '';
+    return '<div class="cfg">' + stepHTML('وقت السؤال', 'qt', G.qt, R.qtMin, R.qtMax, R.qtStep) + stepHTML('وقت الجواب بعد الكبس', 'at', G.ta, R.atMin, R.atMax, 1) +
+      '<div class="cf mx"><button type="button" class="sb' + (G.mix !== 'iq' ? ' on' : '') + '" data-c="mix" data-v="mix">ذكاء ومعلومات</button><button type="button" class="sb' + (G.mix === 'iq' ? ' on' : '') + '" data-c="mix" data-v="iq">ذكاء فقط</button></div></div>';
+  }
+  /* غرفة الانتظار تبقى في شاشة واحدة مهما كثر اللاعبون وطالت أسماؤهم: تُجرَّب درجات التصغير حتى يظهر صف البدء كاملاً */
+  var lobFit = '';
+  function fitLobby(html) {
+    var lb = elMain.firstChild, low, d, pl;
+    if (!lb || lb.className.indexOf('lobby') < 0) { lobFit = ''; return; }
+    if (lobFit === html) return;
+    lobFit = html;
+    low = stage.getBoundingClientRect().bottom; pl = lb.querySelector('.plist');
+    for (d = 0; d <= 4; d++) {
+      lb.className = 'lobby' + (d ? ' d' + d : '');
+      if (pl.getBoundingClientRect().bottom <= low - 2) break;
+    }
+  }
+  function secs(n) { return n + (n >= 3 && n <= 10 ? ' ثوانٍ' : ' ثانية'); }
   function levelHTML() {
     var lv = G.qs[G.qi + 1].lv;
+    if (G.gi) return '<div class="lvl gold"><div class="k">استعدوا…</div><div class="n dsp">السؤال الذهبي</div><div class="r">' + points(R.gold) + ' لمن يجيب، والخطأ يخسر ' + points(R.wrongLv ? R.pts[lv] : R.wrong) + ' فقط.</div>' +
+      '<div class="r">سؤال ذكاء ودقة ملاحظة من أصعب درجة' + (G.qt ? '، ووقته ' + Math.round(Math.max(R.goldMin, G.qt * 1000 * R.goldX) / 1000) + ' ثانية' : '') + '. دقّقوا قبل أن تكبسوا!</div></div>';
     return '<div class="lvl lv' + lv + '"><div class="k">المرحلة ' + LVORD[lv] + '</div><div class="n dsp">' + LVN[lv] + '</div>' +
       '<div class="r">الإجابة الصحيحة تربح ' + points(R.pts[lv]) + '، والخاطئة تخسر ' + points(R.wrongLv ? R.pts[lv] : R.wrong) + '.</div>' +
-      (lv === 2 ? '<div class="r">أسئلة تحتاج تركيزاً ودقة ملاحظة. عيونكم على الشاشة!</div>' : '') + '</div>';
+      '<div class="r">' + (lv === 0 ? 'أسئلة ذكاء ودقة ملاحظة. اقرأ السؤال جيداً قبل أن تكبس!' : lv === 1 ? (G.mix === 'iq' ? 'أسئلة ذكاء أصعب.' : 'ذكاء ودقة ملاحظة ومعلومات.') : 'أصعب الأسئلة' + (R.goldN ? '، وبينها السؤال الذهبي بـ' + points(R.gold) + '.' : '. عيونكم على الشاشة!')) + '</div>' +
+      (lv === 0 && G.qt && G.ta ? '<div class="r dimr">وقت السؤال ' + secs(G.qt) + '، ووقت الجواب بعد الكبس ' + secs(G.ta) + '.</div>' : '') + '</div>';
   }
   function standings(two) {
     var ps = ranked(), n = ps.length, per = two ? Math.ceil(n / 2) : n, h = '', j, p, max = 1, w;
@@ -213,20 +243,22 @@ function startHost() {
     return h;
   }
   function qHTML() {
-    var q = E.curQ(), ph = G.ph, pre, txt, sz, vis = '', h, j, cls, r4 = true;
+    var q = E.curQ(), ph = G.ph, pre, txt, sz, vis = '', h, j, cls, r4 = true, why;
     if (!q) return '';
     pre = ph === 'show' && (q.pre || q.steps);
-    txt = pre ? q.pre : q.q;
-    if (q.kind) sz = txt.length <= 44 ? 'v1' : 'v2';
-    else sz = txt.length <= 34 ? 's1' : txt.length <= 70 ? 's2' : txt.length <= 110 ? 's3' : 's4';
+    why = ph === 'reveal' && q.why ? q.why : '';                 /* شرح قصير للجواب عند كشفه */
+    /* سؤال مع رسم: الشرح يحل مكان نص السؤال عند الكشف فيبقى الرسم ظاهراً كله؛ وسؤال بلا رسم: الشرح سطر تحته */
+    txt = pre ? q.pre : (why && (q.vis || q.rev) ? 'الشرح: ' + why : q.q);
+    if (q.vis || q.steps || q.hide || q.rev) sz = txt.length <= 44 ? 'v1' : txt.length <= 78 ? 'v2' : 'v3';      /* سؤال مع رسم: النص أصغر ليتسع الرسم */
+    else sz = txt.length <= 34 ? 's1' : txt.length <= 70 ? 's2' : txt.length <= 110 ? 's3' : txt.length <= 165 ? 's4' : 's5';
     h = '<div class="qcard' + (q.gold ? ' gold' : '') + '"><div class="qhead"><span class="chip">' + esc(q.c) + '</span><span class="chip pts lv' + q.lv + '">' + points(E.ptsOf(q)) + '</span>' +
       (q.gold ? '<span class="chip star">السؤال الذهبي</span>' : q.x2 ? '<span class="chip star">نقاط مضاعفة</span>' : '') + (G.rp ? '<span class="chip alt">سؤال بديل</span>' : '') +
-      '<span class="qn">السؤال ' + (G.qi + 1) + ' من ' + G.qs.length + '</span></div><div class="qbody"><div class="qtext ' + sz + '">' + esc(txt) + '</div>';
+      '<span class="qn">السؤال ' + (G.qi + 1) + ' من ' + G.qs.length + '</span></div><div class="qbody"><div class="qtext ' + sz + (why && (q.vis || q.rev) ? ' isw' : '') + '">' + esc(txt) + '</div>';
     if (q.steps && pre) vis = '<div class="pzbox stepbox"><span class="dsp" id="step"></span></div>';
     else if (ph === 'reveal' && q.rev) vis = q.rev;
     else if (q.hide && !pre) vis = '<div class="pzbox veil"><span class="dsp">؟</span></div>';
     else if (q.vis) vis = q.vis;
-    if (vis) h += '<div class="vis k-' + q.kind + '">' + vis + '</div>';
+    if (vis) h += '<div class="vis k-' + q.kind + (sz === 'v3' ? ' sm' : '') + '">' + vis + '</div>'; else if (why) h += '<div class="why">' + esc(why) + '</div>';
     h += '</div>';
     if (pre) return h + '</div>';
     /* الاختيارات ظاهرة للجميع من لحظة ظهور السؤال */
@@ -243,7 +275,7 @@ function startHost() {
     var ph = G.ph, q = E.curQ(), cls = 'ban', msg = '', col = '', p, j, win = null, ans, last;
     if (!q || !E.inQ()) { elBan.className = 'ban off'; setHTML(elBan, ''); return; }
     if (ph === 'show') { cls += ' st-read'; msg = (q.pre || q.steps) ? 'ركّزوا جيداً واحفظوا ما على الشاشة' : 'استعدوا…'; }
-    else if (ph === 'open' && !G.att) { cls += ' st-open'; msg = 'اكبس الزر إذا عرفت الجواب!'; }
+    else if (ph === 'open' && !G.att) { cls += ' st-open'; msg = q.gold ? 'السؤال الذهبي: اكبس إذا عرفت الجواب!' : 'اكبس الزر إذا عرفت الجواب!'; }
     else if (ph === 'open') {
       last = G.ev[G.ev.length - 1]; p = last ? E.find(last.id) : null;
       cls += ' st-open st-re';
@@ -265,11 +297,13 @@ function startHost() {
     setHTML(elBan, '<i class="fill tm" id="fill"></i><span class="msg dsp">' + esc(msg) + '</span><span class="cnt dsp" id="cnt"></span>');
   }
   function render() {
-    var ph = G.ph, cls = 'stage';
+    var ph = G.ph, cls = 'stage', mainH;
     if (ph === 'lobby' || ph === 'end') cls += ' wide notop'; else if (ph === 'level' || ph === 'board') cls += ' wide';
+    if ((ph === 'level' && G.gi) || (E.inQ() && E.curQ() && E.curQ().gold)) cls += ' gold';      /* إطار ذهبي حول الشاشة طوال السؤال الذهبي وبطاقته */
     if (stage.className !== cls) stage.className = cls;
     setHTML(elTop, (ph === 'lobby' || ph === 'end') ? '' : topHTML());
-    setHTML(elMain, ph === 'lobby' ? lobbyHTML() : ph === 'level' ? levelHTML() : ph === 'board' ? boardHTML() : ph === 'end' ? finalHTML() : qHTML());
+    mainH = ph === 'lobby' ? lobbyHTML() : ph === 'level' ? levelHTML() : ph === 'board' ? boardHTML() : ph === 'end' ? finalHTML() : qHTML();
+    setHTML(elMain, mainH); fitLobby(ph === 'lobby' ? mainH : '');
     setHTML(elSide, (ph === 'lobby' || ph === 'end' || ph === 'level' || ph === 'board') ? '' : sideHTML());
     renderBan();
     elPz.className = 'pz' + (G.paused ? ' on' : '');
@@ -358,6 +392,7 @@ function startHost() {
     if (!was) setTimeout(changed, 300);
     if (t && (t.id === 'go' || t.id === 'again')) control('start');
     else if (t && t.id === 'resume') control('resume');
+    else if (t && t.getAttribute && t.getAttribute('data-c')) control(t.getAttribute('data-c'), t.getAttribute('data-v'));
   });
   D.addEventListener('visibilitychange', function () { if (!D.hidden) { wake(); if (net) net.kick(); tick(); } });
   wake();
@@ -367,5 +402,5 @@ function startHost() {
 
   render(); arm();
   setInterval(tick, 100);
-  W.__host = { state: function () { return G; }, engine: E, control: control, relays: function () { return net ? net.count() : 0; }, mus: MUS, ac: function (c) { if (c !== undefined) AC = c; return AC; }, dev: DEV ? { PZ: PZ, QB: QB, BANK: BANK } : null };
+  W.__host = { state: function () { return G; }, engine: E, control: control, relays: function () { return net ? net.count() : 0; }, mus: MUS, ac: function (c) { if (c !== undefined) AC = c; return AC; }, dev: DEV ? { PZ: PZ, QB: QB, BANK: BANK, IQ: IQ } : null };
 }

@@ -54,6 +54,7 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
 
   log('2. question and options are on the TV at once');
   await A.click('[data-act=start]');
+  await T.waitPh(host, 'level'); await T.noMem(host);      // a memory question shows its options only when the buzzers open (test/p6.js section 5)
   await until(() => window.__host.state().ph === 'show' || window.__host.state().ph === 'open');
   let opts = await tv('.opts .opt span');
   ok(opts.length === 4 && opts.every(t => t.length > 0), 'four options visible before anyone buzzes: ' + opts.join(' / '));

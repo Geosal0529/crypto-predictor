@@ -9,18 +9,19 @@
      reveal كشف الإجابة   board  انتقال بين المراحل   end    نهاية المباراة
    التوقف المؤقت (G.paused) يجمّد مهلة أي حالة داخل المباراة ويرفض الضغط والإجابة. */
 var PROTO = 2;
-var LVN = ['سهل', 'متوسط', 'صعب'];
+var LVN = ['تركيز', 'تحدّي', 'نار'];      /* أسماء المراحل: لا مرحلة سهلة (طلب المالك)، والقيمة تتصاعد 100 ثم 200 ثم 300 */
 var LVORD = ['الأولى', 'الثانية', 'الثالثة'];
-/* أطوال المباراة: e و m و h عدد أسئلة كل مرحلة، و hp عدد ألغاز التركيز ضمن المرحلة الصعبة. المجموع 30 و50 و70. */
+/* أطوال المباراة: e و m و h عدد أسئلة كل مرحلة (المجموع 30 و50 و70).
+   المرحلة الأولى كلها أسئلة ذكاء وملاحظة مولَّدة؛ mp و hp عدد أسئلة الذكاء في المرحلتين الثانية والثالثة (ومنها السؤال الذهبي)، والباقي من رصيد المعلومات. */
 var LENS = {
-  s: { n: 'قصيرة', e: 9, m: 10, h: 11, hp: 6 },
-  m: { n: 'عادية', e: 14, m: 18, h: 18, hp: 10 },
-  l: { n: 'طويلة', e: 20, m: 25, h: 25, hp: 14 }
+  s: { n: 'قصيرة', e: 9, m: 10, h: 11, mp: 5, hp: 7 },
+  m: { n: 'عادية', e: 14, m: 18, h: 18, mp: 9, hp: 11 },
+  l: { n: 'طويلة', e: 20, m: 25, h: 25, mp: 13, hp: 15 }
 };
-/* للاختبار المحلي فقط: أطوال أخرى عبر الرابط، مثل lens=s:4.4.4.2 */
+/* للاختبار المحلي فقط: أطوال أخرى عبر الرابط، مثل lens=s:4.4.4.2 (والخامس اختياري: عدد أسئلة الذكاء في المرحلة الثانية) */
 if (typeof DEV !== 'undefined' && DEV && typeof qp === 'function' && qp('lens')) qp('lens').split(',').forEach(function (x) {
   var a = x.split(':'), v = (a[1] || '').split('.');
-  if (LENS[a[0]] && v.length === 4) { LENS[a[0]].e = +v[0]; LENS[a[0]].m = +v[1]; LENS[a[0]].h = +v[2]; LENS[a[0]].hp = +v[3]; }
+  if (LENS[a[0]] && (v.length === 4 || v.length === 5)) { LENS[a[0]].e = +v[0]; LENS[a[0]].m = +v[1]; LENS[a[0]].h = +v[2]; LENS[a[0]].hp = +v[3]; LENS[a[0]].mp = v.length === 5 ? +v[4] : Math.ceil(+v[1] / 2); }
 });
 /* القواعد الافتراضية. كلها قابلة للتعديل عند إنشاء المحرك. */
 var RULES = {
@@ -35,11 +36,16 @@ var RULES = {
   penN: 3, penLen: 3,       /* عقوبة الضغط العشوائي: penN أخطاء متتالية في الكبسة الأولى = حرمان منها penLen أسئلة (penN = 0 يعطلها) */
   tries: 3,                 /* أقصى عدد محاولات على السؤال الواحد */
   beat: 1000,               /* عرض السؤال والاختيارات قبل فتح الضغط */
+  /* الوقت يختاره القائد قبل المباراة (طلب المالك): qt ثواني السؤال المفتوح للكبس، و at ثواني الجواب بعد الكبس. صفر = مُدد كل سؤال كما في السابق */
+  qt: 30, qtMin: 15, qtMax: 50, qtStep: 5,
+  at: 5, atMin: 3, atMax: 15,
+  goldX: 1.5, goldMin: 45000,   /* السؤال الذهبي: وقته مرة ونصف وقت السؤال، ولا يقل عن 45 ثانية */
+  goldIntro: 4500,              /* بطاقة تعلن السؤال الذهبي قبل ظهوره (0 يعطلها) */
   open: [15000, 15000, 20000], ans: [6000, 6000, 8000], reopen: 10000, reveal: [4500, 4500, 6000],
   level: 4200, board: 7000,
   grace: 350,               /* سماح لتأخر الشبكة: تُقبل الإجابة حتى هذه المدة بعد انتهاء العداد المعروض */
   offline: 9000, lobbyDrop: 40000, leaderHold: 20000,
-  gold: 1000, goldN: 1,     /* سؤال ذهبي مفاجئ في المرحلة الصعبة (goldN = 0 يعطله) */
+  gold: 1000, goldN: 1,     /* سؤال ذهبي في المرحلة الثالثة: يحدده بنك الأسئلة (لغز ذكاء صعب)، وإلا اختير عشوائياً (goldN = 0 يعطله) */
   x2N: 1,                   /* سؤال بنقاط مضاعفة في المرحلة المتوسطة (0 يعطله) */
   pu: 1,                    /* القدرات الخمس مفعلة افتراضياً، ويستطيع القائد تعطيلها قبل البدء */
   puUses: 1,                /* استخدام واحد لكل قدرة */
@@ -67,13 +73,15 @@ function makeEngine(o) {
   function fresh(room) {
     return { ver: PROTO, gid: 0, room: room, ph: 'lobby', players: [], len: 'm', qs: [], qi: -1, att: 0, who: null, first: 0, x: [], ev: [], end: '',
       until: 0, dur: 0, paused: 0, left: 0, openAt: 0, ld: null, v: 0, led: [],
-      puOn: R.pu ? 1 : 0, puMode: 'all', fzq: [], pe: [], pseq: 0, pur: {}, sn: 0, dbl: 0, mu: 1, u: 0, rp: 0, sw: 0, idle: 0, nx: null };
+      puOn: R.pu ? 1 : 0, puMode: 'all', fzq: [], pe: [], pseq: 0, pur: {}, sn: 0, dbl: 0, mu: 1, u: 0, rp: 0, sw: 0, idle: 0, nx: null,
+      qt: R.qt || 0, ta: R.at || 0, mix: 'mix', gi: 0 };      /* qt وقت السؤال، ta وقت الجواب بعد الكبس (الحقل at محجوز لوقت الحفظ في صفحة العرض) */
   }
   if (!G) G = fresh(o.room);
   (function fill() {          /* حالة محفوظة من نسخة أقدم: تُكمَّل الحقول الناقصة */
     var j;
     if (G.puOn === undefined) G.puOn = R.pu ? 1 : 0;
     if (G.mu === undefined) G.mu = 1;
+    if (G.qt === undefined) G.qt = R.qt || 0; if (G.ta === undefined) G.ta = R.at || 0; if (!G.mix) G.mix = 'mix'; if (!G.gi) G.gi = 0;
     if (!G.u) G.u = 0; if (!G.rp) G.rp = 0; if (!G.sw) G.sw = 0; if (!G.idle) G.idle = 0; if (G.nx === undefined) G.nx = null;
     if (!G.puMode) G.puMode = 'all';
     if (!G.fzq) G.fzq = []; if (!G.pe) G.pe = []; if (!G.pur) G.pur = {}; if (!G.pseq) G.pseq = 0; if (!G.sn) G.sn = 0;
@@ -83,6 +91,9 @@ function makeEngine(o) {
   function ptsOf(q) { return q.gold ? R.gold : (q.pts || R.pts[q.lv]) * (q.x2 ? 2 : 1); }
   /* الخسارة بقيمة المرحلة نفسها: لا تتضاعف في السؤال الذهبي ولا المضاعف ولا مع قدرة المضاعفة */
   function lossOf(q) { return R.wrongLv ? (q.pts || R.pts[q.lv]) : R.wrong; }
+  /* مدة فتح السؤال للكبس ومدة الجواب بعد الكبس: ما اختاره القائد، وإلا مدة السؤال نفسه. الذهبي أطول. */
+  function openMs(q) { var ms = G.qt ? G.qt * 1000 : (q.openMs || R.open[q.lv]); return q.gold ? Math.max(R.goldMin || 0, Math.round(ms * (R.goldX || 1))) : ms; }
+  function ansMs(q) { return G.ta ? G.ta * 1000 : (q.ansMs || R.ans[q.lv]); }
   function note(e) { G.pseq++; e.n = G.pseq; G.pe.push(e); if (G.pe.length > 10) G.pe.shift(); touch(); }
   function pending(p) { var j; for (j = 0; j < G.fzq.length; j++) if (G.fzq[j].t === p.id) return true; return false; }
   function touch() { dirty = true; }
@@ -129,7 +140,7 @@ function makeEngine(o) {
     q = curQ();
     go('show', (q.pre || q.steps) ? q.readMs : R.beat, t);
   }
-  function openQ(t) { var q = curQ(); go('open', q.openMs || R.open[q.lv], t); G.openAt = t; fx.push({ t: 'open' }); }
+  function openQ(t) { var q = curQ(); go('open', openMs(q), t); G.openAt = t; fx.push({ t: 'open' }); }
   function reveal(kind, t) {
     var q = curQ();
     G.end = kind; G.who = null; G.nx = null;
@@ -179,7 +190,7 @@ function makeEngine(o) {
     if (pick >= 0 && G.x.indexOf(pick) < 0) G.x.push(pick);
     G.att++; G.who = null; fx.push({ t: 'bad' });
     if (G.att >= R.tries || q.o.length - G.x.length < 2 || !eligible(t)) reveal('bad', t);
-    else { go('open', R.reopen, t); G.openAt = t; fx.push({ t: 'reopen' }); }
+    else { go('open', G.qt ? Math.max(R.reopen, Math.round(openMs(q) / 2)) : R.reopen, t); G.openAt = t; fx.push({ t: 'reopen' }); }      /* بعد الخطأ: نصف وقت السؤال للبقية، وعشر ثوانٍ على الأقل */
   }
   function endGame() {
     if (o.release && (G.nx || G.qi < G.qs.length - 1)) o.release(G.qs.slice(G.qi + 1).concat(G.nx ? [G.nx] : []));     /* ما لم يُعرض يعود إلى رصيد الأسئلة، ومعه بديل طُلب ولم يُعرض */
@@ -188,11 +199,17 @@ function makeEngine(o) {
   }
   function next(t) {
     if (G.qi >= G.qs.length - 1) { endGame(); return; }
-    if (G.qs[G.qi + 1].lv !== curQ().lv) go('board', R.board, t); else startQ(G.qi + 1, t);
+    if (G.qs[G.qi + 1].lv !== curQ().lv) go('board', R.board, t); else if (!goldCard(t)) startQ(G.qi + 1, t);
+  }
+  /* السؤال القادم ذهبي: بطاقة إعلان تسبقه (حالة level مع gi = 1، فالهاتف الذي لم تُحدَّث صفحته يراها بطاقة مرحلة) */
+  function goldCard(t) {
+    if (!R.goldIntro || G.gi || !G.qs[G.qi + 1].gold) return false;
+    G.gi = 1; go('level', R.goldIntro, t); fx.push({ t: 'gold' });
+    return true;
   }
   function timeout(t) {
     var ph = G.ph;
-    if (ph === 'level') startQ(G.qi + 1, t);
+    if (ph === 'level') { if (!goldCard(t)) { G.gi = 0; startQ(G.qi + 1, t); } }
     else if (ph === 'show') openQ(t);
     else if (ph === 'open') reveal(G.att ? 'bad' : 'time', t);
     else if (ph === 'ans') judge(-1, t);
@@ -233,14 +250,16 @@ function makeEngine(o) {
   }
   function newGame(t) {
     var j, p;
-    G.gid++; G.qs = o.build(G.len); G.qi = -1; G.led = []; G.att = 0; G.who = null; G.x = []; G.ev = []; G.end = '';
+    G.gid++; G.qs = o.build(G.len, { mix: G.mix }); G.qi = -1; G.gi = 0; G.led = []; G.att = 0; G.who = null; G.x = []; G.ev = []; G.end = '';
     G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0; G.u = 0; G.rp = 0; G.sw = 0; G.idle = 0; G.nx = null;
     G.puMode = G.players.length > R.puPickAbove ? 'pick' : 'all';
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j]; p.s = 0; p.lk = 0; p.bq = 0; p.pen = 0; p.fs = 0; p.cs = 0; p.ok = 0; p.bad = 0; p.bz = 0; p.rt = 0;
       p.fz = 0; p.dbl = 0; p.scq = 0; p.scArm = 0; p.imOn = 0; p.puq = ''; loadout(p);
     }
-    surprise(R.x2N, 1, 'x2'); surprise(R.goldN, 2, 'gold');
+    /* السؤال الذهبي يأتي محدداً من بنك الأسئلة؛ إن لم يحدده اختير عشوائياً من المرحلة الثالثة، وإن عُطّل نُزعت شارته */
+    for (j = 0, p = 0; j < G.qs.length; j++) if (G.qs[j].gold) { if (R.goldN) p = 1; else delete G.qs[j].gold; }
+    surprise(R.x2N, 1, 'x2'); if (!p) surprise(R.goldN, 2, 'gold');
     fx.push({ t: 'start' });
     go('level', R.level, t);
   }
@@ -288,7 +307,7 @@ function makeEngine(o) {
     G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += Math.max(0, t - G.openAt); G.dbl = 0; G.idle = 0;
     if (p.dbl && p.pu.x2 > 0) { p.pu.x2--; p.dbl = 0; G.dbl = 1; }      /* المضاعفة تُستهلك لحظة نيل حق الإجابة */
     if (p.scq === 1) p.scq = 2;                                          /* المحاولة الإضافية بدأت: الفرصة الثانية استُهلكت فعلاً */
-    go('ans', (q.ansMs || R.ans[q.lv]) + R.grace * speed, t);
+    go('ans', ansMs(q) + R.grace * speed, t);
     fx.push({ t: 'buzz', id: id });
     return 'ok';
   }
@@ -315,7 +334,11 @@ function makeEngine(o) {
     else if (cmd === 'skip') { if (inGame()) { G.paused = 0; if (ph === 'show' || ph === 'open' || ph === 'ans') reveal('skip', t); else timeout(t); } }
     else if (cmd === 'end') { if (inGame()) endGame(); }
     else if (cmd === 'pu') { if (ph === 'lobby' || ph === 'end') { G.puOn = arg ? 1 : 0; touch(); } }
-    else if (cmd === 'mu') { G.mu = arg ? 1 : 0; touch(); }      /* موسيقى الأسئلة على شاشة العرض: يغيّرها القائد في أي وقت */
+    else if (cmd === 'mu') { G.mu = arg ? 1 : 0; touch(); }
+    /* إعدادات القائد قبل المباراة: وقت السؤال، وقت الجواب بعد الكبس، ونوع الأسئلة (مزيج، أو ذكاء وملاحظة فقط) */
+    else if (cmd === 'qt') { arg = Math.round(+arg); if ((ph === 'lobby' || ph === 'end') && arg >= R.qtMin && arg <= R.qtMax) { G.qt = arg; touch(); } }
+    else if (cmd === 'at') { arg = Math.round(+arg); if ((ph === 'lobby' || ph === 'end') && arg >= R.atMin && arg <= R.atMax) { G.ta = arg; touch(); } }
+    else if (cmd === 'mix') { if ((ph === 'lobby' || ph === 'end') && (arg === 'mix' || arg === 'iq')) { G.mix = arg; touch(); } }      /* موسيقى الأسئلة على شاشة العرض: يغيّرها القائد في أي وقت */
   }
   /* ----- محرك القدرات: كل الطلبات تمر من هنا بالترتيب الذي تصل به إلى المرجع -----
      ترتيب الفحص: الإعداد والمرحلة ← طلب من سؤال سابق ← الاستخدامات ← قدرة واحدة نشطة في السؤال ← الأهلية والهدف والحد ← الحصانة ← التنفيذ.
@@ -444,9 +467,10 @@ function makeEngine(o) {
     }
     G.v = Math.max((G.v || 0) + 1, t);
     S = { pv: PROTO, v: G.v, g: G.gid, ph: ph, len: G.len, ld: G.ld, ps: ps, N: G.qs.length, n: G.qi + 1, u: G.u, pz: G.paused === 2 ? 2 : G.paused ? 1 : 0, mx: R.maxPlayers,
-      r: [R.wrongLv ? (ph === 'level' ? R.pts[G.qs[G.qi + 1].lv] : inGame() && curQ() ? lossOf(curQ()) : R.pts[0]) : R.wrong, R.penN, R.penLen], wl: R.wrongLv ? 1 : 0, pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, R.puPickAbove, R.steal], pe: G.pe.slice(-6), mu: G.mu ? 1 : 0 };
+      r: [R.wrongLv ? (ph === 'level' ? R.pts[G.qs[G.qi + 1].lv] : inGame() && curQ() ? lossOf(curQ()) : R.pts[0]) : R.wrong, R.penN, R.penLen], wl: R.wrongLv ? 1 : 0, pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, R.puPickAbove, R.steal], pe: G.pe.slice(-6), mu: G.mu ? 1 : 0,
+      cf: [G.qt || 0, G.ta || 0, G.mix === 'iq' ? 1 : 0, R.qtMin, R.qtMax, R.qtStep, R.atMin, R.atMax] };      /* cf: إعدادات الوقت ونوع الأسئلة وحدودها */
     if (inGame()) { tm = timer(t); S.t = tm.left; S.T = tm.total; }
-    if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; }
+    if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; if (G.gi) { S.gi = 1; S.pts = R.gold; S.gt = Math.round(openMs(G.qs[G.qi + 1]) / 1000); } }      /* gi: بطاقة السؤال الذهبي، و gt ثواني وقته */
     else if (ph === 'board' && q) S.lv = q.lv;
     else if (q && inQ()) {
       S.lv = q.lv; S.c = q.c; S.a = G.att; S.who = G.who; S.x = G.x; S.pts = ptsOf(q); S.gd = q.gold ? 1 : 0; S.xr = q.x2 ? 1 : 0; S.dz = G.dbl ? 1 : 0;

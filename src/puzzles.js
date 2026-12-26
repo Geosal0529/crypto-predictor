@@ -1,4 +1,4 @@
-/* ---------- ألغاز المرحلة الصعبة: تُولَّد عشوائياً في كل لعبة ----------
+/* ---------- أسئلة التركيز والذاكرة المرسومة: تُولَّد عشوائياً في كل لعبة (بقية الأنماط في iq-fig.js و iq-txt.js) ----------
    كل مولِّد يعيد: {c, q, o[4], ok, vis, rev, pre, hide, steps, readMs, openMs} */
 var INK = '#0d1f24';
 var PCOL = [
@@ -22,6 +22,8 @@ function shapeBody(k, r) {
   if (k === 'cir') return '<circle r="' + f1(r * 0.9) + '"/>';
   if (k === 'sq') { s = r * 0.82; return '<rect x="' + f1(-s) + '" y="' + f1(-s) + '" width="' + f1(2 * s) + '" height="' + f1(2 * s) + '" rx="3"/>'; }
   if (k === 'tri') return '<polygon points="0,' + f1(-r) + ' ' + f1(r * 0.95) + ',' + f1(r * 0.72) + ' ' + f1(-r * 0.95) + ',' + f1(r * 0.72) + '"/>';
+  if (k === 'dia') return '<polygon points="0,' + f1(-r) + ' ' + f1(r * 0.72) + ',0 0,' + f1(r) + ' ' + f1(-r * 0.72) + ',0"/>';
+  if (k === 'hex') { for (i = 0; i < 6; i++) { a = Math.PI / 3 * i; pts.push(f1(Math.cos(a) * r * 0.98) + ',' + f1(Math.sin(a) * r * 0.98)); } return '<polygon points="' + pts.join(' ') + '"/>'; }
   for (i = 0; i < 10; i++) {
     a = Math.PI / 5 * i - Math.PI / 2; rr = i % 2 ? r * 0.46 : r * 1.05;
     pts.push(f1(Math.cos(a) * rr) + ',' + f1(Math.sin(a) * rr));
@@ -48,8 +50,8 @@ function win4(k, min) {
 var PZ = {};
 
 /* 1) عدّ الأشكال: شكل ولون محددان بين أشكال متشابهة */
-PZ.count = function () {
-  var cols = 10, rows = 4, n = cols * rows, S = pick(PSHP), C = pick(PCOL), k = 4 + rnd(5), raw = [], cells = [], i, a, b, s2, c2, w;
+PZ.count = function (d) {
+  var cols = 10, rows = 4, n = cols * rows, S = pick(PSHP), C = pick(PCOL), k = d ? 5 + rnd(5) : 3 + rnd(4), raw = [], cells = [], i, a, b, s2, c2, w;
   for (i = 0; i < k; i++) raw.push([S, C, 1]);
   a = 6 + rnd(3); b = 6 + rnd(3);
   for (i = 0; i < a; i++) raw.push([S, pickOther(PCOL, C), 0]);
@@ -179,11 +181,11 @@ PZ.stroop = function () {
 };
 
 /* 8) سلسلة حسابية تظهر خطوة خطوة ثم تختفي */
-PZ.chain = function () {
-  var v, steps, exprs, last, i, types, t, n, divs, d, nv, hasMul, cand, o, guard = 0;
+PZ.chain = function (deg) {
+  var v, steps, exprs, last, i, types, t, n, divs, d, nv, hasMul, cand, o, guard = 0, ops = deg >= 2 ? 5 : 4;
   do {
     v = 3 + rnd(10); steps = ['ابدأ بالعدد ' + v]; exprs = []; last = ''; hasMul = false;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < ops; i++) {
       divs = [];
       for (d = 2; d <= 5; d++) if (v % d === 0 && v / d >= 2) divs.push(d);
       types = [];
@@ -208,36 +210,3 @@ PZ.chain = function () {
     readMs: steps.length * 2800 + 300, openMs: 14000 };
 };
 
-/* 9) عدّ حرف في جملة */
-PZ.letters = function () {
-  var sents = [
-    'محمد معلم ماهر يحب مدرسته ومهنته',
-    'سارت سلمى مساء السبت إلى سوق السمك مسرعة',
-    'ركب رامي القطار البارحة ورأى أنهاراً وأشجاراً كثيرة',
-    'بعد الغروب عبر العصفور البعيد فوق البيوت القريبة',
-    'تذكرت تالا أن تشتري تفاحاً وتوتاً وتمراً من المتجر',
-    'درس داود دروسه في دار جده ثم عاد مسروراً',
-    'قال قاسم لصديقه إن القهوة قرب الموقد قليلة',
-    'كتب كريم كلمات كثيرة في كراسته عن الكواكب',
-    'جلس خليل قليلاً ثم حمل السلة',
-    'نزل عدنان من القطار ونظر إلى النهر والبستان',
-    'سمع سامر صوت الجرس فأسرع إلى المدرسة'
-  ];
-  var cands = 'مسلرنبعتدقك', s, L, k, opts = [], i, j, w, words, parts = [], cw, guard = 0;
-  function cnt(str, ch) { var x = 0, y; for (y = 0; y < str.length; y++) if (str.charAt(y) === ch) x++; return x; }
-  do {
-    s = pick(sents); opts = [];
-    for (i = 0; i < cands.length; i++) { k = cnt(s, cands.charAt(i)); if (k >= 4 && k <= 10) opts.push(cands.charAt(i)); }
-  } while (!opts.length && ++guard < 50);
-  L = opts.length ? pick(opts) : 'م';
-  k = cnt(s, L);
-  words = s.split(' ');
-  for (j = 0; j < words.length; j++) { cw = cnt(words[j], L); if (cw) parts.push(words[j] + ' ' + cw); }
-  w = win4(k, 1);
-  return { kind: 'letters', c: 'دقة ملاحظة', q: 'كم مرة ورد حرف «' + L + '» في هذه الجملة؟', o: w.o, ok: w.ok,
-    vis: '<div class="pzbox sent">' + s + '</div>',
-    rev: '<div class="pzbox sent">' + s + '<small>' + parts.join(' + ') + ' = ' + k + '</small></div>',
-    readMs: 3500, openMs: 35000 };
-};
-
-var PZ_KINDS = ['count', 'arrows', 'odd', 'memWords', 'memNums', 'memColors', 'stroop', 'chain', 'letters'];

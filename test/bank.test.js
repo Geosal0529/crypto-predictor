@@ -2,11 +2,11 @@
 // Run: node test/bank.test.js
 const fs = require('fs'), path = require('path');
 const read = f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8');
-const FILES = ['common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'bank.js', 'puzzles.js', 'bankq.js'];
+const FILES = ['common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'bankq.js'];
 function boot(store) {
   const window = { location: { search: '' }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
   const document = { getElementById: () => null, documentElement: {} };
-  return new Function('window', 'document', FILES.map(read).join('\n') + '\nreturn { QB: QB, LENS: LENS, TABLES: TABLES, DAYS: DAYS, WORDS: WORDS, ABC: ABC, PZ_KINDS: PZ_KINDS };')(window, document);
+  return new Function('window', 'document', FILES.map(read).join('\n') + '\nreturn { QB: QB, LENS: LENS, TABLES: TABLES, DAYS: DAYS, WORDS: WORDS, ABC: ABC, IQ: IQ };')(window, document);
 }
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); } };
@@ -80,69 +80,95 @@ A.TABLES.forEach(t => {
   t.rows.forEach(row => { const r = row.split('|'), ex = (t.type === 'qa' || !t.type) && r[3] ? r[3].split(',') : null; if (!ex) return; const it = items.find(i => i.k === t.k && i.f === t.k + '|' + r[0] && !/</.test(i.id)); if (!it) return; for (let k = 0; k < 25; k++) { const q = QB.realize(it); if (q.o.some(x => ex.includes(x))) { amb++; if (amb < 5) console.log('   excluded option shown: ' + q.q); } } });
 });
 ok(amb === 0, 'no near-synonym or arguably-correct distractor is ever offered');
-
-console.log('5) games of normal length without a single repeat, for as long as the bank says it can');
+// a second way of asking the same fact (songs, drama characters, books): several items with one answer in a single question
 {
-  const seen = {}, texts = {}; let rep = 0, factDup = 0, capBreak = 0, shown = 0, firstBreak = -1, shape = 0, order = 0; const mix = {};
-  const L = A.LENS.m, up = Math.floor(L.e * 0.5), before = QB.left('m'), N = before - 4;      // four games are kept for the checks in section 6
-  // the first stage takes its second half from the medium pool, so the share of one topic group is counted per pool
-  const caps = [Math.ceil((L.e - up) / 4), Math.ceil(up / 4) + Math.ceil(L.m / 4), Math.ceil((L.h - L.hp) / 4)];
+  let multi = 0, single = 0, badM = 0, badReg = 0; const forms = {};
+  A.TABLES.filter(t => t.multi).forEach(t => {
+    const rows = t.rows.map(r => r.split('|')), by = {}; rows.forEach(r => { by[r[0]] = r; });
+    const reg = {}; if (t.reg) Object.keys(t.reg).forEach(tag => t.reg[tag].forEach(n => { reg[n] = tag; }));
+    const head = t.multi.f.split('{0}')[0];
+    items.filter(i => i.k === t.k).forEach(it => {
+      for (let k = 0; k < 10; k++) {
+        const q = QB.realize(it), right = q.o[q.ok], own = it.f.slice(t.k.length + 1);
+        if (t.near === 2 && reg[right] && q.o.some(x => reg[x] !== reg[right])) badReg++;
+        if (q.q.indexOf(head) !== 0) { single++; continue; }
+        multi++; forms[t.k] = (forms[t.k] || 0) + 1;
+        const named = rows.filter(r => q.q.indexOf(t.multi.wrap ? '«' + r[0] + '»' : r[0]) >= 0);
+        const ex = [].concat(...named.map(r => r[3] ? r[3].split(',') : []));
+        if (named.length !== t.multi.n || named.some(r => r[1] !== right) || !named.includes(by[own]) || q.q.indexOf(t.multi.wrap ? '«' + own + '»' : own) !== head.length || q.o.some(x => ex.includes(x))) { badM++; if (badM < 4) console.log('   bad multi: ' + q.q + ' -> ' + right); }
+      }
+    });
+  });
+  console.log('   second presentation: ' + multi + ' of ' + (multi + single) + ' realisations (' + Object.keys(forms).map(k => k + ' ' + forms[k]).join(', ') + ')');
+  ok(multi > 300 && badM === 0, 'in the several-in-one form every named item belongs to the answer, the question\'s own item comes first, and no arguably-correct name is offered');
+  ok(badReg === 0, 'wrong options for singers and actors come from the same category as the answer');
+}
+
+console.log('5) games of normal length without a single repeated bank question, for as long as the bank says it can');
+{
+  const seen = {}; let rep = 0, factDup = 0, capBreak = 0, shown = 0, firstBreak = -1, shape = 0, lvBad = 0, gen = 0; const mix = {};
+  const L = A.LENS.m, C = QB.counts('m', 'mix'), before = QB.left('m', 'mix'), N = before - 4;      // four games are kept for the checks in section 6
+  const caps = [0, Math.max(1, Math.ceil(C.mb / 4)), Math.max(1, Math.ceil(C.hb / 4))];
   for (let g = 0; g < N; g++) {
-    const all = QB.build('m'), qs = all.filter(q => q.id), facts = {}, cnt = {}, st = [0, 1, 2].map(l => all.filter(q => q.lv === l));
-    if (all.length !== L.e + L.m + L.h || st[0].length !== L.e || st[1].length !== L.m || st[2].length !== L.h || st[2].filter(q => !q.id).length !== L.hp || st[0].filter(q => q.up).length !== up || all.some(q => !q.id && q.lv !== 2)) shape++;
-    if (all.slice(0, L.e).some((q, i) => q.lv !== 0 || !!q.up !== (i >= L.e - up)) || all.slice(L.e, L.e + L.m).some(q => q.lv !== 1 || q.up)) order++;
-    qs.forEach(q => { shown++; if (seen[q.id]) rep++; seen[q.id] = 1; const it = items.find(i => i.id === q.id); if (facts[it.f]) factDup++; facts[it.f] = 1; if (!!q.up !== (it.lv === 1 && q.lv === 0)) order++; const k = it.lv + it.g; cnt[k] = (cnt[k] || 0) + 1; if (g < 40) mix[it.lv + ' ' + it.g] = (mix[it.lv + ' ' + it.g] || 0) + 1; const tk = norm(q.q) + '|' + q.o[q.ok]; if (it.k !== 'wscr') { if (texts[tk]) rep++; texts[tk] = 1; } });
+    const all = QB.build('m', { mix: 'mix' }), qs = all.filter(q => !q.pk), facts = {}, cnt = {}, st = [0, 1, 2].map(l => all.filter(q => q.lv === l));
+    gen += all.length - qs.length;
+    if (all.length !== L.e + L.m + L.h || st[0].length !== L.e || st[1].length !== L.m || st[2].length !== L.h || st[0].some(q => !q.pk) || st[1].filter(q => !q.pk).length !== C.mb || st[2].filter(q => !q.pk).length !== C.hb) shape++;
+    qs.forEach(q => { shown++; if (seen[q.id]) rep++; seen[q.id] = 1; const it = items.find(i => i.id === q.id); if (facts[it.f]) factDup++; facts[it.f] = 1; if (it.lv !== q.lv || it.lv === 0) lvBad++; const k = it.lv + it.g; cnt[k] = (cnt[k] || 0) + 1; if (g < 40) mix[it.lv + ' ' + it.g] = (mix[it.lv + ' ' + it.g] || 0) + 1; });
     Object.keys(cnt).forEach(k => { if (cnt[k] > caps[+k[0]]) { if (firstBreak < 0) firstBreak = g + 1; if (g < N / 2) capBreak++; } });
   }
-  console.log('   ' + shown + ' bank questions shown in ' + N + ' games (plus ' + N * L.hp + ' generated visual puzzles); games left before: ' + before + ', after: ' + QB.left('m'));
-  ok(shape === 0, 'every game has the stage sizes of its length (' + L.e + ' / ' + L.m + ' / ' + L.h + '), with the ' + L.hp + ' puzzles in the hard stage');
-  ok(order === 0, 'the first stage starts with questions from the easy pool and ends with ' + up + ' from the medium pool, played at first-stage value');
-  ok(rep === 0, 'no question shown twice in ' + N + ' normal games (' + rep + ' repeats)');
+  console.log('   ' + shown + ' bank questions shown in ' + N + ' games (plus ' + gen + ' generated intelligence and observation questions); games left before: ' + before + ', after: ' + QB.left('m', 'mix'));
+  ok(shape === 0, 'every game has the stage sizes of its length (' + L.e + ' / ' + L.m + ' / ' + L.h + '): the first stage all generated, then ' + C.mb + ' and ' + C.hb + ' bank questions');
+  ok(lvBad === 0, 'no question from the easy pool: the second stage draws from the medium pool, the third from the hard pool');
+  ok(rep === 0, 'no bank question shown twice in ' + N + ' normal games (' + rep + ' repeats)');
   ok(factDup === 0, 'no fact asked twice inside one game');
-  ok(capBreak === 0, 'in the first half of those games no topic group goes over its share of a pool (' + caps.join(' / ') + ')');
+  ok(capBreak === 0, 'in the first half of those games no topic group goes over its share of a stage (' + caps.slice(1).join(' / ') + ')');
   console.log('   variety narrows late: first game where one group goes over its share: ' + (firstBreak < 0 ? 'never' : 'game ' + firstBreak));
   ok(QB.stats().wraps.every(w => w === 0), 'no level ran out');
-  ok(before >= 60, 'bank reports at least 60 normal games available: ' + before);
+  ok(before >= 100, 'bank reports at least 100 normal games available: ' + before);
   const lvN = ['easy', 'medium', 'hard'];
-  [0, 1, 2].forEach(l => { const tot = Object.keys(mix).filter(k => k[0] == l).reduce((a, k) => a + mix[k], 0); console.log('   mix in the first 40 games, ' + lvN[l] + ' pool: ' + Object.keys(mix).filter(k => k[0] == l).sort((a, b) => mix[b] - mix[a]).map(k => k.slice(2) + ' ' + Math.round(100 * mix[k] / tot) + '%').join(', ')); });
+  [1, 2].forEach(l => { const tot = Object.keys(mix).filter(k => k[0] == l).reduce((a, k) => a + mix[k], 0); console.log('   mix in the first 40 games, ' + lvN[l] + ' pool: ' + Object.keys(mix).filter(k => k[0] == l).sort((a, b) => mix[b] - mix[a]).map(k => k.slice(2) + ' ' + Math.round(100 * mix[k] / tot) + '%').join(', ')); });
+  const share = g => Object.keys(mix).filter(k => k.slice(2) === g).reduce((a, k) => a + mix[k], 0) / Object.values(mix).reduce((a, b) => a + b, 0);
+  const culture = share('song') + share('drama') + share('art');
+  console.log('   Arabic songs, Syrian drama and art together: ' + Math.round(culture * 100) + '% of the bank questions, about ' + (culture * (C.mb + C.hb)).toFixed(1) + ' per normal game');
+  ok(culture > 0.2 && culture < 0.5, 'the owner\'s topics (songs, drama, art) are a clear but not dominant part of the bank questions');
+  ok(!items.some(i => ['wlen', 'wnth', 'abcn', 'abca', 'abcb'].includes(i.k)) && !items.some(i => /الحرف (الثالث|الرابع|الخامس) في كلمة|كم حرفاً في كلمة|ترتيب الحرف|الحرف الذي يأتي/.test(i.text || '')), 'the letter questions are gone (letter of a word, letters in a word, order in the alphabet)');
 }
 
 console.log('6) persistence, release and running out');
 {
   const B = boot(store);              // same storage, fresh page
   const used = JSON.parse(store['mq2.seen']).l.join(',').split(',').filter(Boolean);
-  const qs = B.QB.build('m').filter(q => q.id);
-  ok(qs.every(q => !used.includes(q.id)), 'history survives a page reload: the next game is still new');
-  const Ll = A.LENS.l, upL = Math.floor(Ll.e * 0.5);
-  const f0 = B.QB.stats().free.slice(); const g = B.QB.build('l'); const f1 = B.QB.stats().free.slice(); B.QB.release(g);
+  const qs = B.QB.build('m', { mix: 'mix' }).filter(q => !q.pk);
+  ok(qs.length > 0 && qs.every(q => !used.includes(q.id)), 'history survives a page reload: the next game is still new');
+  const Ll = A.LENS.l, Cl = B.QB.counts('l', 'mix');
+  const f0 = B.QB.stats().free.slice(); const g = B.QB.build('l', { mix: 'mix' }); const f1 = B.QB.stats().free.slice(); B.QB.release(g);
   const f2 = B.QB.stats().free.slice();
-  ok(g.length === Ll.e + Ll.m + Ll.h && g.filter(q => !q.id).length === Ll.hp, 'a long game has ' + (Ll.e + Ll.m + Ll.h) + ' questions, ' + Ll.hp + ' of them puzzles (kinds may repeat after all nine were used)');
-  ok(f1[0] === f0[0] - (Ll.e - upL) && f1[1] === f0[1] - (Ll.m + upL) && f1[2] === f0[2] - (Ll.h - Ll.hp) && f2[0] === f0[0] && f2[1] === f0[1] && f2[2] === f0[2], 'questions of an abandoned game return to the pool');
-  let n = 0; while (B.QB.stats().wraps.every(w => w === 0) && n < 2000) { B.QB.build('l'); n++; }
-  ok(n > 0 && n < 2000 && B.QB.left('l') >= 0, 'when a level runs out the bank starts it again and records it (after ' + n + ' more long games)');
-  const fresh = boot({}).QB, cap = [fresh.left('s'), fresh.left('m'), fresh.left('l')];
-  console.log('   games without repeats from an empty history: short ' + cap[0] + ', normal ' + cap[1] + ', long ' + cap[2]);
-  ok(cap[0] >= 100 && cap[1] >= 60 && cap[2] >= 40, 'room for at least 100 short, 60 normal and 40 long games before any repeat');
+  ok(g.length === Ll.e + Ll.m + Ll.h && g.filter(q => q.pk).length === Cl.e + Cl.mp + Cl.hp, 'a long game has ' + (Ll.e + Ll.m + Ll.h) + ' questions, ' + (Cl.e + Cl.mp + Cl.hp) + ' of them generated');
+  ok(f1[0] === f0[0] && f1[1] === f0[1] - Cl.mb && f1[2] === f0[2] - Cl.hb && f2[0] === f0[0] && f2[1] === f0[1] && f2[2] === f0[2], 'questions of an abandoned game return to the pool, and the easy pool is not touched');
+  { const F = boot({}).QB, m0 = F.stats().free.slice(), gi = F.build('m', { mix: 'iq' }), fi = F.stats().free.slice();
+    ok(gi.every(q => q.pk || (q.lg && q.lv === 2)) && gi.filter(q => !q.pk).length > 0 && gi.filter(q => !q.pk).every(q => F.items().find(i => i.id === q.id).g === 'logic') && fi[1] === m0[1] && fi[0] === m0[0], 'intelligence-only mode: every question is generated, except a few written thinking riddles in the last stage'); }
+  let n = 0; while (B.QB.stats().wraps.every(w => w === 0) && n < 2000) { B.QB.build('l', { mix: 'mix' }); n++; }
+  ok(n > 0 && n < 2000 && B.QB.left('l', 'mix') >= 0, 'when a level runs out the bank starts it again and records it (after ' + n + ' more long games)');
+  const fresh = boot({}).QB, cap = [fresh.left('s', 'mix'), fresh.left('m', 'mix'), fresh.left('l', 'mix')];
+  console.log('   games without a repeated bank question from an empty history: short ' + cap[0] + ', normal ' + cap[1] + ', long ' + cap[2]);
+  ok(cap[0] >= 200 && cap[1] >= 150 && cap[2] >= 100, 'room for at least 200 short, 150 normal and 100 long games before any bank question repeats');
 }
-console.log('7) a replacement for a question that nobody buzzed on');
+console.log('7) a replacement for a bank question that nobody buzzed on (generated questions: test/iq.test.js)');
 {
   const store7 = {}, B = boot(store7), Q = B.QB, items = Q.items(), byId = {}; items.forEach(it => { byId[it.id] = it; });
-  const g = Q.build('m'), L = B.LENS.m, ids = new Set(g.filter(q => q.id).map(q => q.id)), facts = new Set(g.filter(q => q.id).map(q => byId[q.id].f));
-  const pick = f => g.find(f), kinds = { easy: pick(q => q.id && q.lv === 0 && !q.up), raised: pick(q => q.up), medium: pick(q => q.id && q.lv === 1), hard: pick(q => q.id && q.lv === 2), puzzle: pick(q => !q.id) };
-  ok(Object.values(kinds).every(Boolean), 'a normal game holds every kind of question: easy, raised from the medium pool, medium, hard, puzzle');
-  const want = { easy: 0, raised: 1, medium: 1, hard: 2 };
-  for (const k of ['easy', 'raised', 'medium', 'hard']) {
+  const g = Q.build('m', { mix: 'mix' }), ids = new Set(g.filter(q => !q.pk).map(q => q.id)), facts = new Set(g.filter(q => !q.pk).map(q => byId[q.id].f));
+  const pick = f => g.find(f), kinds = { medium: pick(q => !q.pk && q.lv === 1), hard: pick(q => !q.pk && q.lv === 2) };
+  ok(Object.values(kinds).every(Boolean), 'a normal game holds bank questions in its second and third stages');
+  const want = { medium: 1, hard: 2 };
+  for (const k of ['medium', 'hard']) {
     const f0 = Q.stats().free.slice(), q = kinds[k], r = Q.more(q, g), f1 = Q.stats().free.slice(), it = r && byId[r.id];
     ok(r && it && it.lv === want[k], k + ': the replacement comes from the same pool');
-    ok(r && r.lv === q.lv && (!!r.up) === (!!q.up), k + ': it is played at the same stage (' + (r && r.lv) + ')');
+    ok(r && r.lv === q.lv && !r.pk, k + ': it is played at the same stage (' + (r && r.lv) + ')');
     ok(r && !ids.has(r.id) && !facts.has(it.f), k + ': it repeats no question and no fact of this game');
     ok(r && r.o.length === 4 && new Set(r.o.map(norm)).size === 4 && r.ok >= 0 && r.ok < 4 && r.q && r.openMs > 0, k + ': a complete four-option question');
     ok(f1[want[k]] === f0[want[k]] - 1 && f1.reduce((a, b) => a + b) === f0.reduce((a, b) => a + b) - 1, k + ': exactly one question leaves the pool');
     if (r) { ids.add(r.id); facts.add(it.f); g.push(r); }
   }
-  const seenKinds = new Set(); let okPz = true;
-  for (let i = 0; i < 60; i++) { const r = Q.more(kinds.puzzle, g); if (!r || r.id || r.kind === kinds.puzzle.kind || r.lv !== 2 || r.o.length !== 4 || !(r.ok >= 0 && r.ok < 4) || r.revMs !== 8000) okPz = false; else seenKinds.add(r.kind); }
-  ok(okPz && seenKinds.size === B.PZ_KINDS.length - 1, 'a puzzle is replaced by a puzzle of another kind (' + seenKinds.size + ' kinds seen), at no cost to the bank');
   // replacements are remembered like any shown question, and an unused one can be returned
   const f0 = Q.stats().free.slice(), r = Q.more(kinds.medium, g); Q.release([r]); const f1 = Q.stats().free.slice();
   ok(f0.join() === f1.join(), 'a replacement that was never shown returns to the pool');

@@ -3,7 +3,9 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 global.window = global; global.document = { getElementById() { return null; } };
 global.location = { search: '' }; window.location = global.location;
 const ctx = ['common.js', 'bank.js', 'puzzles.js'].map(f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8')).join('\n');
-vm.runInThisContext(ctx + '\n;globalThis.BANK=BANK;globalThis.PZ=PZ;globalThis.PZ_KINDS=PZ_KINDS;');
+vm.runInThisContext(ctx + '\n;globalThis.BANK=BANK;globalThis.PZ=PZ;');
+// the drawn patterns kept from the previous version, with the difficulty degrees each is used at (the new patterns: test/iq.test.js)
+const KEPT = { count: [0, 1], arrows: [0, 1], odd: [0, 1], memWords: [1, 2], memNums: [1, 2], memColors: [0, 1], stroop: [0, 1], chain: [1, 2] };
 let bad = 0; const fail = m => { bad++; console.log('FAIL', m); };
 const seen = new Set();
 for (const k of ['e', 'm', 'h']) {
@@ -49,10 +51,10 @@ eq('9x7', BANK.e.find(q => q[1].includes('9 × 7'))[2], 63); eq('15+27', BANK.e.
 
 // generated puzzles: run each kind many times
 const count = (s, re) => (s.match(re) || []).length;
-for (const kind of PZ_KINDS) {
+for (const kind of Object.keys(KEPT)) {
   const oks = new Set(); let maxQ = 0;
   for (let i = 0; i < 400; i++) {
-    const p = PZ[kind]();
+    const d = KEPT[kind][i % 2], p = PZ[kind](d);
     if (!p.q || p.o.length !== 4 || new Set(p.o).size !== 4) fail(kind + ' options ' + JSON.stringify(p.o));
     if (!(p.ok >= 0 && p.ok < 4)) fail(kind + ' ok index ' + p.ok);
     if (!p.readMs || !p.openMs) fail(kind + ' timings');
@@ -81,10 +83,7 @@ for (const kind of PZ_KINDS) {
     } else if (kind === 'chain') {
       let v = +p.steps[0].match(/\d+/)[0];
       for (const s of p.steps.slice(1)) { const n = +s.match(/\d+/)[0]; if (s.startsWith('اضرب')) v *= n; else if (s.startsWith('اقسم')) v /= n; else if (s.startsWith('أضف')) v += n; else if (s.startsWith('اطرح')) v -= n; else fail('chain op ' + s); if (!Number.isInteger(v) || v < 1) fail('chain value ' + v); }
-      if (String(v) !== want || p.steps.length !== 5) fail('chain result ' + v + ' vs ' + want);
-    } else if (kind === 'letters') {
-      const L = p.q.match(/«(.)»/)[1]; const s = p.vis.replace(/<[^>]+>/g, ''); const k = [...s].filter(c => c === L).length;
-      if (String(k) !== want || k < 4 || k > 10) fail('letters ' + L + ' ' + k + ' vs ' + want);
+      if (String(v) !== want || p.steps.length !== (d >= 2 ? 6 : 5)) fail('chain result ' + v + ' vs ' + want);
     }
   }
   console.log('puzzle', kind.padEnd(10), 'ok; correct-position spread', [...oks].sort().join(''), '; longest q', maxQ);

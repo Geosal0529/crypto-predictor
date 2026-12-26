@@ -63,6 +63,12 @@ html.tv,html.tv body{overflow:hidden}
 .chip.star{background:var(--ink);color:var(--mustard);border-color:var(--mustard)}
 .chip.alt{background:var(--deep);color:var(--cream);border-color:var(--line)}
 .qcard.gold .qtext{color:var(--mustard)}
+/* السؤال الذهبي: إطار ذهبي حول الشاشة كلها، وشارة نابضة، وبطاقة إعلان قبله */
+.stage.gold{box-shadow:inset 0 0 0 .75rem var(--mustard),inset 0 0 6rem rgba(244,182,43,.35)}
+.stage.gold .logo{color:var(--mustard)}
+.qcard.gold .chip.star{font-size:1.45rem;padding:0 1.3rem;background:var(--mustard);color:var(--ink);border-color:var(--ink);animation:glow 1.1s ease-in-out infinite}
+.stage.gold .ban.st-open,.stage.gold .ban.st-read{background:#ffd34d}
+@keyframes glow{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 
 /* بطاقة السؤال */
 .qcard{position:absolute;top:0;right:0;left:0;bottom:0;display:flex;flex-direction:column}
@@ -80,7 +86,14 @@ html.tv,html.tv body{overflow:hidden}
 .qtext.s4{font-size:2.45rem}
 .qtext.v1{font-size:2.45rem}
 .qtext.v2{font-size:2.05rem}
-.vis{margin-top:.9rem;flex:none}
+.qtext.v3{font-size:1.72rem}
+.qtext.s5{font-size:2.1rem}
+.vis{margin-top:.9rem;flex:none;position:relative}
+.vis.sm{margin-top:.6rem}
+.vis.sm .pzsvg{height:19.6rem}
+.why{background:var(--ink);color:var(--cream);border:.16rem solid var(--mustard);border-radius:.7rem;padding:.3rem 1.2rem;font-size:1.5rem;font-weight:800;line-height:1.6;text-align:center}
+.qtext.isw,.qcard.gold .qtext.isw{color:var(--mint)}
+.qbody>.why{margin-top:1.2rem}
 .opts{margin-top:1rem;display:flex;flex-wrap:wrap;margin-left:-1rem;flex:none}
 .opt{width:calc(50% - 1rem);margin:0 0 1rem 1rem;min-height:5.3rem;display:flex;align-items:center;background:var(--cream);color:var(--ink);border:.2rem solid var(--ink);border-radius:.9rem;box-shadow:.3rem .3rem 0 var(--ink);font-size:1.9rem;font-weight:800;line-height:1.25;padding:.5rem 1rem}
 .opt b{width:3.1rem;height:3.1rem;border-radius:50%;background:var(--mustard);border:.16rem solid var(--ink);display:flex;align-items:center;justify-content:center;margin-left:.9rem;font-size:1.8rem;line-height:1;flex:none}
@@ -111,11 +124,12 @@ html.tv,html.tv body{overflow:hidden}
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-.6rem)}}
 
 /* لحظة السبق */
-.slam{position:absolute;left:0;right:0;top:16.5rem;height:23rem;display:none;align-items:center;justify-content:center;border-top:.45rem solid var(--ink);border-bottom:.45rem solid var(--ink);z-index:20}
-.slam.on{display:flex;animation:slam .95s ease-out forwards}
-.slam span{font-size:14rem;line-height:1.1;color:var(--ink);white-space:nowrap}
-.slam span.sm{font-size:9rem}
-@keyframes slam{0%{transform:scale(1.5);opacity:0}13%{transform:scale(1);opacity:1}80%{transform:scale(1);opacity:1}100%{transform:scale(1.04);opacity:0}}
+/* اسم من كبس يظهر شريطاً فوق ترويسة الشاشة، فلا يحجب السؤال ولا صورته (طلب المالك) */
+.slam{position:absolute;left:0;right:0;top:0;height:6.4rem;display:none;align-items:center;justify-content:center;border-bottom:.4rem solid var(--ink);z-index:20}
+.slam.on{display:flex;animation:slam 1.15s ease-out forwards}
+.slam span{font-size:5.2rem;line-height:1.1;color:var(--ink);white-space:nowrap}
+.slam span.sm{font-size:4.4rem}
+@keyframes slam{0%{transform:translateY(-100%)}14%{transform:translateY(0)}85%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
 .pz{position:absolute;left:0;right:0;top:0;bottom:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(10,44,51,.86);z-index:30}
 .pz.on{display:flex}
 .pz span{font-size:9rem;color:var(--mustard);text-shadow:.4rem .4rem 0 var(--ink)}
@@ -129,21 +143,28 @@ html.tv,html.tv body{overflow:hidden}
 .lobby{display:flex}
 .lob-r{flex:1;min-width:0;display:flex;flex-direction:column;padding:1.2rem 1rem .6rem 3rem}
 .title{font-size:11rem;line-height:1.1;color:var(--mustard);text-shadow:.55rem .55rem 0 var(--ink);white-space:nowrap}
-.sub{font-size:1.85rem;line-height:1.7;max-width:46rem;margin-top:.4rem}
-.rules{font-size:1.45rem;line-height:1.75;color:var(--mute);max-width:46rem;margin-top:1rem}
+.sub{font-size:1.85rem;line-height:1.7;max-width:50rem;margin-top:.4rem}
+.rules{font-size:1.45rem;line-height:1.75;color:var(--mute);max-width:50rem;margin-top:1rem}
 .plist{margin-top:auto}
 .pcount{font-size:1.4rem;font-weight:800;color:var(--mute);margin-bottom:.8rem}
 .chips{min-height:4.4rem}
 .pchip{display:inline-flex;align-items:center;height:3.5rem;padding:0 1.2rem;border-radius:1.75rem;border:.2rem solid var(--ink);box-shadow:.25rem .25rem 0 var(--ink);font-size:1.6rem;font-weight:800;color:var(--ink);margin:0 0 .9rem .9rem;white-space:nowrap}
 .pchip.off{opacity:.4}
 .pchip.sq{border-radius:.7rem}
-.chips.many .pchip{height:2.6rem;padding:0 .8rem;font-size:1.2rem;margin:0 0 .6rem .6rem;border-width:.16rem;box-shadow:.18rem .18rem 0 var(--ink)}
-.chips.many .pchip em{font-size:.85rem}
-.lobby.many .title{font-size:7.4rem}
-.lobby.many .sub{font-size:1.5rem;line-height:1.6}
-.lobby.many .rules{font-size:1.2rem;line-height:1.6;margin-top:.5rem}
-.lobby.many .pcount{margin-top:.8rem;margin-bottom:.5rem}
-.lobby.many .chips{min-height:0}
+.lobby.d1 .title{font-size:9.4rem}
+.lobby.d1 .sub{font-size:1.7rem;line-height:1.6}
+.lobby.d1 .rules{font-size:1.32rem;line-height:1.65;margin-top:.7rem}
+.lobby.d1 .pchip{height:3.1rem;padding:0 1rem;font-size:1.42rem;margin:0 0 .75rem .75rem}
+.lobby.d2 .title,.lobby.d3 .title,.lobby.d4 .title{font-size:7.4rem}
+.lobby.d2 .sub,.lobby.d3 .sub,.lobby.d4 .sub{font-size:1.5rem;line-height:1.6}
+.lobby.d2 .rules,.lobby.d3 .rules{font-size:1.2rem;line-height:1.6;margin-top:.5rem}
+.lobby.d2 .pchip,.lobby.d3 .pchip,.lobby.d4 .pchip{height:2.6rem;padding:0 .8rem;font-size:1.2rem;margin:0 0 .6rem .6rem;border-width:.16rem;box-shadow:.18rem .18rem 0 var(--ink)}
+.lobby.d2 .pchip em,.lobby.d3 .pchip em,.lobby.d4 .pchip em{font-size:.85rem}
+.lobby.d3 .title,.lobby.d4 .title{font-size:6rem}
+.lobby.d3 .pchip,.lobby.d4 .pchip{height:2.3rem;padding:0 .7rem;font-size:1.08rem;margin:0 0 .5rem .5rem}
+.lobby.d4 .rules{display:none}
+.lobby.d1 .pcount,.lobby.d2 .pcount,.lobby.d3 .pcount,.lobby.d4 .pcount{margin-top:.8rem;margin-bottom:.5rem}
+.lobby.d1 .chips,.lobby.d2 .chips,.lobby.d3 .chips,.lobby.d4 .chips{min-height:0}
 .pchip em{font-style:normal;font-size:1rem;background:var(--ink);color:var(--cream);border-radius:.5rem;padding:.1rem .5rem;margin-right:.6rem}
 .startrow{display:flex;align-items:center;margin-top:.6rem;min-height:4.6rem}
 .btn{display:inline-block;background:var(--mustard);color:var(--ink);border:.22rem solid var(--ink);border-radius:.9rem;box-shadow:.3rem .3rem 0 var(--ink);font-size:1.7rem;font-weight:800;padding:.7rem 1.8rem;white-space:nowrap}
@@ -166,6 +187,21 @@ html.tv,html.tv body{overflow:hidden}
 .lvl.lv1 .n{color:var(--mustard)}
 .lvl.lv2 .n{color:var(--tomato)}
 .lvl .r{font-size:2.1rem;line-height:1.7}
+.lvl .r.dimr{color:var(--mute);font-size:1.8rem}
+.lvl.gold .k{color:var(--mustard);font-size:2.6rem}
+.lvl.gold .n{font-size:11rem;line-height:1.25;margin-bottom:1.6rem;color:var(--mustard);animation:rise .5s ease-out,glow 1.2s ease-in-out .5s infinite}
+/* إعدادات القائد في غرفة الانتظار: بطاقة تحت رمز الغرفة */
+.cfg{width:27rem;margin-top:1rem;background:var(--deep);border:.16rem solid var(--ink);border-radius:1rem;padding:.15rem .8rem}
+.cf{display:flex;align-items:center;justify-content:space-between;height:3.6rem;font-size:1.22rem;font-weight:800;white-space:nowrap}
+.cf+.cf{border-top:.1rem solid var(--line)}
+.cf i{font-style:normal;color:var(--cream)}
+.stp{display:flex;align-items:center;flex:none}
+.cf b{font-size:2.2rem;line-height:1;min-width:2.6rem;text-align:center;color:var(--mustard)}
+.cf u{text-decoration:none;color:var(--mute);font-size:1.05rem;margin-left:.5rem}
+.sb{width:2.8rem;height:2.8rem;border-radius:.6rem;background:var(--cream);color:var(--ink);border:.16rem solid var(--ink);font-size:1.8rem;font-weight:800;line-height:1;padding:0}
+.sb[disabled]{opacity:.35;cursor:default}
+.cf.mx .sb{flex:1;width:auto;height:2.6rem;font-size:1.15rem;margin:0 .2rem;background:transparent;color:var(--cream);border-color:var(--line)}
+.cf.mx .sb.on{background:var(--cream);color:var(--ink);border-color:var(--ink)}
 @keyframes rise{0%{transform:translateY(2rem);opacity:0}100%{transform:none;opacity:1}}
 
 /* الترتيب بين المراحل والنهاية */
@@ -226,6 +262,20 @@ html.tv,html.tv body{overflow:hidden}
 .chain span{font-family:'Lalezar',sans-serif;font-size:3rem;line-height:1.2;background:var(--deep);color:var(--cream);border-radius:.7rem;padding:.5rem 1.2rem;margin:0 .5rem 1rem;white-space:nowrap}
 .sent{padding:1.6rem 2rem;font-size:3.3rem;font-weight:800;line-height:1.7;text-align:center}
 .sent small{display:block;font-size:1.6rem;font-weight:500;line-height:1.6;margin-top:.6rem;border-top:.14rem solid var(--ink);padding-top:.6rem}
+/* أنماط الذكاء الجديدة */
+.fig{padding:.5rem 1rem}
+.seqb{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;padding:2.4rem 1rem 1.4rem}
+.seqb span{font-family:'Lalezar',sans-serif;font-size:4.3rem;line-height:1;background:var(--deep);color:var(--cream);border:.18rem solid var(--ink);border-radius:.8rem;padding:.9rem 1.2rem .6rem;margin:0 .45rem 1rem;direction:ltr}
+.seqb span.q{background:var(--tomato)}
+.ops{display:flex;flex-wrap:wrap;justify-content:center;padding:1.6rem 1rem .6rem}
+.ops span{font-family:'Lalezar',sans-serif;font-size:3.7rem;line-height:1.2;background:var(--deep);color:var(--cream);border-radius:.8rem;padding:.6rem 1.8rem;margin:0 .8rem 1rem;white-space:nowrap}
+.ops span.q{background:var(--tomato)}
+.ops i{display:inline-block;width:.6em;height:.6em;background:var(--mustard);-webkit-transform:rotate(45deg);transform:rotate(45deg);margin:0 .32em .12em;vertical-align:middle}
+.lines{padding:1rem 2rem;text-align:right}
+.lines p{font-size:2.25rem;font-weight:800;line-height:1.95}
+.lines b{display:inline-block;width:1.9rem;height:1.9rem;border:.16rem solid var(--ink);border-radius:.4rem;margin-left:.9rem;vertical-align:middle}
+.digs{display:flex;justify-content:center;padding:2.2rem 1rem}
+.digs span{font-family:'Lalezar',sans-serif;font-size:7rem;line-height:1;background:var(--deep);color:var(--cream);border:.18rem solid var(--ink);border-radius:.8rem;width:5.9rem;text-align:center;padding:.9rem 0 .5rem;margin:0 .42rem}
 
 /* ================= الهاتف ================= */
 html.ph body{background:var(--petrol)}
@@ -312,6 +362,16 @@ html.ph .btn:active,.popt:active,.seg button:active{transform:translate(3px,3px)
 .seg button small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
 .seg button.on{background:var(--cream);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
 .seg button.on small{color:var(--ink)}
+.seg.mxs{margin-top:8px}
+.seg.mxs button{font-size:15px;padding:8px 4px;min-height:44px}
+.cfgp{width:100%;margin-top:6px}
+.cfr{display:flex;align-items:center;background:var(--deep);border:3px solid var(--ink);border-radius:14px;padding:4px 10px;margin:8px 4px 0;font-size:15px;font-weight:800}
+.cfr span{flex:1;text-align:right}
+.cfr b{font-size:22px;line-height:1;min-width:66px;text-align:center;color:var(--mustard)}
+.cfr button{width:46px;height:44px;border-radius:10px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);font-size:24px;font-weight:800;line-height:1}
+.cfr button[disabled]{opacity:.35}
+.mid h1.gold{color:var(--mustard)}
+.mid.gd{box-shadow:inset 0 0 0 4px var(--mustard);border-radius:18px}
 /* زر السبق */
 .buzz{width:74vw;height:74vw;max-width:330px;max-height:330px;flex:none;font-size:76px;border-radius:50%;border:6px solid var(--ink);background:var(--tomato);color:var(--cream);box-shadow:0 14px 0 #8e2513,0 14px 0 6px var(--ink);margin-bottom:20px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .buzz span{display:block;font-size:1em;line-height:1.1;text-shadow:4px 4px 0 var(--ink);pointer-events:none}
