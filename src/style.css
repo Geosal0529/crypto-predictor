@@ -367,7 +367,7 @@ html.ph .btn:active,.popt:active,.seg button:active{transform:translate(3px,3px)
 .cfgp{width:100%;margin-top:6px}
 .cfr{display:flex;align-items:center;background:var(--deep);border:3px solid var(--ink);border-radius:14px;padding:4px 10px;margin:8px 4px 0;font-size:15px;font-weight:800}
 .cfr span{flex:1;text-align:right}
-.cfr b{font-size:22px;line-height:1;min-width:66px;text-align:center;color:var(--mustard)}
+.cfr b{font-size:22px;line-height:1;min-width:58px;text-align:center;color:var(--mustard)}
 .cfr button{width:46px;height:44px;border-radius:10px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);font-size:24px;font-weight:800;line-height:1}
 .cfr button[disabled]{opacity:.35}
 .mid h1.gold{color:var(--mustard)}
