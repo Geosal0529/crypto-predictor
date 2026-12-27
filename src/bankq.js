@@ -392,6 +392,40 @@ var QB = (function () {
     for (i = 0; i < all.length; i++) st[i < marks.length ? marks[i][1] : 2].push(all[i]);
     return st;
   }
+  /* أسرة واحدة لا تأخذ أكثر من نصف مرحلة: فوق النصف لا مفر من سؤالين منها متتاليين (يقع ذلك لأسرة الألغاز النصية في «ذكاء فقط»).
+     يُبدَّل سؤال منها بسؤال من مجموعته نفسها (الدرجة نفسها، وذكاء بذكاء أو معلومات بمعلومات) في مرحلة أخرى، فلا يتغير ما في
+     أي مرحلة من كل درجة ولا من كل نوع. */
+  function spread(st, gold) {
+    var guard, moved, s, t, i, j, c, ct, f, g, a, b, half;
+    function size(k) { return st[k].length + (gold && k === 2 ? 1 : 0); }      /* الذهبي يُحسب من المرحلة الثالثة */
+    function tally(k) { var c = {}, i, f; for (i = 0; i < st[k].length; i++) { f = fam(st[k][i]); c[f] = (c[f] || 0) + 1; } if (gold && k === 2) c[gold.fam] = (c[gold.fam] || 0) + 1; return c; }
+    function grpOf(q) { return (q.pk ? 'p' : 'b') + q.dl; }
+    for (guard = 0; guard < 60; guard++) {
+      moved = false;
+      for (s = 0; s < 3 && !moved; s++) {
+        c = tally(s); half = Math.floor(size(s) / 2);
+        for (f in c) {
+          if (c[f] <= half) continue;
+          for (t = 0; t < 3 && !moved; t++) {
+            if (t === s) continue;
+            ct = tally(t);
+            if ((ct[f] || 0) + 1 > Math.floor(size(t) / 2)) continue;
+            for (i = 0; i < st[s].length && !moved; i++) {
+              a = st[s][i]; if (fam(a) !== f) continue;
+              for (j = 0; j < st[t].length && !moved; j++) {
+                b = st[t][j]; g = fam(b);
+                if (g === f || grpOf(b) !== grpOf(a) || (c[g] || 0) + 1 > half) continue;
+                st[s][i] = b; st[t][j] = a; moved = true;
+              }
+            }
+          }
+          if (moved) break;
+        }
+      }
+      if (!moved) break;
+    }
+    return st;
+  }
   /* تركيب المباراة: e سؤال ذكاء من أخف درجة، ثم m أسئلة وسطى (mp ذكاء والباقي من رصيد المعلومات المتوسط)، ثم h صعبة (hp ذكاء ومنها
      الذهبي، والباقي من الرصيد الصعب). لا شيء من رصيد المعلومات السهل (طلب المالك). الأعداد الثلاثة هي أيضاً أحجام المراحل، لكن
      الأسئلة تُخلط عليها (deal) فلا تتبع المرحلة الصعوبة. الطور «ذكاء فقط»: لا معلومات إلا قليلاً من ألغاز التفكير المكتوبة. */
@@ -400,7 +434,7 @@ var QB = (function () {
     return { e: L.e, mp: mp, hp: hp, mb: L.m - mp, hb: L.h - hp, iq: iq };
   }
   function build(len, opt) {
-    var C = counts(len, opt && opt.mix), L = LENS[len], facts = {}, plan, grp = [[], [], [], [], []], st, gold = null, a, j, t, q, at;
+    var C = counts(len, opt && opt.mix), L = LENS[len], facts = {}, plan, grp = [[], [], [], [], []], st, gold = null, a, j, t, q, at, n, lo;
     init(); loadU();
     plan = planIQ([C.e, C.mp, Math.max(0, C.hp - 1), C.hp > 0 ? 1 : 0]);
     for (t = 0; t < 3; t++) for (j = 0; j < plan[t].length; j++) { q = IQ.gen(plan[t][j], t); q.dl = t; grp[t === 0 ? 0 : t === 1 ? 1 : 3].push(q); }
@@ -409,9 +443,19 @@ var QB = (function () {
     a = draw(2, C.hb, facts, C.iq); for (j = 0; j < a.length; j++) { q = realize(a[j]); q.dl = 2; if (C.iq) q.lg = 1; grp[4].push(q); }
     saveU();
     /* staged: الترتيب القديم (سهل ثم وسط ثم صعب)، باقٍ للاختبار وللعودة إليه بسطر واحد (STAGED) */
-    st = (opt && opt.staged) || STAGED ? [grp[0], grp[1].concat(grp[2]), grp[3].concat(grp[4])] : deal(grp, [L.e, L.m, L.h - (gold ? 1 : 0)]);
+    st = (opt && opt.staged) || STAGED ? [grp[0], grp[1].concat(grp[2]), grp[3].concat(grp[4])] : spread(deal(grp, [L.e, L.m, L.h - (gold ? 1 : 0)]), gold);
     for (t = 0; t < 3; t++) { st[t] = arrange(st[t]); for (j = 0; j < st[t].length; j++) st[t][j].lv = t; }      /* المرحلة موضع وقيمة، لا صعوبة */
-    if (gold) { at = st[2].length < 2 ? st[2].length : Math.ceil(st[2].length / 2) + rnd(Math.floor(st[2].length / 2) + 1); st[2].splice(at, 0, gold); }      /* في النصف الثاني من المرحلة الثالثة */
+    if (gold) {      /* في النصف الثاني من المرحلة الثالثة، وحيث لا يجاوره سؤال من أسرته إن وُجد مثل هذا الموضع */
+      n = st[2].length; lo = n < 2 ? n : Math.ceil(n / 2);
+      for (t = 0; ; t++) {
+        a = [];
+        for (j = lo; j <= n; j++) if (!(j > 0 && fam(st[2][j - 1]) === gold.fam) && !(j < n && fam(st[2][j]) === gold.fam)) a.push(j);
+        if (a.length || t >= 8) break;
+        st[2] = arrange(st[2]);      /* لا موضع يصلح في هذا الترتيب: ترتيب عشوائي آخر للمرحلة */
+      }
+      at = a.length ? a[rnd(a.length)] : lo + rnd(n - lo + 1);
+      st[2].splice(at, 0, gold);
+    }
     return st[0].concat(st[1], st[2]);
   }
   /* بديل لسؤال لم يكبس عليه أحد: سؤال الذكاء يُستبدل بنمط آخر من الدرجة نفسها ومن أسرة أخرى لم تظهر في المباراة،

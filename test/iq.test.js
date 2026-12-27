@@ -210,7 +210,7 @@ for (const mix of ['mix', 'iq']) for (const len of ['s', 'm', 'l']) {
   for (let t = 0; t <= 3; t++) { const c = pool.filter(e => !e.u && e.lo <= t && e.hi >= t).sort((a, b) => a.hi - b.hi); for (let i = 0; i < need[t] && i < c.length; i++) { c[i].u = 1; most++; } }
   ok(most === need[0] + need[1] + need[2] + need[3], mix + '/' + len + ': the patterns are enough for a game with no pattern twice (' + most + ' of ' + (need[0] + need[1] + need[2] + need[3]) + ' slots can differ)');
   ok(repeats === 0, mix + '/' + len + ': no pattern twice in any of ' + games + ' games (' + repeats + ' repeats)');
-  ok(adj / games <= 1.5, mix + '/' + len + ': rarely two of one family back to back');
+  ok(adj / games <= 0.1, mix + '/' + len + ': two of one family are practically never back to back (' + adj + ' places in ' + games + ' games)');
   ok(kb < 900, mix + '/' + len + ': a game fits comfortably in the display storage (' + kb.toFixed(0) + ' KB)');
 }
 console.log('   families over all those games: ' + Object.keys(fams).sort((a, b) => fams[b] - fams[a]).map(f => f + ' ' + fams[f]).join(', '));

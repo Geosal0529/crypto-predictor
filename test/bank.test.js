@@ -189,7 +189,7 @@ console.log('8) the order of a game: where a question stands says nothing about 
   for (const mix of ['mix', 'iq']) for (const len of ['s', 'm', 'l']) {
     const L = B.LENS[len], n = L.e + L.m + L.h, sizes = [L.e, L.m, L.h], tag = mix + '/' + len;
     const stage = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], bins = Array.from({ length: 9 }, () => [0, 0, 0]), first = [0, 0, 0];
-    let missing = 0, gap = 0, run4 = 0, run5 = 0, bankOpens = 0, bankSt = [0, 0, 0], shapeBad = 0, memPair = 0, bank3 = 0;
+    let missing = 0, gap = 0, run4 = 0, run5 = 0, bankOpens = 0, bankSt = [0, 0, 0], shapeBad = 0, memPair = 0, bank3 = 0, famPair = 0, famHalf = 0, goldEarly = 0; const goldAt = {};
     for (let g = 0; g < GAMES; g++) {
       const qs = Q.build(len, { mix }), d = qs.map(q => Q.dif(q));
       if (qs.length !== n || [0, 1, 2].some(lv => qs.filter(q => q.lv === lv).length !== sizes[lv]) || qs.some((q, i) => i && q.lv < qs[i - 1].lv)) shapeBad++;
@@ -206,7 +206,11 @@ console.log('8) the order of a game: where a question stands says nothing about 
       let r = 1, gm = 1;
       for (let i = 1; i < qs.length; i++) { if (qs[i].lv === qs[i - 1].lv && d[i] === d[i - 1]) { r++; gm = Math.max(gm, r); } else r = 1; }
       if (gm >= 4) run4++; if (gm >= 5) run5++;
-      qs.forEach((q, i) => { if (i && q.hide && qs[i - 1].hide && q.lv === qs[i - 1].lv) memPair++; if (i > 1 && !q.pk && !qs[i - 1].pk && !qs[i - 2].pk && q.lv === qs[i - 2].lv) bank3++; });
+      qs.forEach((q, i) => { if (i && q.hide && qs[i - 1].hide && q.lv === qs[i - 1].lv) memPair++; if (i > 1 && !q.pk && !qs[i - 1].pk && !qs[i - 2].pk && q.lv === qs[i - 2].lv) bank3++;
+        if (i && q.pk && qs[i - 1].pk && q.fam === qs[i - 1].fam && q.lv === qs[i - 1].lv) famPair++; });
+      // one family of generated questions in a stage: above half of the stage two of them must come back to back
+      for (let lv = 0; lv < 3; lv++) { const part = qs.filter(q => q.lv === lv), c = {}; part.forEach(q => { if (q.pk) c[q.fam] = (c[q.fam] || 0) + 1; }); if (Object.keys(c).some(f => c[f] > Math.floor(part.length / 2))) famHalf++; }
+      const gi = qs.findIndex(q => q.gold), g0 = L.e + L.m, rel = gi - g0; goldAt[rel] = (goldAt[rel] || 0) + 1; if (gi < 0 || rel < Math.ceil((L.h - 1) / 2)) goldEarly++;
       Q.release(qs);
     }
     const all = [0, 1, 2].map(k => stage[0][k] + stage[1][k] + stage[2][k]), tot = all[0] + all[1] + all[2], whole = all.map(x => x / tot);
@@ -214,6 +218,7 @@ console.log('8) the order of a game: where a question stands says nothing about 
     const stDev = Math.max(...stage.map(a => Math.max(...share(a).map((x, k) => Math.abs(x - whole[k])))));
     const binDev = Math.max(...bins.map(a => Math.max(...share(a).map((x, k) => Math.abs(x - whole[k])))));
     const firstDev = Math.max(...share(first).map((x, k) => Math.abs(x - whole[k])));
+    console.log('   ' + tag + ': two generated questions of one family back to back in ' + famPair + ' places in ' + GAMES + ' games; a family holding more than half of a stage in ' + famHalf + ' stages; the golden question took ' + Object.keys(goldAt).length + ' different places, the earliest ' + (1 + Math.min(...Object.keys(goldAt).map(Number))) + ' of ' + L.h + ' in the last stage');
     console.log('   ' + tag + ': light / medium / hard in the whole game ' + whole.map(pct).join(' / ') + '%; by stage ' + stage.map(a => share(a).map(pct).join('/')).join(' | ') +
       '; first question of a stage ' + share(first).map(pct).join('/') + '; a bank question opens the game in ' + pct(bankOpens / GAMES) + '%; bank questions per stage ' + bankSt.map(x => (x / GAMES).toFixed(1)).join(' / ') +
       '; four of one difficulty in a row in ' + pct(run4 / GAMES) + '% of games');
@@ -226,6 +231,9 @@ console.log('8) the order of a game: where a question stands says nothing about 
     ok(run5 === 0 && run4 <= GAMES * 0.1, tag + ': never five questions of one difficulty in a row, four in ' + run4 + ' of ' + GAMES + ' games');
     ok(memPair === 0 || memPair <= GAMES * 0.05, tag + ': two memory questions back to back in ' + memPair + ' places');
     ok(bank3 <= GAMES * 0.02, tag + ': three bank questions in a row in ' + bank3 + ' places');
+    ok(famHalf <= GAMES * 0.01, tag + ': no family of generated questions holds more than half of a stage (' + famHalf + ' stages)');
+    ok(famPair <= GAMES * 0.03, tag + ': two generated questions of one family are practically never back to back, the golden question included (' + famPair + ' places in ' + GAMES + ' games)');
+    ok(goldEarly === 0 && Object.keys(goldAt).length >= 3, tag + ': the golden question is in the second half of the last stage, and not always in the same place');
     if (mix === 'mix') ok(bankOpens > GAMES * 0.18 && bankOpens < GAMES * 0.48 && bankSt.every((x, lv) => Math.abs(x / GAMES - (bankSt[0] + bankSt[1] + bankSt[2]) / GAMES * sizes[lv] / n) < 1.2), tag + ': bank questions are spread over the three stages like the rest, and one of them can open the game');
   }
   // the old order is still there behind an option (and one constant in bankq.js): light, then medium, then hard
