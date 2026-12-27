@@ -63,6 +63,7 @@ const M = [
   ['automatic pause one question early', 'R.swapIdle && G.idle >= R.swapIdle && inGame()', 'R.swapIdle && G.idle >= R.swapIdle - 1 && inGame()'],
   ['a buzz does not end the silent run', 'G.dbl = 0; G.idle = 0;', 'G.dbl = 0;'],
   ['resume does not restart the silent count', "{ G.paused = 0; G.idle = 0; G.until = t + G.left; touch(); }", "{ G.paused = 0; G.until = t + G.left; touch(); }"],
+  ['buzz time counts the pause too (wall clock instead of the question timer)', "p.rt += Math.max(0, G.dur - Math.max(0, G.until - t));", "p.rt += Math.max(0, t - G.openAt);"],
   ['automatic pause reported as a plain pause', 'pz: G.paused === 2 ? 2 : G.paused ? 1 : 0', 'pz: G.paused ? 1 : 0'],
   ['the power limit of a question carries to its replacement', "c = G.gid + ':' + ctx() + (inQ() && G.rp ? '.' + G.rp : '')", "c = G.gid + ':' + ctx()"],
   ['ledger key ignores the replacement', "G.qi + (G.rp ? '.' + G.rp : '') + ':' + G.att", "G.qi + ':' + G.att", 'defence in depth: a question nobody answered leaves no ledger entry to collide with'],
