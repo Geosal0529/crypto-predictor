@@ -181,7 +181,7 @@ ok(gold.length >= 12 && t0.length >= 25, 'enough patterns for the golden questio
 console.log('2) whole games: composition, the golden question, no pattern twice, order');
 const LENS = A.LENS, fams = {};
 for (const mix of ['mix', 'iq']) for (const len of ['s', 'm', 'l']) {
-  let okc = true, repeats = 0, adj = 0, goldBad = 0, kb = 0, games = 12, know3 = 0;
+  let okc = true, repeats = 0, adj = 0, goldBad = 0, kb = 0, games = 40, know3 = 0;
   for (let g = 0; g < games; g++) {
     const qs = QB.build(len, { mix }), L = LENS[len], C = QB.counts(len, mix);
     const st = [0, 1, 2].map(lv => qs.filter(q => q.lv === lv)), pz = st.map(s => s.filter(q => q.pk).length);
@@ -201,7 +201,12 @@ for (const mix of ['mix', 'iq']) for (const len of ['s', 'm', 'l']) {
     (adj / games).toFixed(1) + '; three bank questions in a row ' + (know3 / games).toFixed(1) + '; stored size up to ' + kb.toFixed(0) + ' KB');
   ok(okc, mix + '/' + len + ': stage sizes, generated counts and difficulty per stage are as specified');
   ok(goldBad === 0, mix + '/' + len + ': exactly one golden question, a hardest-degree generated puzzle in the second half of the last stage');
-  ok(repeats / games <= (mix === 'iq' && len === 'l' ? 12 : mix === 'iq' && len === 'm' ? 2 : 0), mix + '/' + len + ': no pattern twice in a game while others are free');
+  // Every pattern serves a range of degrees, so a careless choice for a high degree can leave a low one without a fresh pattern.
+  // 'most' = the largest number of slots that can get different patterns (degrees filled upwards, each from the patterns whose range ends soonest).
+  const need = [iqN.e, iqN.mp, iqN.hp - 1, 1], pool = IQ.list.map(e => ({ lo: e.lo, hi: e.hi, u: 0 })); let most = 0;
+  for (let t = 0; t <= 3; t++) { const c = pool.filter(e => !e.u && e.lo <= t && e.hi >= t).sort((a, b) => a.hi - b.hi); for (let i = 0; i < need[t] && i < c.length; i++) { c[i].u = 1; most++; } }
+  ok(most === need[0] + need[1] + need[2] + need[3], mix + '/' + len + ': the patterns are enough for a game with no pattern twice (' + most + ' of ' + (need[0] + need[1] + need[2] + need[3]) + ' slots can differ)');
+  ok(repeats === 0, mix + '/' + len + ': no pattern twice in any of ' + games + ' games (' + repeats + ' repeats)');
   ok(adj / games <= 1.5, mix + '/' + len + ': rarely two of one family back to back');
   ok(kb < 900, mix + '/' + len + ': a game fits comfortably in the display storage (' + kb.toFixed(0) + ' KB)');
 }

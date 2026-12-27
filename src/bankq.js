@@ -301,24 +301,44 @@ var QB = (function () {
 
   /* ----- أسئلة الذكاء والملاحظة المولَّدة: أي الأنماط تدخل هذه المباراة -----
      الأولوية للنمط الأقدم ظهوراً على هذه الشاشة (ومنه ما لم يظهر قط)، فتتبدل الأنماط من مباراة إلى أخرى.
-     لا يتكرر نمط في المباراة ما دام غيره متاحاً، ولكل أسرة أنماط حصة قصوى من كل مرحلة حتى لا تطغى. */
+     لا يتكرر نمط في المباراة ما دام توزيع بلا تكرار ممكناً، ولكل أسرة أنماط حصة قصوى من كل مرحلة حتى لا تطغى.
+     كل نمط يصلح لدرجات متجاورة (lo إلى hi)، فأخذُ نمط لدرجة عليا قد يحرم درجة دنيا من آخر أنماطها؛ لذلك لا يؤخذ نمط إلا إذا بقي
+     بعده توزيع كامل بلا تكرار لما تبقّى من الخانات (fits). في أنواع المباريات الستة يوجد مثل هذا التوزيع دائماً (test/iq.test.js). */
   var FCAP = { txt: 0.36, scan: 0.22, mem: 0.12, geo: 0.12, seq: 0.1, logic: 0.1, grid: 0.1, clock: 0.08, eq: 0.08 };
   function planIQ(nT, used, avoid, sameGame) {
-    var H = load(SK + 'kinds'), famN = {}, out = [[], [], [], []], t, i;
+    var H = load(SK + 'kinds'), famN = {}, out = [[], [], [], []], left = [nT[0] || 0, nT[1] || 0, nT[2] || 0, nT[3] || 0], can, t, i;
     if (!H || !H.k) H = { n: 0, k: {} };
     if (!sameGame) H.n++;
     used = used || {};
+    /* هل تُملأ الخانات الباقية (left، ناقصاً خانة من الدرجة t يأخذها x) بأنماط لم تُستعمل، كل نمط مرة؟
+       نملأ الدرجات صعوداً، ولكل درجة الأنماط التي تنتهي صلاحيتها أبكر (الأقرب أجلاً أولاً): إن أمكن توزيع وجدته هذه الطريقة. */
+    function fits(x, t) {
+      var free = [], c, j, k, tt, e;
+      for (j = 0; j < IQ.list.length; j++) { e = IQ.list[j]; if (!used[e.pk] && e !== x) free.push(e); }
+      for (tt = 0; tt <= 3; tt++) {
+        k = left[tt] - (tt === t ? 1 : 0); if (k <= 0) continue;
+        c = []; for (j = 0; j < free.length; j++) if (free[j] && free[j].lo <= tt && free[j].hi >= tt) c.push(j);
+        if (c.length < k) return false;
+        c.sort(function (a, b) { return free[a].hi - free[b].hi || a - b; });
+        for (j = 0; j < k; j++) free[c[j]] = null;
+      }
+      return true;
+    }
+    can = fits(null, -1);
     function take(t) {
-      var c = [], j, e, best = null, bs = 0, s, relax;
-      for (relax = 0; relax < 3 && !c.length; relax++) for (j = 0; j < IQ.list.length; j++) {
+      var c = [], j, e, best = null, bs = 0, s, relax, keep;
+      /* ثلاث محاولات: بحصص الأسر، ثم بلا حصص، ثم بالسماح بنمط مستعمل. ما دام توزيع بلا تكرار ممكناً (can) تُهمل في المحاولتين الأوليين الأنماط التي تُفسده. */
+      for (keep = can ? 1 : 0; keep >= 0 && !c.length; keep--) for (relax = 0; relax < 3 && !c.length; relax++) for (j = 0; j < IQ.list.length; j++) {
         e = IQ.list[j];
         if (e.lo > t || e.hi < t) continue;
         if (relax < 2 && used[e.pk]) continue;
         if (relax < 1 && (e.f === avoid || (FCAP[e.f] && (famN[t + e.f] || 0) >= Math.max(1, Math.ceil(nT[t] * FCAP[e.f]))))) continue;
+        if (keep && (relax === 2 || !fits(e, t))) continue;
         c.push(e);
       }
+      if (keep < 0) can = 0;          /* المرشح جاء من الدورة الثانية: لم يبقَ توزيع بلا تكرار، فلا داعي لفحصه بعد الآن */
       for (j = 0; j < c.length; j++) { s = (H.k[c[j].pk] || 0) + Math.random() * 1.5; if (!best || s < bs) { best = c[j]; bs = s; } }
-      used[best.pk] = 1; famN[t + best.f] = (famN[t + best.f] || 0) + 1; H.k[best.pk] = H.n;
+      used[best.pk] = 1; famN[t + best.f] = (famN[t + best.f] || 0) + 1; H.k[best.pk] = H.n; left[t]--;
       return best.pk;
     }
     for (t = 3; t >= 0; t--) for (i = 0; i < nT[t]; i++) out[t].push(take(t));
