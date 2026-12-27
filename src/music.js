@@ -9,10 +9,10 @@ var MUS = (function () {
   var THIRD = [3, 4, 4, 4];
   var BASS = [1, 0, 0, 1, 0, 0, 2, 0, 1, 0, 0, 1, 0, 2, 0, 0];   /* 1 القرار، 2 جوابه */
   var ARP = [0, 7, 12, 15, 7, 12, 15, 19];
-  var ctx = null, bus = null, bassF = null, noise = null, timer = null, mode = '', lvl = 0, step = 0, next = 0, errs = 0;
+  var ctx = null, bus = null, bassF = null, noise = null, timer = null, mode = '', lvl = 0, step = 0, next = 0, errs = 0, hp = 0;
 
   function prep() {
-    var n, d, i;
+    var n, d, i, r;
     if (!AC) return false;
     if (ctx === AC && bus) return true;
     ctx = AC; bus = AC.createGain(); bus.gain.value = 0.0001;
@@ -22,7 +22,9 @@ var MUS = (function () {
     } catch (e) { bus.connect(AC.destination); }
     bassF = AC.createBiquadFilter(); bassF.type = 'lowpass'; bassF.frequency.value = 700; bassF.connect(bus);
     n = Math.floor(AC.sampleRate * 0.5); noise = AC.createBuffer(1, n, AC.sampleRate); d = noise.getChannelData(0);
-    for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    /* ضجيج بمولّد ثابت البذرة: الصوت نفسه في كل تشغيل، فيُقاس مستواه مرة ويصح دائماً */
+    for (i = 0, r = 20261227; i < n; i++) { r = r * 16807 % 2147483647; d[i] = r / 1073741823.5 - 1; }
+    hp = 0;
     return true;
   }
   function env(src, out, t, a, d, v) {
@@ -38,7 +40,7 @@ var MUS = (function () {
   function hit(t, d, v, hz, type) {
     var s = AC.createBufferSource(), f = AC.createBiquadFilter();
     s.buffer = noise; f.type = type || 'highpass'; f.frequency.value = hz; s.connect(f);
-    env(f, bus, t, 0.001, d, v); s.start(t, Math.random() * 0.3); s.stop(t + d + 0.05);
+    env(f, bus, t, 0.001, d, v); s.start(t, hp); s.stop(t + d + 0.05); hp = (hp + 0.0731) % 0.3;
   }
   function semi(f, n) { return f * Math.pow(2, n / 12); }
 
@@ -61,7 +63,7 @@ var MUS = (function () {
     var s = i & 15, f = semi(220, lvl > 0.75 ? 3 : lvl > 0.45 ? 2 : lvl > 0.2 ? 1 : 0);
     if (s % 8 === 0 || s % 8 === 3) osc('sine', 120, t, 0.002, 0.16, 0.3, 50);
     if (s % 2 === 0) {
-      hit(t, 0.02, 0.045, 6000);
+      if (s % 8) hit(t, 0.02, 0.045, 6000);            /* لا تكّة فوق نبضة القلب: كانت ترفع قمة الصوت بمقدار يتغير من تشغيل إلى آخر */
       osc('triangle', f, t, 0.004, 0.09, 0.07 + 0.04 * lvl); osc('triangle', f * 1.5, t, 0.004, 0.09, 0.045 + 0.025 * lvl);
     }
   }

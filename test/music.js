@@ -39,16 +39,17 @@ const { setup } = require('./lib');
   ok(await host.evaluate(() => window.__host.mus.errs()) === 0, 'no scheduling errors');
 
   console.log('3. offline render of each texture');
+  await A.tap('[data-act=pause]'); await until(() => window.__host.state().paused === 1 && window.__host.mus.mode() === '');      // the live game must not schedule notes into the offline renders
   const R = await host.evaluate(async () => {
     const sr = 44100, M = window.__host.mus, steps = 128, dur = steps * M.STEP + 0.6, out = {}, live = window.__host.ac();
     for (const [name, m, u] of [['think', 'think', 0], ['hurry', 'think', 1], ['ans', 'ans', -1]]) {
-      const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, off = new C(1, Math.ceil(dur * sr), sr); window.__host.ac(off);
-      for (let i = 0; i < steps; i++) M.raw(m, i % 64, 0.05 + i * M.STEP, u < 0 ? i / steps : u);
-      const d = (await off.startRendering()).getChannelData(0); let peak = 0, sum = 0, hi = 0, prev = 0;
-      for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > peak) peak = a; sum += d[i] * d[i]; hi += (d[i] - prev) * (d[i] - prev); prev = d[i]; }
+      const render = async () => { const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, off = new C(1, Math.ceil(dur * sr), sr); window.__host.ac(off);
+        for (let i = 0; i < steps; i++) M.raw(m, i % 64, 0.05 + i * M.STEP, u < 0 ? i / steps : u); return (await off.startRendering()).getChannelData(0); };
+      const d = await render(), d2 = await render(); let peak = 0, sum = 0, hi = 0, prev = 0, diff = 0;       // twice: the music has no random part, so both renders must agree
+      for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]), x = Math.abs(d[i] - d2[i]); if (a > peak) peak = a; if (x > diff) diff = x; sum += d[i] * d[i]; hi += (d[i] - prev) * (d[i] - prev); prev = d[i]; }
       const pcm = new Int16Array(d.length); for (let i = 0; i < d.length; i++) pcm[i] = Math.max(-32767, Math.min(32767, Math.round(d[i] * 32767)));
       let bin = ''; const u8 = new Uint8Array(pcm.buffer); for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
-      out[name] = { peak, rms: Math.sqrt(sum / d.length), bright: Math.sqrt(hi / d.length), secs: d.length / sr, b64: btoa(bin) };
+      out[name] = { peak, rms: Math.sqrt(sum / d.length), bright: Math.sqrt(hi / d.length), secs: d.length / sr, diff, b64: btoa(bin) };
     }
     window.__host.ac(live); return out;
   });
@@ -58,6 +59,7 @@ const { setup } = require('./lib');
     fs.writeFileSync(path.join(__dirname, 'shots', 'music-' + k + '.wav'), Buffer.concat([h, pcm]));
     console.log('   ' + k + ': ' + r.secs.toFixed(1) + ' s, peak ' + r.peak.toFixed(2) + ', rms ' + r.rms.toFixed(3) + ', brightness ' + r.bright.toFixed(4));
     ok(r.peak > 0.15 && r.peak < 0.75, k + ' is audible and leaves room for the game sounds on top (peak ' + r.peak.toFixed(2) + ')');
+    ok(r.diff < 1e-5, k + ' comes out the same in every render (largest difference between two renders ' + r.diff.toExponential(1) + ')');
   }
   ok(R.hurry.bright > R.think.bright * 1.1, 'the last seconds add faster, brighter hits');
   ok(R.ans.rms < R.think.rms, 'the answer pulse is sparser than the groove');

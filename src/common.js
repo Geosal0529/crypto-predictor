@@ -110,6 +110,7 @@ function beep(k) {
   else if (k === 'open') { tone(880, 0, 0.12, 'sine', 0.14); }
   else if (k === 'join') { tone(660, 0, 0.1, 'sine', 0.1); tone(990, 0.08, 0.12, 'sine', 0.1); }
   else if (k === 'tick') { tone(1200, 0, 0.05, 'square', 0.05); }
-  else if (k === 'gold') { tone(659, 0, 0.16, 'triangle', 0.2); tone(784, 0.15, 0.16, 'triangle', 0.2); tone(988, 0.3, 0.16, 'triangle', 0.2); tone(1319, 0.45, 0.7, 'triangle', 0.24); tone(523, 0.45, 0.7, 'sine', 0.12); }
+  /* نغمة السؤال الذهبي: ثلاث درجات صاعدة ثم تآلف يرنّ طويلاً. أعلى من بقية أصوات اللعبة وأطول منها، وتُعزف والموسيقى صامتة (القياس في test/sound.js) */
+  else if (k === 'gold') { tone(659, 0, 0.2, 'triangle', 0.3); tone(784, 0.15, 0.2, 'triangle', 0.3); tone(988, 0.3, 0.2, 'triangle', 0.3); tone(1319, 0.45, 2, 'triangle', 0.3); tone(659, 0.45, 2, 'triangle', 0.15); tone(523, 0.45, 2, 'sine', 0.18); }
   else if (k === 'win') { tone(523, 0, 0.15, 'triangle'); tone(659, 0.15, 0.15, 'triangle'); tone(784, 0.3, 0.15, 'triangle'); tone(1046, 0.45, 0.6, 'triangle', 0.22); }
 }
