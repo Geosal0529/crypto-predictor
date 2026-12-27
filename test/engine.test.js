@@ -210,7 +210,8 @@ console.log('8) pause, resume, skip, end, new game');
   w.adv(3000); w.E.control(w.t, 'pause'); const left = w.G().left; ok(left > 0 && left <= w.R.open[0] - 3000, 'pause keeps remaining time');
   eq(w.E.buzz(w.t, 'p0', 0, 0), 'paused', 'no buzz while paused'); w.adv(60000); eq(w.G().ph, 'open', 'no timeout while paused');
   w.E.control(w.t, 'resume'); eq(w.G().until - w.t, left, 'resume restores the same remaining time');
-  eq(w.E.buzz(w.t, 'p0', 0, 0), 'ok', 'buzz after resume'); w.E.control(w.t, 'pause'); eq(w.E.answer(w.t, 'p0', 0, w.right()), 'paused', 'no answer while paused'); w.E.control(w.t, 'resume');
+  eq(w.E.buzz(w.t, 'p0', 0, 0), 'ok', 'buzz after resume'); eq(w.p('p0').rt, 3000, 'the buzz time is the 3 s the question was really open: the minute of pause is not counted');
+  w.E.control(w.t, 'pause'); eq(w.E.answer(w.t, 'p0', 0, w.right()), 'paused', 'no answer while paused'); w.E.control(w.t, 'resume');
   w.E.control(w.t, 'skip'); eq(w.G().end, 'skip', 'skip reveals'); eq(w.p('p0').s, 0, 'skip gives no points');
   w.nextOpen(); w.E.control(w.t, 'end'); eq(w.G().ph, 'end', 'end game');
   eq(w.released.length, LENS.m.e + LENS.m.m + LENS.m.h - 2, 'questions never shown go back to the pool');
@@ -250,6 +251,7 @@ console.log('10) presence, leader, late join, restore');
   eq(pz2.G().paused, 1, 'still paused after the TV page reloads'); eq(pz2.G().left, leftP, 'with the same time left'); eq(pz2.G().ph, 'open', 'in the same phase');
   pz2.ping(); pz2.adv(60000); eq(pz2.G().ph, 'open', 'and it does not run on by itself'); eq(pz2.E.buzz(pz2.t, 'p0', 0, 0), 'paused', 'no buzz until resumed');
   pz2.ping(); pz2.E.control(pz2.t, 'resume'); eq(pz2.G().until - pz2.t, leftP, 'resume continues from where it stopped'); eq(pz2.E.buzz(pz2.t, 'p0', 0, 0), 'ok', 'buzz after resume');
+  eq(pz2.p('p0').rt, 4000, 'and the buzz time is the 4 s of play before the pause, not the minutes the page was away');
 }
 
 console.log('11) full games with 2, 10 and 20 players');

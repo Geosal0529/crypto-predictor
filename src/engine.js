@@ -304,7 +304,7 @@ function makeEngine(o) {
     if (p.fz) return 'frozen';
     if (!G.att && p.bq) return 'banned';
     q = curQ();
-    G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += Math.max(0, t - G.openAt); G.dbl = 0; G.idle = 0;
+    G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += Math.max(0, G.dur - Math.max(0, G.until - t)); G.dbl = 0; G.idle = 0;      /* زمن الكبس: ما مضى من وقت السؤال فعلاً، فلا يُحسب منه التوقف المؤقت ولا إعادة تحميل الشاشة */
     if (p.dbl && p.pu.x2 > 0) { p.pu.x2--; p.dbl = 0; G.dbl = 1; }      /* المضاعفة تُستهلك لحظة نيل حق الإجابة */
     if (p.scq === 1) p.scq = 2;                                          /* المحاولة الإضافية بدأت: الفرصة الثانية استُهلكت فعلاً */
     go('ans', ansMs(q) + R.grace * speed, t);
