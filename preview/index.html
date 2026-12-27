@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e3b43">
-<meta name="build" content="2.0.0-preview.7 (2cf7548)">
+<meta name="build" content="2.0.0-preview.7 (219154c)">
 <title>مين الأسرع؟ مسابقة جماعية على التلفزيون</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%238e2513'/%3E%3Ccircle cx='32' cy='29' r='26' fill='%23e8472b' stroke='%230d1f24' stroke-width='4'/%3E%3C/svg%3E">
 <style>
@@ -2787,7 +2787,7 @@ var qrcode = function() {
 <script>
 (function () {
 "use strict";
-var BUILD = "2.0.0-preview.7 (2cf7548)";
+var BUILD = "2.0.0-preview.7 (219154c)";
 /* ===== common.js ===== */
 /* ---------- أدوات مشتركة ---------- */
 var D = document, W = window;
@@ -3213,7 +3213,7 @@ function makeEngine(o) {
     if (p.fz) return 'frozen';
     if (!G.att && p.bq) return 'banned';
     q = curQ();
-    G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += Math.max(0, t - G.openAt); G.dbl = 0; G.idle = 0;
+    G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += Math.max(0, G.dur - Math.max(0, G.until - t)); G.dbl = 0; G.idle = 0;      /* زمن الكبس: ما مضى من وقت السؤال فعلاً، فلا يُحسب منه التوقف المؤقت ولا إعادة تحميل الشاشة */
     if (p.dbl && p.pu.x2 > 0) { p.pu.x2--; p.dbl = 0; G.dbl = 1; }      /* المضاعفة تُستهلك لحظة نيل حق الإجابة */
     if (p.scq === 1) p.scq = 2;                                          /* المحاولة الإضافية بدأت: الفرصة الثانية استُهلكت فعلاً */
     go('ans', ansMs(q) + R.grace * speed, t);
