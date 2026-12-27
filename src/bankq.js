@@ -5,6 +5,7 @@
    يختار أسئلة كل مباراة متنوعةً، ويسجّل ما عُرض في تخزين الشاشة حتى لا يتكرر. */
 var QB = (function () {
   var VERSION = '2026.12.26', POOL = null, BYLV = null, ID = null, seenText = null, U = null, REG = null, issues = [];
+  var STAGED = 0;      /* 1 يعيد الترتيب القديم: سهل ثم وسط ثم صعب بحسب المرحلة. 0 (المعتمد): الصعوبة مخلوطة على المباراة كلها */
   var BG = { 'جغرافيا': 'geo', 'علوم': 'sci', 'حيوانات': 'nature', 'رياضة': 'sport', 'ألعاب': 'gen', 'فن': 'art', 'رياضيات': 'math', 'عامة': 'gen', 'طعام': 'world', 'تاريخ': 'hist',
     'لغة': 'lang', 'أدب': 'art', 'تكنولوجيا': 'sci', 'تركيز': 'logic', 'منطق': 'logic', 'متتاليات': 'logic', 'ألغاز': 'logic', 'دقة ملاحظة': 'logic', 'معلومة': 'gen' };
   /* أوزان اختيار أسئلة المعلومات: وزن المجموعة = المعامل × الجذر التربيعي لما بقي منها (المعامل 1 إن لم يُذكر).
@@ -346,59 +347,91 @@ var QB = (function () {
     return out;
   }
   function fam(q) { return q.pk ? q.fam : 'b:' + q.c; }
-  /* ترتيب أسئلة المرحلة: الأسرة الأكثر بقاءً تتقدم (بعشوائية) فلا تتراكم في آخرها؛ لا نمطان من أسرة واحدة متتاليان ما أمكن،
-     ولا ثلاثة أسئلة معلومات على التوالي، ولا سؤالا ذاكرة متتاليان. */
+  /* صعوبة السؤال نفسه: 0 أخف، 1 وسط، 2 أصعب (3 للذهبي). هي غير مرحلته (lv): المرحلة موضع في المباراة وقيمة، لا درجة صعوبة.
+     أسئلة مباراة محفوظة من بناء أقدم بلا dl: صعوبة سؤال الذكاء درجته، وسؤال المعلومات رصيده. */
+  function dif(q) { return q.dl !== undefined ? q.dl : q.pk ? (q.gold ? 3 : q.tr || 0) : (ID && ID[q.id] ? ID[q.id].lv : q.lv); }
+  /* ترتيب أسئلة المرحلة: عشوائي، فلا يُعرف من موضع السؤال في المرحلة نوعه ولا صعوبته، مع قيود قليلة:
+     - لا نمطان من أسرة واحدة متتاليان ما أمكن؛
+     - لا ثلاثة أسئلة معلومات على التوالي؛
+     - لا سؤالا ذاكرة متتاليان؛
+     - لا أربعة أسئلة من درجة صعوبة واحدة على التوالي.
+     لا عقوبات خفيفة غير هذه: كل تفضيل ليّن يؤخّر صنفاً إلى آخر المرحلة فيصير موضعه دليلاً عليه (قيس ذلك في أثناء التطوير).
+     وحتى لا يُفرض خرق قيد في آخر المرحلة: ما صار أكثر مما يحتمله الباقي (أسرة تملأ أكثر من نصفه، معلومات أكثر من ضعف غيرها،
+     درجة أكثر من ثلاثة أضعاف غيرها) يتقدم الآن. */
   function arrange(a) {
-    var rest = shuffle(a), out = [], i, best, bw, w, f, prev, cnt;
+    var rest = shuffle(a), out = [], i, best, bw, w, f, d, prev, cnt, dn, pd, run, rb, bank, R;
     while (rest.length) {
-      cnt = {}; for (i = 0; i < rest.length; i++) { f = fam(rest[i]); cnt[f] = (cnt[f] || 0) + 1; }
+      R = rest.length; cnt = {}; dn = {}; bank = 0;
+      for (i = 0; i < R; i++) { f = fam(rest[i]); cnt[f] = (cnt[f] || 0) + 1; d = dif(rest[i]); dn[d] = (dn[d] || 0) + 1; if (!rest[i].pk) bank++; }
       prev = out.length ? out[out.length - 1] : null; best = 0; bw = -1e9;
-      for (i = 0; i < rest.length; i++) {
-        f = fam(rest[i]); w = cnt[f] * (0.5 + Math.random());
+      pd = prev ? dif(prev) : -1; for (run = 0; run < out.length && dif(out[out.length - 1 - run]) === pd; run++) { /* طول السلسلة الأخيرة من الدرجة نفسها */ }
+      for (rb = 0; rb < out.length && !out[out.length - 1 - rb].pk; rb++) { /* طول سلسلة المعلومات الأخيرة */ }
+      for (i = 0; i < R; i++) {
+        f = fam(rest[i]); d = dif(rest[i]); w = Math.random();
+        if (cnt[f] > Math.ceil((R - 1) / 2)) w += 10;
+        if (!rest[i].pk && bank > 2 * (R - bank) && rb < 2) w += 10;
+        if (dn[d] > 3 * (R - dn[d]) && (d !== pd || run < 3)) w += 10;
         if (prev && f === fam(prev)) w -= 100;
-        if (prev && !prev.pk && !rest[i].pk) w -= (out.length > 1 && !out[out.length - 2].pk) ? 60 : 3;
+        if (rb >= 2 && !rest[i].pk) w -= 60;
         if (prev && prev.hide && rest[i].hide) w -= 5;
+        if (run >= 3 && d === pd) w -= 40;
         if (w > bw) { bw = w; best = i; }
       }
       out.push(rest.splice(best, 1)[0]);
     }
     return out;
   }
-  /* تركيب المباراة: المرحلة الأولى كلها ذكاء وملاحظة (لا أسئلة سهلة، طلب المالك)، والثانية والثالثة مزيج مع المعلومات.
-     الطور «ذكاء فقط»: لا معلومات، وفي المرحلة الثالثة قليل من ألغاز التفكير المكتوبة. */
+  /* خلط الصعوبة (طلب المالك 2026-12-27: لا يُعرف من موضع السؤال أسهل هو أم صعب). كل مجموعة (درجة صعوبة × ذكاء أو معلومات)
+     تُقسم على المراحل الثلاث بنسبة أحجامها: مواضع كل مرحلة تُنثر بانتظام على طول القائمة ببداية عشوائية، فتنال كل مرحلة
+     من كل مجموعة حصتها (بفارق سؤال على الأكثر)، ولا تختص مرحلة بالسهل ولا بالصعب. الترتيب داخل المرحلة يأتي بعد ذلك من arrange. */
+  function deal(grp, cap) {
+    var all = [], marks = [], st = [[], [], []], k, i, ph;
+    for (k = 0; k < grp.length; k++) all = all.concat(shuffle(grp[k]));
+    for (k = 0; k < 3; k++) { ph = Math.random(); for (i = 0; i < cap[k]; i++) marks.push([(i + ph) / cap[k], k]); }
+    marks.sort(function (x, y) { return x[0] - y[0]; });
+    for (i = 0; i < all.length; i++) st[i < marks.length ? marks[i][1] : 2].push(all[i]);
+    return st;
+  }
+  /* تركيب المباراة: e سؤال ذكاء من أخف درجة، ثم m أسئلة وسطى (mp ذكاء والباقي من رصيد المعلومات المتوسط)، ثم h صعبة (hp ذكاء ومنها
+     الذهبي، والباقي من الرصيد الصعب). لا شيء من رصيد المعلومات السهل (طلب المالك). الأعداد الثلاثة هي أيضاً أحجام المراحل، لكن
+     الأسئلة تُخلط عليها (deal) فلا تتبع المرحلة الصعوبة. الطور «ذكاء فقط»: لا معلومات إلا قليلاً من ألغاز التفكير المكتوبة. */
   function counts(len, mix) {
     var L = LENS[len], iq = mix === 'iq', mp = iq ? L.m : Math.min(L.m, L.mp === undefined ? Math.ceil(L.m / 2) : L.mp), hp = iq ? L.h - Math.round(L.h * 0.16) : Math.min(L.h, L.hp);
     return { e: L.e, mp: mp, hp: hp, mb: L.m - mp, hb: L.h - hp, iq: iq };
   }
   function build(len, opt) {
-    var C = counts(len, opt && opt.mix), facts = {}, plan, st = [[], [], []], gold = null, a, j, t, q, at;
+    var C = counts(len, opt && opt.mix), L = LENS[len], facts = {}, plan, grp = [[], [], [], [], []], st, gold = null, a, j, t, q, at;
     init(); loadU();
     plan = planIQ([C.e, C.mp, Math.max(0, C.hp - 1), C.hp > 0 ? 1 : 0]);
-    for (t = 0; t < 3; t++) for (j = 0; j < plan[t].length; j++) { q = IQ.gen(plan[t][j], t); q.lv = t; st[t].push(q); }
-    if (plan[3].length) { gold = IQ.gen(plan[3][0], 3); gold.lv = 2; gold.gold = 1; }      /* السؤال الذهبي: لغز ذكاء أو ملاحظة من أصعب درجة */
-    a = draw(1, C.mb, facts); for (j = 0; j < a.length; j++) st[1].push(realize(a[j]));
-    a = draw(2, C.hb, facts, C.iq); for (j = 0; j < a.length; j++) { q = realize(a[j]); if (C.iq) q.lg = 1; st[2].push(q); }
+    for (t = 0; t < 3; t++) for (j = 0; j < plan[t].length; j++) { q = IQ.gen(plan[t][j], t); q.dl = t; grp[t === 0 ? 0 : t === 1 ? 1 : 3].push(q); }
+    if (plan[3].length) { gold = IQ.gen(plan[3][0], 3); gold.dl = 3; gold.lv = 2; gold.gold = 1; }      /* السؤال الذهبي: لغز ذكاء أو ملاحظة من أصعب درجة */
+    a = draw(1, C.mb, facts); for (j = 0; j < a.length; j++) { q = realize(a[j]); q.dl = 1; grp[2].push(q); }
+    a = draw(2, C.hb, facts, C.iq); for (j = 0; j < a.length; j++) { q = realize(a[j]); q.dl = 2; if (C.iq) q.lg = 1; grp[4].push(q); }
     saveU();
-    for (t = 0; t < 3; t++) st[t] = arrange(st[t]);
+    /* staged: الترتيب القديم (سهل ثم وسط ثم صعب)، باقٍ للاختبار وللعودة إليه بسطر واحد (STAGED) */
+    st = (opt && opt.staged) || STAGED ? [grp[0], grp[1].concat(grp[2]), grp[3].concat(grp[4])] : deal(grp, [L.e, L.m, L.h - (gold ? 1 : 0)]);
+    for (t = 0; t < 3; t++) { st[t] = arrange(st[t]); for (j = 0; j < st[t].length; j++) st[t][j].lv = t; }      /* المرحلة موضع وقيمة، لا صعوبة */
     if (gold) { at = st[2].length < 2 ? st[2].length : Math.ceil(st[2].length / 2) + rnd(Math.floor(st[2].length / 2) + 1); st[2].splice(at, 0, gold); }      /* في النصف الثاني من المرحلة الثالثة */
     return st[0].concat(st[1], st[2]);
   }
   /* بديل لسؤال لم يكبس عليه أحد: سؤال الذكاء يُستبدل بنمط آخر من الدرجة نفسها ومن أسرة أخرى لم تظهر في المباراة،
-     وسؤال المعلومات بسؤال من رصيد مرحلته لا يكرر حقيقة وردت في أسئلة المباراة (qs). */
+     وسؤال المعلومات بسؤال من الرصيد نفسه (المتوسط أو الصعب) لا يكرر حقيقة وردت في أسئلة المباراة (qs). البديل يأخذ مرحلة
+     السؤال الذي يحل محله (موضعه وقيمته) ودرجة صعوبته. */
   function more(q, qs) {
-    var facts = {}, used = {}, j, it, a, nq, plan, t;
+    var facts = {}, used = {}, j, it, a, nq, plan, t, pl;
     init(); loadU();
     if (q.pk) {
       for (j = 0; j < qs.length; j++) if (qs[j].pk) used[qs[j].pk] = 1;
       t = q.gold ? 3 : (q.tr || 0);
       plan = planIQ([t === 0 ? 1 : 0, t === 1 ? 1 : 0, t === 2 ? 1 : 0, t === 3 ? 1 : 0], used, q.fam, 1);
-      nq = IQ.gen(plan[t][0], t); nq.lv = q.lv;
+      nq = IQ.gen(plan[t][0], t); nq.lv = q.lv; nq.dl = t;
       return nq;
     }
     for (j = 0; j < qs.length; j++) { it = ID[qs[j].id]; if (it) facts[it.f] = 1; }
-    a = draw(q.lv, 1, facts, q.lg);
+    pl = Math.max(0, Math.min(2, dif(q)));
+    a = draw(pl, 1, facts, q.lg);
     if (!a.length) return null;
-    nq = realize(a[0]); if (q.lg) nq.lg = 1;
+    nq = realize(a[0]); nq.lv = q.lv; nq.dl = pl; if (q.lg) nq.lg = 1;
     saveU();
     return nq;
   }
@@ -424,5 +457,5 @@ var QB = (function () {
     s.wraps = U.wraps;
     return s;
   }
-  return { build: build, more: more, release: release, left: left, stats: stats, realize: realize, counts: counts, wraps: function () { init(); loadU(); return U.wraps; }, items: function () { init(); return POOL; }, forget: function () { U = null; }, version: VERSION };
+  return { build: build, more: more, release: release, left: left, stats: stats, realize: realize, counts: counts, wraps: function () { init(); loadU(); return U.wraps; }, items: function () { init(); return POOL; }, forget: function () { U = null; }, dif: function (q) { init(); return dif(q); }, version: VERSION };
 })();

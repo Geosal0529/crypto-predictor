@@ -184,7 +184,7 @@ html.tv,html.tv body{overflow:hidden}
 .lvl .k{font-size:2.2rem;font-weight:800;color:var(--mute)}
 .lvl .n{font-size:15rem;line-height:1.15;text-shadow:.6rem .6rem 0 var(--ink);animation:rise .5s ease-out}
 .lvl.lv0 .n{color:var(--mint)}
-.lvl.lv1 .n{color:var(--mustard)}
+.lvl.lv1 .n{color:var(--mustard);margin-bottom:1.6rem}
 .lvl.lv2 .n{color:var(--tomato)}
 .lvl .r{font-size:2.1rem;line-height:1.7}
 .lvl .r.dimr{color:var(--mute);font-size:1.8rem}

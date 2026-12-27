@@ -112,16 +112,17 @@ console.log('5) games of normal length without a single repeated bank question, 
   for (let g = 0; g < N; g++) {
     const all = QB.build('m', { mix: 'mix' }), qs = all.filter(q => !q.pk), facts = {}, cnt = {}, st = [0, 1, 2].map(l => all.filter(q => q.lv === l));
     gen += all.length - qs.length;
-    if (all.length !== L.e + L.m + L.h || st[0].length !== L.e || st[1].length !== L.m || st[2].length !== L.h || st[0].some(q => !q.pk) || st[1].filter(q => !q.pk).length !== C.mb || st[2].filter(q => !q.pk).length !== C.hb) shape++;
-    qs.forEach(q => { shown++; if (seen[q.id]) rep++; seen[q.id] = 1; const it = items.find(i => i.id === q.id); if (facts[it.f]) factDup++; facts[it.f] = 1; if (it.lv !== q.lv || it.lv === 0) lvBad++; const k = it.lv + it.g; cnt[k] = (cnt[k] || 0) + 1; if (g < 40) mix[it.lv + ' ' + it.g] = (mix[it.lv + ' ' + it.g] || 0) + 1; });
+    const byD = d => all.filter(q => !q.gold && QB.dif(q) === d);
+    if (all.length !== L.e + L.m + L.h || st[0].length !== L.e || st[1].length !== L.m || st[2].length !== L.h || byD(0).length !== L.e || byD(0).some(q => !q.pk) || byD(1).filter(q => !q.pk).length !== C.mb || byD(1).length !== L.m || byD(2).filter(q => !q.pk).length !== C.hb || byD(2).length !== L.h - 1) shape++;
+    qs.forEach(q => { shown++; if (seen[q.id]) rep++; seen[q.id] = 1; const it = items.find(i => i.id === q.id); if (facts[it.f]) factDup++; facts[it.f] = 1; if (it.lv !== QB.dif(q) || it.lv === 0) lvBad++; const k = it.lv + it.g; cnt[k] = (cnt[k] || 0) + 1; if (g < 40) mix[it.lv + ' ' + it.g] = (mix[it.lv + ' ' + it.g] || 0) + 1; });
     Object.keys(cnt).forEach(k => { if (cnt[k] > caps[+k[0]]) { if (firstBreak < 0) firstBreak = g + 1; if (g < N / 2) capBreak++; } });
   }
   console.log('   ' + shown + ' bank questions shown in ' + N + ' games (plus ' + gen + ' generated intelligence and observation questions); games left before: ' + before + ', after: ' + QB.left('m', 'mix'));
-  ok(shape === 0, 'every game has the stage sizes of its length (' + L.e + ' / ' + L.m + ' / ' + L.h + '): the first stage all generated, then ' + C.mb + ' and ' + C.hb + ' bank questions');
-  ok(lvBad === 0, 'no question from the easy pool: the second stage draws from the medium pool, the third from the hard pool');
+  ok(shape === 0, 'every game has the stage sizes of its length (' + L.e + ' / ' + L.m + ' / ' + L.h + ') and as many questions of each difficulty: the lightest all generated, ' + C.mb + ' medium and ' + C.hb + ' hard from the bank');
+  ok(lvBad === 0, 'no question from the easy pool: bank questions come from the medium and the hard pool, and each carries its pool as its difficulty');
   ok(rep === 0, 'no bank question shown twice in ' + N + ' normal games (' + rep + ' repeats)');
   ok(factDup === 0, 'no fact asked twice inside one game');
-  ok(capBreak === 0, 'in the first half of those games no topic group goes over its share of a stage (' + caps.slice(1).join(' / ') + ')');
+  ok(capBreak === 0, 'in the first half of those games no topic group goes over its share of its pool (' + caps.slice(1).join(' / ') + ')');
   console.log('   variety narrows late: first game where one group goes over its share: ' + (firstBreak < 0 ? 'never' : 'game ' + firstBreak));
   ok(QB.stats().wraps.every(w => w === 0), 'no level ran out');
   ok(before >= 100, 'bank reports at least 100 normal games available: ' + before);
@@ -146,7 +147,7 @@ console.log('6) persistence, release and running out');
   ok(g.length === Ll.e + Ll.m + Ll.h && g.filter(q => q.pk).length === Cl.e + Cl.mp + Cl.hp, 'a long game has ' + (Ll.e + Ll.m + Ll.h) + ' questions, ' + (Cl.e + Cl.mp + Cl.hp) + ' of them generated');
   ok(f1[0] === f0[0] && f1[1] === f0[1] - Cl.mb && f1[2] === f0[2] - Cl.hb && f2[0] === f0[0] && f2[1] === f0[1] && f2[2] === f0[2], 'questions of an abandoned game return to the pool, and the easy pool is not touched');
   { const F = boot({}).QB, m0 = F.stats().free.slice(), gi = F.build('m', { mix: 'iq' }), fi = F.stats().free.slice();
-    ok(gi.every(q => q.pk || (q.lg && q.lv === 2)) && gi.filter(q => !q.pk).length > 0 && gi.filter(q => !q.pk).every(q => F.items().find(i => i.id === q.id).g === 'logic') && fi[1] === m0[1] && fi[0] === m0[0], 'intelligence-only mode: every question is generated, except a few written thinking riddles in the last stage'); }
+    ok(gi.every(q => q.pk || (q.lg && F.dif(q) === 2)) && gi.filter(q => !q.pk).length > 0 && gi.filter(q => !q.pk).every(q => F.items().find(i => i.id === q.id).g === 'logic') && fi[1] === m0[1] && fi[0] === m0[0], 'intelligence-only mode: every question is generated, except a few written thinking riddles from the hard pool'); }
   let n = 0; while (B.QB.stats().wraps.every(w => w === 0) && n < 2000) { B.QB.build('l', { mix: 'mix' }); n++; }
   ok(n > 0 && n < 2000 && B.QB.left('l', 'mix') >= 0, 'when a level runs out the bank starts it again and records it (after ' + n + ' more long games)');
   const fresh = boot({}).QB, cap = [fresh.left('s', 'mix'), fresh.left('m', 'mix'), fresh.left('l', 'mix')];
@@ -157,13 +158,15 @@ console.log('7) a replacement for a bank question that nobody buzzed on (generat
 {
   const store7 = {}, B = boot(store7), Q = B.QB, items = Q.items(), byId = {}; items.forEach(it => { byId[it.id] = it; });
   const g = Q.build('m', { mix: 'mix' }), ids = new Set(g.filter(q => !q.pk).map(q => q.id)), facts = new Set(g.filter(q => !q.pk).map(q => byId[q.id].f));
-  const pick = f => g.find(f), kinds = { medium: pick(q => !q.pk && q.lv === 1), hard: pick(q => !q.pk && q.lv === 2) };
-  ok(Object.values(kinds).every(Boolean), 'a normal game holds bank questions in its second and third stages');
+  // the question to replace is taken from a stage that is not the stage of its pool, where the game has one: stage and pool are different things now
+  const pick = d => g.find(q => !q.pk && Q.dif(q) === d && q.lv !== d) || g.find(q => !q.pk && Q.dif(q) === d), kinds = { medium: pick(1), hard: pick(2) };
+  ok(Object.values(kinds).every(Boolean), 'a normal game holds bank questions from the medium and from the hard pool');
+  ok(kinds.medium.lv !== 1 || kinds.hard.lv !== 2, 'and at least one of the two sits in a stage other than the one its pool used to mean (medium in stage ' + (kinds.medium.lv + 1) + ', hard in stage ' + (kinds.hard.lv + 1) + ')');
   const want = { medium: 1, hard: 2 };
   for (const k of ['medium', 'hard']) {
     const f0 = Q.stats().free.slice(), q = kinds[k], r = Q.more(q, g), f1 = Q.stats().free.slice(), it = r && byId[r.id];
     ok(r && it && it.lv === want[k], k + ': the replacement comes from the same pool');
-    ok(r && r.lv === q.lv && !r.pk, k + ': it is played at the same stage (' + (r && r.lv) + ')');
+    ok(r && r.lv === q.lv && !r.pk && Q.dif(r) === want[k], k + ': it is played at the stage of the question it replaces (' + (r && r.lv + 1) + ') and keeps its difficulty');
     ok(r && !ids.has(r.id) && !facts.has(it.f), k + ': it repeats no question and no fact of this game');
     ok(r && r.o.length === 4 && new Set(r.o.map(norm)).size === 4 && r.ok >= 0 && r.ok < 4 && r.q && r.openMs > 0, k + ': a complete four-option question');
     ok(f1[want[k]] === f0[want[k]] - 1 && f1.reduce((a, b) => a + b) === f0.reduce((a, b) => a + b) - 1, k + ': exactly one question leaves the pool');
@@ -178,6 +181,57 @@ console.log('7) a replacement for a bank question that nobody buzzed on (generat
   let n = 0, last = null; const w0 = Q.stats().wraps[2];
   while (Q.stats().wraps[2] === w0 && n++ < 3000) last = Q.more(kinds.hard, g);
   ok(last && n < 3000, 'when the hard pool runs dry a replacement still comes (after ' + n + ' draws) and the restart is recorded');
+}
+console.log('8) the order of a game: where a question stands says nothing about how hard it is');
+{
+  // Owner's request of 2026-12-27: players must not be able to tell that "now the easy ones come". The stage is a place and a value only.
+  const GAMES = 300, B = boot({}), Q = B.QB, pct = x => Math.round(100 * x);
+  for (const mix of ['mix', 'iq']) for (const len of ['s', 'm', 'l']) {
+    const L = B.LENS[len], n = L.e + L.m + L.h, sizes = [L.e, L.m, L.h], tag = mix + '/' + len;
+    const stage = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], bins = Array.from({ length: 9 }, () => [0, 0, 0]), first = [0, 0, 0];
+    let missing = 0, gap = 0, run4 = 0, run5 = 0, bankOpens = 0, bankSt = [0, 0, 0], shapeBad = 0, memPair = 0, bank3 = 0;
+    for (let g = 0; g < GAMES; g++) {
+      const qs = Q.build(len, { mix }), d = qs.map(q => Q.dif(q));
+      if (qs.length !== n || [0, 1, 2].some(lv => qs.filter(q => q.lv === lv).length !== sizes[lv]) || qs.some((q, i) => i && q.lv < qs[i - 1].lv)) shapeBad++;
+      if (!qs[0].pk) bankOpens++;
+      let start = 0;
+      for (let lv = 0; lv < 3; lv++) {
+        const part = qs.slice(start, start + sizes[lv]), c = [0, 0, 0];
+        part.forEach((q, i) => { const k = Q.dif(q); if (k > 2) return; c[k]++; stage[lv][k]++; bins[lv * 3 + Math.min(2, Math.floor(3 * i / part.length))][k]++; if (!q.pk) bankSt[lv]++; });
+        const k0 = Q.dif(part[0]); if (k0 <= 2) first[k0]++;
+        if (c.some(x => x === 0)) missing++;
+        gap = Math.max(gap, Math.max(...c) - Math.min(...c));
+        start += sizes[lv];
+      }
+      let r = 1, gm = 1;
+      for (let i = 1; i < qs.length; i++) { if (qs[i].lv === qs[i - 1].lv && d[i] === d[i - 1]) { r++; gm = Math.max(gm, r); } else r = 1; }
+      if (gm >= 4) run4++; if (gm >= 5) run5++;
+      qs.forEach((q, i) => { if (i && q.hide && qs[i - 1].hide && q.lv === qs[i - 1].lv) memPair++; if (i > 1 && !q.pk && !qs[i - 1].pk && !qs[i - 2].pk && q.lv === qs[i - 2].lv) bank3++; });
+      Q.release(qs);
+    }
+    const all = [0, 1, 2].map(k => stage[0][k] + stage[1][k] + stage[2][k]), tot = all[0] + all[1] + all[2], whole = all.map(x => x / tot);
+    const share = a => { const t = a[0] + a[1] + a[2]; return a.map(x => x / t); };
+    const stDev = Math.max(...stage.map(a => Math.max(...share(a).map((x, k) => Math.abs(x - whole[k])))));
+    const binDev = Math.max(...bins.map(a => Math.max(...share(a).map((x, k) => Math.abs(x - whole[k])))));
+    const firstDev = Math.max(...share(first).map((x, k) => Math.abs(x - whole[k])));
+    console.log('   ' + tag + ': light / medium / hard in the whole game ' + whole.map(pct).join(' / ') + '%; by stage ' + stage.map(a => share(a).map(pct).join('/')).join(' | ') +
+      '; first question of a stage ' + share(first).map(pct).join('/') + '; a bank question opens the game in ' + pct(bankOpens / GAMES) + '%; bank questions per stage ' + bankSt.map(x => (x / GAMES).toFixed(1)).join(' / ') +
+      '; four of one difficulty in a row in ' + pct(run4 / GAMES) + '% of games');
+    ok(shapeBad === 0, tag + ': the stages keep their sizes and their order');
+    ok(missing === 0, tag + ': every stage of every game holds light, medium and hard questions');
+    ok(gap <= 5, tag + ': no stage is dominated by one difficulty (largest gap between two difficulties in a stage: ' + gap + ' questions)');
+    ok(stDev <= 0.04, tag + ': each stage has the same share of each difficulty as the whole game (largest difference ' + (100 * stDev).toFixed(1) + ' points)');
+    ok(binDev <= 0.07, tag + ': so do the beginning, the middle and the end of each stage (largest difference ' + (100 * binDev).toFixed(1) + ' points)');
+    ok(firstDev <= 0.08, tag + ': and the first question of a stage (largest difference ' + (100 * firstDev).toFixed(1) + ' points)');
+    ok(run5 === 0 && run4 <= GAMES * 0.1, tag + ': never five questions of one difficulty in a row, four in ' + run4 + ' of ' + GAMES + ' games');
+    ok(memPair === 0 || memPair <= GAMES * 0.05, tag + ': two memory questions back to back in ' + memPair + ' places');
+    ok(bank3 <= GAMES * 0.02, tag + ': three bank questions in a row in ' + bank3 + ' places');
+    if (mix === 'mix') ok(bankOpens > GAMES * 0.18 && bankOpens < GAMES * 0.48 && bankSt.every((x, lv) => Math.abs(x / GAMES - (bankSt[0] + bankSt[1] + bankSt[2]) / GAMES * sizes[lv] / n) < 1.2), tag + ': bank questions are spread over the three stages like the rest, and one of them can open the game');
+  }
+  // the old order is still there behind an option (and one constant in bankq.js): light, then medium, then hard
+  const old = Q.build('m', { mix: 'mix', staged: 1 });
+  ok([0, 1, 2].every(lv => old.filter(q => q.lv === lv && !q.gold).every(q => Q.dif(q) === lv)), 'with the option "staged" the old order comes back: each stage holds one difficulty');
+  Q.release(old);
 }
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

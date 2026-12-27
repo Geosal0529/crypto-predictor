@@ -42,14 +42,17 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
     const n = await pg.evaluate(() => { const G = window.__host.state(); return [G.room, G.qt, G.ta, G.mix]; });
     ok(n[0] !== room && n[1] === 20 && n[2] === 3, 'a fresh room opens with question 20 s and answer 3 s: ' + JSON.stringify(n)); await pg.close(); }
 
-  console.log('2) the game: first stage all generated, the chosen times really apply, the name band clears the picture');
+  console.log('2) the game: every difficulty in no order, the chosen times really apply, the name band clears the picture');
+  ok((await txt(host, '.rules')).includes('سهلها وصعبها بلا ترتيب'), 'the waiting room says that easy and hard questions come in no order');
   await p1.click('[data-act=start]');
   await T.waitPh(host, 'level'); await T.sleep(300);
   ok((await txt(host, '.lvl .n')) === 'تركيز' && (await txt(host, '.lvl')).includes('وقت السؤال 20 ثانية') && (await txt(host, '.lvl')).includes('3 ثوانٍ'), 'stage card: the new stage name and the chosen times');
+  ok((await txt(host, '.lvl')).includes('السهل والصعب بلا ترتيب') && !(await txt(host, '.lvl')).includes('أصعب'), 'and it says that easy and hard come in no order, with no word about harder questions');
   s = await st();
   const qs = s.qs, stage = lv => qs.filter(q => q.lv === lv);
   ok(qs.length === 7 && stage(0).length === 2 && stage(1).length === 2 && stage(2).length === 3, 'seven questions in 2 / 2 / 3');
-  ok(stage(0).every(q => q.pk && q.tr === 0) && stage(1).filter(q => q.pk).length === 1 && stage(2).filter(q => q.pk).length === 3, 'first stage: generated intelligence and observation questions only; bank questions come later');
+  const deg = t => qs.filter(q => q.pk && !q.gold && q.tr === t).length, bank = qs.filter(q => !q.pk);
+  ok(deg(0) === 2 && deg(1) === 1 && deg(2) === 2 && bank.length === 1 && bank[0].dl === 1 && qs.every(q => q.dl === (q.gold ? 3 : q.pk ? q.tr : q.dl)), 'the same questions as before by difficulty (two light, one medium and one bank question from the medium pool, two hard, the golden one); the stage no longer says which');
   ok(qs.filter(q => q.gold).length === 1 && qs.find(q => q.gold).lv === 2 && qs.find(q => q.gold).tr === 3 && qs.indexOf(qs.find(q => q.gold)) >= 5, 'one golden question, a hardest-degree puzzle in the second half of the last stage');
   ok(!qs.some(q => /الحرف (الثالث|الرابع|الخامس)|كم حرفاً في كلمة|كم مرة ورد حرف/.test(q.q)), 'no letter questions');
   // a picture question for the buzz moment
@@ -78,7 +81,14 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   console.log('3) reveal with an explanation, then on to the golden card');
   const play = async (who, right = true) => { await T.waitPh(host, 'open', 60000); await T.sleep(150); await who.click('.buzz.on'); await T.waitPh(host, 'ans'); const x = await st(), q = x.qs[x.qi]; await T.sleep(600); await who.click(`[data-act=ans][data-v="${right ? q.ok : (q.ok + 1) % 4}"]`); return q; };
   let seenWhy = 0, golden = null, card = null;
+  // what the break between stages and the next stage cards say, picked up while waiting for the next question
+  const said = { board: '', lv1: '', lv2: '' };
+  const watch = async () => { for (let k = 0; k < 2000; k++) { const x = await st();
+    if (x.ph === 'board' && !said.board) said.board = await txt(p2, '#bd');
+    if (x.ph === 'level' && !x.gi) { const lv = x.qs[x.qi + 1].lv; if (!said['lv' + lv]) said['lv' + lv] = await txt(host, '.lvl'); }
+    if (x.ph === 'open' || x.ph === 'end' || (x.ph === 'level' && x.gi)) return; await T.sleep(40); } };
   for (let i = 0; i < 8 && !golden; i++) {
+    await watch();
     await host.waitForFunction(() => { const G = window.__host.state(); return G.ph === 'open' || G.ph === 'end' || (G.ph === 'level' && G.gi === 1); }, null, { timeout: 60000, polling: 30 });
     s = await st();
     if (s.ph === 'end') break;
@@ -94,6 +104,8 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
     if (q.why) { const t = await txt(host, '.qtext') + ' ' + ((await txt(host, '.why')) || ''); if (t.includes(q.why)) seenWhy++; else ok(false, 'explanation missing on reveal for ' + q.pk); }
   }
   ok(seenWhy >= 1, 'a generated question shows its short explanation when the answer is revealed (' + seenWhy + ' seen)');
+  ok(said.board.includes('قيمة الأسئلة القادمة أعلى') && !said.board.includes('أصعب'), 'between stages the phone speaks of a higher value, not of harder questions: "' + said.board.replace(/\s+/g, ' ').slice(0, 70) + '"');
+  ok(said.lv1.includes('القيمة ارتفعت') && said.lv1.includes('بلا ترتيب') && said.lv2.includes('أعلى قيمة') && !/أصعب/.test(said.lv1 + said.lv2), 'the cards of the second and third stage speak of value only');
   ok(card && card.host.includes('السؤال الذهبي') && card.host.includes('1000') && card.host.includes('300') && card.frame, 'the display announces the golden question on a card of its own, in a golden frame');
   ok(card && card.host.includes('45 ثانية'), 'the card says how long it stays open: 45 s for a 20 s question time');
   ok(card && card.phone.includes('السؤال الذهبي') && card.phone.includes('1000'), 'phones show the card too');

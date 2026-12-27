@@ -181,25 +181,28 @@ ok(gold.length >= 12 && t0.length >= 25, 'enough patterns for the golden questio
 console.log('2) whole games: composition, the golden question, no pattern twice, order');
 const LENS = A.LENS, fams = {};
 for (const mix of ['mix', 'iq']) for (const len of ['s', 'm', 'l']) {
-  let okc = true, repeats = 0, adj = 0, goldBad = 0, kb = 0, games = 40, know3 = 0;
+  let okc = true, repeats = 0, adj = 0, goldBad = 0, kb = 0, games = 40, know3 = 0, oneDeg = 0;
   for (let g = 0; g < games; g++) {
     const qs = QB.build(len, { mix }), L = LENS[len], C = QB.counts(len, mix);
     const st = [0, 1, 2].map(lv => qs.filter(q => q.lv === lv)), pz = st.map(s => s.filter(q => q.pk).length);
-    if (qs.length !== L.e + L.m + L.h || st[0].length !== L.e || st[1].length !== L.m || st[2].length !== L.h || pz[0] !== L.e || pz[1] !== C.mp || pz[2] !== C.hp) okc = false;
+    const deg = t => qs.filter(q => q.pk && !q.gold && q.tr === t).length;
+    if (qs.length !== L.e + L.m + L.h || st[0].length !== L.e || st[1].length !== L.m || st[2].length !== L.h || deg(0) !== L.e || deg(1) !== C.mp || deg(2) !== C.hp - 1 || pz[0] + pz[1] + pz[2] !== L.e + C.mp + C.hp) okc = false;
     const golds = qs.filter(q => q.gold);
     if (golds.length !== 1 || golds[0].lv !== 2 || golds[0].tr !== 3 || !golds[0].pk || qs.indexOf(golds[0]) < L.e + L.m + Math.floor((L.h - 1) / 2)) goldBad++;
     const pks = qs.filter(q => q.pk).map(q => q.pk); repeats += pks.length - new Set(pks).size;
     qs.forEach((q, i) => { if (i && q.lv === qs[i - 1].lv && q.pk && qs[i - 1].pk && q.fam === qs[i - 1].fam) adj++; if (i > 1 && !q.pk && !qs[i - 1].pk && !qs[i - 2].pk && q.lv === qs[i - 2].lv) know3++; if (q.pk) fams[q.fam] = (fams[q.fam] || 0) + 1; });
     if (!qs.every(q => q.o.length === 4 && q.ok >= 0 && q.ok < 4 && (q.pk ? q.tr <= 3 : q.id))) okc = false;
     if (mix === 'iq' && !qs.every(q => q.pk || q.lg)) okc = false;
-    if (!st[0].every(q => q.tr === 0) || !st[1].filter(q => q.pk).every(q => q.tr === 1) || !st[2].filter(q => q.pk).every(q => q.tr >= 2)) okc = false;
+    if (!qs.every(q => !q.pk || QB.dif(q) === q.tr)) okc = false;                                             // a generated question's difficulty is its degree
+    st.forEach(part => { if (new Set(part.filter(q => q.pk && !q.gold).map(q => q.tr)).size < 2) oneDeg++; });      // the degrees are mixed over the stages (bank.test.js section 8 measures how evenly)
     kb = Math.max(kb, JSON.stringify(qs).length / 1024);
     QB.release(qs);
   }
   const P = pz => pz, n = LENS[len].e + LENS[len].m + LENS[len].h, iqN = QB.counts(len, mix);
   console.log('   ' + mix + ' / ' + len + ': ' + n + ' questions, ' + (iqN.e + iqN.mp + iqN.hp) + ' generated + ' + (iqN.mb + iqN.hb) + ' from the bank; a pattern repeated within a game ' + (repeats / games).toFixed(1) + ' times on average; same family back to back ' +
     (adj / games).toFixed(1) + '; three bank questions in a row ' + (know3 / games).toFixed(1) + '; stored size up to ' + kb.toFixed(0) + ' KB');
-  ok(okc, mix + '/' + len + ': stage sizes, generated counts and difficulty per stage are as specified');
+  ok(okc, mix + '/' + len + ': stage sizes and the number of generated questions of each degree are as specified');
+  ok(oneDeg === 0, mix + '/' + len + ': no stage of any game holds generated questions of one degree only');
   ok(goldBad === 0, mix + '/' + len + ': exactly one golden question, a hardest-degree generated puzzle in the second half of the last stage');
   // Every pattern serves a range of degrees, so a careless choice for a high degree can leave a low one without a fresh pattern.
   // 'most' = the largest number of slots that can get different patterns (degrees filled upwards, each from the patterns whose range ends soonest).

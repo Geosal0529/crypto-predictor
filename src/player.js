@@ -197,7 +197,7 @@ function startPlayer(room) {
       if (S.sw) h += '<p class="dim">لم يكبس أحد، فالسؤال لا يُحتسب: يأتي بديله بالرقم نفسه.</p>';
       return h;
     }
-    if (ph === 'board') return '<p class="dim">استراحة قصيرة</p><h1 class="dsp">أنت في المركز ' + (ORD[rankOf(S.ps, pid)] || rankOf(S.ps, pid)) + '</h1><p>رصيدك ' + sc(m[2]) + ' نقطة. الأسئلة القادمة أصعب!</p>' + rankList();
+    if (ph === 'board') return '<p class="dim">استراحة قصيرة</p><h1 class="dsp">أنت في المركز ' + (ORD[rankOf(S.ps, pid)] || rankOf(S.ps, pid)) + '</h1><p>رصيدك ' + sc(m[2]) + ' نقطة. قيمة الأسئلة القادمة أعلى!</p>' + rankList();
     if (ph === 'end') {
       n = rankOf(S.ps, pid);
       h = n === 1 && m[2] > 0 ? '<h1 class="dsp big ok">مبروك الفوز!</h1>' : '<h1 class="dsp">انتهت اللعبة</h1>';
