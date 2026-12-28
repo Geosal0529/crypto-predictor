@@ -25,7 +25,9 @@ const log = m => console.log(m);
   const press = p => p.evaluate(() => { const x = document.querySelector('.buzz'); if (x) x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); });
   const by = (s, n) => s.players.find(p => p.n === n);
   const sums = s => { const m = {}; s.led.forEach(e => { m[e.id] = (m[e.id] || 0) + e.d; }); return m; };
-  const ledgerOK = s => { const m = sums(s); return s.players.every(p => (m[p.id] || 0) === p.s && p.s >= 0) && new Set(s.led.map(e => e.k)).size === s.led.length; };
+  const ledgerOK = s => { const m = sums(s); return s.players.every(p => (m[p.id] || 0) === p.s) && new Set(s.led.map(e => e.k)).size === s.led.length; };
+  const plain = t => t.replace(/[\u202a-\u202e\u2066-\u2069\u200e\u200f]/g, '').trim();
+  const powers = p => p.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.pwc[data-act=pw]'), b => b.getAttribute('data-v')).join(','));
   const key = s => s.qi + '.' + (s.rp || 0) + ':' + s.att;
   const ids = s => s.qs.map(q => q.id + '|' + q.q).join('\n');
   // the buzzers open on a question (or on a new attempt at it) that was not handled yet
@@ -100,7 +102,8 @@ const log = m => console.log(m);
   ok(ledgerOK(s), 'every score equals its ledger');
 
   log('5) a question nobody buzzes on, from the game of the build before, on the new display');
-  // one generated question now, and the first bank question later: both kinds must get a replacement of their own kind and difficulty
+  // question 6 now, whichever kind it is, and the first question of the other kind later: a generated question and a bank question must each
+  // get a replacement of their own kind and difficulty (the build before may have put either kind at number 6)
   const silent = async (what, s) => {
     const qi = s.qi, q0 = s.qs[qi], rp0 = s.rp || 0;
     await until(([qi, rp]) => { const g = window.__host.state(); return g.qi === qi && (g.rp || 0) > rp && g.ph === 'open'; }, [qi, rp0], 90000);
@@ -112,21 +115,39 @@ const log = m => console.log(m);
     for (const [p, n] of who) { const r = await answer(p, n, true); if (r) { ok(r.ph === 'reveal', n + ' answers the replacement'); return r; } }
     ok(false, 'nobody could answer the replacement'); return hs();
   };
-  s = await nextOpen(); ok(s.qi === 5 && !!s.qs[s.qi].pk, 'question 6 opens, a generated one');
-  s = await silent('generated', s);
+  s = await nextOpen(); const firstGen = !!s.qs[s.qi].pk; ok(s.qi === 5, 'question 6 opens, ' + (firstGen ? 'a generated one' : 'one from the bank'));
+  s = await silent(firstGen ? 'generated' : 'bank', s);
   ok(ids(s).split('\n').filter((x, i) => x !== game1.split('\n')[i]).length === 1, 'nothing else in the game changed');
+
+  log('5b) the rules of the new build take over the running game: a wrong answer now costs its value below zero too');
+  // ليلى has the 100 points of question 1 and her phone still runs the build before
+  const pw0 = (await hs()).players.map(p => JSON.stringify(p.pu)).join(' ');
+  for (let k = 1; k <= 2; k++) {
+    s = await nextOpen(); const v = [100, 200, 300][s.qs[s.qi].lv], was = by(s, 'ليلى').s;
+    s = await answer(A, 'ليلى', false);
+    ok(s && by(s, 'ليلى').s === was - v && s.ph === 'open' && s.att === 1, 'ليلى answers question ' + (s ? s.qi + 1 : '?') + ' wrongly: ' + was + ' -> ' + (s && by(s, 'ليلى').s));
+    seen = key(s);
+    s = await answer(k === 1 ? C : B, k === 1 ? 'تيتا' : 'سامي', true); ok(s && s.ph === 'reveal', 'and another player takes it');
+  }
+  s = await hs(); const low = by(s, 'ليلى').s;
+  ok(low < 0, 'her score is below zero now: ' + low);
+  await A.waitForFunction(t => document.querySelector('#hd .sc').textContent.indexOf(String(t)) >= 0, -low, { timeout: 8000 });
+  ok((await build(A)) === LOLD && plain(await A.evaluate(() => document.querySelector('#hd .sc').textContent)) === '\u2212' + (-low), 'her phone, still on ' + LOLD + ', shows it with the minus first');
+  ok((await host.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.side .row .sc'), e => e.textContent))).map(plain).includes('\u2212' + (-low)), 'and so does the ranking on the display');
+  ok(ledgerOK(s), 'every score equals its ledger');
+  ok(s.players.map(p => JSON.stringify(p.pu)).join(' ') === pw0, 'the powers this game handed out when it started are left as they were');
 
   log('6) the third phone is reloaded, the second one never; the game is played to its end');
   await reloadPhone(A, 3);
   ok((await build(A)) === LNEW && (await build(C)) === LOLD, 'ليلى on ' + LNEW + ', تيتا still on ' + LOLD);
-  s = await hs(); const bankAt = s.qs.findIndex((q, i) => i > s.qi + 1 && !q.pk && !q.gold);
-  ok(bankAt > 0, 'a bank question is still to come (question ' + (bankAt + 1) + ')');
+  s = await hs(); const bankAt = s.qs.findIndex((q, i) => i > s.qi + 1 && !!q.pk !== firstGen && !q.gold);
+  ok(bankAt > 0, 'a ' + (firstGen ? 'bank' : 'generated') + ' question is still to come (question ' + (bankAt + 1) + ')');
   const turn = [[A, 'ليلى'], [C, 'تيتا'], [B, 'سامي']];
   let maxQi = s.qi, back = 0, goldSeen = 0, goldPts = 0, goldWho = '', stages = new Set(), k = 0, didBank = 0;
   for (;;) {
     s = await nextOpen(); if (s.ph === 'end') break;
     if (s.qi < maxQi) back++; maxQi = Math.max(maxQi, s.qi); stages.add(s.qs[s.qi].lv);
-    if (!didBank && s.qi === bankAt && !s.rp) { didBank = 1; await silent('bank', s); continue; }
+    if (!didBank && s.qi === bankAt && !s.rp) { didBank = 1; await silent(firstGen ? 'bank' : 'generated', s); continue; }
     const q = s.qs[s.qi];
     let r = null;
     for (let j = 0; j < 3 && !r; j++) {
@@ -139,7 +160,7 @@ const log = m => console.log(m);
   }
   s = await hs();
   ok(s.ph === 'end' && s.qi === n1 - 1, 'the game reaches its end after question ' + n1);
-  ok(didBank === 1, 'the bank question of the old game was replaced on the way');
+  ok(didBank === 1, 'a question of the other kind from the old game was replaced on the way');
   ok(back === 0, 'the question number never went back');
   ok(stages.has(1) && stages.has(2), 'through the second and the third stage');
   ok(goldSeen === 1 && goldWho === 'تيتا' && goldPts >= 1000, 'the golden question came, and the phone of the build before took it: ' + goldWho + ' +' + goldPts);
@@ -155,6 +176,7 @@ const log = m => console.log(m);
   await A.click('[data-act=start]'); await T.waitPh(host, 'level');
   s = await hs();
   ok(s.gid !== gid && s.room === room && s.players.length === 3 && s.players.every(p => p.s === 0), 'a new game, same room, same three players, scores at zero');
+  ok(s.players.every(p => JSON.stringify(p.pu) === JSON.stringify({ x2: 1, fz: 1, sc: 0, im: 1, st: 0 })), 'and it hands out doubling, freeze and immunity only');
   const d2 = await host.evaluate(() => { const h = window.__host, QB = h.dev.QB; return h.state().qs.map(q => [q.lv, QB.dif(q), q.pk ? 1 : 0, q.dl]); });
   ok(d2.length === 30 && d2.every(x => x[3] !== undefined), '30 questions, each with its difficulty on record');
   const st = lv => d2.filter(x => x[0] === lv);
@@ -163,6 +185,10 @@ const log = m => console.log(m);
   s = await nextOpen(); ok(s.qi === 0, 'question 1 opens');
   s = await answer(C, 'تيتا', true); ok(s && s.ph === 'reveal' && by(s, 'تيتا').s > 0, 'the phone that was never reloaded answers it: ' + (s && by(s, 'تيتا').s));
   ok((await build(C)) === LOLD, 'that phone is still on ' + LOLD);
+  ok((await powers(C)) === 'x2,fz,im' && (await powers(A)) === 'x2,fz,im' && (await powers(B)) === 'x2,fz,im', 'all three phones show the three powers, the one on ' + LOLD + ' too');
+  s = await nextOpen(); const z = by(s, 'سامي').s, v7 = [100, 200, 300][s.qs[s.qi].lv];
+  s = await answer(B, 'سامي', false); ok(s && z === 0 && by(s, 'سامي').s === -v7, 'in the new game a wrong answer at zero goes below zero: ' + (s && by(s, 'سامي').s));
+  seen = key(s); s = await answer(A, 'ليلى', true); ok(s && s.ph === 'reveal', 'and the question goes to another player');
   ok(ledgerOK(s), 'every score equals its ledger');
 
   ok(T.errors.length === 0, 'no page errors: ' + T.errors.slice(0, 3).join(' | '));

@@ -20,7 +20,7 @@ const N = +process.argv[2] || 200, PLAYERS = 6, STEP = 100;
 // right = chance that an answer is right; again = chance that someone else tries after a wrong answer; resume = seconds until the leader continues after an automatic pause.
 function game(len, b, seed, set) {
   store = {}; A.QB.forget();
-  const R = Object.assign({}, A.RULES), rnd = rng(seed), E = A.makeEngine({ room: 'ABCDE', rules: R, speed: 1, colors: 12, build: A.QB.build, release: A.QB.release, extra: A.QB.more });
+  const R = Object.assign({}, A.RULES, set && set.rules || {}), rnd = rng(seed), E = A.makeEngine({ room: 'ABCDE', rules: R, speed: 1, colors: 12, build: A.QB.build, release: A.QB.release, extra: A.QB.more });
   let t = 1000000; const G = () => E.state();
   for (let i = 0; i < PLAYERS; i++) E.join(t, 'p' + i, 'لاعب ' + i);
   E.control(t, 'len', len); if (set && set.qt) E.control(t, 'qt', set.qt); if (set && set.at) E.control(t, 'at', set.at);
@@ -57,6 +57,9 @@ function game(len, b, seed, set) {
     }
   }
   o.ended = G().ph === 'end'; o.ms = t - t0 - o.pauseMs; o.withPause = t - t0; o.total = total; o.last = G().qi;
+  // the scores at the end, and the bookkeeping behind them: every score is the sum of its ledger entries, and only the three powers of the game were handed out
+  const sum = {}; G().led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; });
+  o.scores = G().players.map(p => p.s); o.books = G().players.every(p => (sum[p.id] || 0) === p.s) && !G().led.some(e => e.why === 'steal') && G().players.every(p => p.pk === 11);
   return o;
 }
 
@@ -77,7 +80,8 @@ function run(len, key, set) {
   ok(rs.every(r => r.dup === 0), len + '/' + key + ': no question is shown twice in a game, replacements included');
   ok(rs.every(r => r.shown === r.total + r.swaps), len + '/' + key + ': questions shown = questions counted + replacements');
   ok(rs.every(r => r.orphan === 0 && r.swaps <= r.none), len + '/' + key + ': a replacement comes only after a question nobody buzzed on');
-  return { len, key, n: rs[0].total, avg: avg(r => r.ms), mn, mx, shown: avg(r => r.shown), swaps: avg(r => r.swaps), pauses: avg(r => r.pauses), games1: rs.filter(r => r.pauses > 0).length / rs.length, silent: avg(r => r.silentMs), cost: rs.reduce((a, r) => a + r.costMs, 0) / Math.max(1, rs.reduce((a, r) => a + r.swaps, 0)), maxRun: Math.max(...rs.map(r => r.maxRun)), none: avg(r => r.none) };
+  ok(rs.every(r => r.books), len + '/' + key + ': every score equals its ledger, and every player holds the three powers of the game');
+  return { len, key, n: rs[0].total, avg: avg(r => r.ms), mn, mx, shown: avg(r => r.shown), swaps: avg(r => r.swaps), pauses: avg(r => r.pauses), games1: rs.filter(r => r.pauses > 0).length / rs.length, sc: rs.map(r => r.scores), right: avg(r => r.right), wrong: avg(r => r.wrong), silent: avg(r => r.silentMs), cost: rs.reduce((a, r) => a + r.costMs, 0) / Math.max(1, rs.reduce((a, r) => a + r.swaps, 0)), maxRun: Math.max(...rs.map(r => r.maxRun)), none: avg(r => r.none) };
 }
 console.log('Simulated games per row: ' + N + '; ' + PLAYERS + ' players; question time 30 s and answer time 5 s unless stated. Times exclude the pauses themselves.');
 const rows = [];
@@ -90,5 +94,15 @@ console.log('\nThe leader\'s question time in a normal game (50 questions) where
 const u = rows.find(r => r.len === 'm' && r.key === 'usual'), h = rows.find(r => r.len === 'm' && r.key === 'hard');
 console.log('\nWhat one question nobody buzzes on costs, from the moment it opens until its replacement opens (question time 30 s): ' + (h.cost / 1000).toFixed(1) + ' s on average.');
 console.log('Longest run of such questions in a row, by play style: ' + Object.keys(B).filter(k => B[k].none).map(k => B[k].name + ' ' + Math.max(...rows.filter(r => r.key === k).map(r => r.maxRun))).join('; ') + '. After every 5 in a row the game pauses until the leader continues.');
+// What the scores look like at the end, now that a wrong answer always costs the value of its stage (no floor at zero).
+const stat = sc => { const all = [].concat(...sc), low = sc.map(g => Math.min(...g)), top = sc.map(g => Math.max(...g)); return { below: 100 * all.filter(x => x < 0).length / all.length, zero: 100 * all.filter(x => x === 0).length / all.length, games: 100 * sc.filter(g => g.some(x => x < 0)).length / sc.length, lowAvg: low.reduce((a, b) => a + b, 0) / low.length, lowMin: Math.min(...low), topAvg: top.reduce((a, b) => a + b, 0) / top.length, topNeg: 100 * top.filter(x => x < 0).length / top.length }; };
+console.log('\nScores at the end of a game (' + PLAYERS + ' players, ' + N + ' games per row). A wrong answer always costs the value of its stage:');
+console.log('length  play style                              right answers  wrong   players below zero  games with one below zero  lowest score avg (worst)   winner avg   games won below zero');
+rows.forEach(r => { const x = stat(r.sc); console.log('  ' + r.len + '     ' + B[r.key].name.padEnd(38) + '  ' + r.right.toFixed(0).padStart(6) + '      ' + r.wrong.toFixed(0).padStart(4) + '        ' + x.below.toFixed(0).padStart(4) + '%               ' + x.games.toFixed(0).padStart(4) + '%            ' + x.lowAvg.toFixed(0).padStart(6) + ' (' + x.lowMin + ')'.padEnd(8) + '      ' + x.topAvg.toFixed(0).padStart(5) + '          ' + x.topNeg.toFixed(0).padStart(3) + '%');
+  ok(x.games > 5 && x.lowMin <= -500 && x.topAvg > 1000, r.len + '/' + r.key + ': scores do go below zero (in ' + x.games.toFixed(0) + '% of the games, down to ' + x.lowMin + '), and the winner is far above it'); });
+console.log('\nThe same normal games under the rule of the builds before (a score stops at zero), for comparison:');
+['quick', 'usual', 'hard'].forEach(key => { const r = run('m', key, { rules: { floor0: 1 } }), x = stat(r.sc), n = stat(rows.find(q => q.len === 'm' && q.key === key).sc);
+  console.log('   ' + B[key].name + ': players at exactly zero ' + x.zero.toFixed(0) + '% (now ' + n.zero.toFixed(0) + '%, and ' + n.below.toFixed(0) + '% below zero); lowest score on average ' + x.lowAvg.toFixed(0) + ' (now ' + n.lowAvg.toFixed(0) + '); winner on average ' + x.topAvg.toFixed(0) + ' (now ' + n.topAvg.toFixed(0) + ')');
+  ok(x.below === 0 && x.lowMin >= 0, 'm/' + key + ' with the floor switched on: no score below zero'); });
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

@@ -1,4 +1,4 @@
-// Phone layout with the power bar: small and normal screens, 3 and 20 players (target list of 19, pick-3 in the lobby).
+// Phone layout with the power bar: small and normal screens, 3 and 20 players (target list of 19; with the three powers of the game the lobby has nothing to pick).
 // Reports whether the page scrolls, whether every control is inside the viewport, and saves screenshots.
 const { setup } = require('./lib');
 const SIZES = [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 390, height: 844 }];
@@ -23,13 +23,8 @@ const SIZES = [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width
     const P = [];
     for (let i = 0; i < n; i++) P.push(await T.player(room, 'لاعب رقم ' + (i + 1) + ' الطويل', SIZES[i % 3]));
     await host.waitForFunction(k => window.__host.state().players.length === k, n);
-    if (n === 20) for (let i = 1; i < 4; i++) { const m = await measure(P[i], 'n20 lobby pick ' + SIZES[i % 3].width + 'x' + SIZES[i % 3].height); if (m.outside && m.scroll <= 0) bad.push('lobby'); await shot(P[i], 'n20-lobby-' + i); }
+    if (n === 20) for (let i = 1; i < 4; i++) { const m = await measure(P[i], 'n20 lobby ' + SIZES[i % 3].width + 'x' + SIZES[i % 3].height); if (m.outside && m.scroll <= 0) bad.push('lobby'); if (await P[i].locator('.pks button').count()) bad.push('lobby offers a choice of powers'); if ((await P[i].locator('.lg p').count()) !== 3) bad.push('lobby does not list three powers'); await shot(P[i], 'n20-lobby-' + i); }
     await measure(P[0], 'n' + n + ' leader lobby 320x568'); await shot(P[0], 'n' + n + '-leader-lobby');
-    if (n === 20) {                      // the three phones under test pick the two targeted powers, so the 19-name target list can be measured
-      for (let i = 0; i < 3; i++) for (const k of ['fz', 'st', 'im']) await P[i].click('.pks button[data-v=' + k + ']');
-      await host.waitForFunction(() => window.__host.state().players.slice(0, 3).every(p => p.sel && p.sel.length === 3));
-      await shot(P[1], 'n20-lobby-picked');
-    }
     await P[0].click('[data-act=len][data-v=s]'); await P[0].click('[data-act=start]');
     await T.waitPh(host, 'open'); await Promise.all(P.slice(0, 3).map(p => p.waitForSelector('.buzz.on')));
     for (let i = 0; i < 3; i++) { const m = await measure(P[i], 'n' + n + ' open ' + SIZES[i].width + 'x' + SIZES[i].height + (i === 0 ? ' leader' : '')); if (m.scroll > 0 || m.outside || m.hscroll > 0 || m.small.length) bad.push('open ' + i); await shot(P[i], 'n' + n + '-open-' + i); }

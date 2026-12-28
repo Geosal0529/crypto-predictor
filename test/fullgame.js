@@ -1,5 +1,6 @@
 // A whole game of the real length on the real pages, once for each kind of game ("intelligence and knowledge", "intelligence only"):
-// three phones answer every question, one question is left without a buzz, and the display's own list of questions is checked for the
+// three phones play every question (one of them is wrong every time it is its turn, and ends far below zero), one question is left
+// without a buzz, and the display's own list of questions is checked for the
 // order: every stage holds light, medium and hard questions, no two generated questions of one family back to back, the golden question
 // in the second half of the last stage. Run: node test/fullgame.js [s|m|l] [mix|iq]   (default: s, both kinds; about two minutes per short game)
 const { setup } = require('./lib');
@@ -17,7 +18,8 @@ const log = m => console.log(m);
   const press = p => p.evaluate(() => { const x = document.querySelector('.buzz'); if (x) x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); });
   const by = (s, n) => s.players.find(p => p.n === n);
   const sums = s => { const m = {}; s.led.forEach(e => { m[e.id] = (m[e.id] || 0) + e.d; }); return m; };
-  const ledgerOK = s => { const m = sums(s); return s.players.every(p => (m[p.id] || 0) === p.s && p.s >= 0) && new Set(s.led.map(e => e.k)).size === s.led.length; };
+  const ledgerOK = s => { const m = sums(s); return s.players.every(p => (m[p.id] || 0) === p.s) && new Set(s.led.map(e => e.k)).size === s.led.length; };
+  const plain = t => t.replace(/[\u202a-\u202e\u2066-\u2069\u200e\u200f]/g, '').trim();
   const key = s => s.qi + '.' + (s.rp || 0) + ':' + s.att;
   const ids = s => s.qs.map(q => q.id + '|' + q.q).join('\n');
   // the buzzers open on a question (or on a new attempt at it) that was not handled yet
@@ -69,8 +71,9 @@ const log = m => console.log(m);
     ok(d.filter(x => x.gold).length === 1 && gi - g0 >= Math.ceil((size[2] - 1) / 2), 'one golden question, in the second half of the last stage (question ' + (gi + 1) + ' of ' + n + ')');
     ok(new Set(d.filter(x => x.pk).map(x => x.pk)).size === d.filter(x => x.pk).length, 'no pattern twice');
     if (mix === 'iq') ok(d.filter(x => !x.pk).length <= Math.ceil(n * 0.07), 'all generated but a few written thinking riddles');
-    // play it: every question is answered by the phones in turn; the fifth question gets no buzz once
-    let maxQi = -1, back = 0, k = 0, silentDone = 0, goldPts = 0, stuck = 0; seen = '';
+    // play it: every question is answered by the phones in turn; the fifth question gets no buzz once.
+    // سامي never knows: whenever it is his turn he buzzes first and answers wrongly, and one of the others takes the question
+    let maxQi = -1, back = 0, k = 0, silentDone = 0, goldPts = 0, stuck = 0, wrongN = 0, banned = 0, expB = 0, exact = 0; seen = '';
     for (;;) {
       s = await nextOpen(); if (s.ph === 'end') break;
       if (s.qi < maxQi) back++; maxQi = Math.max(maxQi, s.qi);
@@ -82,7 +85,11 @@ const log = m => console.log(m);
         ok(q1.q !== q0.q && q1.lv === q0.lv && !!q1.pk === !!q0.pk && dd[0] === dd[1], 'a question nobody buzzed on is replaced under its number by one of its kind and difficulty (' + dd.join(' and ') + ')');
       }
       const q = s.qs[s.qi]; let r = null;
-      for (let j = 0; j < 3 && !r; j++) { const [p, name] = turn[(k + j) % 3]; r = await answer(p, name, true); if (r && q.gold) goldPts = by(r, name).s - by(s, name).s; }
+      if (turn[k % 3][1] === 'سامي') {
+        const w = await answer(B, 'سامي', false);
+        if (w) { wrongN++; expB -= q.pts || [100, 200, 300][q.lv]; if (by(w, 'سامي').s === expB) exact++; s = w; seen = key(w); } else banned++;      // null: his first buzz is not taken while he is banned
+      }
+      for (let j = 0; j < 3 && !r; j++) { const [p, name] = turn[(k + j) % 3]; if (name === 'سامي') continue; r = await answer(p, name, true); if (r && q.gold) goldPts = by(r, name).s - by(s, name).s; }
       if (!r) stuck++;
       k++;
     }
@@ -91,9 +98,17 @@ const log = m => console.log(m);
     ok(silentDone === 1 && s.sw === 1, 'one question was replaced');
     ok(goldPts >= 1000, 'the golden question was answered for ' + goldPts + ' points');
     ok(ledgerOK(s), 'every score equals its ledger, no entry twice');
+    ok(wrongN >= 6 && exact === wrongN && banned >= 1, 'سامي was wrong ' + wrongN + ' times, each time losing the value of the stage, and ' + banned + ' times his first buzz was not taken because of the ban');
+    ok(by(s, 'سامي').s === expB && expB <= -1000, 'he ends the game at ' + by(s, 'سامي').s + ', the sum of what he lost');
+    log('   scores: ' + s.players.map(p => p.n + ' ' + p.s).join(', ') + '; سامي wrong ' + wrongN + ' times, his first buzz refused under the ban ' + banned + ' times');
     const win = s.players.slice().sort((a, b) => b.s - a.s)[0];
-    ok((await host.evaluate(() => document.body.innerText)).includes(win.n), 'the display shows the winner (' + s.players.map(p => p.n + ' ' + p.s).join(', ') + ')');
-    await T.sleep(500);
+    ok((await host.evaluate(() => document.body.innerText)).includes(win.n) && win.n !== 'سامي', 'the display shows the winner (' + s.players.map(p => p.n + ' ' + p.s).join(', ') + ')');
+    await T.sleep(700);
+    const fin = await host.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.brow'), r => { const nm = r.querySelector('.nm'); return [nm.textContent, r.querySelector('.sc').textContent, nm.scrollWidth <= nm.clientWidth + 1, r.querySelector('.bbar').getBoundingClientRect().width]; }));
+    ok(fin.length === 3 && fin[2][0] === 'سامي' && fin[2][1] === '\u202a\u2212' + (-expB) + '\u202c' && fin.every(x => x[2]) && fin[2][3] < fin[1][3], 'the final screen lists him last, with the minus before his score, his name whole and the shortest bar');
+    await B.waitForSelector('.rli'); await A.waitForSelector('.rli');
+    ok((await B.evaluate(() => document.getElementById('bd').textContent)).includes('برصيد \u202a\u2212' + (-expB) + '\u202c نقطة'), 'his phone tells him his score below zero');
+    ok(plain(await A.evaluate(() => { const r = document.querySelectorAll('.rli i'); return r[r.length - 1].textContent; })) === '\u2212' + (-expB), 'and the phones of the others show it at the end of their ranking');
     first = false;
   }
   ok(T.errors.length === 0, 'no page errors: ' + T.errors.slice(0, 3).join(' | '));

@@ -25,6 +25,8 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   const press = p => p.evaluate(() => { const x = document.querySelector('.buzz'); if (x) x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); });
   const pickOpt = async (p, i) => { await p.waitForSelector('.popt', { timeout: 6000 }); await p.click('.popt[data-v="' + i + '"]'); };
   const text = p => p.evaluate(() => document.getElementById('bd').innerText);
+  const plain = t => t.replace(/[\u202a-\u202e\u2066-\u2069\u200e\u200f]/g, '').trim();      // a score below zero is wrapped in direction marks so that its minus stays on the left
+  const NEG = n => '\u2212' + n;
   const tv = sel => host.evaluate(s => Array.prototype.map.call(document.querySelectorAll(s), e => e.innerText.trim()), sel);
   const by = (s, n) => s.players.find(p => p.n === n);
   const keyOf = p => p.evaluate(() => JSON.parse(localStorage.getItem('mq2.key')));
@@ -78,10 +80,12 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   log('4. a wrong answer keeps the same question open');
   s = await nextQ(); let qi = s.qi; await A.waitForSelector('.buzz.on');
   s = await takeAndAnswer(A, false);
-  ok(s.ph === 'open' && s.att === 1 && s.qi === qi, 'same question reopened'); ok(by(s, 'ليلى').s === 0, 'score does not go below zero');
+  ok(s.ph === 'open' && s.att === 1 && s.qi === qi, 'same question reopened'); ok(by(s, 'ليلى').s === -100, 'a wrong answer at zero takes the score below zero: ' + by(s, 'ليلى').s);
   await host.waitForSelector('.opt.x'); ok((await tv('.opt.x')).length === 1 && (await tv('.opt.ok')).length === 0, 'wrong option struck, answer not revealed');
   ok((await tv('#ban .msg'))[0].includes('مفتوح للبقية'), 'TV says the question is still open');
   await A.waitForSelector('h1.bad'); ok((await A.locator('.buzz').count()) === 0, 'the player who was wrong has no button');
+  await A.waitForFunction(() => /100/.test(document.querySelector('#hd .sc').textContent)); ok(plain(await A.evaluate(() => document.querySelector('#hd .sc').textContent)) === NEG(100), 'the phone shows its score below zero, minus first');
+  ok((await tv('.row .sc')).map(plain).includes(NEG(100)), 'and so does the ranking on the TV');
   await T.raw(topicC, { t: 'b', key: kA, m: 'forge1', k: qi, a: 1 }); await T.sleep(250); ok((await hs()).who === null, 'forced second buzz from the same player refused');
   await B.waitForSelector('.buzz.on'); ok((await text(B)).includes('ما زال مفتوحاً'), 'others are invited again');
   s = await takeAndAnswer(B, true); ok(by(s, 'سامي').s === 200 && s.end === 'ok', 'second player answers and scores');
@@ -92,21 +96,24 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   for (const p of [A, B, C]) { await p.waitForSelector('.buzz.on'); s = await takeAndAnswer(p, false); }
   ok(s.ph === 'reveal' && s.end === 'bad' && s.qi === qi, 'revealed after three tries'); ok((await tv('#ban .msg'))[0].includes('ما حدا عرفها'), 'TV shows the right answer');
   ok(by(s, 'سامي').s === 100, 'a wrong answer in the first stage costs 100, what a right one earns'); ok(by(s, 'ليلى').fs === 2, 'warning 2');
-  await B.waitForSelector('.delta.bad'); ok((await text(B)).replace(/[\u2066-\u2069\u200e\u200f\u202a-\u202e]/g, '').includes('-100') || (await text(B)).includes('100'), 'phone shows the loss');
+  await B.waitForSelector('.delta.bad'); ok(plain(await B.locator('.delta.bad').innerText()) === NEG(100), 'phone shows the loss');
+  ok(by(s, 'ليلى').s === -200 && by(s, nameC).s === -100, 'a second wrong answer takes the score further down, and a first one at zero goes below it: ' + by(s, 'ليلى').s + ' and ' + by(s, nameC).s);
+  await A.waitForSelector('.delta.bad'); ok(plain(await A.locator('.delta.bad').innerText()) === NEG(100) && !/رصيدك صفر/.test(await text(A)), 'the phone of a player already below zero shows the loss too');
 
   log('6. random-buzz penalty');
   s = await nextQ(); await A.waitForSelector('.buzz.on'); ok(/إنذار 2 من 3/.test(await A.evaluate(() => document.getElementById('hd').innerText)), 'phone shows the warning count next to the rank');
-  s = await takeAndAnswer(A, false); ok(by(s, 'ليلى').pen === 3 && by(s, 'ليلى').fs === 0, 'third wrong first buzz in a row = 3-question ban');
+  s = await takeAndAnswer(A, false); ok(by(s, 'ليلى').pen === 3 && by(s, 'ليلى').fs === 0, 'third wrong first buzz in a row = 3-question ban'); ok(by(s, 'ليلى').s === -300, 'and a third loss: ' + by(s, 'ليلى').s);
   for (const p of [B, C, Dp]) { await p.waitForSelector('.buzz.on'); s = await takeAndAnswer(p, false); if (s.ph === 'reveal') break; }
   await A.waitForFunction(() => /محروم من الكبسة الأولى 3/.test(document.getElementById('bd').innerText), null, { timeout: 5000 }).then(() => ok(true, 'phone explains the ban'), () => ok(false, 'phone explains the ban'));
   s = await nextQ(); qi = s.qi; ok(by(s, 'ليلى').bq === 1 && by(s, 'ليلى').pen === 2, 'ban starts on the next question');
   ok(s.qs[qi].lv === 1, 'second level reached');
   await A.waitForFunction(() => /محروم/.test(document.getElementById('bd').innerText)); ok((await A.locator('.buzz.on').count()) === 0, 'banned phone has no live button');
+  ok(/محروم \d · المركز/.test(await A.evaluate(() => document.querySelector('#hd small').textContent)), 'in the phone header the ban stands before the rank, so a long score beside it cannot cut it off');
   ok((await tv('.row .tg')).some(t => t.includes('محروم')), 'TV marks the banned player');
   await T.raw(topicC, { t: 'b', key: kA, m: 'forge2', k: qi, a: 0 }); await T.sleep(250); ok((await hs()).who === null, 'forged first buzz from the banned player refused');
   s = await takeAndAnswer(B, false); ok(s.ph === 'open' && s.att === 1, 'someone else is wrong');
   await A.waitForSelector('.buzz.on'); ok(true, 'banned player may buzz once another player is wrong');
-  s = await takeAndAnswer(A, true); ok(by(s, 'ليلى').s === 200, 'and scores the medium question: ' + by(s, 'ليلى').s);
+  s = await takeAndAnswer(A, true); ok(by(s, 'ليلى').s === -100, 'and the medium question pays its 200, from -300 to ' + by(s, 'ليلى').s); ok(by(s, 'سامي').s === -200, 'the one who was wrong on it at zero lost its 200: ' + by(s, 'سامي').s);
 
   log('7. nobody buzzes: the question is replaced under the same number; a holder who lets the time run out');
   s = await hs(); if (s.ph !== 'open' || s.att !== 0) { await until(n => { const g = window.__host.state(); return g.qi > n && g.ph === 'open'; }, s.qi, 90000); s = await hs(); }
@@ -158,10 +165,18 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   for (const stop = Date.now() + 300000; Date.now() < stop;) { s = await hs(); if (s.ph === 'end') break; if (s.ph === 'open') { try { await B.waitForSelector('.buzz.on', { timeout: 3000 }); await takeAndAnswer(B, true); } catch (e) { } } else await T.sleep(150); }
   await T.waitPh(host, 'end', 120000); s = await hs();
   const sum = {}; s.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; });
-  ok(s.players.every(p => (sum[p.id] || 0) === p.s && p.s >= 0), 'every score equals its ledger, none negative');
+  ok(s.players.every(p => (sum[p.id] || 0) === p.s), 'every score equals its ledger');
+  ok(by(s, 'ليلى').s === -100 && by(s, nameC).s === -200 && by(s, 'ليلى 2').s === 0 && by(s, 'سامي').s > 0, 'two players end the game below zero: ' + s.players.map(p => p.n + ' ' + p.s).join(', '));
   ok(new Set(s.led.map(e => e.k)).size === s.led.length, 'no ledger entry twice (two relays deliver every message twice)');
   ok((await tv('.winner')).length >= 1 && (await tv('.brow')).length === 4, 'final screen with winner and standings');
+  ok((await tv('.brow .sc')).map(plain).slice(-2).join(' ') === NEG(100) + ' ' + NEG(200), 'the standings end with the two scores below zero, the lower one last');
+  const bw = await host.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.brow .bbar'), b => b.getBoundingClientRect().width));
+  ok(bw[0] > bw[1] && bw[1] > bw[2] && bw[2] > bw[3], 'and their bars are shorter than the bar of the player at zero: ' + bw.map(Math.round).join(' > '));
+  const cut = await host.evaluate(() => Array.prototype.filter.call(document.querySelectorAll('.brow .nm'), n => n.scrollWidth > n.clientWidth + 1).map(n => n.textContent));
+  ok(cut.every(n => n.length > 10), 'no name of ordinary length is cut off beside a score below zero' + (cut.length ? ' (cut: ' + cut.join(' | ') + ')' : ''));
   await A.waitForSelector('.rli'); ok((await A.locator('.rli').count()) === 4, 'phone shows the full ranking');
+  ok((await A.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.rli i'), e => e.textContent))).map(plain).slice(-2).join(' ') === NEG(100) + ' ' + NEG(200), 'with the scores below zero');
+  ok(plain(await text(A)).replace(/[\u202a-\u202e]/g, '').includes('برصيد ' + NEG(100) + ' نقطة'), 'and tells the player her own: ' + plain(await text(A)).split('\n')[1]);
   const ids1 = s.qs.map(q => q.id).filter(Boolean);
   await A.click('[data-act=start]'); await T.waitPh(host, 'level'); s = await hs();
   ok(s.players.every(p => p.s === 0 && !p.pen && !p.fs), 'new game resets scores and penalties');
@@ -192,11 +207,9 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   const lob = await host.evaluate(() => { const st = document.getElementById('stage').getBoundingClientRect(), go = document.getElementById('go').getBoundingClientRect(); const chips = Array.prototype.map.call(document.querySelectorAll('.pchip'), c => c.getBoundingClientRect()); return { n: chips.length, inside: chips.every(c => c.left >= st.left && c.right <= st.right && c.bottom <= go.top + 2), go: go.bottom <= st.bottom }; });
   ok(lob.n === 20 && lob.inside && lob.go, '20 names fit in the lobby above the start button');
   await host.screenshot({ path: __dirname + '/shots/v2-lobby20.png' });
-  ok((await P[3].locator('.pks button').count()) === 5, 'with more than 10 players each phone offers the five powers to pick three from');
-  for (const k of ['fz', 'st', 'im']) await P[3].click('.pks button[data-v=' + k + ']');
-  await until(() => { const p = window.__host.state().players[3]; return !!p.sel && p.sel.length === 3; });
+  ok((await P[3].locator('.pks button').count()) === 0 && (await P[3].locator('.lg p').count()) === 3 && /ثلاث قدرات/.test(await text(P[3])), 'with 20 players there is nothing to pick: each phone lists the three powers of the game');
   await P[0].click('[data-act=len][data-v=s]'); await P[0].click('[data-act=start]'); await T.waitPh(host, 'open'); await Promise.all(P.map(p => p.waitForSelector('.buzz.on')));
-  s = await hs(); ok(s.puMode === 'pick' && JSON.stringify(s.players[3].pu) === JSON.stringify({ x2: 0, fz: 1, sc: 0, im: 1, st: 1 }) && s.players[4].pu.x2 === 1 && s.players[4].pu.fz === 0, 'picked powers granted, others get the default three');
+  s = await hs(); ok(s.puMode === 'all' && s.players.every(p => JSON.stringify(p.pu) === JSON.stringify({ x2: 1, fz: 1, sc: 0, im: 1, st: 0 })), 'all 20 players get doubling, freeze and immunity, and nothing else');
   ok((await P[3].locator('.pwc[data-act=pw]:not(.no)').count()) === 3, 'phone shows three usable powers');
   await P[3].click('[data-act=pwhelp]'); await P[3].waitForSelector('.lg'); ok((await P[3].locator('.lg p').count()) === 3, 'the help screen explains exactly the three powers this player has'); await P[3].click('[data-act=nopick]'); await P[3].waitForSelector('.pwc');
   await Promise.all(P.map(press)); await until(() => window.__host.state().ph === 'ans'); await T.sleep(500); s = await hs();
@@ -217,7 +230,8 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   }
   await T.waitPh(host, 'end', 180000); s = await hs();
   const sum2 = {}; s.led.forEach(e => { sum2[e.id] = (sum2[e.id] || 0) + e.d; });
-  ok(s.players.every(p => (sum2[p.id] || 0) === p.s && p.s >= 0), '20 players: scores equal ledger');
+  ok(s.players.every(p => (sum2[p.id] || 0) === p.s), '20 players: scores equal ledger');
+  log('   20 players, about four answers in ten wrong: ' + s.players.filter(p => p.s < 0).length + ' ended below zero, lowest ' + Math.min.apply(null, s.players.map(p => p.s)) + ', highest ' + Math.max.apply(null, s.players.map(p => p.s)));
   const fin = await host.evaluate(() => { const st = document.getElementById('stage').getBoundingClientRect(); const r = Array.prototype.map.call(document.querySelectorAll('.brow'), b => b.getBoundingClientRect()); return { n: r.length, inside: r.every(b => b.top >= st.top && b.bottom <= st.bottom && b.left >= st.left && b.right <= st.right) }; });
   ok(fin.n === 20 && fin.inside, 'final standings show all 20 players inside the screen');
   await host.screenshot({ path: __dirname + '/shots/v2-final20.png' });
@@ -228,51 +242,62 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
 
   for (const p of P) await p.context().close(); await extra.context().close(); await host.context().close();
 
-  log('13. the five powers through the phones');
+  log('13. the three powers through the phones');
   host = await T.host(); rm = (await hs()).room; const tc13 = 'mq2/' + rm + '/c';
   const N = await T.player(rm, 'نور'), H = await T.player(rm, 'هادي'), R = await T.player(rm, 'ريم');
   await until(() => window.__host.state().players.length === 3);
-  ok((await H.locator('.lg p').count()) === 5, 'the waiting room explains the five powers on every phone');
+  ok((await H.locator('.lg p').count()) === 3 && /ثلاث قدرات/.test(await text(H)), 'the waiting room explains the three powers on every phone');
+  const rl = (await tv('.rules'))[0];
+  ok(/مضاعفة، تجميد، حصانة\./.test(rl) && !/سرقة|فرصة ثانية|يختار/.test(rl), 'the TV names the same three in its rules, and no choosing');
+  ok(/تحت الصفر/.test(rl), 'and says that a wrong answer costs its value even below zero');
   await N.click('[data-act=start]'); await T.waitPh(host, 'open'); await N.waitForSelector('.buzz.on');
-  ok((await N.locator('.pwc[data-act=pw]').count()) === 5 && (await N.locator('.pwc.av[data-act=pw]').count()) === 5, 'each phone shows its five powers');
-  await N.click('[data-act=pwhelp]'); await N.waitForSelector('.lg'); ok((await N.locator('.lg p').count()) === 5 && /تضاعفت/.test(await text(N)), 'the «؟» chip explains the five powers'); await N.click('[data-act=nopick]'); await N.waitForSelector('.pwc');
+  ok((await N.locator('.pwc[data-act=pw]').count()) === 3 && (await N.locator('.pwc.av[data-act=pw]').count()) === 3, 'each phone shows its three powers');
+  ok((await N.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.pwc[data-act=pw]'), b => b.getAttribute('data-v')).join(','))) === 'x2,fz,im', 'doubling, freeze and immunity');
+  for (const p of [N, H, R]) ok((await p.locator('.pwc[data-v=st]').count()) === 0 && (await p.locator('.pwc[data-v=sc]').count()) === 0, 'no button for steal or for second chance');
+  await N.click('[data-act=pwhelp]'); await N.waitForSelector('.lg'); ok((await N.locator('.lg p').count()) === 3 && /تضاعفت/.test(await text(N)) && !/سرقة|فرصة ثانية/.test(await text(N)), 'the «؟» chip explains the three powers'); await N.click('[data-act=nopick]'); await N.waitForSelector('.pwc');
   await N.click('.pwc[data-v=x2]'); await N.waitForSelector('.pwc.on[data-v=x2]'); await N.waitForSelector('.pwm.ok'); ok((await N.locator('.pwm').innerText()).includes('المضاعفة'), 'phone confirms the double is armed');
   await press(N); await until(() => window.__host.state().ph === 'ans'); ok((await tv('#ban .msg'))[0].includes('مضاعفة'), 'TV shows the holder plays for double');
   s = await hs(); await pickOpt(N, rightOf(s)); await T.waitPh(host, 'reveal'); s = await hs();
   ok(by(s, 'نور').s === 200 && by(s, 'نور').pu.x2 === 0, 'double pays 200 on an easy question and is spent');
   s = await nextQ();
-  await H.click('.pwc[data-v=st]'); await H.waitForSelector('.tgt');
-  ok((await H.locator('.tgt').count()) === 2 && (await H.locator('#pw .pwc').count()) === 0, 'the target list shows the other two players and nothing else to tap');
-  ok(await H.evaluate(() => /hot/.test(document.getElementById('bd').className) === (window.__player.state().ph === 'open')), 'the list says when the question is open, without rebuilding the buttons');
-  await H.click('.tgt:has-text("نور")'); await H.waitForSelector('.pwm.bad');
-  ok((await H.locator('.pwm').innerText()).includes('بعد أول إجابة صحيحة'), 'a refused request shows its reason'); ok(by(await hs(), 'هادي').pu.st === 1, 'and costs nothing');
+  // a phone that was tampered with asks for the two powers that are no longer in the game
+  const kH = await keyOf(H), led0 = s.led.length;
+  await T.raw(tc13, { t: 'u', key: kH, m: 'forge-st', k: 'st', r: 'forge-st', a: by(s, 'نور').id }); await T.raw(tc13, { t: 'u', key: kH, m: 'forge-sc', k: 'sc', r: 'forge-sc' }); await T.sleep(300);
+  s = await hs(); ok(by(s, 'نور').s === 200 && by(s, 'هادي').s === 0 && s.led.length === led0 && by(s, 'هادي').pu.st === 0 && by(s, 'هادي').pu.sc === 0, 'forged requests for steal and for second chance are refused: no points move');
   await R.click('.pwc[data-v=im]'); await R.waitForSelector('.pwc.on[data-v=im]');
-  await N.click('.pwc[data-v=fz]'); await N.waitForSelector('.tgt'); await N.click('.tgt:has-text("ريم")'); await until(() => window.__host.state().players[0].pu.fz === 0);
+  await N.click('.pwc[data-v=fz]'); await N.waitForSelector('.tgt');
+  ok((await N.locator('.tgt').count()) === 2 && (await N.locator('#pw .pwc').count()) === 0, 'the target list shows the other two players and nothing else to tap');
+  ok(await N.evaluate(() => /hot/.test(document.getElementById('bd').className) === (window.__player.state().ph === 'open')), 'the list says when the question is open, without rebuilding the buttons');
+  await N.click('.tgt:has-text("ريم")'); await until(() => window.__host.state().players[0].pu.fz === 0);
   s = await hs(); ok(!by(s, 'ريم').imOn && s.fzq.length === 0, 'immunity blocks the freeze and both are spent'); await N.waitForSelector('.pwm.ok'); ok((await N.locator('.pwm').innerText()).includes('صدّت'), 'the attacker is told it was blocked');
   await R.waitForFunction(() => /حصانتك صدّت تجميد نور/.test(document.getElementById('pw').innerText)); ok(true, 'the protected player is told her immunity worked');
   s = await nextQ(); await R.click('.pwc[data-v=fz]'); await R.waitForSelector('.tgt'); await R.click('.tgt:has-text("نور")'); await until(() => window.__host.state().fzq.length === 1);
   ok((await tv('#toast .tb')).join(' ').includes('تجميد'), 'TV announces the freeze without covering the question');
   await N.waitForFunction(() => /تجميد قادم/.test(document.getElementById('hd').innerText) && /تجميد من ريم/.test(document.getElementById('pw').innerText)); ok(true, 'the target is warned on the phone, with the name of who did it');
+  ok(/^تجميد قادم · المركز/.test(await N.evaluate(() => document.querySelector('#hd small').textContent)), 'in the phone header the warning stands before the rank');
   s = await hs(); if (s.ph === 'open') { await H.waitForSelector('.buzz.on'); await takeAndAnswer(H, true); }
   s = await nextQ(); ok(by(s, 'نور').fz === 1, 'the target is frozen on the next question');
   await N.waitForFunction(() => /مجمَّد/.test(document.getElementById('bd').innerText)); ok((await N.locator('.buzz.on').count()) === 0, 'a frozen phone has no live button');
   ok((await tv('.row .tg.ice')).length === 1, 'TV marks the frozen player');
   const kN = await keyOf(N); await T.raw(tc13, { t: 'b', key: kN, m: 'fz-forge', k: s.qi, a: 0 }); await T.sleep(250); ok((await hs()).who === null, 'forged buzz from the frozen player refused');
-  await R.waitForSelector('.buzz.on'); s = await takeAndAnswer(R, false); ok(s.ph === 'open' && s.att === 1, 'another player is wrong and the question reopens');
-  await R.waitForSelector('h1.bad'); await R.click('.pwc[data-v=sc]'); await R.waitForSelector('.buzz.on'); s = await takeAndAnswer(R, true);
-  ok(s.end === 'ok' && by(s, 'ريم').pu.sc === 0 && by(s, 'ريم').ok === 1, 'second chance gives exactly one more attempt');
+  await R.waitForSelector('.buzz.on'); let v13 = [100, 200, 300][s.qs[s.qi].lv]; s = await takeAndAnswer(R, false); ok(s.ph === 'open' && s.att === 1, 'another player is wrong and the question reopens');
+  ok(by(s, 'ريم').s === -v13, 'wrong at zero: she is below zero now (' + by(s, 'ريم').s + ')');
+  await R.waitForSelector('h1.bad'); ok(/انتظر السؤال التالي/.test(await text(R)) && !/فرصة ثانية/.test(await text(R)) && (await R.locator('.buzz').count()) === 0, 'her phone offers no second chance: she waits for the next question');
+  await R.waitForFunction(() => /\d/.test(document.querySelector('#hd .sc').textContent) && !/^0$/.test(document.querySelector('#hd .sc').textContent)); ok(plain(await R.evaluate(() => document.querySelector('#hd .sc').textContent)) === NEG(v13), 'and shows her score below zero');
+  await H.waitForSelector('.buzz.on'); s = await takeAndAnswer(H, true); ok(s.end === 'ok' && by(s, 'ريم').ok === 0, 'the third player takes the question');
   s = await nextQ(); ok(by(s, 'نور').fz === 0, 'freeze lasted one question');
-  if (!by(s, 'هادي').ok) { await H.waitForSelector('.buzz.on'); await takeAndAnswer(H, true); s = await nextQ(); }
-  const sN = by(s, 'نور').s, sH = by(s, 'هادي').s;
-  await H.click('.pwc[data-v=st]'); await H.waitForSelector('.tgt'); await H.click('.tgt:has-text("نور")'); await until(() => window.__host.state().led.some(e => e.why === 'steal'));
-  s = await hs(); ok(by(s, 'نور').s === sN - 50 && by(s, 'هادي').s === sH + 50, 'steal moves 50 points from one balance to the other');
-  await N.waitForFunction(() => /سُرقت منك 50 نقطة لصالح هادي/.test(document.getElementById('pw').innerText)); ok(true, 'the victim is told who took the points');
-  await N.reload(); await N.waitForSelector('.pwc'); await T.sleep(600); ok(!/سُرقت منك/.test(await N.locator('#pw').innerText()), 'after a phone reload old notices are not replayed');
-  const sum3 = {}; s.led.forEach(e => { sum3[e.id] = (sum3[e.id] || 0) + e.d; }); ok(s.players.every(p => (sum3[p.id] || 0) === p.s && p.s >= 0), 'ledger still equals every score');
+  // the double armed on a wrong answer, by a player already below zero: the plain value is lost, not twice it
+  const sR = by(s, 'ريم').s; v13 = [100, 200, 300][s.qs[s.qi].lv];
+  await R.click('.pwc[data-v=x2]'); await R.waitForSelector('.pwc.on[data-v=x2]'); await R.waitForSelector('.buzz.on'); s = await takeAndAnswer(R, false);
+  ok(by(s, 'ريم').s === sR - v13 && by(s, 'ريم').pu.x2 === 0, 'the double armed on a wrong answer costs the plain value, further below zero: ' + sR + ' -> ' + by(s, 'ريم').s);
+  await H.waitForSelector('.buzz.on'); s = await takeAndAnswer(H, true); ok(s.end === 'ok', 'and the question goes to another player');
+  await N.reload(); await N.waitForSelector('.pwc'); await T.sleep(600); ok(!/تجميد من ريم|صدّت/.test(await N.locator('#pw').innerText()), 'after a phone reload old notices are not replayed');
+  s = await hs(); const sum3 = {}; s.led.forEach(e => { sum3[e.id] = (sum3[e.id] || 0) + e.d; }); ok(s.players.every(p => (sum3[p.id] || 0) === p.s) && !s.led.some(e => e.why === 'steal'), 'ledger still equals every score, and it holds no steal');
   await N.click('[data-act=pause]'); await until(() => window.__host.state().paused === 1); await N.click('[data-act=end]'); await T.waitPh(host, 'end');
   await N.click('[data-act=lobby]'); await T.waitPh(host, 'lobby'); await N.click('[data-act=putoggle]'); await until(() => window.__host.state().puOn === 0);
+  ok(!/قدرات/.test((await tv('.rules'))[0]), 'powers switched off: the TV no longer mentions them');
   await N.click('[data-act=start]'); await T.waitPh(host, 'open'); await N.waitForSelector('.buzz.on');
-  ok((await N.locator('.pwc').count()) === 0 && (await hs()).players.every(p => p.pu.x2 === 0 && p.pu.fz === 0), 'organiser switched powers off: no power bar and no powers');
+  ok((await N.locator('.pwc').count()) === 0 && (await hs()).players.every(p => p.pu.x2 === 0 && p.pu.fz === 0 && p.pu.im === 0), 'organiser switched powers off: no power bar and no powers');
 
   for (const p of [N, H, R]) await p.context().close(); await host.context().close();
 
@@ -293,9 +318,9 @@ const pct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.leng
   host = await T.host(); rm = (await hs()).room;
   const Solo = await T.player(rm, 'وحيد'); await until(() => window.__host.state().players.length === 1);
   await Solo.click('[data-act=start]'); await T.waitPh(host, 'open'); await Solo.waitForSelector('.buzz.on');
-  await Solo.click('.pwc[data-v=st]'); await Solo.waitForSelector('[data-act=nopick]');
+  await Solo.click('.pwc[data-v=fz]'); await Solo.waitForSelector('[data-act=nopick]');
   ok(/لا يوجد لاعب آخر/.test(await text(Solo)) && (await Solo.locator('.tgt').count()) === 0, 'alone in the room: the list says so instead of showing nothing');
-  await Solo.click('[data-act=nopick]'); await Solo.waitForSelector('.pwc'); ok((await hs()).players[0].pu.st === 1, 'and the power is not spent');
+  await Solo.click('[data-act=nopick]'); await Solo.waitForSelector('.pwc'); ok((await hs()).players[0].pu.fz === 1, 'and the power is not spent');
 
   log('15. several players from one browser (?u=)');
   for (const p of [Solo]) await p.context().close(); await host.context().close();

@@ -23,11 +23,11 @@ function startHost() {
     saved.qs = (sq && sq.gid === saved.gid && sq.room === saved.room && sq.qs) ? sq.qs : [];
     if (!saved.qs.length && saved.ph !== 'lobby' && saved.ph !== 'end') { saved.ph = 'lobby'; saved.qi = -1; saved.paused = 0; }
   } else saved = null;
-  /* للاختبار المحلي فقط: تعديل قواعد عبر الرابط، مثل rules=goldN:0,x2N:0 */
+  /* للاختبار المحلي فقط: تعديل قواعد عبر الرابط، مثل rules=goldN:0,x2N:0، ومجموعة القدرات بنقاط بين رموزها: pus:x2.fz.sc.im.st */
   var rules = RULES, ro = DEV ? qp('rules') : '';
   if (ro) {
     rules = {}; for (sq in RULES) if (RULES.hasOwnProperty(sq)) rules[sq] = RULES[sq];
-    ro.split(',').forEach(function (kv) { var a = kv.split(':'); if (a.length === 2 && rules.hasOwnProperty(a[0]) && !isNaN(+a[1])) rules[a[0]] = +a[1]; });
+    ro.split(',').forEach(function (kv) { var a = kv.split(':'); if (a.length === 2 && a[0] === 'pus') rules.pus = a[1].split('.'); else if (a.length === 2 && rules.hasOwnProperty(a[0]) && !isNaN(+a[1])) rules[a[0]] = +a[1]; });
   }
   E = makeEngine({ state: saved, room: newCode(), rules: rules, speed: SPEED, colors: COLORS.length, build: QB.build, release: QB.release, extra: QB.more });
   G = E.state(); R = E.rules;
@@ -150,16 +150,18 @@ function startHost() {
     if (n > shown) h += '<div class="more">' + others(n - shown) + '. الترتيب الكامل على هواتفكم.</div>';
     return h;
   }
+  var PUNAME = { x2: 'مضاعفة', fz: 'تجميد', sc: 'فرصة ثانية', im: 'حصانة', st: 'سرقة' };
   function lobbyHTML() {
-    var n = G.players.length, ld = G.ld ? E.find(G.ld) : null, L = LENS[G.len], j, p, h, left = QB.left(G.len, G.mix), wr = QB.wraps(), note = '';
+    var n = G.players.length, ld = G.ld ? E.find(G.ld) : null, L = LENS[G.len], j, p, h, left = QB.left(G.len, G.mix), wr = QB.wraps(), note = '', pun = [];
+    for (j = 0; j < PUK.length; j++) if (!R.pus || R.pus.indexOf(PUK[j]) >= 0) pun.push(PUNAME[PUK[j]]);      /* قدرات المباراة بأسمائها */
     /* تنبيه قبل نفاد الأسئلة الجديدة */
     if (wr[0] + wr[1] + wr[2] > 0) note = 'بدأ تكرار أسئلة سبق عرضها على هذه الشاشة.';
     else if (left < 20) note = 'تنبيه: الأسئلة الجديدة تكفي ' + left + ' مباراة بهذا الطول ثم تبدأ بالتكرار.';
     h = '<div class="lobby"><div class="lob-r"><div class="title dsp">مين الأسرع؟</div>' +
       '<p class="sub">وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.</p>' +
-      '<p class="rules">' + (G.mix === 'iq' ? 'كل الأسئلة ذكاء ودقة ملاحظة، سهلها وصعبها بلا ترتيب. ' : 'ذكاء ودقة ملاحظة ومعلومات، سهلها وصعبها بلا ترتيب. ') + 'الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، ' + (R.wrongLv ? 'والخاطئة تخسر مثلها،' : 'والخاطئة تخصم ' + R.wrong) + ' ويبقى السؤال مفتوحاً للبقية.' + (R.swap ? ' سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.' : '') +
+      '<p class="rules">' + (G.mix === 'iq' ? 'كل الأسئلة ذكاء ودقة ملاحظة، سهلها وصعبها بلا ترتيب. ' : 'ذكاء ودقة ملاحظة ومعلومات، سهلها وصعبها بلا ترتيب. ') + 'الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، ' + (R.wrongLv ? 'والخاطئة تخسر مثلها' + (R.floor0 ? '،' : ' ولو نزل الرصيد تحت الصفر،') : 'والخاطئة تخصم ' + R.wrong) + ' ويبقى السؤال مفتوحاً للبقية.' + (R.swap ? ' سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.' : '') +
       (R.penN ? ' ' + R.penN + ' كبسات أولى خاطئة متتالية تحرم صاحبها من الكبسة الأولى ' + R.penLen + ' أسئلة.' : '') +
-      (G.puOn ? ' لكل لاعب قدرات تُستخدم مرة واحدة من هاتفه: مضاعفة، تجميد، فرصة ثانية، حصانة، سرقة' + (n > R.puPickAbove ? '، ويختار كل لاعب ثلاثاً منها.' : '.') : '') + '</p>' +
+      (G.puOn && pun.length ? ' لكل لاعب قدرات تُستخدم مرة واحدة من هاتفه: ' + pun.join('، ') + (pun.length > R.puPickN && n > R.puPickAbove ? '، ويختار كل لاعب ثلاثاً منها.' : '.') : '') + '</p>' +
       '<div class="plist"><div class="pcount">' + (n ? 'اللاعبون: ' + n + ' من ' + R.maxPlayers : 'بانتظار أول لاعب…') + '</div><div class="chips">';
     for (j = 0; j < n; j++) {
       p = G.players[j];
@@ -208,12 +210,14 @@ function startHost() {
       (lv === 0 && G.qt && G.ta ? '<div class="r dimr">وقت السؤال ' + secs(G.qt) + '، ووقت الجواب بعد الكبس ' + secs(G.ta) + '.</div>' : '') + '</div>';
   }
   function standings(two) {
-    var ps = ranked(), n = ps.length, per = two ? Math.ceil(n / 2) : n, h = '', j, p, max = 1, w;
-    for (j = 0; j < n; j++) if (ps[j].s > max) max = ps[j].s;
+    var ps = ranked(), n = ps.length, per = two ? Math.ceil(n / 2) : n, h = '', j, p, max = 1, lo = 0, fl = 30, w;
+    for (j = 0; j < n; j++) { if (ps[j].s > max) max = ps[j].s; if (ps[j].s < lo) lo = ps[j].s; }
+    /* رصيد تحت الصفر: الأشرطة تُقاس من أدنى رصيد، وأقصرها يتّسع بقدر خانات الرقم السالب حتى يبقى للاسم ما كان له مع الصفر. بلا رصيد سالب: القياس القديم نفسه */
+    if (lo < 0) fl = 30 + Math.round(2.7 * String(-lo).length);
     for (j = 0; j < n; j++) {
       p = ps[j];
       if (two && j % per === 0) h += (j ? '</div>' : '') + '<div class="bcol">';
-      w = two ? 100 : 30 + Math.round(60 * Math.max(0, p.s) / max);      /* في القائمة ذات العمودين كل الأشرطة بعرض كامل ليُقرأ الاسم */
+      w = two ? 100 : fl + Math.round((90 - fl) * (p.s - lo) / (max - lo));      /* في القائمة ذات العمودين كل الأشرطة بعرض كامل ليُقرأ الاسم */
       h += '<div class="brow"><span class="rk dsp">' + p._r + '</span><div class="bbar' + (p.c >= COLORS.length ? ' sq' : '') + '" style="width:' + w + '%;background:' + COLORS[p.c % COLORS.length] + '"><span class="nm">' + esc(p.n) + '</span><span class="sc dsp">' + sc(p.s) + '</span></div></div>';
     }
     return h + (two && n ? '</div>' : '');

@@ -74,7 +74,8 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   // the holder lets the time run out: about 3 s at normal speed
   await T.waitPh(host, ['open', 'reveal'], 20000); const tj = Date.now();
   ok(near(tj - tb, 3000 / FAST + 350, 260), 'the holder\'s time really ends after the chosen 3 s (+grace): ' + (tj - tb) + ' ms at speed ' + FAST);
-  s = await st(); ok(s.ph === 'open' && near(s.dur, 10000 / FAST, 5) && s.players.find(p => p.n === 'سامي').s === 0, 'the question reopens for the others (half the question time, ten seconds at least)');
+  s = await st(); ok(s.ph === 'open' && near(s.dur, 10000 / FAST, 5), 'the question reopens for the others (half the question time, ten seconds at least)');
+  ok(s.players.find(p => p.n === 'سامي').s === -[100, 200, 300][s.qs[s.qi].lv], 'and the holder who let the time run out at zero is below zero by the value of the stage: ' + s.players.find(p => p.n === 'سامي').s);
   await p1.click('.buzz.on'); await T.waitPh(host, 'ans'); s = await st(); await p1.click(`[data-act=ans][data-v="${s.qs[s.qi].ok}"]`);
   await T.waitPh(host, 'reveal'); void t0;
 
@@ -119,7 +120,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   await p2.click('.buzz.on'); await T.waitPh(host, 'ans'); await T.sleep(600); await p2.click(`[data-act=ans][data-v="${(gq.ok + 1) % 4}"]`);
   await T.waitPh(host, 'open'); s = await st();
   const lost = before.find(p => p[0] === 'سامي')[1] - s.players.find(p => p.n === 'سامي').s;
-  ok(lost === Math.min(300, before.find(p => p[0] === 'سامي')[1]), 'a wrong golden answer costs the stage value (300, or what the player has): ' + lost);
+  ok(lost === 300, 'a wrong golden answer costs the stage value, 300, whatever the player has (he had ' + before.find(p => p[0] === 'سامي')[1] + '): ' + lost);
   await p3.click('.buzz.on'); await T.waitPh(host, 'ans'); await T.sleep(600); const b3 = (await st()).players.find(p => p.n === 'تيتا').s; await p3.click(`[data-act=ans][data-v="${gq.ok}"]`);
   await T.waitPh(host, 'reveal'); s = await st();
   ok(s.ev[s.ev.length - 1].d === 1000 && s.players.find(p => p.n === 'تيتا').s - b3 >= 1000, 'a right one earns 1000');

@@ -14,7 +14,7 @@ const { setup } = require('./lib');
     await host.waitForFunction(k => window.__host.state().players.length === k, n);
     await P[0].click('[data-act=len][data-v=s]'); await P[0].click('[data-act=start]');
     await T.waitPh(host, 'open'); await P[1].waitForSelector('.buzz.on');
-    if (await P[1].locator('.pwc.av[data-v=st]').count()) { await P[1].click('.pwc[data-v=st]'); await P[1].waitForSelector('.tgt'); await check(P[1], 'n' + n + '-picker'); await P[1].click('[data-act=nopick]'); }
+    await P[1].click('.pwc.av[data-v=fz]'); await P[1].waitForSelector('.tgt'); await check(P[1], 'n' + n + '-picker'); await P[1].click('[data-act=nopick]');      // the list of targets of the freeze
     // nobody plays here, and a question nobody buzzes on is replaced instead of counted: the organiser's skip leads to the standings
     for (const stop = Date.now() + 120000; Date.now() < stop;) { const ph = (await T.st(host)).ph; if (ph === 'board') break; if (ph === 'open') await host.evaluate(() => window.__host.control('skip')); await T.sleep(100); }
     await T.waitPh(host, 'board', 20000); await P[1].waitForSelector('.rl'); await check(P[1], 'n' + n + '-board'); await check(P[0], 'n' + n + '-board-leader');

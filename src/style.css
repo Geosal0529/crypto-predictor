@@ -291,8 +291,9 @@ html.ph button{touch-action:manipulation}
 .me{display:flex;align-items:center;background:var(--deep);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:9px 12px}
 .me .av{width:44px;height:44px;border-width:3px;font-size:22px;margin:0 0 0 12px}
 .me .nm{flex:1;min-width:0;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.me .nm small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.me .nm small{display:block;font-size:13px;font-weight:500;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
 .me .sc{font-size:36px;line-height:1;direction:ltr;flex:none}
+.me .sc.lg{font-size:28px}      /* رصيد من خمس خانات فأكثر، كالسالب بالآلاف: أصغر ليبقى للاسم مكان */
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px 2px}
 .mid h1{font-size:34px;line-height:1.3;color:var(--mustard);text-shadow:3px 3px 0 var(--ink)}
 .mid h1.big{font-size:54px;line-height:1.2}
@@ -430,6 +431,7 @@ html.ph .btn:active,.popt:active,.seg button:active{transform:translate(3px,3px)
 .me .av{width:34px;height:34px;font-size:17px}
 .me .nm{font-size:17px}
 .me .sc{font-size:28px}
+.me .sc.lg{font-size:23px}
 .mid{padding:12px 2px}
 .mid.qz{padding-top:8px}
 .popt,.pgh{min-height:50px;margin-bottom:7px;font-size:16px}

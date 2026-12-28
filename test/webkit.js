@@ -70,7 +70,7 @@ function client(port) {
     await until(() => window.__host.state().players.length === 3); let s = await hs();
     ok(s.players.map(p => p.n).join('|') === names.join('|'), 'three WebKit phones joined with Arabic names typed into the field: ' + s.players.map(p => p.n).join(' | '));
     await A.until('return !!document.querySelector("[data-act=start]")');
-    ok((await B.js('return document.querySelectorAll(".lg p").length')) === 5, 'lobby explains the five powers');
+    ok((await B.js('return document.querySelectorAll(".lg p").length')) === 3 && /ثلاث قدرات/.test(await B.js('return document.getElementById("bd").innerText')), 'lobby explains the three powers');
     const fonts = await A.js('return document.fonts ? [document.fonts.check("800 16px Alexandria"), document.fonts.check("16px Lalezar")] : null');
     ok(!fonts || (fonts[0] && fonts[1]), 'embedded fonts load in WebKit: ' + JSON.stringify(fonts));
     const lay = await B.js('var d = document.documentElement; return [d.scrollWidth - innerWidth, getComputedStyle(document.querySelector(".phone")).display, getComputedStyle(document.body).direction]');
@@ -96,7 +96,7 @@ function client(port) {
     console.log('2. start, buzz with a real click, answer');
     await A.click('[data-act=len][data-v=s]'); await A.until('return window.__player.state().len === "s"'); await A.click('[data-act=start]');
     await T.waitPh(host, 'open'); await B.until('return !!document.querySelector(".buzz.on")');
-    ok((await B.js('return document.querySelectorAll(".pwc[data-act=pw]").length')) === 5, 'power bar with five powers');
+    ok((await B.js('return [].map.call(document.querySelectorAll(".pwc[data-act=pw]"), function (b) { return b.getAttribute("data-v"); }).join(",")')) === 'x2,fz,im', 'power bar with the three powers: doubling, freeze, immunity');
     const fit = await B.js('var r = [], vh = innerHeight; [".buzz", ".pw", ".pwm"].forEach(function (q) { var b = document.querySelector(q).getBoundingClientRect(); r.push(b.top >= 0 && b.bottom <= vh); }); return r');
     ok(fit.every(Boolean), 'buzzer and power bar inside the WebKit viewport: ' + JSON.stringify(fit));
     const GEO = 'var R = function (e) { var b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, q = function (s) { return [].slice.call(document.querySelectorAll(s)).map(R); }; return { vh: innerHeight, scroll: document.documentElement.scrollHeight - innerHeight, buzz: R(document.querySelector(".buzz")), pale: q(".pgh"), live: q(".popt") }';
@@ -119,24 +119,34 @@ function client(port) {
     ok(by(s, 'كريم').s === 200, 'correct answer with double: 200 points');
     await B.until('return /صح/.test(document.getElementById("bd").innerText)'); await B.shot(path.join(shots, 'wk-reveal.png'));
 
-    console.log('3. wrong answer, reopen, second chance');
+    console.log('3. wrong answer at zero: the score goes below zero, and WebKit draws the minus on the left');
     // a question nobody buzzes on is replaced under the same number; the organiser's skip moves past it
     const nextQ = async () => { const s0 = await hs(); let u = s0.u; for (;;) { await until(([n, u]) => { const g = window.__host.state(); return g.ph === 'end' || (g.ph === 'open' && (g.qi > n || (g.u > u && g.rp > 0))); }, [s0.qi, u], 60000); const g = await hs(); if (g.ph === 'end' || g.qi > s0.qi) return g; u = g.u; await host.evaluate(() => window.__host.control('skip')); } };
+    // where WebKit draws a score below zero: for every piece of text under the selector that holds a minus sign, is the sign to the left of the digit after it, on the same line?
+    const MINUS = sel => 'var out = [], root = document.querySelector(' + JSON.stringify(sel) + '), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), n, i, a, b, r = document.createRange(); while ((n = w.nextNode())) { i = n.data.indexOf("\\u2212"); if (i < 0) continue; r.setStart(n, i); r.setEnd(n, i + 1); a = r.getBoundingClientRect(); r.setStart(n, i + 1); r.setEnd(n, i + 2); b = r.getBoundingClientRect(); out.push([a.left < b.left && a.right <= b.left + 1 && Math.abs(a.top - b.top) < 4, n.data.replace(/[\\u202a\\u202c]/g, "")]); } return out';
     s = await nextQ(); await C.until('return !!document.querySelector(".buzz.on")');
     const wrong = st => { const q = st.qs[st.qi]; for (let i = 0; i < 4; i++) if (i !== q.ok && st.x.indexOf(i) < 0) return i; };
     await C.click('.buzz'); await until(() => window.__host.state().ph === 'ans'); await C.until('return document.querySelectorAll(".popts.live:not(.arm) .popt").length === 4'); s = await hs();
     await C.click('.popt[data-v="' + wrong(s) + '"]'); await until(() => window.__host.state().ph === 'open' && window.__host.state().att === 1); s = await hs();
     ok(by(s, 'منى').lk === 1 && s.x.length === 1, 'wrong answer: locked, option struck, question reopened');
+    ok(by(s, 'منى').s === -100, 'wrong at zero: the score is ' + by(s, 'منى').s);
     await C.until('return /أخطأت/.test(document.getElementById("bd").innerText)');
-    await C.click('.pwc[data-v=sc]'); await C.until('return !!document.querySelector(".buzz.on")'); ok(true, 'second chance returns the buzzer on the WebKit phone');
-    await C.click('.buzz'); await until(() => window.__host.state().ph === 'ans'); await C.until('return document.querySelectorAll(".popts.live:not(.arm) .popt").length === 4'); s = await hs();
-    ok((await C.js('return document.querySelectorAll(".popt[disabled], .popt.no").length')) === 1, 'the struck option is disabled on the phone');
-    await C.click('.popt[data-v="' + s.qs[s.qi].ok + '"]'); await T.waitPh(host, 'reveal'); s = await hs(); ok(by(s, 'منى').s === 100, 'second attempt correct: the miss costs nothing at a zero balance, then +100');
+    ok(!(await C.has('.pwc[data-v=sc]')) && !(await C.has('.pwc[data-v=st]')) && !(await C.has('.buzz')) && /انتظر السؤال التالي/.test(await C.js('return document.getElementById("bd").innerText')), 'no second chance: the phone waits for the next question');
+    await C.until('return /100/.test(document.querySelector("#hd .sc").textContent)');
+    ok((await C.js('return document.querySelector("#hd .sc").textContent')) === '\u202a\u2212100\u202c', 'the header of the WebKit phone holds the score below zero');
+    let mg = await C.js(MINUS('#hd')); ok(mg.length === 1 && mg[0][0], 'and WebKit draws its minus to the left of the digits: ' + JSON.stringify(mg));
+    await C.shot(path.join(shots, 'wk-below-zero.png'));
+    await B.until('return !!document.querySelector(".buzz.on")'); await B.click('.buzz'); await until(() => window.__host.state().ph === 'ans'); await B.until('return document.querySelectorAll(".popts.live:not(.arm) .popt").length === 4'); s = await hs();
+    ok((await B.js('return document.querySelectorAll(".popt[disabled], .popt.no").length')) === 1, 'the struck option is disabled on the phone of the next player');
+    await B.click('.popt[data-v="' + s.qs[s.qi].ok + '"]'); await T.waitPh(host, 'reveal'); s = await hs(); ok(by(s, 'كريم').s === 300 && by(s, 'منى').s === -100, 'another player takes the question: 300 and -100');
+    await C.until('return !!document.querySelector(".delta.bad")'); mg = await C.js(MINUS('#bd'));
+    ok((await C.text('.delta.bad')).replace(/[\u202a\u202c]/g, '').trim() === '\u2212100' && mg.length >= 1 && mg.every(x => x[0]), 'the phone of the player who was wrong shows the loss, minus on the left: ' + JSON.stringify(mg));
 
-    console.log('4. immunity, freeze, steal');
+    console.log('4. immunity and freeze');
     s = await nextQ();
     await C.click('.pwc[data-v=im]'); await C.until('return !!document.querySelector(".pwc.on[data-v=im]")');
     await A.click('.pwc[data-v=fz]'); await A.until('return document.querySelectorAll(".tgt").length === 2'); await A.shot(path.join(shots, 'wk-targets.png'));
+    mg = await A.js(MINUS('#bd')); ok(mg.length === 1 && mg[0][0], 'the target list shows the score below zero, minus on the left: ' + JSON.stringify(mg));
     await A.js('var t = document.querySelectorAll(".tgt"); for (var i = 0; i < t.length; i++) if (/منى/.test(t[i].innerText)) t[i].setAttribute("data-wk", "1")'); await A.click('.tgt[data-wk]');
     await until(() => window.__host.state().players[0].pu.fz === 0); s = await hs();
     ok(!by(s, 'منى').imOn && s.fzq.length === 0, 'immunity blocks the freeze');
@@ -148,21 +158,19 @@ function client(port) {
     s = await hs(); if (s.ph === 'open') { await B.until('return !!document.querySelector(".buzz.on")'); await B.click('.buzz'); await until(() => window.__host.state().ph === 'ans'); await B.until('return document.querySelectorAll(".popts.live:not(.arm) .popt").length === 4'); s = await hs(); await B.click('.popt[data-v="' + s.qs[s.qi].ok + '"]'); }
     s = await nextQ(); ok(by(s, 'سارة').fz === 1, 'frozen on the next question');
     await A.until('return /مجمَّد/.test(document.getElementById("bd").innerText)'); ok(!(await A.has('.buzz.on')), 'the frozen WebKit phone has no live buzzer'); await A.shot(path.join(shots, 'wk-frozen.png'));
-    const before = { b: by(s, 'كريم').s, c: by(s, 'منى').s };
-    await C.click('.pwc[data-v=st]'); await C.until('return document.querySelectorAll(".tgt").length === 2');
-    await C.js('var t = document.querySelectorAll(".tgt"); for (var i = 0; i < t.length; i++) if (/كريم/.test(t[i].innerText)) t[i].setAttribute("data-wk", "1")'); await C.click('.tgt[data-wk]');
-    await until(() => window.__host.state().led.some(e => e.why === 'steal')); s = await hs();
-    ok(by(s, 'كريم').s === before.b - 50 && by(s, 'منى').s === before.c + 50, 'steal moves 50 points');
-    await B.until('return /سُرقت منك/.test(document.getElementById("pw").innerText)'); ok(true, 'the victim is told');
+    ok(!s.led.some(e => e.why === 'steal') && s.players.every(p => p.pu.st === 0 && p.pu.sc === 0), 'no steal and no second chance anywhere in this game');
 
     console.log('5. reload and identity in WebKit');
     await B.reload(); await B.until('return !!(window.__player && window.__player.state() && window.__player.state().ps.length === 3)'); s = await hs();
     ok(s.players.length === 3 && (await B.js('return window.__player.id')) === by(s, 'كريم').id, 'a WebKit phone keeps its identity and score after a reload');
-    const sum = {}; s.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; }); ok(s.players.every(p => (sum[p.id] || 0) === p.s && p.s >= 0), 'ledger equals every score');
+    const sum = {}; s.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; }); ok(s.players.every(p => (sum[p.id] || 0) === p.s) && by(s, 'منى').s < 0, 'ledger equals every score, one of them below zero');
     await host.evaluate(() => { window.__host.control('pause'); window.__host.control('end'); }); await T.waitPh(host, 'end');
     await C.until('return document.querySelectorAll(".rli").length === 3');
     const top = await C.js('var h = document.getElementById("hd").getBoundingClientRect(), f = document.getElementById("bd").firstElementChild.getBoundingClientRect(); return [h.bottom, f.top]');
     ok(top[1] >= top[0], 'final ranking starts below the player header in WebKit'); await C.shot(path.join(shots, 'wk-final.png'));
+    mg = await C.js(MINUS('#bd')); ok(mg.length === 2 && mg.every(x => x[0]) && /برصيد/.test(mg[0][1]), 'the final screen of the phone below zero: its sentence and its row both have the minus on the left of the digits: ' + JSON.stringify(mg));
+    const tvm = await host.evaluate(() => { const out = [], w = document.createTreeWalker(document.getElementById('stage'), NodeFilter.SHOW_TEXT), r = document.createRange(); let n; while ((n = w.nextNode())) { const i = n.data.indexOf('\u2212'); if (i < 0) continue; r.setStart(n, i); r.setEnd(n, i + 1); const a = r.getBoundingClientRect(); r.setStart(n, i + 1); r.setEnd(n, i + 2); const b = r.getBoundingClientRect(); out.push(a.left < b.left && Math.abs(a.top - b.top) < 4); } return out; });
+    ok(tvm.length === 1 && tvm[0], 'and the display (Chrome here) draws it the same way');
     console.log('\n' + pass + ' passed, ' + fail + ' failed');
     await done(fail ? 1 : 0);
   } catch (e) { console.error(e); console.log(pass + ' passed, ' + fail + ' failed (aborted)'); await done(1); }

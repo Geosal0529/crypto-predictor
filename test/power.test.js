@@ -1,4 +1,6 @@
-// Acceptance tests for the five power-ups and their conflict rules. Run: node test/power.test.js
+// Acceptance tests for the power-ups and their conflict rules. Run: node test/power.test.js
+// Sections A to I test everything the engine can do: all five powers, with the floor at zero (the rules of the game until preview.8).
+// Section J tests the game as it ships since preview.9: doubling, freeze and immunity only, and scores that go below zero.
 const fs = require('fs'), path = require('path');
 const src = fs.readFileSync(process.env.ENGINE_SRC || path.join(__dirname, '../src/engine.js'), 'utf8');
 const { makeEngine, RULES, LENS } = new Function(src + '\nreturn { makeEngine: makeEngine, RULES: RULES, LENS: LENS };')();
@@ -7,15 +9,17 @@ const ok = (c, name) => { if (c) pass++; else { fail++; console.log('  FAIL: ' +
 const eq = (a, b, name) => ok(a === b, name + ' (got ' + JSON.stringify(a) + ', want ' + JSON.stringify(b) + ')');
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
+const PUK_N = p => ['x2', 'fz', 'sc', 'im', 'st'].filter(k => p.pu[k] > 0).length;
+const FIVE = { pus: ['x2', 'fz', 'sc', 'im', 'st'], floor0: 1 };      // the full set; opts.ship leaves the shipped rules alone
 function world(n, opts = {}) {
   let c = 0, rid = 0;
   const build = len => { const L = LENS[len], qs = []; [['e', 0], ['m', 1], ['h', 2]].forEach(([k, lv]) => { for (let i = 0; i < L[k]; i++) { c++; qs.push({ id: 'q' + c, lv, c: 'cat', q: 'Q' + c, o: ['a', 'b', 'c', 'd'], ok: c % 4 }); } }); return qs; };
-  const rules = Object.assign({}, RULES, { goldN: 0, x2N: 0, qt: 0, at: 0 }, opts.rules || {});
+  const rules = Object.assign({}, RULES, { goldN: 0, x2N: 0, qt: 0, at: 0 }, opts.ship ? {} : FIVE, opts.rules || {});
   const extra = opts.extra ? q => { c++; return { id: 'x' + c, lv: q.lv, c: 'cat', q: 'X' + c, o: ['a', 'b', 'c', 'd'], ok: c % 4 }; } : undefined;      // the bank's hook for a replacement question
-  const E = makeEngine({ room: 'ABCDE', rules, build, extra, rnd: rng(opts.seed || 7) });
-  const w = { E, R: rules, t: 1000000 };
+  const E = makeEngine({ room: 'ABCDE', rules, build, extra, rnd: rng(opts.seed || 7), state: opts.state });      // opts.state: a game saved by another engine
+  const w = { E, R: rules, t: opts.t0 || 1000000 };
   w.G = () => E.state(); w.p = id => E.find(id);
-  for (let i = 0; i < n; i++) E.join(w.t, 'p' + i, 'لاعب ' + i);
+  if (!opts.state) for (let i = 0; i < n; i++) E.join(w.t, 'p' + i, 'لاعب ' + i);
   w.ping = () => E.state().players.forEach(p => { if (!w.off || !w.off[p.id]) E.seen(w.t, p.id); });
   w.adv = ms => { const end = w.t + ms; while (w.t < end) { w.t = Math.min(end, w.t + 50); if (w.t % 2000 < 50) w.ping(); E.tick(w.t); } };
   w.to = (ph, max = 200000) => { const end = w.t + max; while (E.state().ph !== ph && w.t < end) { w.t += 50; if (w.t % 2000 < 50) w.ping(); E.tick(w.t); } return E.state().ph === ph; };
@@ -30,7 +34,7 @@ function world(n, opts = {}) {
   w.row = id => E.view(w.t).ps.find(r => r[0] === id);
   return w;
 }
-const ledgerOK = w => { const G = w.G(), sum = {}, keys = {}; let dup = false; G.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; if (keys[e.k]) dup = true; keys[e.k] = 1; }); return !dup && G.players.every(p => (sum[p.id] || 0) === p.s && p.s >= 0); };
+const ledgerOK = w => { const G = w.G(), sum = {}, keys = {}; let dup = false; G.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; if (keys[e.k]) dup = true; keys[e.k] = 1; }); return !dup && G.players.every(p => (sum[p.id] || 0) === p.s && (p.s >= 0 || !w.R.floor0)); };      // below zero only where the rules have no floor
 const total = w => w.G().players.reduce((a, p) => a + p.s, 0);
 const uses = p => ['x2', 'fz', 'sc', 'im', 'st'].map(k => p.pu[k]).join('');
 
@@ -265,6 +269,99 @@ console.log('I) powers and a question that is replaced because nobody buzzed');
   // second chance and steal keep working on a replacement; the ledger stays exact
   w = world(3, { extra: true }); w.start(); silent(w); w.to('open'); w.p('p0').s = 0; w.take('p0', false); eq(w.G().ph, 'open', 'wrong on the replacement reopens it');
   eq(w.pw('p0', 'sc').ok, 1, 'second chance on a replacement'); w.take('p0', true); eq(w.p('p0').s, 100, 'and the second try pays'); ok(ledgerOK(w), 'ledger equals scores');
+}
+
+console.log('J) the game as it ships: doubling, freeze and immunity only, and scores that go below zero');
+{
+  const ship = (n, o) => world(n, Object.assign({ ship: true }, o || {}));
+  // who gets what
+  let w = ship(3); w.start(); ok(w.G().players.every(p => uses(p) === '11010'), 'every player has doubling, freeze and immunity, and neither second chance nor steal'); eq(w.G().puMode, 'all', 'mode all');
+  eq(JSON.stringify(w.row('p0')[9]), '[1,1,-1,1,-1]', 'phones are told that second chance and steal were not handed out (-1), so they do not show them');
+  let S = w.E.view(w.t); eq(S.pu[5], 1 | 2 | 8, 'the view names the powers of the game'); eq(S.pu[3], 99, 'and puts the threshold for choosing powers out of reach: there is nothing to choose');
+  w = ship(15); w.start(); eq(w.G().puMode, 'all', '15 players: still no choosing'); ok(w.G().players.every(p => uses(p) === '11010'), 'the same three for everyone');
+  w = ship(20); w.G().players.forEach((p, i) => { p.sel = i % 2 ? ['x2', 'sc', 'im'] : ['fz', 'st', 'im']; }); w.start(); ok(w.G().players.every(p => uses(p) === '11010'), '20 players with choices left over from an older game: the same three');
+  w = ship(12); eq(w.E.select(w.t, 'p0', ['x2', 'sc', 'im']), 'bad', 'a choice naming a power that is not in the game is refused');
+  w = ship(3); w.start(); w.E.join(w.t, 'late', 'متأخر'); eq(uses(w.p('late')), '11010', 'a player who joins after the start gets the same three'); eq(w.p('late').s, 0, 'and starts at zero');
+  w = ship(15); w.start(); w.E.join(w.t, 'late', 'متأخر'); eq(uses(w.p('late')), '11010', 'also in a game of more than ten players');
+  w = ship(3, { rules: { pu: 1 } }); w.E.control(w.t, 'pu', 0); w.start(); ok(w.G().players.every(p => uses(p) === '00000'), 'powers switched off by the leader: none');
+  // the two removed powers cannot be used
+  w = ship(3); w.start(); w.take('p0', true); w.nextOpen(); w.p('p1').s = 300; w.G().led.push({ k: 'seed1', id: 'p1', d: 300, why: 'seed' });
+  let before = JSON.stringify(w.G().players.map(p => [p.s, p.pu])), r = w.pw('p0', 'st', 'p1');
+  eq(r.ok, 0, 'steal refused'); eq(r.why, 'none', 'because the player has none'); w.take('p2', false); r = w.pw('p2', 'sc'); eq(r.ok, 0, 'second chance refused'); eq(r.why, 'none', 'because the player has none');
+  eq(w.p('p2').lk, 1, 'the player who answered wrongly stays out of the question'); eq(w.p('p0').s, 100, 'nothing moved to the thief'); eq(w.p('p1').s, 300, 'nothing taken from the target');
+  ok(!w.G().led.some(e => e.why === 'steal'), 'no steal in the ledger'); ok(ledgerOK(w), 'ledger equals scores');
+  ok(before.indexOf('"sc":0') > 0 && before.indexOf('"st":0') > 0, 'their counts are zero from the start');
+  // the three that stay work as before, with scores below zero
+  w = ship(3); w.start(); eq(w.pw('p0', 'x2').ok, 1, 'doubling armed'); w.take('p0', true); eq(w.p('p0').s, 200, 'right answer with doubling: 200');
+  w.nextOpen(); w = ship(3); w.start(); eq(w.pw('p0', 'x2').ok, 1, 'doubling armed at zero'); w.take('p0', false); eq(w.p('p0').s, -100, 'wrong answer with doubling at zero: the plain value is lost, below zero'); eq(w.p('p0').pu.x2, 0, 'and the doubling is spent');
+  w = ship(4); w.start(); eq(w.pw('p0', 'fz', 'p1').ok, 1, 'freeze accepted'); w.take('p2', true); w.nextOpen(); eq(w.buzz('p1'), 'frozen', 'the frozen player cannot buzz in the next question');
+  w = ship(4); w.start(); eq(w.pw('p1', 'im').ok, 1, 'immunity switched on'); r = w.pw('p0', 'fz', 'p1'); ok(r.ok === 1 && r.blocked === 1, 'it blocks the freeze'); w.take('p2', true); w.nextOpen(); eq(w.buzz('p1'), 'ok', 'and the player buzzes');
+  w = ship(3); w.start(); eq(w.pw('p0', 'im').ok, 1, 'immunity on');
+  for (let i = 0; i < 3; i++) { w.take('p0', false); if (i < 2) w.nextOpen(); }
+  eq(w.p('p0').s, -300, 'three wrong first buzzes from zero: -300'); eq(w.p('p0').pen, 0, 'the immunity blocks the ban'); eq(w.p('p0').imOn, 0, 'and is used up');
+  w.nextOpen(); for (let i = 0; i < 3; i++) { w.take('p0', false); if (i < 2) w.nextOpen(); }
+  eq(w.p('p0').s, -600, 'three more: -600, the score keeps going down'); eq(w.p('p0').pen, 3, 'and now the ban holds'); ok(ledgerOK(w), 'ledger equals scores');
+  eq(w.E.view(w.t).ps.find(x => x[0] === 'p0')[2], -600, 'phones are sent the negative score');
+  // a game saved by the build before (five powers handed out) goes on under the new rules: its powers stay, the floor is gone, and the next game has three
+  const old = world(3); old.start(); old.take('p0', true); old.nextOpen(); old.p('p1').s = 300; old.G().led.push({ k: 'seed2', id: 'p1', d: 300, why: 'seed' });
+  w = ship(3, { state: JSON.parse(JSON.stringify(old.G())), t0: old.t }); w.ping();
+  eq(JSON.stringify(w.row('p0')[9]), '[1,1,1,1,1]', 'saved game: the five powers it handed out are still shown'); eq(w.pw('p0', 'st', 'p1').ok, 1, 'and still work in that game');
+  eq(w.p('p0').s, 150, 'steal moved 50'); w.take('p2', false); eq(w.p('p2').s, -100, 'the new rule applies at once: a wrong answer at zero goes below zero'); eq(w.pw('p2', 'sc').ok, 1, 'second chance of the saved game works');
+  ok(ledgerOK(w), 'ledger equals scores'); w.E.control(w.t, 'end'); w.E.control(w.t, 'start'); w.to('open');
+  ok(w.G().players.every(p => uses(p) === '11010'), 'the next game hands out the three'); ok(w.G().players.every(p => p.s === 0), 'and starts at zero');
+  // a set of four (the three and steal brought back): above ten players each picks three of the four, and whoever does not pick still gets three
+  const four = (n, o) => world(n, Object.assign({ ship: true, rules: { pus: ['x2', 'fz', 'im', 'st'] } }, o || {}));
+  w = four(3); w.start(); ok(w.G().players.every(p => uses(p) === '11011'), 'a set of four, three players: everyone gets the four'); eq(w.E.view(w.t).pu[5], 1 | 2 | 8 | 16, 'the view names the four');
+  w = four(12); eq(w.E.view(w.t).pu[3], 10, 'a set of four: the threshold for choosing is back at ten players');
+  eq(w.E.select(w.t, 'p1', ['fz', 'im', 'st']), 'ok', 'three of the four accepted'); eq(w.E.select(w.t, 'p2', ['x2', 'sc', 'im']), 'bad', 'second chance is not in this set: refused');
+  w.start(); eq(w.G().puMode, 'pick', '12 players: choosing'); eq(uses(w.p('p1')), '01011', 'the chosen three'); eq(uses(w.p('p0')), '11010', 'no choice made: doubling, immunity and the next power of the set, never one outside it');
+  ok(w.G().players.every(p => PUK_N(p) === 3), 'everyone has exactly three');
+  // the two removed powers, if they are ever brought back, next to scores below zero: nothing is taken from a balance at or below zero, and a target is never pushed below it
+  const back = (n, o) => world(n, Object.assign({ ship: true, rules: { pus: ['x2', 'fz', 'sc', 'im', 'st'] } }, o || {}));
+  w = back(3); w.start(); w.take('p0', true); w.nextOpen(); w.take('p1', false); eq(w.p('p1').s, -100, 'five powers, no floor: a wrong answer at zero gives -100');
+  r = w.pw('p0', 'st', 'p1'); eq(r.why, 'zero', 'steal from a balance below zero: refused'); eq(w.p('p0').pu.st, 1, 'and not spent'); eq(w.p('p1').s, -100, 'the balance below zero is untouched');
+  eq(w.pw('p1', 'sc').ok, 1, 'second chance after a wrong answer below zero'); w.take('p1', true); eq(w.p('p1').s, 0, 'and the second try pays its 100: back at zero');
+  w.nextOpen(); w.p('p2').s = 30; w.G().led.push({ k: 'seed3', id: 'p2', d: 30, why: 'seed' }); r = w.pw('p0', 'st', 'p2'); eq(r.amt, 30, 'steal takes what is there'); eq(w.p('p2').s, 0, 'and stops at zero'); ok(ledgerOK(w), 'ledger equals scores');
+  // full matches and fuzz under the shipped rules
+  [2, 10, 20].forEach(n => {
+    const rr = rng(n + 40), m = ship(n, { rules: { goldN: 1, x2N: 1 }, seed: n }); m.E.control(m.t, 'start');
+    let guard = 0;
+    while (m.G().ph !== 'end' && guard++ < 400000) {
+      const G = m.G(), id = 'p' + Math.floor(rr() * n);
+      if (rr() < 0.05) m.pw(id, ['x2', 'fz', 'sc', 'im', 'st'][Math.floor(rr() * 5)], 'p' + Math.floor(rr() * n));
+      if (G.ph === 'open' && rr() < 0.2) m.buzz(id);
+      else if (G.ph === 'ans' && rr() < 0.3) m.E.answer(m.t, G.who, G.qi, rr() < 0.5 ? m.right() : Math.floor(rr() * 4));
+      m.adv(100);
+    }
+    eq(m.G().ph, 'end', n + ' players, shipped rules: match reaches the end'); ok(ledgerOK(m), n + ' players, shipped rules: ledger equals scores');
+    ok(!m.G().led.some(e => e.why === 'steal'), n + ' players: no steal ever happened');
+  });
+  let bad = 0, stuck = 0, lost = 0, events = 0, neg = 0, low = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const rr = rng(seed * 57), n = 2 + Math.floor(rr() * 19), m = ship(n, { rules: { goldN: 1, x2N: 1 }, seed }); m.E.control(m.t, 'len', ['s', 'm', 'l'][seed % 3]); m.E.control(m.t, 'start');
+    let lastQ = -1;
+    for (let step = 0; step < 500; step++) {
+      const G = m.G(), x = rr(), id = 'p' + Math.floor(rr() * (n + 1)), who = G.who, ph = G.ph;
+      if (x < 0.25) { m.E.power(m.t, id, rr() < 0.15 ? 'dup' : 'f' + seed + '-' + step, ['x2', 'fz', 'sc', 'im', 'st', 'zz'][Math.floor(rr() * 6)], 'p' + Math.floor(rr() * (n + 1)), rr() < 0.1 ? G.qi - 1 : undefined); if (G.who !== who || G.ph !== ph) lost++; }
+      else if (x < 0.50) m.E.buzz(m.t, id, G.qi, G.att);
+      else if (x < 0.70) m.E.answer(m.t, G.who || id, G.qi, Math.floor(rr() * 5) - 1);
+      else if (x < 0.73) m.E.control(m.t, ['pause', 'resume', 'skip'][Math.floor(rr() * 3)]);
+      else { m.t += Math.floor(rr() * 3000); if (rr() < 0.85) m.ping(); m.E.tick(m.t); }
+      events++;
+      const g = m.G(), sum = {}; let good = true;
+      g.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; if (e.why === 'steal') good = false; });
+      g.players.forEach(p => { if ((sum[p.id] || 0) !== p.s) good = false; if (p.pu.sc !== 0 || p.pu.st !== 0 || p.scq || p.scArm) good = false; ['x2', 'fz', 'im'].forEach(k => { if (!(p.pu[k] === 0 || p.pu[k] === 1)) good = false; }); if (p.fz && g.who === p.id) good = false; });
+      if (g.qi !== lastQ) { lastQ = g.qi; const fr = g.players.filter(p => p.fz).length; if (fr > Math.max(1, Math.floor(n * 0.25)) || (n <= 2 && fr > 0)) good = false; }
+      if (!good) { bad++; if (bad < 4) console.log('  invariant broken, seed ' + seed + ' step ' + step); }
+    }
+    if (m.G().players.some(p => p.s < 0)) neg++;
+    if (m.G().players.some(p => p.s <= -500)) low++;
+    m.E.control(m.t, 'resume'); let g2 = 0; while (m.G().ph !== 'end' && g2++ < 40000) { m.t += 500; m.E.tick(m.t); }
+    if (m.G().ph !== 'end') stuck++;
+  }
+  eq(bad, 0, 'no invariant broken in 200 fuzz runs under the shipped rules (' + events + ' events): scores = ledger, no steal, no second chance, power counts 0..1, freeze cap, frozen player never holds');
+  eq(lost, 0, 'no power request took away an earned right to answer'); eq(stuck, 0, 'no room stuck');
+  ok(neg > 150 && low > 5, 'scores do go below zero in these runs (in ' + neg + ' of 200), and far below (-500 or less in ' + low + ')');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

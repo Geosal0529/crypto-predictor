@@ -45,7 +45,7 @@ const ledgerOK = (w) => {
   const G = w.G(), sum = {}, keys = {};
   let dup = false;
   G.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; if (keys[e.k]) dup = true; keys[e.k] = 1; });
-  return !dup && G.players.every(p => (sum[p.id] || 0) === p.s && p.s >= 0);
+  return !dup && G.players.every(p => (sum[p.id] || 0) === p.s);      // a score may be below zero since preview.9: the ledger is the only bound
 };
 
 console.log('1) lobby, names, capacity');
@@ -175,11 +175,11 @@ console.log('5) random-buzz penalty');
   eq(c.p('p0').bq, 1, 'custom threshold 2'); c.nextOpen(); eq(c.p('p0').bq, 0, 'custom length 1');
 }
 
-console.log('6) points: floor at zero, streak bonus, ledger');
+console.log('6) points: no floor at zero, streak bonus, ledger');
 {
   const w = world(); w.join(2); w.E.control(w.t, 'len', 'l'); w.start();
-  w.E.buzz(w.t, 'p0', 0, 0); w.E.answer(w.t, 'p0', 0, w.wrong()); eq(w.p('p0').s, 0, 'score never below zero');
-  eq(w.G().led[0].d, 0, 'ledger records the real change');
+  w.E.buzz(w.t, 'p0', 0, 0); w.E.answer(w.t, 'p0', 0, w.wrong()); eq(w.p('p0').s, -100, 'a wrong answer at zero takes the score below zero');
+  eq(w.G().led[0].d, -100, 'ledger records the whole loss');
   w.E.buzz(w.t, 'p1', 0, 1); w.E.answer(w.t, 'p1', 0, w.right());
   for (let i = 0; i < 2; i++) { w.nextOpen(); const k = w.G().qi; w.E.buzz(w.t, 'p1', k, 0); w.E.answer(w.t, 'p1', k, w.right()); }
   eq(w.p('p1').s, 300 + 200, 'three in a row = +200 bonus'); eq(w.p('p1').cs, 0, 'streak counter restarts after bonus');
@@ -192,7 +192,19 @@ console.log('6) points: floor at zero, streak bonus, ledger');
     const snap = JSON.parse(JSON.stringify(z.G())); z.E.answer(z.t, 'p0', 0, z.right());
     snap.led = JSON.parse(JSON.stringify(z.G().led)); snap.players[0].s = z.p('p0').s;
     const z2 = world({ state: snap, t0: z.t }); z2.ping(); z2.E.answer(z2.t, 'p0', 0, z2.q().ok); eq(z2.p('p0').s, 100, 'replayed answer is not paid twice'); }
-  const n = world({ rules: { floor0: 0 } }); n.join(1); n.start(); n.E.buzz(n.t, 'p0', 0, 0); n.E.answer(n.t, 'p0', 0, n.wrong()); eq(n.p('p0').s, -100, 'negative scores when the floor is off');
+  // the owner's rule: whoever is at zero must still have something to lose, and keeps losing with every wrong answer
+  { const d = world(); d.join(2); d.start();
+    let k = d.G().qi; d.E.buzz(d.t, 'p0', k, 0); d.E.answer(d.t, 'p0', k, d.wrong()); eq(d.p('p0').s, -100, 'first wrong answer: -100');
+    d.nextOpen(); k = d.G().qi; d.E.buzz(d.t, 'p0', k, 0); d.E.answer(d.t, 'p0', k, d.wrong()); eq(d.p('p0').s, -200, 'second wrong answer: -200, it keeps going down');
+    d.nextOpen(); k = d.G().qi; d.E.buzz(d.t, 'p0', k, 0); d.to('open'); d.adv(60); const g = d.G();
+    while (g.ph === 'ans') d.adv(100);
+    eq(d.p('p0').s, -300, 'buzzing and letting the time run out costs the same below zero');
+    eq(d.E.view(d.t).ps.find(r => r[0] === 'p0')[2], -300, 'phones are sent the negative score');
+    eq(d.p('p1').s, 0, 'the other player is untouched'); ok(ledgerOK(d), 'ledger equals the scores below zero');
+    d.nextOpen(); k = d.G().qi; d.E.buzz(d.t, 'p1', k, 0); d.E.answer(d.t, 'p1', k, d.right()); eq(d.p('p1').s, 100, 'a right answer still pays');
+    const order = d.E.view(d.t).ps.slice().sort((a, b) => b[2] - a[2]).map(r => r[0]).join(); eq(order, 'p1,p0', 'the negative score ranks below'); }
+  // the floor at zero is still a rule of the engine (floor0: 1), as it was until preview.8
+  const n = world({ rules: { floor0: 1 } }); n.join(1); n.start(); n.E.buzz(n.t, 'p0', 0, 0); n.E.answer(n.t, 'p0', 0, n.wrong()); eq(n.p('p0').s, 0, 'with the floor rule a wrong answer at zero takes nothing'); eq(n.G().led[0].d, 0, 'and the ledger records no change');
 }
 
 console.log('7) simultaneous buzz from 20 players');
@@ -269,7 +281,7 @@ console.log('11) full games with 2, 10 and 20 players');
     const L = LENS[len];
     eq(w.G().ph, 'end', n + ' players, length ' + len + ': reaches the end');
     eq(Object.keys(shown).length, L.e + L.m + L.h, n + ' players, length ' + len + ': every question shown once');
-    ok(ledgerOK(w), n + ' players, length ' + len + ': ledger consistent, no negative score');
+    ok(ledgerOK(w), n + ' players, length ' + len + ': ledger consistent, scores equal the ledger');
   });
 });
 
@@ -283,7 +295,7 @@ console.log('12) seeded fuzz: random and hostile event orders');
       const G = w.G(), sum = {};
       let good = PH[G.ph] === 1 && G.att <= w.R.tries && G.x.length <= G.att && (G.who === null || (G.ph === 'ans' && w.p(G.who) && !w.p(G.who).lk));
       G.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; });
-      G.players.forEach(p => { if (p.s < 0 || (sum[p.id] || 0) !== p.s) good = false; });
+      G.players.forEach(p => { if ((sum[p.id] || 0) !== p.s) good = false; });
       if (G.ph !== 'reveal' && G.ph !== 'end') { const v = w.E.view(w.t); if (v.ok !== undefined || v.ev !== undefined) good = false; }
       if (!good) { bad++; if (bad < 4) console.log('  invariant broken, seed ' + seed + ' after ' + why + ' ph=' + G.ph); }
     };
@@ -331,7 +343,7 @@ console.log('14) a wrong answer costs the value of the stage');
   eq(w.E.view(w.t).r[0], 100, 'phones are told the loss of the current question');
   ok(seek(q => q.lv === 0), 'first stage'); eq(lose('p0', 2000), 100, 'first stage: a wrong answer loses 100, what a right one earns');
   eq(w.G().ev[w.G().ev.length - 1].d, -100, 'the loss is reported in the event');
-  ok(seek(q => q.lv === 0), 'still first stage'); eq(lose('p3', 60), 60, 'a score never drops below zero: only what the player has is taken'); eq(w.p('p3').s, 0, 'left with zero');
+  ok(seek(q => q.lv === 0), 'still first stage'); eq(lose('p3', 60), 100, 'the whole value is taken, also from a smaller score'); eq(w.p('p3').s, -40, 'left below zero');
   w.to('board'); w.to('level'); eq(w.E.view(w.t).r[0], 200, 'stage card announces the loss of the stage that starts'); eq(w.E.view(w.t).pts, 200, 'next to its gain');
   ok(seek(q => q.lv === 1 && !q.x2), 'second stage'); eq(lose('p1', 2000), 200, 'second stage: loses 200'); eq(w.E.view(w.t).r[0], 200, 'view agrees');
   ok(seek(q => q.x2), 'double-points question'); eq(w.E.ptsOf(w.q()), 400, 'it pays double'); eq(lose('p4', 2000), 200, 'but a wrong answer loses the plain stage value');
@@ -434,7 +446,7 @@ console.log('16) seeded fuzz with replacement questions');
       const G = w.G(), sum = {}, v = w.E.view(w.t), txt = JSON.stringify(v);
       let good = G.att <= w.R.tries && G.rp >= 0 && G.idle <= w.R.swapIdle && v.u === G.u && (G.nx === null || G.ph === 'reveal') && !(G.nx && txt.indexOf('"' + G.nx.q + '"') >= 0);
       G.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; });
-      G.players.forEach(p => { if (p.s < 0 || (sum[p.id] || 0) !== p.s) good = false; });
+      G.players.forEach(p => { if ((sum[p.id] || 0) !== p.s) good = false; });
       if (new Set(G.led.map(e => e.k)).size !== G.led.length) good = false;                                  // no ledger entry twice
       if (G.gid === last.gid && G.ph !== 'lobby' && G.ph !== 'end') { if (G.qi < last.qi || G.qs.length !== last.N || G.u < last.u) good = false; }      // numbers never go back, the game keeps its length
       if (G.ph !== 'lobby') { if (G.qs.filter(q => q.gold).length > 1 || G.qs.filter(q => q.x2).length > 1) good = false; }      // a replacement never adds a second surprise

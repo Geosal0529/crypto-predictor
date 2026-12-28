@@ -56,9 +56,11 @@ function startPlayer(room) {
   /* ----- الرسم ----- */
   function hdHTML(m) {
     if (!joined || !m) return '<div class="brand"><span class="dsp">مين الأسرع؟</span><small>الغرفة ' + esc(room) + '</small></div>';
-    var r = rankOf(S.ps, pid), k = m[7] + (m[6] ? 1 : 0);
+    var r = rankOf(S.ps, pid), k = m[7] + (m[6] ? 1 : 0), t = sc(m[2]);
+    /* الحرمان والإنذار والتجميد القادم قبل المركز: إن ضاق السطر بجانب رصيد طويل قُصّ آخره، وآخره المركز */
     return '<div class="me">' + avHTML(m[3], m[1]) + '<span class="nm">' + esc(m[1]) + '<small>' +
-      (S.ph === 'lobby' ? 'في غرفة الانتظار' : 'المركز ' + (ORD[r] || r) + ' من ' + S.ps.length) + (k ? ' · محروم ' + k : m[8] && S.r[1] ? ' · إنذار ' + m[8] + ' من ' + S.r[1] : '') + ((m[10] & 8) ? ' · تجميد قادم' : '') + '</small></span><span class="sc dsp">' + sc(m[2]) + '</span></div>';
+      (k ? 'محروم ' + k + ' · ' : m[8] && S.r[1] ? 'إنذار ' + m[8] + ' من ' + S.r[1] + ' · ' : '') + ((m[10] & 8) ? 'تجميد قادم · ' : '') +
+      (S.ph === 'lobby' ? 'في غرفة الانتظار' : 'المركز ' + (ORD[r] || r) + ' من ' + S.ps.length) + '</small></span><span class="sc dsp' + (String(m[2]).length > 4 ? ' lg' : '') + '">' + t + '</span></div>';
   }
   function joinHTML() {
     return '<form class="joinf" id="jf"><h1 class="dsp big">مين الأسرع؟</h1><p>اكتب اسمك كما سيظهر على الشاشة.</p>' +
@@ -98,11 +100,14 @@ function startPlayer(room) {
     for (i = 0; i < ps.length; i++) if (ps[i][0] !== pid) r.push(ps[i][0]);
     return r;
   }
-  /* شرح القدرات: كل القدرات في غرفة الانتظار، وما مُنح للاعب فقط أثناء المباراة */
+  /* قدرات المباراة كما تعلنها شاشة العرض: S.pu[5] قناع بترتيب PWN. شاشة من بناء أقدم لا تعلنها، وعندها الخمس كلها */
+  function offered(i) { return !S || !S.pu || S.pu[5] == null ? true : !!((S.pu[5] >> i) & 1); }
+  function offeredN() { var i, n = 0; for (i = 0; i < 5; i++) if (offered(i)) n++; return n; }
+  /* شرح القدرات: قدرات المباراة في غرفة الانتظار، وما مُنح للاعب فقط أثناء المباراة */
   function legend(m, mine) {
     var h = '<div class="lg">', k, i = 0;
     for (k in PWL) if (PWL.hasOwnProperty(k)) {
-      if (!mine || m[9][i] >= 0) h += '<p><b>' + PWL[k] + '</b>' + (k === 'st' && S ? PWH[k].replace('50', S.pu[4]) : PWH[k]) + '</p>';
+      if (mine ? m[9][i] >= 0 : offered(i)) h += '<p><b>' + PWL[k] + '</b>' + (k === 'st' && S ? PWH[k].replace('50', S.pu[4]) : PWH[k]) + '</p>';
       i++;
     }
     return h + '</div>';
@@ -150,15 +155,15 @@ function startPlayer(room) {
       }
       if (S.pu[0] && n > S.pu[3]) {       /* أكثر من 10 لاعبين: ثلاث قدرات يختارها كل لاعب قبل البدء */
         h += '<p class="dim">اختر ' + S.pu[2] + ' قدرات لهذه المباراة (' + sel.length + ' من ' + S.pu[2] + '):</p><div class="pks">';
-        for (k in PWL) if (PWL.hasOwnProperty(k)) h += '<button type="button" data-act="pick" data-v="' + k + '" class="' + (sel.indexOf(k) >= 0 ? 'on' : '') + '">' + PWL[k] + '</button>';
+        i = 0; for (k in PWL) if (PWL.hasOwnProperty(k)) { if (offered(i)) h += '<button type="button" data-act="pick" data-v="' + k + '" class="' + (sel.indexOf(k) >= 0 ? 'on' : '') + '">' + PWL[k] + '</button>'; i++; }
         h += '</div>';
         if (sel.length < S.pu[2]) {                 /* اختيار ناقص: يُذكر ما سيُعتمد فعلاً عند البدء */
-          o = m[11] && m[11].length ? m[11] : RULES.puDefault; x = [];
+          o = m[11] && m[11].length ? m[11] : defSel(S.pu[5] == null ? 31 : S.pu[5], RULES); x = [];
           for (i = 0; i < o.length; i++) x.push(PWL[o[i]] || o[i]);
           h += '<p class="dim">' + (m[11] && m[11].length ? 'المعتمد الآن اختيارك السابق: ' : 'إن لم تكمل الاختيار تحصل على: ') + x.join('، ') + '.</p>';
         }
       }
-      if (S.pu[0]) h += '<p class="dim lgt">' + (n > S.pu[3] ? 'القدرات، كل واحدة مرة في المباراة:' : 'لكل لاعب خمس قدرات، كل واحدة مرة في المباراة:') + '</p>' + legend(m, false);
+      if (S.pu[0]) h += '<p class="dim lgt">' + (n > S.pu[3] ? 'القدرات، كل واحدة مرة في المباراة:' : 'لكل لاعب ' + ['قدرات', 'قدرة واحدة', 'قدرتان', 'ثلاث قدرات', 'أربع قدرات', 'خمس قدرات'][offeredN()] + '، كل واحدة مرة في المباراة:') + '</p>' + legend(m, false);
       return h + '<button type="button" class="link" data-act="rename">تغيير الاسم</button>';
     }
     if (ph === 'level') {

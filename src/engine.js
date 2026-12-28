@@ -32,7 +32,7 @@ var RULES = {
   wrong: 50,                /* الخصم الثابت إذا عُطّل wrongLv */
   swap: 1,                  /* سؤال لم يكبس عليه أحد لا يُحتسب: يحل مكانه سؤال آخر بالرقم نفسه (طلب المالك). 0 يعطله */
   swapIdle: 5,              /* بعد هذا العدد من الأسئلة المتتالية بلا أي كبسة تتوقف اللعبة مؤقتاً حتى يتابعها القائد، فلا يُستهلك الرصيد والغرفة خالية */
-  floor0: 1,                /* الرصيد لا ينزل تحت الصفر */
+  floor0: 0,                /* 0: الإجابة الخاطئة تخصم دائماً، فينزل الرصيد تحت الصفر ويواصل النزول (طلب المالك: من رصيده صفر كان يكبس بلا حساب، إذ لا شيء يخسره). 1 يعيد الحد عند الصفر */
   streakN: 3, streakBonus: 200,   /* مكافأة كل ثلاث إجابات صحيحة متتالية (0 يعطلها) */
   penN: 3, penLen: 3,       /* عقوبة الضغط العشوائي: penN أخطاء متتالية في الكبسة الأولى = حرمان منها penLen أسئلة (penN = 0 يعطلها) */
   tries: 3,                 /* أقصى عدد محاولات على السؤال الواحد */
@@ -48,14 +48,23 @@ var RULES = {
   offline: 9000, lobbyDrop: 40000, leaderHold: 20000,
   gold: 1000, goldN: 1,     /* سؤال ذهبي في المرحلة الثالثة: يحدده بنك الأسئلة (لغز ذكاء صعب)، وإلا اختير عشوائياً (goldN = 0 يعطله) */
   x2N: 1,                   /* سؤال بنقاط مضاعفة في المرحلة المتوسطة (0 يعطله) */
-  pu: 1,                    /* القدرات الخمس مفعلة افتراضياً، ويستطيع القائد تعطيلها قبل البدء */
+  pu: 1,                    /* القدرات مفعلة افتراضياً، ويستطيع القائد تعطيلها قبل البدء */
+  pus: ['x2', 'fz', 'im'],  /* قدرات المباراة (طلب المالك): المضاعفة والتجميد والحصانة. «فرصة ثانية» (sc) و«سرقة» (st) باقيتان في المحرك وتعودان بإضافتهما هنا */
   puUses: 1,                /* استخدام واحد لكل قدرة */
-  puPickAbove: 10, puPickN: 3, puDefault: ['x2', 'sc', 'im'],   /* أكثر من 10 لاعبين: ثلاث قدرات يختارها اللاعب، وإن لم يختر فهذه */
+  puPickAbove: 10, puPickN: 3, puDefault: ['x2', 'sc', 'im'],   /* إن زادت قدرات المباراة عن puPickN وزاد اللاعبون عن 10: ثلاث يختارها اللاعب، وإن لم يختر فهذه. مع ثلاث قدرات لا اختيار: الكل للكل */
   steal: 50,                /* أقصى ما تنقله السرقة */
   fzFrac: 0.25              /* حد التجميد: ربع اللاعبين المتصلين، وواحد على الأقل عند 3 لاعبين فأكثر، ولا تجميد عند لاعبَين */
 };
-/* القدرات: x2 مضاعفة النقاط · fz تجميد منافس · sc فرصة ثانية · im حصانة · st سرقة نقاط */
+/* القدرات: x2 مضاعفة النقاط · fz تجميد منافس · sc فرصة ثانية · im حصانة · st سرقة نقاط.
+   PUK ترتيبها في الرسائل والحالة المحفوظة (لا يتغير)؛ ما يُمنح منها في المباراة هو ما في RULES.pus */
 var PUK = ['x2', 'fz', 'sc', 'im', 'st'];
+/* اختيار من لم يختر: من puDefault ما هو بين قدرات المباراة (m قناعها بترتيب PUK)، ثم يُكمَّل من بقيتها بالترتيب حتى puPickN. الهاتف يحسبه بالدالة نفسها ليعرضه */
+function defSel(m, R) {
+  var a = [], j, d = R.puDefault;
+  for (j = 0; j < d.length && a.length < R.puPickN; j++) if ((m >> PUK.indexOf(d[j])) & 1) a.push(d[j]);
+  for (j = 0; j < PUK.length && a.length < R.puPickN; j++) if (((m >> j) & 1) && a.indexOf(PUK[j]) < 0) a.push(PUK[j]);
+  return a;
+}
 function cleanName(n) {
   return String(n == null ? '' : n).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').substr(0, 16).replace(/\s+$/, '');
 }
@@ -70,6 +79,10 @@ function pubId(key) { key = String(key); return fnv(key, 2166136261).toString(36
 
 function makeEngine(o) {
   var R = o.rules || RULES, G = o.state || null, fx = [], dirty = false, speed = o.speed || 1, NC = o.colors || 10, rndf = o.rnd || Math.random;
+  /* OFF: قدرات المباراة بترتيب PUK، و OFFM قناعها. الاختيار قبل المباراة لا معنى له إلا إن زادت عن puPickN */
+  var OFF = (function () { var a = [], j; for (j = 0; j < PUK.length; j++) if (!R.pus || R.pus.indexOf(PUK[j]) >= 0) a.push(PUK[j]); return a; })();
+  var OFFM = (function () { var m = 0, j; for (j = 0; j < PUK.length; j++) if (OFF.indexOf(PUK[j]) >= 0) m |= 1 << j; return m; })(), PICKS = OFF.length > R.puPickN;
+  var DEF = defSel(OFFM, R);      /* ما يناله من لم يختر */
 
   function fresh(room) {
     return { ver: PROTO, gid: 0, room: room, ph: 'lobby', players: [], len: 'm', qs: [], qi: -1, att: 0, who: null, first: 0, x: [], ev: [], end: '',
@@ -226,12 +239,12 @@ function makeEngine(o) {
   function okSel(a) {
     var j, s = {};
     if (!a || a.length !== R.puPickN) return false;
-    for (j = 0; j < a.length; j++) { if (PUK.indexOf(a[j]) < 0 || s[a[j]]) return false; s[a[j]] = 1; }
+    for (j = 0; j < a.length; j++) { if (OFF.indexOf(a[j]) < 0 || s[a[j]]) return false; s[a[j]] = 1; }
     return true;
   }
-  /* 2 إلى 10 لاعبين: القدرات الخمس كلها. أكثر من ذلك: ثلاث يختارها اللاعب قبل المباراة. */
+  /* كل لاعب ينال قدرات المباراة كلها. إن زادت عن puPickN واللاعبون أكثر من 10: ثلاث يختارها اللاعب قبل المباراة. */
   function loadout(p) {
-    var j, sel = G.puMode === 'pick' ? (okSel(p.sel) ? p.sel : R.puDefault) : PUK;
+    var j, sel = G.puMode === 'pick' ? (okSel(p.sel) ? p.sel : DEF) : OFF;
     p.pu = {}; p.pk = 0;                             /* pk: القدرات الممنوحة في هذه المباراة (قناع بترتيب PUK) */
     for (j = 0; j < PUK.length; j++) {
       p.pu[PUK[j]] = G.puOn && sel.indexOf(PUK[j]) >= 0 ? R.puUses : 0;
@@ -253,7 +266,7 @@ function makeEngine(o) {
     var j, p;
     G.gid++; G.qs = o.build(G.len, { mix: G.mix }); G.qi = -1; G.gi = 0; G.led = []; G.att = 0; G.who = null; G.x = []; G.ev = []; G.end = '';
     G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0; G.u = 0; G.rp = 0; G.sw = 0; G.idle = 0; G.nx = null;
-    G.puMode = G.players.length > R.puPickAbove ? 'pick' : 'all';
+    G.puMode = PICKS && G.players.length > R.puPickAbove ? 'pick' : 'all';
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j]; p.s = 0; p.lk = 0; p.bq = 0; p.pen = 0; p.fs = 0; p.cs = 0; p.ok = 0; p.bad = 0; p.bz = 0; p.rt = 0;
       p.fz = 0; p.dbl = 0; p.scq = 0; p.scArm = 0; p.imOn = 0; p.puq = ''; loadout(p);
@@ -462,13 +475,13 @@ function makeEngine(o) {
     var q = curQ(), ph = G.ph, ps = [], S, j, p, tm;
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j];
-      /* 9: الاستخدامات الباقية للقدرات الخمس · 10: أعلام (1 مجمَّد الآن، 2 حصانة فعّالة، 4 مضاعفة مجهَّزة، 8 سيُجمَّد في السؤال القادم، 16 فرصة ثانية مجهَّزة، 32 له إجابة صحيحة) · 11: اختياره قبل المباراة */
+      /* 9: الاستخدامات الباقية لكل قدرة بترتيب PUK (‎-1: لم تُمنح في هذه المباراة) · 10: أعلام (1 مجمَّد الآن، 2 حصانة فعّالة، 4 مضاعفة مجهَّزة، 8 سيُجمَّد في السؤال القادم، 16 فرصة ثانية مجهَّزة، 32 له إجابة صحيحة) · 11: اختياره قبل المباراة */
       ps.push([p.id, p.n, p.s, p.c, isOn(p, t) ? 1 : 0, p.lk ? 1 : 0, p.bq ? 1 : 0, p.pen || 0, p.fs || 0,
         [usesOf(p, 0), usesOf(p, 1), usesOf(p, 2), usesOf(p, 3), usesOf(p, 4)], (p.fz ? 1 : 0) | (p.imOn ? 2 : 0) | (p.dbl ? 4 : 0) | (pending(p) ? 8 : 0) | (p.scArm ? 16 : 0) | (p.ok > 0 ? 32 : 0), p.sel || 0]);
     }
     G.v = Math.max((G.v || 0) + 1, t);
     S = { pv: PROTO, v: G.v, g: G.gid, ph: ph, len: G.len, ld: G.ld, ps: ps, N: G.qs.length, n: G.qi + 1, u: G.u, pz: G.paused === 2 ? 2 : G.paused ? 1 : 0, mx: R.maxPlayers,
-      r: [R.wrongLv ? (ph === 'level' ? R.pts[G.qs[G.qi + 1].lv] : inGame() && curQ() ? lossOf(curQ()) : R.pts[0]) : R.wrong, R.penN, R.penLen], wl: R.wrongLv ? 1 : 0, pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, R.puPickAbove, R.steal], pe: G.pe.slice(-6), mu: G.mu ? 1 : 0,
+      r: [R.wrongLv ? (ph === 'level' ? R.pts[G.qs[G.qi + 1].lv] : inGame() && curQ() ? lossOf(curQ()) : R.pts[0]) : R.wrong, R.penN, R.penLen], wl: R.wrongLv ? 1 : 0, pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, PICKS ? R.puPickAbove : 99, R.steal, OFFM], pe: G.pe.slice(-6), mu: G.mu ? 1 : 0,
       cf: [G.qt || 0, G.ta || 0, G.mix === 'iq' ? 1 : 0, R.qtMin, R.qtMax, R.qtStep, R.atMin, R.atMax] };      /* cf: إعدادات الوقت ونوع الأسئلة وحدودها */
     if (inGame()) { tm = timer(t); S.t = tm.left; S.T = tm.total; }
     if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; if (G.gi) { S.gi = 1; S.pts = R.gold; S.gt = Math.round(openMs(G.qs[G.qi + 1]) / 1000); } }      /* gi: بطاقة السؤال الذهبي، و gt ثواني وقته */
