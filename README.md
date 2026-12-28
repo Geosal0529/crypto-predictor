@@ -32,5 +32,6 @@ node test/engine.test.js && node test/power.test.js && node test/bank.test.js &&
 | `docs/DEPLOYMENT.md` | البناء، المعاينة، الترقية، التراجع |
 | `docs/ROADMAP.md` | ما تبقى |
 | `docs/CONTENT_LICENSES.md` | تراخيص الخطوط والمكتبات وحالة الأسئلة |
+| `docs/QUESTION_AUDIT.md` | فحص كل الأسئلة في 2026-12-28: ما فُحص وكيف، وما وُجد |
 | `docs/CHANGELOG.md`, `docs/SESSION_LOG.md` | التغييرات وسجل الجلسات |
 | `video/README.md` | مصدر فيديو «هكذا نلعب» وطريقة إعادة صنعه |
