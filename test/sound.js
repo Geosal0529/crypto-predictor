@@ -3,12 +3,14 @@
 //   2. the chime of a correct answer, for comparison;
 //   3. the level of the answer pulse and of the thinking groove as played live (not only in the offline render of test/music.js).
 // The page's AudioContext.destination is replaced by a pass-through node that also feeds a recorder, so every sound of the page is captured.
-// The recorder runs on the audio thread (an AudioWorklet): it takes every block the page renders, however busy the page's main thread is,
-// and it notes every block the audio thread itself skipped (a test machine that cannot keep up skips blocks; the page's clock jumps over them).
+// The recorder runs on the audio thread (an AudioWorklet): it takes every block the page renders, however busy the page's main thread is.
+// It counts the blocks it is handed against the frame counter of the audio thread: where the counter has moved on by more than the blocks
+// handed over, blocks never reached the recorder, and their place is noted. (The counter is sometimes read before it has moved on, in a
+// burst of blocks rendered together; then it catches up. Nothing is lost there: the recording was checked sample by sample at such places.)
 // Until preview.9 the recorder was a ScriptProcessor, which runs on the main thread and loses blocks of its own when that thread is busy.
 // A recording with a break inside the fanfare says nothing about the fanfare (one block of 128 samples, 2.9 ms, missing in its middle,
-// split the measured tones and failed a check in one run of the preview.9 chain), so such a recording is thrown away and the game is recorded again,
-// three times at most; the breaks are counted and printed.
+// split the measured tones and failed a check in one run of the preview.9 chain), so such a recording is thrown away and the game is recorded
+// again, three times at most; what the recorder noted is printed.
 // Run: node test/sound.js   (writes test/shots/sound-gold.wav)
 const fs = require('fs'), path = require('path');
 const { spawnSync } = require('child_process');
@@ -23,15 +25,18 @@ const FAST = 2, ATTEMPT = +process.env.SOUND_ATTEMPT || 1;
   await host.waitForFunction(() => window.__host.ac() && window.__host.ac().state === 'running');
   await host.evaluate(async () => {
     const ac = window.__host.ac(), real = ac.destination, tap = ac.createGain();
-    const rec = window.__rec = { sr: ac.sampleRate, chunks: [], at: [], osc: [], marks: [], gaps: [], first: 0 };
+    const rec = window.__rec = { sr: ac.sampleRate, chunks: [], at: [], osc: [], marks: [], gaps: [], first: 0, late: 0 };
     tap.connect(real); Object.defineProperty(ac, 'destination', { get: () => tap });
-    // 4096 samples to a chunk, each chunk with the context time at which it ends; gaps: [frame, frames missing] wherever the node was not run for a block
-    const code = 'class Rec extends AudioWorkletProcessor { constructor() { super(); this.buf = new Float32Array(4096); this.n = 0; this.next = -1; this.first = -1; this.gaps = []; } ' +
-      'process(inputs) { const x = inputs[0] && inputs[0][0]; if (this.first < 0) this.first = currentFrame; if (this.next >= 0 && currentFrame !== this.next) this.gaps.push([this.next, currentFrame - this.next]); this.next = currentFrame + 128; ' +
-      'for (let i = 0; i < 128; i++) this.buf[this.n++] = x ? x[i] : 0; if (this.n === 4096) { this.port.postMessage({ d: this.buf, end: (currentFrame + 128) / sampleRate, gaps: this.gaps, first: this.first }); this.buf = new Float32Array(4096); this.n = 0; } return true; } } registerProcessor("rec", Rec);';
+    // 4096 samples to a chunk, each chunk with the context time at which it ends. k blocks handed over so far; the frame counter should read
+    // first + 128 k. Reading more than ever before: blocks did not reach this node (gaps: [frame, frames missing]). Reading less: the counter
+    // had not moved on yet when the block was rendered (late: how many times); the block itself is there.
+    const code = 'class Rec extends AudioWorkletProcessor { constructor() { super(); this.buf = new Float32Array(4096); this.n = 0; this.k = 0; this.first = -1; this.max = 0; this.late = 0; this.gaps = []; } ' +
+      'process(inputs) { const x = inputs[0] && inputs[0][0]; if (this.first < 0) this.first = currentFrame; const off = currentFrame - (this.first + 128 * this.k); ' +
+      'if (off > this.max) { this.gaps.push([currentFrame, off - this.max]); this.max = off; } else if (off < this.max) this.late++; this.k++; ' +
+      'for (let i = 0; i < 128; i++) this.buf[this.n++] = x ? x[i] : 0; if (this.n === 4096) { this.port.postMessage({ d: this.buf, end: (this.first + 128 * this.k + this.max) / sampleRate, gaps: this.gaps, first: this.first, late: this.late }); this.buf = new Float32Array(4096); this.n = 0; } return true; } } registerProcessor("rec", Rec);';
     await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })));
     const node = new AudioWorkletNode(ac, 'rec', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' });
-    node.port.onmessage = e => { rec.chunks.push(e.data.d); rec.at.push(e.data.end); rec.gaps = e.data.gaps; rec.first = e.data.first; };
+    node.port.onmessage = e => { rec.chunks.push(e.data.d); rec.at.push(e.data.end); rec.gaps = e.data.gaps; rec.first = e.data.first; rec.late = e.data.late; };
     tap.connect(node); node.connect(real);      // the node writes nothing to its output: it adds silence
     const mk = ac.createOscillator.bind(ac);
     ac.createOscillator = function () { const o = mk(), t = ac.currentTime; Promise.resolve().then(() => rec.osc.push({ t, f: Math.round(o.frequency.value), type: o.type })); return o; };
@@ -63,7 +68,7 @@ const FAST = 2, ATTEMPT = +process.env.SOUND_ATTEMPT || 1;
     const r = window.__rec, n = r.chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(n); let o = 0;
     r.chunks.forEach(c => { all.set(c, o); o += c.length; });
     const u8 = new Uint8Array(all.buffer); let bin = ''; for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
-    return { sr: r.sr, at: r.at, osc: r.osc, marks: r.marks, b64: btoa(bin), errs: window.__host.mus.errs(), gaps: r.gaps, first: r.first };
+    return { sr: r.sr, at: r.at, osc: r.osc, marks: r.marks, b64: btoa(bin), errs: window.__host.mus.errs(), gaps: r.gaps, first: r.first, late: r.late };
   });
   if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify({ osc: R.osc, marks: R.marks }));
   const buf = Buffer.from(R.b64, 'base64'), d = new Float32Array(buf.buffer, buf.byteOffset, buf.length / 4), sr = R.sr;
@@ -99,11 +104,11 @@ const FAST = 2, ATTEMPT = +process.env.SOUND_ATTEMPT || 1;
   let last = i0; for (let i = i0; i < stopAt; i++) if (Math.abs(d[i]) > 0.004) last = i;
   const len = sec(last - i0), all = stats(i0, last), seg = (a, b) => [i0 + Math.round(a * sr), i0 + Math.round(b * sr)];
   // Is the recording whole where the fanfare is? A break (samples missing) shows as one step from a sample to the next that is several times
-  // the largest step of the notes themselves (about 0.06), and the recorder lists the blocks the audio thread skipped.
+  // the largest step of the notes themselves (about 0.06), and the recorder lists the blocks that never reached it.
   let step = 0, stepAt = 0; for (let i = i0 + 1; i < last; i++) { const x = Math.abs(d[i] - d[i - 1]); if (x > step) { step = x; stepAt = i; } }
   const skipped = R.gaps.filter(g => g[0] > R.first + sr), inFan = skipped.filter(g => g[0] / sr > t0 - 0.3 && g[0] / sr < t0 + len + 0.3);      // before its first second, while it is being connected, a few blocks may pass the recorder by
   if (i0 >= 0 && (step >= 0.12 || inFan.length)) {
-    console.log('RECORDING DAMAGED (attempt ' + ATTEMPT + ' of 3): a break ' + sec(stepAt - i0).toFixed(3) + ' s into the fanfare (a step of ' + step.toFixed(3) + ' from one sample to the next; blocks skipped by the audio thread inside the fanfare: ' + inFan.length + ', in the whole recording: ' + skipped.length + '). Nothing is measured on it.');
+    console.log('RECORDING DAMAGED (attempt ' + ATTEMPT + ' of 3): a break ' + sec(stepAt - i0).toFixed(3) + ' s into the fanfare (a step of ' + step.toFixed(3) + ' from one sample to the next; places where blocks did not reach the recorder, inside the fanfare: ' + inFan.length + ', in the whole recording: ' + skipped.length + '). Nothing is measured on it.');
     await T.stop();
     if (ATTEMPT < 3) { const r = spawnSync(process.execPath, [__filename], { stdio: 'inherit', env: Object.assign({}, process.env, { SOUND_ATTEMPT: String(ATTEMPT + 1) }) }); process.exit(r.status === null ? 1 : r.status); }
     console.log('0 passed, 1 failed: three recordings in a row had a break inside the fanfare'); process.exit(1);
@@ -116,8 +121,8 @@ const FAST = 2, ATTEMPT = +process.env.SOUND_ATTEMPT || 1;
   ok(lows.length === 2, 'and over nothing else between 300 and 800 Hz: ' + lows.length + ' tones there within 30 dB of the strongest (the next ripple is ' + (lowPk[2] ? db(lowPk[2][1] / lowPk[0][1]).toFixed(0) + ' dB' : 'absent') + ')');
   ok(len > 1.3 && len < 2.2, 'it lasts ' + len.toFixed(2) + ' s above -48 dB');
   ok(all.peak > 0.3 && all.peak < 0.7, 'peak ' + all.peak.toFixed(3) + ' (' + db(all.peak).toFixed(1) + ' dBFS): strong, and below full scale');
-  ok(step < 0.12 && inFan.length === 0, 'the recording of the fanfare is whole: the largest step from one sample to the next is ' + step.toFixed(3) + ' (the notes themselves step by up to about 0.06), and the audio thread skipped no block inside it' + (ATTEMPT > 1 ? '; recording number ' + ATTEMPT : ''));
-  console.log('   recorder: ' + sec(d.length).toFixed(1) + ' s of the game recorded on the audio thread; blocks of 128 samples that the audio thread of this machine skipped, outside the fanfare: ' + skipped.length);
+  ok(step < 0.12 && inFan.length === 0, 'the recording of the fanfare is whole: the largest step from one sample to the next is ' + step.toFixed(3) + ' (the notes themselves step by up to about 0.06), and every block of it reached the recorder' + (ATTEMPT > 1 ? '; recording number ' + ATTEMPT : ''));
+  console.log('   recorder: ' + sec(d.length).toFixed(1) + ' s of the game recorded on the audio thread; places after its first second where blocks did not reach it: ' + skipped.length + (skipped.length ? ' (' + skipped.reduce((a, g) => a + g[1], 0) / 128 + ' blocks of 128 samples)' : '') + '; blocks rendered before the frame counter had moved on: ' + R.late);
   const tail = stats(Math.max(i0, stopAt - Math.round(0.15 * sr)), stopAt);
   ok(tail.peak < 0.004, 'it has died away before the question appears (level ' + tail.peak.toFixed(4) + ')');
   const before = stats(Math.max(0, i0 - Math.round(0.25 * sr)), i0 - Math.round(0.02 * sr));
