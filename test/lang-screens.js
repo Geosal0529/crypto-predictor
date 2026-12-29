@@ -297,8 +297,13 @@ const { CHECK, STILL } = require('./screen-check');
       if (await P.L.locator('.pwc.av[data-v=fz]').count()) { await P.L.click('.pwc[data-v=fz]'); await settle(); await one(P.L, 'L-twenty-targets'); await P.L.click('[data-act=nopick]'); await settle(); }
       await host.evaluate(() => window.__host.control('end')); await T.waitPh(host, 'end'); await T.sleep(1200);
       await tv(host, 'twenty-final'); await one(P.L, 'L-twenty-final'); await one(P.K, 'K-twenty-final');
-      // the language button in the waiting room leads back to the language screen
+      // the language button in the waiting room leads back to the language screen.
+      // (A waiting room drops a player it has not heard from for 40 seconds. The seventeen stand-in players send nothing by themselves,
+      // so they report in here, as a real phone does every few seconds; else a slow run would lose some of them before the check below.)
+      for (let i = 0; i < 17; i++) await T.raw(topic, { t: 'p', key: key(i), m: 'p' + Date.now() + 'b' + i });
       await host.evaluate(() => window.__host.control('lobby')); await T.waitPh(host, 'lobby'); await settle();
+      const inRoom = await host.evaluate(() => window.__host.state().players.length);
+      ok(inRoom === 20, lang + ': all twenty players are in the waiting room after the game (' + inRoom + ')');
       await host.click('[data-c=lang]');
       await host.waitForFunction(() => /lang=ask/.test(location.search) && document.querySelectorAll('[data-l]').length === 6, null, { timeout: 15000 });
       ok(true, lang + ': the language button in the waiting room opens the language screen');
@@ -307,7 +312,7 @@ const { CHECK, STILL } = require('./screen-check');
       await host.click('[data-l="' + other + '"]');
       await host.waitForFunction(() => window.__host && window.__host.state().room, null, { timeout: 15000 });
       const back = await host.evaluate(() => ({ room: window.__host.state().room, n: window.__host.state().players.length, lang: document.documentElement.lang, dir: document.documentElement.dir, ph: window.__host.state().ph }));
-      ok(back.room === room && back.n === 20 && back.lang === other && back.ph === 'lobby', lang + ': after changing the language the same room is back with its players (' + JSON.stringify(back) + ')');
+      ok(back.room === room && back.n === inRoom && back.lang === other && back.ph === 'lobby', lang + ': after changing the language the same room is back with its players (' + JSON.stringify(back) + ')');
       for (const k of Object.keys(P)) {
         const sw = await P[k].waitForFunction(l => document.documentElement.lang === l && !!document.querySelector('.me'), other, { timeout: 20000 }).then(() => true, () => false);
         ok(sw, lang + ': phone ' + k + ' followed the room to ' + other + ' and is still in it');
