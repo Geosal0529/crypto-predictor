@@ -10,7 +10,7 @@ const FILES = ['i18n.js', 'common.js', 'engine.js', 'data-geo.js', 'data-lang.js
 const store = {};
 const window = { location: { search: '' }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
 const document = { getElementById: () => null, documentElement: {} };
-const A = new Function('window', 'document', FILES.map(read).join('\n') + '\nreturn { QB: QB };')(window, document);
+const A = new Function('window', 'document', FILES.map(read).join('\n') + '\nreturn { QB: QB, IQ: IQ };')(window, document);
 const QB = A.QB, items = QB.items();
 const REPS = +process.argv[2] || 12;
 const clean = s => String(s).replace(/[\u202A\u202C]/g, '').trim();
@@ -152,5 +152,31 @@ ok(count(/من المعادن؟/) === 0 && count(/من الفلزات \(المع
 ok(count(/كم محيطاً في العالم\؟/) === 0 && count(/المحيط المتجمد الجنوبي؟/) === 1, 'the oceans question names the Southern Ocean');
 ok(count(/بقي الناتج هو نفسه/) === 0 && count(/كان الناتج هو العدد الأول نفسه/) === 1, 'the zero riddle names the first number');
 ok(count(/النشيد السوري «حماة الديار»/) === 0 && count(/نشيد «حماة الديار» السوري/) === 1, 'the anthem question stays true after a new anthem');
+console.log('4) Arabic number agreement in every generated text');
+{
+  // After 3-10 (also 103, 210: the last two digits decide) the counted noun is plural, after 11-99 it is singular, after whole hundreds singular;
+  // one and two are written as words («متراً واحداً», «مترين»), never as the digit 1 or 2 before the noun.
+  const PL = ['أصدقاء', 'أشخاص', 'قطع', 'دقات', 'جوارب', 'ألوان', 'لاعبين', 'أمتار', 'ثوانٍ', 'دقائق', 'ساعات', 'سنوات', 'أيام', 'ليرات', 'حبات', 'فواصل', 'قصّات', 'أدوار', 'جدران', 'أرغفة', 'قمصان',
+    'عمّال', 'خبّازين', 'خيّاطين', 'أقلام', 'بنات', 'أخوات', 'إخوة', 'أولاد', 'كرات', 'قطط', 'فئران', 'تفاحات', 'آلات', 'مرات', 'أحرف', 'بتلات', 'أضعاف', 'أجزاء', 'أرانب', 'دجاجات', 'أرجل', 'رؤوس', 'أسهم', 'نقاط', 'أعداد', 'أرقام'];
+  const SG = ['صديقاً', 'صديق', 'شخصاً', 'شخص', 'قطعة', 'دقة', 'جورباً', 'لوناً', 'لاعباً', 'لاعب', 'متراً', 'متر', 'ثانية', 'دقيقة', 'ساعة', 'سنة', 'يوماً', 'يوم', 'ليرة', 'حبة', 'فاصلاً', 'قصّة', 'دوراً', 'جداراً', 'رغيفاً',
+    'قميصاً', 'عاملاً', 'خبّازاً', 'خيّاطاً', 'قلماً', 'بنتاً', 'كرة', 'مرة', 'حرفاً', 'غراماً', 'غرام', 'كيلومتراً', 'سهماً', 'نقطة'];
+  const bare = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/[\u202A-\u202E\u200E\u200F\u2066-\u2069]/g, '');
+  const bad = {}; let texts = 0;
+  const scan = (q, src) => {
+    const txt = bare([q.q, q.pre, q.why, q.xp].concat(q.o || [], q.steps || []).join(' | ')); texts++;
+    const re = /(^|[^\d.,:×+\-−=÷\/])(\d+) ([\u0621-\u0652]+)/g; let m;
+    while ((m = re.exec(txt))) {
+      const n = +m[2], w = m[3], r = n % 100;
+      const wrong = (n === 1 || n === 2) ? (PL.includes(w) || SG.includes(w)) : (r >= 3 && r <= 10) ? SG.includes(w) : (r >= 11 || (n >= 100 && r === 0)) ? PL.includes(w) : false;
+      if (wrong) { const k = src + ': «' + m[2] + ' ' + w + '»'; if (!bad[k]) bad[k] = txt.slice(Math.max(0, m.index - 30), m.index + m[0].length + 20).replace(/\s+/g, ' '); }
+    }
+  };
+  const IQ = A.IQ;
+  IQ.list.forEach(e => { for (let r = 0; r < 150; r++) for (let d = e.lo; d <= e.hi; d++) scan(IQ.gen(e.pk, d), e.pk); });
+  items.forEach(it => { for (let r = 0; r < 3; r++) scan(QB.realize(it), it.k); });
+  for (let r = 0; r < 6; r++) [[20, 50, 'grp'], [5, 7, 'par'], [8, 10, 'mom'], [11, 15, 'sib']].forEach(a => QB.build('l', { mix: 'mix', md: a[2], a0: a[0], a1: a[1] }).forEach(q => scan(q, q.st || 'game')));
+  Object.keys(bad).slice(0, 12).forEach(k => console.log('  ' + k + '   …' + bad[k] + '…'));
+  ok(Object.keys(bad).length === 0, 'no number is followed by a noun in the wrong form (' + Object.keys(bad).length + ' kinds found in ' + texts + ' texts)');
+}
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
