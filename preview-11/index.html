@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e3b43">
-<meta name="build" content="2.0.0-preview.11 (09a7d5a)">
+<meta name="build" content="2.0.0-preview.11 (db0b430)">
 <title>مين الأسرع؟ مسابقة جماعية على التلفزيون</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%238e2513'/%3E%3Ccircle cx='32' cy='29' r='26' fill='%23e8472b' stroke='%230d1f24' stroke-width='4'/%3E%3C/svg%3E">
 <style>
@@ -184,6 +184,7 @@ html.tv body{position:fixed;left:0;top:0;right:0;bottom:0}
 .lobby.d1 .pcount,.lobby.d2 .pcount,.lobby.d3 .pcount,.lobby.d4 .pcount{margin-top:.8rem;margin-bottom:.5rem}
 .lobby.d1 .chips,.lobby.d2 .chips,.lobby.d3 .chips,.lobby.d4 .chips{min-height:0}
 .pchip em{font-style:normal;font-size:1rem;background:#0d1f24;color:#fbf1d9;border-radius:.5rem;padding:.1rem .5rem;margin-right:.6rem}
+.pchip em.kd{background:#35c193;color:#0d1f24;box-shadow:inset 0 0 0 .1rem #0d1f24}
 .startrow{display:flex;align-items:center;margin-top:.6rem;min-height:4.6rem}
 .btn{display:inline-block;background:#f4b62b;color:#0d1f24;border:.22rem solid #0d1f24;border-radius:.9rem;box-shadow:.3rem .3rem 0 #0d1f24;font-size:1.7rem;font-weight:800;padding:.7rem 1.8rem;white-space:nowrap}
 .btn:focus{outline:.25rem solid #fbf1d9;outline-offset:.2rem}
@@ -2855,7 +2856,7 @@ var qrcode = function() {
 <script>
 (function () {
 "use strict";
-var BUILD = "2.0.0-preview.11 (09a7d5a)";
+var BUILD = "2.0.0-preview.11 (db0b430)";
 /* ===== common.js ===== */
 /* ---------- أدوات مشتركة ---------- */
 var D = document, W = window;
@@ -5690,7 +5691,7 @@ var TQ = {};
 TQ.bat = function () {
   var it = pick([['دفتر وقلم', 'الدفتر', 'القلم'], ['مضرب وكرة', 'المضرب', 'الكرة'], ['قميص وربطة عنق', 'القميص', 'ربطة العنق'], ['حذاء وجوارب', 'الحذاء', 'الجوارب']]),
     D = pick([100, 200, 300]), x = pick([5, 10, 15, 20, 25, 30, 40]), T = D + 2 * x, w = sortedOpts(x, [2 * x].concat(shuffle([3 * x, x + 5, x - 5, x + 10])), 5);
-  return { c: 'ذكاء', q: 'ثمن ' + it[0] + ' معاً ' + T + ' ليرة، و' + it[1] + ' أغلى من ' + it[2] + ' بـ' + D + ' ليرة. كم ليرة ثمن ' + it[2] + '؟', o: w.o, ok: w.ok,
+  return { c: 'ذكاء', q: 'ثمن ' + it[0] + ' معاً ' + ar(T, ['ليرات', 'ليرة', 'ليرة']) + '، و' + it[1] + ' أغلى من ' + it[2] + ' بـ' + D + ' ليرة. كم ليرة ثمن ' + it[2] + '؟', o: w.o, ok: w.ok,
     why: it[2] + ' ' + x + ' و' + it[1] + ' ' + (x + D) + '، ومجموعهما ' + T, dbg: { T: T, D: D } };
 };
 TQ.mach = function () {
@@ -5763,7 +5764,7 @@ TQ.socks = function (d) {
 };
 TQ.shake = function () {
   var n = ri(4, 12), v = n * (n - 1) / 2, w = optN(v, [n * (n - 1), n * n, n], 1);
-  return { c: 'ذكاء', q: n + ' أصدقاء التقوا، وصافح كل واحد منهم كل الآخرين مرة واحدة. كم مصافحة جرت؟', o: w.o, ok: w.ok,
+  return { c: 'ذكاء', q: ar(n, ['أصدقاء', 'صديقاً', 'صديق']) + ' التقوا، وصافح كل واحد منهم كل الآخرين مرة واحدة. كم مصافحة جرت؟', o: w.o, ok: w.ok,
     why: LT(n + ' × ' + (n - 1) + ' ÷ 2 = ' + v) + '، فالمصافحة بين اثنين تُحسب مرة', dbg: { n: n } };
 };
 TQ.knock = function (d) {
@@ -5774,7 +5775,7 @@ TQ.knock = function (d) {
 TQ.pills = function () {
   var n = ri(3, 6), m = pick([20, 30, 40]), v = (n - 1) * m, w = sortedOpts(v, [n * m, (n - 2) * m, (n + 1) * m], m);
   return { c: 'ذكاء', q: 'وصف لك الطبيب ' + n + ' حبات: الأولى الآن، ثم حبة كل ' + m + ' دقيقة. بعد كم دقيقة تأخذ الحبة الأخيرة؟', o: w.o, ok: w.ok,
-    why: 'بين ' + n + ' حبات ' + (n - 1) + ' فواصل فقط', dbg: { n: n, m: m } };
+    why: n === 3 ? 'بين 3 حبات فاصلان فقط' : 'بين ' + n + ' حبات ' + (n - 1) + ' فواصل فقط', dbg: { n: n, m: m } };
 };
 TQ.pct = function () {
   var P = pick([100, 200, 300, 400, 500]), p = pick([10, 20, 30, 40, 50]), up = P + P * p / 100, v = up - up * p / 100, w = sortedOpts(v, [P, 2 * P - v, 2 * v - P], P - v);
@@ -6930,7 +6931,7 @@ function startHost() {
     '<b class="dsp">اقلب الجهاز بالعرض</b><span>لتظهر شاشة اللعبة أكبر وأوضح.</span></div>';
   var stage = $('stage'), elTop = $('top'), elMain = $('main'), elSide = $('side'), elBan = $('ban'), elSlam = $('slam'), elPz = $('pz'), elNet = $('net'), elToast = $('toast');
   var E, G, R, net = null, up = false, everUp = false, t0 = Date.now(), dirty = false, lastBeat = 0, slamT = null, toastT = null, dlT = null,
-    qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, qsSaved = '', xqSaved = '', saved, sq, cfgKey;
+    qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, banHs = 0, qsSaved = '', xqSaved = '', saved, sq, cfgKey;
 
   /* اللوحة 100 × 56.25 وحدة. الوحدة لا تنزل عن 5 بكسل (حد الخطوط الصغيرة في المتصفحات)؛ على شاشة أضيق من ذلك، كهاتف بالطول،
      تُصغَّر اللوحة كلها بالنسبة نفسها فلا يُقص منها شيء، ويظهر تحتها طلب قلب الجهاز (طلب المالك). */
@@ -7135,7 +7136,7 @@ function startHost() {
       '<div class="plist"><div class="pcount">' + (n ? 'اللاعبون: ' + n + ' من ' + R.maxPlayers : 'بانتظار أول لاعب…') + '</div><div class="chips">';
     for (j = 0; j < n; j++) {
       p = G.players[j];
-      h += '<span class="pchip' + (E.isOn(p, now()) ? '' : ' off') + (p.c >= COLORS.length ? ' sq' : '') + '" style="background:' + COLORS[p.c % COLORS.length] + '">' + esc(p.n) + (p.id === G.ld ? '<em>القائد</em>' : '') + '</span>';
+      h += '<span class="pchip' + (E.isOn(p, now()) ? '' : ' off') + (p.c >= COLORS.length ? ' sq' : '') + '" style="background:' + COLORS[p.c % COLORS.length] + '">' + esc(p.n) + (p.id === G.ld ? '<em>القائد</em>' : '') + (p.kid && E.headSec() ? '<em class="kd">صغير</em>' : '') + '</span>';      /* «صغير»: من اختار «من الصغار» في مباراة فيها مهلة، ليتحقق الأهل قبل البدء */
     }
     h += '</div>';
     if (n) {
@@ -7260,8 +7261,16 @@ function startHost() {
     }
     return h + '</div></div>';
   }
+  /* مهلة الصغار على الشاشة: ما بقي منها في هذا السؤال بثواني اللعبة (صفر بعد انقضائها، وحين لا مهلة، وأثناء الإيقاف المؤقت) */
+  function hsSecs(t) {
+    var h = E.headMs(), left;
+    if (G.ph !== 'open' || G.att || G.paused || !h) return 0;
+    left = h - (G.dur - Math.max(0, G.until - t));
+    return left > 0 ? Math.ceil(left / h * E.headSec()) : 0;
+  }
   function renderBan() {
     var ph = G.ph, q = E.curQ(), cls = 'ban', msg = '', col = '', p, j, win = null, ans, last;
+    banHs = 0;
     if (rvOn()) {
       q = G.xq[G.rv].q;
       if (elBan.className !== 'ban st-none') elBan.className = 'ban st-none';
@@ -7271,7 +7280,10 @@ function startHost() {
     }
     if (!q || !E.inQ()) { elBan.className = 'ban off'; setHTML(elBan, ''); return; }
     if (ph === 'show') { cls += ' st-read'; msg = (q.pre || q.steps) ? 'ركّزوا جيداً واحفظوا ما على الشاشة' : 'استعدوا…'; }
-    else if (ph === 'open' && !G.att) { cls += ' st-open'; msg = E.headMs() ? 'الصغار أولاً! زر الكبار يُفتح بعد ' + secN(E.headSec()) : q.gold ? 'السؤال الذهبي: اكبس إذا عرفت الجواب!' : 'اكبس الزر إذا عرفت الجواب!'; }
+    else if (ph === 'open' && !G.att) {      /* أثناء مهلة الصغار عدّ تنازلي، وبعدها النص المعتاد: tick يعيد رسم الشريط كلما تغيّر العدد */
+      banHs = hsSecs(now()); cls += ' st-open';
+      msg = banHs ? 'الصغار أولاً! زر الكبار يُفتح بعد ' + secN(banHs) : q.gold ? 'السؤال الذهبي: اكبس إذا عرفت الجواب!' : 'اكبس الزر إذا عرفت الجواب!';
+    }
     else if (ph === 'open') {
       last = G.ev[G.ev.length - 1]; p = last ? E.find(last.id) : null;
       cls += ' st-open st-re';
@@ -7362,6 +7374,7 @@ function startHost() {
     var t = now(), j;
     E.tick(t); after();
     drawTimer(t); tune(t);
+    if (banHs && hsSecs(t) !== banHs) renderBan();
     if (t - lastBeat > 2000) beat();
     if (!up && !everUp && t - t0 > 4000 && elNet.className === 'net') render();
     if (t - lastPrune > 15000) {
@@ -7525,13 +7538,15 @@ function startPlayer(room) {
   }
   function secN(n) { return n === 1 ? 'ثانية' : n === 2 ? 'ثانيتين' : n + (n <= 10 ? ' ثوانٍ' : ' ثانية'); }
   function ageTxt() { var c = S.cf; return c[9] === c[10] ? 'عمر ' + c[9] : 'من ' + c[9] + ' إلى ' + c[10]; }
-  /* مهلة الصغار: كم بقي حتى يُفتح زر هذا اللاعب (صفر للصغير، ولمن انقضت مهلته، وحين لا مهلة) */
-  function hsLeft() {
-    var m = me(), el;
-    if (!S || !S.hs || S.a || !m || (m[10] & 128) || S.pz) return 0;
+  /* مهلة الصغار: كم بقي منها في هذا السؤال (صفر بعد انقضائها، وحين لا مهلة) */
+  function hsRun() {
+    var el;
+    if (!S || !S.hs || S.a || S.pz) return 0;
     if (S.ph === 'open') el = S.T - left(); else if (S.ph === 'show' && !S.pre) el = (now() - sAt) - S.t; else return 0;
     return Math.max(0, S.hs - Math.max(0, el));
   }
+  /* كم بقي حتى يُفتح زر هذا اللاعب: صفر للصغير (زره مفتوح من أول السؤال) */
+  function hsLeft() { var m = me(); return !m || (m[10] & 128) ? 0 : hsRun(); }
   function whoHTML() {
     var c = S.cf, M = MODES[c[8]], h = '<p class="note pkq">من يلعب؟</p><div class="whg">', i, k;
     function arow(label, cmd, v) {
@@ -7609,11 +7624,11 @@ function startPlayer(room) {
   /* ----- الرسم ----- */
   function hdHTML(m) {
     if (!joined || !m) return '<div class="brand"><span class="dsp">مين الأسرع؟</span><small>الغرفة ' + esc(room) + '</small></div>';
-    var r = rankOf(S.ps, pid), k = m[7] + (m[6] ? 1 : 0), t = sc(m[2]);
+    var lob = S.ph === 'lobby', r = rankOf(S.ps, pid), k = lob ? 0 : m[7] + (m[6] ? 1 : 0), t = sc(lob ? 0 : m[2]);      /* في غرفة الانتظار لا رصيد ولا إنذار من المباراة التي انتهت */
     /* الحرمان والإنذار والتجميد القادم قبل المركز: إن ضاق السطر بجانب رصيد طويل قُصّ آخره، وآخره المركز */
     return '<div class="me">' + avHTML(m[3], m[1]) + '<span class="nm">' + esc(m[1]) + '<small>' +
-      (k ? 'محروم ' + k + ' · ' : m[8] && S.r[1] ? 'إنذار ' + m[8] + ' من ' + S.r[1] + ' · ' : '') + ((m[10] & 8) ? 'تجميد قادم · ' : '') +
-      (S.ph === 'lobby' ? 'في غرفة الانتظار' : 'المركز ' + (ORD[r] || r) + ' من ' + S.ps.length) + '</small></span><span class="sc dsp' + (String(m[2]).length > 4 ? ' lg' : '') + '">' + t + '</span></div>';
+      (k ? 'محروم ' + k + ' · ' : !lob && m[8] && S.r[1] ? 'إنذار ' + m[8] + ' من ' + S.r[1] + ' · ' : '') + (!lob && (m[10] & 8) ? 'تجميد قادم · ' : '') +
+      (lob ? 'في غرفة الانتظار' : 'المركز ' + (ORD[r] || r) + ' من ' + S.ps.length) + '</small></span><span class="sc dsp' + (!lob && String(m[2]).length > 4 ? ' lg' : '') + '">' + t + '</span></div>';
   }
   function joinHTML() {
     return '<form class="joinf" id="jf"><h1 class="dsp big">مين الأسرع؟</h1><p>اكتب اسمك كما سيظهر على الشاشة.</p>' +
@@ -7746,7 +7761,7 @@ function startPlayer(room) {
       if (hsLeft() > 0) return buzzer('off', 'انتظر', 'الصغار أولاً… ' + Math.ceil(hsLeft() / 1000));
       if (buzzKey === qKey()) return buzzer('sent', 'تم!', 'وصلت كبستك…');
       if (now() - nudgeAt < 1400) return buzzer('on nudge', 'اكبس!', 'اكبس الزر الأحمر أولاً!');
-      return buzzer('on', 'اكبس!', S.a ? 'السؤال ما زال مفتوحاً، اكبس!' : S.gd ? 'سؤال ذهبي: ' + points(S.pts) + '!' : S.hs && (m[10] & 128) ? 'أنت أولاً! اكبس إذا عرفت.' : 'اكبس إذا عرفت الجواب.');
+      return buzzer('on', 'اكبس!', S.a ? 'السؤال ما زال مفتوحاً، اكبس!' : S.gd ? 'سؤال ذهبي: ' + points(S.pts) + '!' : (m[10] & 128) && hsRun() > 0 ? 'أنت أولاً! اكبس إذا عرفت.' : 'اكبس إذا عرفت الجواب.');
     }
     if (ph === 'ans') {
       if (S.who !== pid) {
@@ -7838,7 +7853,8 @@ function startPlayer(room) {
     fit();
     drawBar();
     clearTimeout(hsT);
-    if (hsLeft() > 0 && canBuzz()) hsT = setTimeout(render, ((hsLeft() % 1000) || 1000) + 8);      /* العدّ التنازلي لمهلة الصغار، ثم فتح الزر */
+    /* الكبير: عدّ تنازلي لمهلة الصغار كل ثانية ثم فتح الزر. الصغير: رسم واحد عند انقضاء المهلة، فيزول «أنت أولاً» */
+    if (canBuzz()) { if (hsLeft() > 0) hsT = setTimeout(render, ((hsLeft() % 1000) || 1000) + 8); else if (hsRun() > 0) hsT = setTimeout(render, hsRun() + 8); }
   }
   /* متصفح لا يعرف وحدة dvh (iOS قبل 15.4، وأندرويد أقدم) يحسب 100vh على أطول ارتفاع ممكن، وأشرطته ظاهرة، فينزل أسفل الصفحة تحت الشاشة.
      هناك يُضبط ارتفاع الصفحة على الارتفاع المرئي نفسه. */
