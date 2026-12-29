@@ -5,9 +5,9 @@
 | البيئة | الرابط | المصدر |
 |---|---|---|
 | المستقرة | https://geosal0529.github.io/crypto-predictor/ | `gh-pages` الجذر `index.html` |
-| المعاينة | https://geosal0529.github.io/crypto-predictor/preview/ | `gh-pages` المجلد `preview/`. الملف نفسه منشور أيضاً على مساره المرقّم `preview-9/` (جُرّب هناك على الرابط الحي قبل أن يُنسخ إلى `preview/`) |
-| المعاينة السابقة (احتياط) | https://geosal0529.github.io/crypto-predictor/preview-8/ | `gh-pages` المجلد `preview-8/` = 2.0.0-preview.8 كما نُشر في `b840ea6` (الرصيد يقف عند الصفر، خمس قدرات). المجلدات `preview-7/` و`preview-6/` و`preview-5/` باقية أيضاً. تُحذف حين يُقبل الإصدار الحالي |
-| التطوير | — | الفرع `quiz/dev` |
+| المعاينة | https://geosal0529.github.io/crypto-predictor/preview/ | `gh-pages` المجلد `preview/` = **2.0.0-preview.11 (db0b430)** منذ 2026-12-29 (`gh-pages@4a1fdf4`). الملف نفسه على مساره المرقّم `preview-11/`: جُرّب هناك على الرابط الحي ثم نُسخ إلى `preview/`. مصدره الفرع `quiz/preview-11` |
+| المعاينات السابقة (احتياط) | https://geosal0529.github.io/crypto-predictor/preview-10/ | `gh-pages` المجلدات `preview-10/` (2.0.0-preview.10، 7c56b56) و`preview-9/` إلى `preview-5/` باقية كما نُشرت. تُحذف حين يُقبل الإصدار الحالي |
+| التطوير | — | الفرع `quiz/dev` (عمل اللغات والأعلام، غير منشور). فرع الصيانة للمنشور: `quiz/preview-11` |
 
 المستقرة والمعاينة لا تتقاطعان: مواضيع رسائل وتخزين محلي مختلفة (`ma26` للإصدار الأول و`mq2` للثاني).
 
