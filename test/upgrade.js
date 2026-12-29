@@ -48,7 +48,17 @@ const log = m => console.log(m);
     await until(k => { const g = window.__host.state(); return g.ph !== 'ans' || (g.qi + '.' + (g.rp || 0) + ':' + g.att) !== k; }, k, 8000);
     return hs();
   };
-  const reloadHost = async () => { await host.reload(); await host.waitForFunction(() => window.__host && window.__host.state().room, null, { timeout: 15000 }); };
+  // The display's first load of a build with languages: on the family's display no language was ever chosen, so the language screen comes
+  // first. The tests' ?dev= address skips that screen; lang=ask asks for it, which is the same branch of the page's start-up. One tap on
+  // العربية loads the display link again with the language in it, and the game that was running comes back.
+  const reloadHost = async () => {
+    await host.goto(host.url() + '&lang=ask');
+    await host.waitForFunction(() => document.querySelectorAll('[data-l]').length === 6, null, { timeout: 15000 });
+    const shown = await host.evaluate(() => ({ game: !!window.__host, names: Array.prototype.map.call(document.querySelectorAll('[data-l]'), b => b.textContent).join(' | ') }));
+    await host.click('[data-l=ar]');
+    await host.waitForFunction(() => window.__host && window.__host.state().room && !/lang=ask/.test(location.search), null, { timeout: 15000 });
+    return shown;
+  };
   const reloadPhone = async (p, n) => { await p.reload(); await p.waitForFunction(n => window.__player && window.__player.state() && window.__player.state().ps && window.__player.state().ps.length === n, n, { timeout: 15000 }); };
 
   log('builds: ' + LOLD + '  ->  ' + LNEW);
@@ -90,7 +100,9 @@ const log = m => console.log(m);
   log('4) the display is reloaded in the middle of question 5');
   s = await nextOpen(); ok(s.qi === 4, 'question 5 opens');
   const mid = await hs();
-  await reloadHost();
+  const asked = await reloadHost();
+  ok(!asked.game && asked.names.split(' | ').length === 6 && asked.names.indexOf('العربية') >= 0, 'the new build first asks this display for its language (' + asked.names + '), with no game behind the question');
+  ok(/[?&]l=ar(&|$)/.test(new URL(host.url()).search) && (await host.evaluate(() => { try { return JSON.parse(localStorage.getItem('mq2.lang')); } catch (e) { return ''; } })) === 'ar', 'one tap on العربية: the display link loads again in Arabic, and the choice is kept on the device');
   s = await hs();
   ok((await build(host)) === LNEW && (await host.evaluate(() => document.querySelector('meta[name=build]').content)) === LNEW, 'the display now runs ' + LNEW);
   ok(s.room === room && s.gid === gid && s.players.length === 3 && s.players.every(p => by(mid, p.n) && by(mid, p.n).s === p.s && by(mid, p.n).id === p.id), 'same room, same game, same players and scores');
