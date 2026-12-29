@@ -8,7 +8,7 @@ function startHost() {
     '<b class="dsp">اقلب الجهاز بالعرض</b><span>لتظهر شاشة اللعبة أكبر وأوضح.</span></div>';
   var stage = $('stage'), elTop = $('top'), elMain = $('main'), elSide = $('side'), elBan = $('ban'), elSlam = $('slam'), elPz = $('pz'), elNet = $('net'), elToast = $('toast');
   var E, G, R, net = null, up = false, everUp = false, t0 = Date.now(), dirty = false, lastBeat = 0, slamT = null, toastT = null, dlT = null,
-    qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, qsSaved = '', saved, sq, cfgKey;
+    qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, qsSaved = '', xqSaved = '', saved, sq, cfgKey;
 
   /* اللوحة 100 × 56.25 وحدة. الوحدة لا تنزل عن 5 بكسل (حد الخطوط الصغيرة في المتصفحات)؛ على شاشة أضيق من ذلك، كهاتف بالطول،
      تُصغَّر اللوحة كلها بالنسبة نفسها فلا يُقص منها شيء، ويظهر تحتها طلب قلب الجهاز (طلب المالك). */
@@ -29,6 +29,8 @@ function startHost() {
     sq = load(SK + 'qs');
     saved.qs = (sq && sq.gid === saved.gid && sq.room === saved.room && sq.qs) ? sq.qs : [];
     if (!saved.qs.length && saved.ph !== 'lobby' && saved.ph !== 'end') { saved.ph = 'lobby'; saved.qi = -1; saved.paused = 0; }
+    sq = load(SK + 'xq');                         /* الأسئلة المطلوب شرحها («اشرح لاحقاً») محفوظة على حدة، مثل أسئلة المباراة */
+    saved.xq = (sq && sq.gid === saved.gid && sq.room === saved.room && sq.xq) ? sq.xq : [];
   } else saved = null;
   /* للاختبار المحلي فقط: تعديل قواعد عبر الرابط، مثل rules=goldN:0,x2N:0، ومجموعة القدرات بنقاط بين رموزها: pus:x2.fz.sc.im.st */
   var rules = RULES, ro = DEV ? qp('rules') : '';
@@ -38,16 +40,19 @@ function startHost() {
   }
   E = makeEngine({ state: saved, room: newCode(), rules: rules, speed: SPEED, colors: COLORS.length, build: QB.build, release: QB.release, extra: QB.more });
   G = E.state(); R = E.rules;
-  if (saved) { qsSaved = G.gid + '/' + G.qs.length + '/' + (G.sw || 0); E.restore(now(), saved.at); }
+  if (saved) { qsSaved = G.gid + '/' + G.qs.length + '/' + (G.sw || 0); xqSaved = xqKey(); E.restore(now(), saved.at); }
   else { sq = load(SK + 'cfg'); if (sq) { E.control(now(), 'qt', sq.qt); E.control(now(), 'at', sq.at); E.control(now(), 'mix', sq.mix); } }      /* غرفة جديدة: إعدادات الوقت ونوع الأسئلة كما تُركت آخر مرة على هذه الشاشة */
   cfgKey = G.qt + '/' + G.ta + '/' + G.mix;
 
+  function xqKey() { var a = [G.gid], j; for (j = 0; j < G.xq.length; j++) a.push(G.xq[j].u + '.' + G.xq[j].by.length); return a.join('/'); }
   function persist() {
-    var qs = G.qs, key = G.gid + '/' + qs.length + '/' + (G.sw || 0);      /* sw: عدد الأسئلة التي استُبدلت، فيُحفظ البديل أيضاً */
+    var qs = G.qs, xq = G.xq, key = G.gid + '/' + qs.length + '/' + (G.sw || 0);      /* sw: عدد الأسئلة التي استُبدلت، فيُحفظ البديل أيضاً */
     G.at = now(); G.dev = DEV;
     if (cfgKey !== G.qt + '/' + G.ta + '/' + G.mix) { cfgKey = G.qt + '/' + G.ta + '/' + G.mix; save(SK + 'cfg', { qt: G.qt, at: G.ta, mix: G.mix }); }
     if (qsSaved !== key) { qsSaved = key; save(SK + 'qs', { gid: G.gid, room: G.room, qs: qs }); }   /* أسئلة المباراة تُحفظ عند بدئها وعند استبدال سؤال، لا مع كل تغيير */
-    G.qs = undefined; save(SK + 'host', G); G.qs = qs;
+    key = xqKey();
+    if (xqSaved !== key) { xqSaved = key; save(SK + 'xq', { gid: G.gid, room: G.room, xq: xq }); }      /* تُحفظ عند كل طلب شرح أو تراجع عنه فقط */
+    G.qs = undefined; G.xq = undefined; save(SK + 'host', G); G.qs = qs; G.xq = xq;
   }
 
   /* ----- رسائل اللاعبين ----- */
@@ -70,6 +75,7 @@ function startHost() {
     else if (m.t === 'x') E.leave(t, id);
     else if (m.t === 'b') E.buzz(t, id, m.k, m.a, m.u);
     else if (m.t === 'a') E.answer(t, id, m.k, m.i, m.u);
+    else if (m.t === 'm') E.mark(t, id, m.k, m.u, m.on ? 1 : 0);      /* «اشرح لاحقاً» */
     else if (m.t === 'c') { p = E.seen(t, id); if (p && id === G.ld) E.control(t, m.cmd, m.arg); }
     else if (m.t === 'u') {                       /* القدرات: كل الطلبات تُحكَّم في المحرك بترتيب وصولها */
       if (m.k === 'sel') E.select(t, id, m.a instanceof Array ? m.a : null);
@@ -156,6 +162,22 @@ function startHost() {
     for (j = 0; j < n; j++) if (j < max || ps[j].id === G.who) { h += rowHTML(ps[j]); shown++; }
     if (n > shown) h += '<div class="more">' + others(n - shown) + '. الترتيب الكامل على هواتفكم.</div>';
     return h;
+  }
+  /* عرض الشروح بعد النهاية: السؤال كما كان عند كشف جوابه، وبجانبه من طلب شرحه وأزرار التنقل (تعمل باللمس والفأرة، ومن هاتف القائد) */
+  function rvOn() { return G.ph === 'end' && G.rv >= 0 && G.rv < G.xq.length; }
+  function rvTopHTML() {
+    return '<div class="logo dsp">مين الأسرع؟</div><div class="prog"><div class="pill cur rvp"><span>شرح الأسئلة</span><b dir="ltr">' + (G.rv + 1) + '/' + G.xq.length + '</b></div></div>';
+  }
+  function rvSideHTML() {
+    var e = G.xq[G.rv], h = '<h2 class="dsp">طلب الشرح</h2>', j, p, n = 0;
+    for (j = 0; j < e.by.length; j++) {
+      p = E.find(e.by[j]);
+      if (p && n < 8) { h += '<div class="row">' + avHTML(p.c, p.n) + '<span class="nm">' + esc(p.n) + '</span></div>'; n++; }
+    }
+    if (e.by.length > n) h += '<div class="more">' + others(e.by.length - n) + '.</div>';
+    return h + '<div class="rvnav"><button type="button" class="btn" data-c="rv" data-v="next"' + (G.rv >= G.xq.length - 1 ? ' disabled' : '') + '>التالي</button>' +
+      '<button type="button" class="btn sec" data-c="rv" data-v="prev"' + (G.rv <= 0 ? ' disabled' : '') + '>السابق</button>' +
+      '<button type="button" class="btn sec" data-c="rv" data-v="close">إغلاق الشروح</button></div>';
   }
   var PUNAME = { x2: 'مضاعفة', fz: 'تجميد', sc: 'فرصة ثانية', im: 'حصانة', st: 'سرقة' };
   function lobbyHTML() {
@@ -249,22 +271,25 @@ function startHost() {
     h += '<div class="r">' + (win.length ? 'برصيد ' + sc(win[0].s) + ' نقطة' : '') + '</div>';
     if (best || fast) h += '<div class="stats">' + (best ? 'الأكثر إجابات صحيحة: ' + esc(best.n) + ' (' + best.ok + ')' : '') + (best && fast ? '<br>' : '') +
       (fast ? 'الأسرع في الكبس: ' + esc(fast.n) + ' (' + (fast.rt / fast.bz / 1000).toFixed(1) + ' ث)' : '') + '</div>';
-    h += '<div class="startrow"><button class="btn" id="again" type="button">لعبة جديدة</button><span class="hint">أو يبدأها قائد اللعبة من هاتفه.</span></div></div>' +
+    h += '<div class="startrow"><button class="btn" id="again" type="button">لعبة جديدة</button>' +
+      (G.xq.length ? '<button class="btn sec" type="button" data-c="rv" data-v="open">شرح الأسئلة (' + G.xq.length + ')</button>'
+        : '<span class="hint">أو يبدأها قائد اللعبة من هاتفه. لشرح سؤال بعد المباراة: زر «اشرح لاحقاً» على الهاتف أثناء السؤال.</span>') + '</div></div>' +
       '<div class="fin-l"><div class="' + browsCls() + '">' + standings(many) + '</div></div></div>';
     return h;
   }
-  function qHTML() {
-    var q = E.curQ(), ph = G.ph, pre, txt, sz, vis = '', h, j, cls, r4 = true, why;
+  function qHTML(rv) {
+    var q = rv ? rv.q : E.curQ(), ph = rv ? 'reveal' : G.ph, pre, txt, sz, vis = '', h, j, cls, r4 = true, why, gx = rv ? [] : G.x;
     if (!q) return '';
     pre = ph === 'show' && (q.pre || q.steps);
     why = ph === 'reveal' && q.why ? q.why : '';                 /* شرح قصير للجواب عند كشفه */
+    if (rv && !why && q.xp && !(q.vis || q.rev)) why = q.xp;      /* في عرض الشروح: شرح الأسئلة المكتوبة أيضاً؛ سؤال الصورة يُعرض كما كُشف: صورته وقد عُلّم فيها الجواب */
     /* سؤال مع رسم: الشرح يحل مكان نص السؤال عند الكشف فيبقى الرسم ظاهراً كله؛ وسؤال بلا رسم: الشرح سطر تحته */
     txt = pre ? q.pre : (why && (q.vis || q.rev) ? 'الشرح: ' + why : q.q);
     if (q.vis || q.steps || q.hide || q.rev) sz = txt.length <= 44 ? 'v1' : txt.length <= 78 ? 'v2' : 'v3';      /* سؤال مع رسم: النص أصغر ليتسع الرسم */
     else sz = txt.length <= 34 ? 's1' : txt.length <= 70 ? 's2' : txt.length <= 110 ? 's3' : txt.length <= 165 ? 's4' : 's5';
     h = '<div class="qcard' + (q.gold ? ' gold' : '') + '"><div class="qhead"><span class="chip">' + esc(q.c) + '</span><span class="chip pts lv' + q.lv + '">' + points(E.ptsOf(q)) + '</span>' +
-      (q.gold ? '<span class="chip star">السؤال الذهبي</span>' : q.x2 ? '<span class="chip star">نقاط مضاعفة</span>' : '') + (G.rp ? '<span class="chip alt">سؤال بديل</span>' : '') +
-      '<span class="qn">السؤال ' + (G.qi + 1) + ' من ' + G.qs.length + '</span></div><div class="qbody"><div class="qtext ' + sz + (why && (q.vis || q.rev) ? ' isw' : '') + '">' + esc(txt) + '</div>';
+      (q.gold ? '<span class="chip star">السؤال الذهبي</span>' : q.x2 ? '<span class="chip star">نقاط مضاعفة</span>' : '') + ((rv ? rv.rp : G.rp) ? '<span class="chip alt">سؤال بديل</span>' : '') +
+      '<span class="qn">السؤال ' + (rv ? rv.n : G.qi + 1) + ' من ' + G.qs.length + '</span></div><div class="qbody"><div class="qtext ' + sz + (why && (q.vis || q.rev) ? ' isw' : '') + '">' + esc(txt) + '</div>';
     if (q.steps && pre) vis = '<div class="pzbox stepbox"><span class="dsp" id="step"></span></div>';
     else if (ph === 'reveal' && q.rev) vis = q.rev;
     else if (q.hide && !pre) vis = '<div class="pzbox veil"><span class="dsp">؟</span></div>';
@@ -277,13 +302,20 @@ function startHost() {
     h += '<div class="opts' + (r4 ? ' r4' : '') + '">';
     for (j = 0; j < q.o.length; j++) {
       cls = 'opt';
-      if (ph === 'reveal' && j === q.ok) cls += ' ok'; else if (G.x.indexOf(j) >= 0) cls += ' x'; else if (ph === 'reveal') cls += ' no';
+      if (ph === 'reveal' && j === q.ok) cls += ' ok'; else if (gx.indexOf(j) >= 0) cls += ' x'; else if (ph === 'reveal') cls += ' no';
       h += '<div class="' + cls + '"><b class="dsp">' + LETTERS[j] + '</b><span>' + esc(q.o[j]) + '</span></div>';
     }
     return h + '</div></div>';
   }
   function renderBan() {
     var ph = G.ph, q = E.curQ(), cls = 'ban', msg = '', col = '', p, j, win = null, ans, last;
+    if (rvOn()) {
+      q = G.xq[G.rv].q;
+      if (elBan.className !== 'ban st-none') elBan.className = 'ban st-none';
+      elBan.style.backgroundColor = '';
+      setHTML(elBan, '<span class="msg dsp">' + esc('الجواب الصحيح: ' + q.o[q.ok]) + '</span>');
+      return;
+    }
     if (!q || !E.inQ()) { elBan.className = 'ban off'; setHTML(elBan, ''); return; }
     if (ph === 'show') { cls += ' st-read'; msg = (q.pre || q.steps) ? 'ركّزوا جيداً واحفظوا ما على الشاشة' : 'استعدوا…'; }
     else if (ph === 'open' && !G.att) { cls += ' st-open'; msg = q.gold ? 'السؤال الذهبي: اكبس إذا عرفت الجواب!' : 'اكبس الزر إذا عرفت الجواب!'; }
@@ -308,14 +340,14 @@ function startHost() {
     setHTML(elBan, '<i class="fill tm" id="fill"></i><span class="msg dsp">' + esc(msg) + '</span><span class="cnt dsp" id="cnt"></span>');
   }
   function render() {
-    var ph = G.ph, cls = 'stage', mainH;
-    if (ph === 'lobby' || ph === 'end') cls += ' wide notop'; else if (ph === 'level' || ph === 'board') cls += ' wide';
+    var ph = G.ph, cls = 'stage', mainH, rv = rvOn();
+    if (rv) cls += ' rv'; else if (ph === 'lobby' || ph === 'end') cls += ' wide notop'; else if (ph === 'level' || ph === 'board') cls += ' wide';
     if ((ph === 'level' && G.gi) || (E.inQ() && E.curQ() && E.curQ().gold)) cls += ' gold';      /* إطار ذهبي حول الشاشة طوال السؤال الذهبي وبطاقته */
     if (stage.className !== cls) stage.className = cls;
-    setHTML(elTop, (ph === 'lobby' || ph === 'end') ? '' : topHTML());
-    mainH = ph === 'lobby' ? lobbyHTML() : ph === 'level' ? levelHTML() : ph === 'board' ? boardHTML() : ph === 'end' ? finalHTML() : qHTML();
+    setHTML(elTop, rv ? rvTopHTML() : (ph === 'lobby' || ph === 'end') ? '' : topHTML());
+    mainH = rv ? qHTML(G.xq[G.rv]) : ph === 'lobby' ? lobbyHTML() : ph === 'level' ? levelHTML() : ph === 'board' ? boardHTML() : ph === 'end' ? finalHTML() : qHTML();
     setHTML(elMain, mainH); fitLobby(ph === 'lobby' ? mainH : '');
-    setHTML(elSide, (ph === 'lobby' || ph === 'end' || ph === 'level' || ph === 'board') ? '' : sideHTML());
+    setHTML(elSide, rv ? rvSideHTML() : (ph === 'lobby' || ph === 'end' || ph === 'level' || ph === 'board') ? '' : sideHTML());
     renderBan();
     elPz.className = 'pz' + (G.paused ? ' on' : '');
     /* توقف تلقائي: أسئلة متتالية بلا أي كبسة. يتابعها القائد من هاتفه، أو من هذا الزر، أو بالحرف P */

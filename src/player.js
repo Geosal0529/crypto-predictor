@@ -42,7 +42,59 @@ function startPlayer(room) {
   pid = pubId(key);
   joined = load(PK + 'room') === room && !!name;
 
+  /* «اشرح لاحقاً»: قائمة محلية في هذا الهاتف بالأسئلة التي طلب صاحبه شرحها. يُحفظ نص السؤال عند الطلب، والجواب وشرحه عند كشفه (لا يصلان قبل ذلك). */
+  var XMAX = 40, xl = load(PK + 'xl'), xview = false, xAt = 0, xTries = 0, xSent = '';
+  if (!xl || !xl.it || !xl.it.length) xl = { g: '', it: [] };
   function now() { return Date.now(); }
+  function xGame() { return room + '/' + S.g; }                /* المباراة: الغرفة ورقم المباراة فيها */
+  function xKey() { return S.g + '/' + S.n + '.' + (S.u || 0); }
+  function xMine() { return xl.g === xGame() && xFind(xKey()) >= 0; }
+  /* طلب الشرح يُرسل إلى شاشة العرض أيضاً لتعرض السؤال بصورته بعد النهاية. الرسالة قد تضيع، فتُعاد إلى أن تُظهر حالة الشاشة الطلب نفسه (العلم 64). */
+  function xSync(force) {
+    var m = me(), mine, k;
+    if (!m || !joined || !xOn()) return;
+    mine = xMine(); k = xKey();
+    if (xSent !== k) { xSent = k; xTries = 0; xAt = 0; }
+    if (force) { xTries = 0; xAt = 0; }
+    if (!!(m[10] & 64) !== mine && now() - xAt > 900 && xTries < 5) { xAt = now(); xTries++; send({ t: 'm', k: S.n - 1, u: S.u, on: mine ? 1 : 0 }); }
+  }
+  function xOn() { return !!S && (S.ph === 'show' || S.ph === 'open' || S.ph === 'ans' || S.ph === 'reveal'); }
+  function xFind(k) { var i; for (i = 0; i < xl.it.length; i++) if (xl.it[i].k === k) return i; return -1; }
+  /* يكمل ما نقص من السؤال المطلوب شرحه: نصه واختياراته حين تظهر، وجوابه وشرحه عند الكشف */
+  function xFill() {
+    var i, e, ch = false;
+    if (!xOn() || xl.g !== xGame()) return;
+    i = xFind(xKey());
+    if (i < 0) return;
+    e = xl.it[i];
+    if (!S.pre && S.q && S.o && (e.q !== S.q || !e.o)) { e.q = S.q; e.o = S.o.slice(0); e.c = S.c || ''; ch = true; }
+    if (S.ph === 'reveal' && S.ok >= 0 && e.ok < 0) { e.ok = S.ok; e.w = typeof S.w === 'string' ? S.w : ''; ch = true; }
+    if (ch) save(PK + 'xl', xl);
+  }
+  function xToggle() {
+    var k, i;
+    if (!xOn() || !me()) return;
+    k = xKey(); i = xFind(k);
+    pwAt = now(); pwCtx = S.g + '/' + S.n; pwRev = 0; pwGood = 1;
+    if (xl.g === xGame() && i >= 0) { xl.it.splice(i, 1); pwMsg = 'أُلغي طلب شرح هذا السؤال.'; pwGood = 0; }
+    else {
+      if (xl.g !== xGame()) xl = { g: xGame(), it: [] };            /* مباراة جديدة: تبدأ قائمتها عند أول طلب، وقائمة المباراة السابقة تبقى إلى ذلك الحين */
+      if (xl.it.length >= XMAX) { pwMsg = 'بلغت ' + XMAX + ' سؤالاً، وهو أقصى ما يُشرح في مباراة واحدة.'; pwGood = 0; render(); return; }
+      xl.it.push({ k: k, n: S.n, r: S.rp ? 1 : 0, c: S.c || '', q: '', o: null, ok: -1, w: '' });
+      pwMsg = 'سيُشرح هذا السؤال في آخر المباراة.';
+      xFill();
+    }
+    save(PK + 'xl', xl); buzzV(15); xSync(true); render();
+  }
+  function xListHTML() {
+    var h = '<p class="note pkq">' + (S.ph === 'end' && xl.g === xGame() ? 'شروح الأسئلة التي طلبتها' : 'شروح المباراة السابقة') + '</p><button type="button" class="back" data-act="xclose">رجوع</button><div class="xls">', i, e;
+    for (i = 0; i < xl.it.length; i++) {
+      e = xl.it[i];
+      h += '<div class="xli"><small>السؤال ' + e.n + (e.r ? ' (بديل)' : '') + (e.c ? ' · ' + esc(e.c) : '') + '</small>' + (e.q ? '<p class="xq">' + esc(e.q) + '</p>' : '<p class="xq dim">لم يصل نص هذا السؤال إلى هاتفك.</p>') +
+        (e.ok >= 0 && e.o ? '<p class="xa">الجواب الصحيح: <b>' + esc(e.o[e.ok]) + '</b></p>' + (e.w ? '<p class="xw">' + esc(e.w) + '</p>' : '') : '<p class="xw dim">لم يصل جواب هذا السؤال إلى هاتفك.</p>') + '</div>';
+    }
+    return h + '</div>';
+  }
   function send(o) { o.key = key; o.m = sess + '.' + (++seq); return net && net.pub(topicC(room), JSON.stringify(o)); }
   function who(id) { var i; if (!S) return null; for (i = 0; i < S.ps.length; i++) if (S.ps[i][0] === id) return S.ps[i]; return null; }
   function me() { return who(pid); }
@@ -142,6 +194,7 @@ function startPlayer(room) {
       }
       return h + '</div>';
     }
+    if (xview && xl.it.length && (ph === 'lobby' || ph === 'end')) return xListHTML();
     if (ph === 'lobby') {
       n = S.ps.length; ld = who(S.ld);
       h = '<h1 class="dsp">أهلاً ' + esc(m[1]) + '!</h1>';
@@ -164,7 +217,9 @@ function startPlayer(room) {
         }
       }
       if (S.pu[0]) h += '<p class="dim lgt">' + (n > S.pu[3] ? 'القدرات، كل واحدة مرة في المباراة:' : 'لكل لاعب ' + ['قدرات', 'قدرة واحدة', 'قدرتان', 'ثلاث قدرات', 'أربع قدرات', 'خمس قدرات'][offeredN()] + '، كل واحدة مرة في المباراة:') + '</p>' + legend(m, false);
-      return h + '<button type="button" class="link" data-act="rename">تغيير الاسم</button>';
+      if (xl.it.length) h += '<button type="button" class="link" data-act="xopen">شروح المباراة السابقة (' + xl.it.length + ')</button>';
+      return h + '<button type="button" class="link" data-act="rename">تغيير الاسم</button>' +
+        '<p class="dim xtip">لم تعرف جواب سؤال؟ اكبس «اشرح لاحقاً» أسفل الشاشة أثناء السؤال، وتجد جوابه وشرحه هنا في آخر المباراة.</p>';
     }
     if (ph === 'level') {
       if (S.gi) return '<p class="dim">استعد…</p><h1 class="dsp big gold">السؤال الذهبي</h1><p>' + points(S.pts) + ' للجواب الصحيح، والخطأ يخسر ' + points(S.r[0]) + ' فقط.</p>' +
@@ -207,6 +262,14 @@ function startPlayer(room) {
       n = rankOf(S.ps, pid);
       h = n === 1 && m[2] > 0 ? '<h1 class="dsp big ok">مبروك الفوز!</h1>' : '<h1 class="dsp">انتهت اللعبة</h1>';
       h += '<p>أنهيت اللعبة في المركز ' + (ORD[n] || n) + ' برصيد ' + sc(m[2]) + ' نقطة.</p>';
+      /* عرض الشروح على الشاشة الكبيرة بصور الأسئلة: يفتحه القائد ويتنقل فيه من هاتفه */
+      if (S.rv) {
+        h += '<p class="rvs">على الشاشة الآن: شرح الأسئلة، ' + S.rv + ' من ' + S.xn + '.</p>';
+        if (S.ld === pid) h += '<div class="rvn"><button type="button" data-act="rv" data-v="next"' + (S.rv >= S.xn ? ' disabled' : '') + '>التالي</button><button type="button" data-act="rv" data-v="prev"' + (S.rv <= 1 ? ' disabled' : '') + '>السابق</button>' +
+          '<button type="button" data-act="rv" data-v="close">إغلاق</button></div>';
+      } else if (S.xn && S.ld === pid) h += '<button type="button" class="btn big alt lng" data-act="rv" data-v="open">شرح الأسئلة على الشاشة (' + S.xn + ')</button>';
+      if (xl.g === xGame() && xl.it.length) h += '<button type="button" class="btn big alt2 lng" data-act="xopen">شروح أسئلتك هنا (' + xl.it.length + ')</button>';
+      else h += '<p class="dim xtip">لم تطلب شرح أي سؤال. في المباراة القادمة اكبس «اشرح لاحقاً» عند أي سؤال لم تعرف جوابه، وتجد شرحه هنا.</p>';
       if (S.ld === pid) h += '<button type="button" class="btn big" data-act="start">لعبة جديدة</button><button type="button" class="link" data-act="lobby">العودة إلى غرفة الانتظار</button>';
       else h += '<p class="dim">لعبة جديدة؟ البدء من هاتف قائد اللعبة.</p>';
       return h + rankList();
@@ -235,17 +298,18 @@ function startPlayer(room) {
   function muHTML() { return S.mu == null ? '' : '<button type="button" class="link" data-act="mutoggle">موسيقى الأسئلة: ' + (S.mu ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>'; }
   function pwHTML(m) {
     var h, k, i = 0, f, cls, show = pwMsg && now() - pwAt < 6000 && !(pwCtx && (pwCtx !== S.g + '/' + S.n || (pwRev && S.ph === 'reveal')));
-    if (stale || !joined || !S || !m || !S.pu[0] || S.pz || S.ph === 'lobby' || S.ph === 'end' || picker) return '';
+    if (stale || !joined || !S || !m || S.pz || S.ph === 'lobby' || S.ph === 'end' || picker || (!S.pu[0] && !xOn())) return '';
     f = m[10]; h = '<div class="pw">';
-    for (k in PWN) if (PWN.hasOwnProperty(k)) {
+    if (S.pu[0]) for (k in PWN) if (PWN.hasOwnProperty(k)) {
       if (m[9][i] >= 0) {                           /* ‎-1: قدرة لم تُمنح في هذه المباراة، فلا تُعرض */
         cls = (k === 'x2' && (f & 4)) || (k === 'im' && (f & 2)) || (k === 'sc' && (f & 16)) ? 'on' : (m[9][i] > 0 ? 'av' : 'no');
         h += '<button type="button" class="pwc ' + cls + '" data-act="pw" data-v="' + k + '"' + (cls === 'no' ? ' disabled' : '') + '>' + PWN[k] + '</button>';
       }
       i++;
     }
-    h += '<button type="button" class="pwc av hlp" data-act="pwhelp" aria-label="شرح القدرات">؟</button>';
-    return h + '</div><p class="pwm' + (show ? (pwGood ? ' ok' : ' bad') : ' hint') + '">' + (show ? esc(pwMsg) : 'قدراتك: كل واحدة مرة في المباراة. الشرح في «؟».') + '</p>';
+    if (S.pu[0]) h += '<button type="button" class="pwc av hlp" data-act="pwhelp" aria-label="شرح القدرات">؟</button>';
+    if (xOn()) { i = xMine(); h += '<button type="button" class="pwc xl ' + (i ? 'on' : 'av') + '" data-act="xl">' + (i ? 'سيُشرح ✓' : 'اشرح لاحقاً') + '</button>'; }
+    return h + '</div><p class="pwm' + (show ? (pwGood ? ' ok' : ' bad') : ' hint') + '">' + (show ? esc(pwMsg) : S.pu[0] ? 'قدراتك: كل واحدة مرة في المباراة. شرحها في «؟».' : 'لم تعرف الجواب؟ اكبس «اشرح لاحقاً» وتجد شرحه آخر المباراة.') + '</p>';
   }
   function render() {
     var m = me(), el = $('pnet'), lost = !up || (joined && S && now() - sAt > 7000), first = !everUp && now() - t0 < 4000, bd = $('bd'), cls, html;
@@ -253,7 +317,7 @@ function startPlayer(room) {
     el.className = 'pnet' + (lost && !first ? (everUp ? ' on' : ' on wait') : '');
     el.textContent = !up && !everUp ? 'جارٍ الاتصال بالإنترنت…' : (up ? 'لا إشارة من شاشة اللعبة. تأكد أنها مفتوحة.' : 'انقطع الاتصال، جارٍ إعادة المحاولة…');
     zoned = false; html = bdHTML(m);
-    cls = 'mid' + (zoned ? ' qz' : '') + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end' || (picker && S.ph !== 'lobby')) ? ' up' : '') +
+    cls = 'mid' + (zoned ? ' qz' : '') + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end' || (picker && S.ph !== 'lobby') || (xview && xl.it.length && S.ph === 'lobby')) ? ' up' : '') +
       (picker && joined && S && m && canBuzz() && !m[5] && !(m[10] & 1) ? ' hot' : '') +
       (joined && S && m && S.gd && (S.ph === 'show' || S.ph === 'open' || S.ph === 'ans') ? ' gd' : '');      /* إطار ذهبي للسؤال الذهبي، لا يغيّر المقاسات */      /* السؤال مفتوح أثناء اختيار الهدف: تنبيه بالصنف وحده دون إعادة بناء القائمة */
     if (bd.className !== cls) bd.className = cls;
@@ -392,6 +456,10 @@ function startPlayer(room) {
     else if (x.a === 'pwhelp') { if (!(S && S.ph === 'ans' && S.who === pid)) { picker = 'help'; render(); } }
     else if (x.a === 'target') { if (picker === 'fz' || picker === 'st') usePw(picker, x.v); }
     else if (x.a === 'nopick') { picker = ''; render(); }
+    else if (x.a === 'xl') xToggle();
+    else if (x.a === 'rv') send({ t: 'c', cmd: 'rv', arg: x.v });
+    else if (x.a === 'xopen') { xview = true; render(); W.scrollTo(0, 0); }
+    else if (x.a === 'xclose') { xview = false; render(); }
     else if (x.a === 'pick') {
       v = sel.indexOf(x.v);
       if (v >= 0) sel.splice(v, 1); else if (S && sel.length < S.pu[2]) sel.push(x.v);
@@ -427,6 +495,8 @@ function startPlayer(room) {
     if (!same || Math.abs(pred - (S.t || 0)) > 300) barBase++; else { S.t = pred; }
     if (S.ph !== 'ans') { ansKey = ''; ansPick = -1; }
     if (S.ph === 'lobby' || S.ph === 'end' || (S.ph === 'ans' && S.who === pid)) picker = '';      /* صاحب الحق يرى الاختيارات لا قائمة الأهداف */
+    if (S.ph !== 'lobby' && S.ph !== 'end') xview = false;      /* بدأت مباراة: تُغلق قائمة الشروح */
+    xFill(); xSync();
     pwResult();
     m = me();
     /* اختيار القدرات المحفوظ في الهاتف يُرسل من جديد إذا لم يكن عند المرجع */

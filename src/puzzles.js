@@ -68,6 +68,7 @@ PZ.count = function (d) {
   w = win4(k, 1);
   return { kind: 'count', c: 'دقة ملاحظة', q: 'كم ' + S.n + ' ' + (S.f ? C.f : C.m) + ' في الصورة؟', o: w.o, ok: w.ok,
     vis: '<div class="pzbox">' + gridSvg(cells, cols, rows, 0) + '</div>', rev: '<div class="pzbox">' + gridSvg(cells, cols, rows, 1) + '</div>',
+    xp: 'الجواب ' + k + '. في الصورة أشكال تشبه المطلوب ولا تُحسب: الشكل نفسه بلون آخر، واللون نفسه على شكل آخر.',
     readMs: 3500, openMs: 40000 };
 };
 
@@ -85,6 +86,7 @@ PZ.arrows = function () {
   w = win4(k, 1);
   return { kind: 'arrows', c: 'دقة ملاحظة', q: 'كم سهماً يشير إلى ' + T.n + '؟', o: w.o, ok: w.ok,
     vis: '<div class="pzbox">' + gridSvg(cells, cols, rows, 0) + '</div>', rev: '<div class="pzbox">' + gridSvg(cells, cols, rows, 1) + '</div>',
+    xp: 'الجواب ' + k + ': عدد الأسهم المتجهة إلى ' + T.n + ' من بين ' + n + ' سهماً.',
     readMs: 3500, openMs: 40000 };
 };
 
@@ -108,7 +110,8 @@ PZ.odd = function () {
   o.sort(function (x, y) { return x - y; });
   return { kind: 'odd', c: 'دقة ملاحظة', q: (latin ? 'بين هذه الرموز رمز واحد مختلف.' : 'بين هذه الحروف حرف واحد مختلف.') + ' في أي صف يختبئ؟',
     o: [o[0], o[1], o[2], o[3]].map(function (x) { return 'الصف ' + (x + 1); }), ok: o.indexOf(r0),
-    vis: grid(0), rev: grid(1), readMs: 3500, openMs: 40000 };
+    vis: grid(0), rev: grid(1), readMs: 3500, openMs: 40000,
+    xp: (latin ? 'الرمز المختلف «' + odd + '» بين رموز «' : 'الحرف المختلف «' + odd + '» بين حروف «') + base + '»، وهو في الصف ' + (r0 + 1) + '.' };
 };
 
 /* 4) ذاكرة: كلمات */
@@ -123,7 +126,8 @@ PZ.memWords = function () {
   h += '</div>';
   o = shuffle(shuffle(shown).slice(0, 3).concat([absent]));
   return { kind: 'memWords', c: 'ذاكرة', pre: 'احفظ هذه الكلمات جيداً!', q: 'أي كلمة لم تكن على الشاشة؟', o: o, ok: o.indexOf(absent),
-    vis: h, rev: h, hide: 1, readMs: 9000, openMs: 15000 };
+    vis: h, rev: h, hide: 1, readMs: 9000, openMs: 15000,
+    xp: 'الكلمة «' + absent + '» لم تظهر. الكلمات التي ظهرت: ' + shown.join('، ') + '.' };
 };
 
 /* 5) ذاكرة: أعداد (العدد الغائب يشبه عدداً ظهر) */
@@ -145,7 +149,8 @@ PZ.memNums = function () {
   o = shuffle(shown).slice(0, 3).concat([absent]);
   o.sort(function (x, y) { return x - y; });
   return { kind: 'memNums', c: 'ذاكرة', pre: 'احفظ هذه الأعداد جيداً!', q: 'أي عدد لم يكن على الشاشة؟', o: o.map(String), ok: o.indexOf(absent),
-    vis: h, rev: h, hide: 1, readMs: 9000, openMs: 15000 };
+    vis: h, rev: h, hide: 1, readMs: 9000, openMs: 15000,
+    xp: 'العدد ' + absent + ' لم يظهر. الأعداد التي ظهرت: ' + shown.join('، ') + '.' };
 };
 
 /* 6) ذاكرة: ألوان بمواضعها */
@@ -159,7 +164,8 @@ PZ.memColors = function () {
   h += '</div>';
   j = rnd(6);
   return { kind: 'memColors', c: 'ذاكرة', pre: 'احفظ لون كل مربع مع رقمه!', q: 'ما لون المربع رقم ' + (j + 1) + '؟',
-    o: [PCOL[0].m, PCOL[1].m, PCOL[2].m, PCOL[3].m], ok: seq[j], vis: h, rev: h, hide: 1, readMs: 8000, openMs: 15000 };
+    o: [PCOL[0].m, PCOL[1].m, PCOL[2].m, PCOL[3].m], ok: seq[j], vis: h, rev: h, hide: 1, readMs: 8000, openMs: 15000,
+    xp: 'ألوان المربعات بالترتيب من 1 إلى 6: ' + seq.map(function (x) { return PCOL[x].m; }).join('، ') + '.' };
 };
 
 /* 7) الكلمة ولونها */
@@ -177,7 +183,8 @@ PZ.stroop = function () {
     return h + '</div>';
   }
   w4 = win4(k, 0);
-  return { kind: 'stroop', c: 'تركيز', q: 'كم كلمة مكتوبة بلونٍ يطابق معناها؟', o: w4.o, ok: w4.ok, vis: draw(0), rev: draw(1), readMs: 3500, openMs: 35000 };
+  return { kind: 'stroop', c: 'تركيز', q: 'كم كلمة مكتوبة بلونٍ يطابق معناها؟', o: w4.o, ok: w4.ok, vis: draw(0), rev: draw(1), readMs: 3500, openMs: 35000,
+    xp: 'الجواب ' + k + ' من ' + n + '. تُحسب الكلمة حين يكون لون حروفها هو اللون الذي تسميه، ولا تُحسب إن كُتبت بلون آخر.' };
 };
 
 /* 8) سلسلة حسابية تظهر خطوة خطوة ثم تختفي */
@@ -207,6 +214,7 @@ PZ.chain = function (deg) {
   return { kind: 'chain', c: 'تركيز', pre: 'سلسلة حسابية: تابع العمليات بتركيز!', q: 'ما الناتج النهائي؟', o: o.map(String), ok: o.indexOf(v),
     steps: steps, stepMs: 2800, hide: 1, vis: '',
     rev: '<div class="pzbox chain">' + exprs.map(function (e) { return '<span dir="ltr">' + e + '</span>'; }).join('') + '</div>',
-    readMs: steps.length * 2800 + 300, openMs: 14000 };
+    readMs: steps.length * 2800 + 300, openMs: 14000,
+    xp: 'الخطوات بالترتيب: ' + exprs.map(function (e) { return '\u202A' + e + '\u202C'; }).join(' ثم ') + '.' };
 };
 

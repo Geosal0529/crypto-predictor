@@ -44,15 +44,15 @@ function optS(right, wrong) {
 
 /* ===== فروق بين صورتين ===== */
 PZ.diff = function (d) {
-  var cols = 5, rows = 3, n = cols * rows, K = d >= 2 ? ri(4, 7) : ri(2, 5), A = [], B = [], idx = [], i, j, c, t, w;
+  var cols = 5, rows = 3, n = cols * rows, K = d >= 2 ? ri(4, 7) : ri(2, 5), A = [], B = [], idx = [], i, j, c, t, w, kinds = [0, 0, 0], kn = ['شكل تبدّل', 'لون تغيّر', 'مثلث انقلب'];
   for (i = 0; i < n; i++) { A.push({ s: rnd(4), c: rnd(4), r: 0 }); idx.push(i); }
   idx = shuffle(idx).slice(0, K);
   for (i = 0; i < n; i++) B.push({ s: A[i].s, c: A[i].c, r: 0, hit: 0 });
   for (j = 0; j < K; j++) {
     c = B[idx[j]]; c.hit = 1; t = rnd(3);
-    if (t === 0 && PSHP[c.s].k === 'tri') c.r = 180;
-    else if (t === 1) c.s = (c.s + 1 + rnd(3)) % 4;
-    else c.c = (c.c + 1 + rnd(3)) % 4;
+    if (t === 0 && PSHP[c.s].k === 'tri') { c.r = 180; kinds[2]++; }
+    else if (t === 1) { c.s = (c.s + 1 + rnd(3)) % 4; kinds[0]++; }
+    else { c.c = (c.c + 1 + rnd(3)) % 4; kinds[1]++; }
   }
   function panel(list, x0, mark) {
     var out = '', k, x, y, it;
@@ -65,7 +65,8 @@ PZ.diff = function (d) {
   }
   function draw(mark) { return fig(panel(A, 500, mark) + ln(480, 16, 480, 304, 6, INK, ' stroke-dasharray="2 14"') + panel(B, 20, mark)); }
   w = win4(K, 1);
-  return { c: 'دقة ملاحظة', q: 'كم فرقاً بين الصورتين؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), dbg: { A: A, B: B } };
+  return { c: 'دقة ملاحظة', q: 'كم فرقاً بين الصورتين؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), dbg: { A: A, B: B },
+    xp: 'عدد الفروق ' + K + '. أنواعها: ' + kn.map(function (x, i) { return kinds[i] ? x + ' (' + kinds[i] + ')' : ''; }).filter(function (x) { return x; }).join('، ') + '.' };
 };
 
 /* ===== بناء من المكعبات: كل عمود لا يعلو ما خلفه، فالصورة تحدد الارتفاعات كلها ===== */
@@ -189,7 +190,8 @@ PZ.dupnum = function (d) {
     return fig(s);
   }
   o = [x].concat(shuffle(nums.slice(1)).slice(0, 3)); o.sort(function (p, q) { return p - q; });
-  return { c: 'دقة ملاحظة', q: 'عدد واحد ظهر في الصورة مرتين. ما هو؟', o: o.map(String), ok: o.indexOf(x), vis: draw(0), rev: draw(1), dbg: { list: list } };
+  return { c: 'دقة ملاحظة', q: 'عدد واحد ظهر في الصورة مرتين. ما هو؟', o: o.map(String), ok: o.indexOf(x), vis: draw(0), rev: draw(1), dbg: { list: list },
+    xp: 'العدد ' + x + ' كُتب في الصورة مرتين، وكل عدد آخر كُتب مرة واحدة.' };
 };
 
 /* ===== مجموع الأعداد بلون محدد ===== */
@@ -251,7 +253,8 @@ PZ.amida = function (d) {
   for (i = 0; i < n; i++) labs.push(i + 1);
   if (n > 4) { do { drop = rnd(n); } while (drop === a); labs.splice(drop, 1); }
   return { c: 'تركيز', q: 'كل رقم يسير على خطه من اليمين إلى اليسار، وكلما صادف جسراً عبره إلى الخط الآخر. أي رقم يصل إلى النجمة؟',
-    o: labs.map(String), ok: labs.indexOf(a + 1), vis: draw(0), rev: draw(1), dbg: { n: n, g: g, a: a, e: cur } };
+    o: labs.map(String), ok: labs.indexOf(a + 1), vis: draw(0), rev: draw(1), dbg: { n: n, g: g, a: a, e: cur },
+    xp: 'الأسهل أن تبدأ من النجمة وتتبع الخط رجوعاً نحو اليمين، فتصل إلى الرقم ' + (a + 1) + '. عدد الجسور في طريقه: ' + hops + '.' };
 };
 
 /* ===== الشكل المقلوب بين أشكال مدوَّرة ===== */
@@ -436,7 +439,8 @@ PZ.pyramid = function (d) {
     return fig(s);
   }
   w = optN(ans, [trap, ans + 2], 1);
-  return { c: 'ذكاء', q: 'كل حجر يساوي مجموع الحجرين اللذين تحته. ما العدد مكان علامة الاستفهام؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), dbg: { base: base, hide: hide, qi: qi } };
+  return { c: 'ذكاء', q: 'كل حجر يساوي مجموع الحجرين اللذين تحته. ما العدد مكان علامة الاستفهام؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), dbg: { base: base, hide: hide, qi: qi },
+    xp: 'صفوف الهرم من الأسفل إلى الأعلى: ' + rows.map(function (r) { return LT(r.join(' , ')); }).join(' ثم ') + '. ' + (hide ? 'العدد المجهول في الصف الأسفل هو ' + ans + '.' : 'القمة ' + T + '.') };
 };
 
 /* ===== عملية مجهولة: قاعدة واحدة تربط كل سطر ===== */
@@ -559,7 +563,8 @@ PZ.memShapes = function (d) {
   else if (t === 1) { x = pick(n === 5 ? [0, 2, 4] : [0, n - 1]); q = 'أي شكل كان ' + (x === 0 ? 'في أقصى اليمين' : x === n - 1 ? 'في أقصى اليسار' : 'في الوسط تماماً') + '؟'; w = optS(SHN[shown[x]], shuffle(shown.filter(function (s, j) { return j !== x; })).slice(0, 3).map(function (s) { return SHN[s]; })); }
   else if (t === 2) { q = 'أي شكل لم يكن في الصورة؟'; w = optS(SHN[kinds[n]], shuffle(shown).slice(0, 3).map(function (s) { return SHN[s]; })); }
   else { x = pick(uniq); q = 'أي شكل كان لونه ' + PCOL[cols[x]].m + '؟'; w = optS(SHN[shown[x]], shuffle(shown.filter(function (s, j) { return j !== x; })).slice(0, 3).map(function (s) { return SHN[s]; })); }
-  return { c: 'ذاكرة', pre: 'احفظ الأشكال بألوانها ومواضعها!', q: q, o: w.o, ok: w.ok, vis: fig(body), rev: fig(body), hide: 1, readMs: d >= 2 ? 5000 : 6500, dbg: { shown: shown, cols: cols, absent: kinds[n] } };
+  return { c: 'ذاكرة', pre: 'احفظ الأشكال بألوانها ومواضعها!', q: q, o: w.o, ok: w.ok, vis: fig(body), rev: fig(body), hide: 1, readMs: d >= 2 ? 5000 : 6500, dbg: { shown: shown, cols: cols, absent: kinds[n] },
+    xp: 'الأشكال من اليمين إلى اليسار، ولون كل منها بين قوسين: ' + shown.map(function (s, j) { return SHN[s] + ' (' + PCOL[cols[j]].m + ')'; }).join('، ') + '.' + (t === 2 ? ' الشكل الغائب: ' + SHN[kinds[n]] + '.' : '') };
 };
 /* ذاكرة: أرقام متكررة */
 PZ.memDig = function (d) {
@@ -573,7 +578,8 @@ PZ.memDig = function (d) {
   h += '</div>';
   if (rnd(2)) { q = 'كم مرة ظهر الرقم ' + x + '؟'; w = { o: ['1', '2', '3', '4'], ok: k - 1 }; }
   else { q = 'أي رقم لم يظهر على الشاشة؟'; w = optS(String(absent), shuffle(seq.filter(function (v, j) { return seq.indexOf(v) === j; })).slice(0, 3).map(String)); }
-  return { c: 'ذاكرة', pre: 'احفظ هذه الأرقام جيداً!', q: q, o: w.o, ok: w.ok, vis: h, rev: h, hide: 1, readMs: 6500, dbg: { seq: seq, x: x, absent: absent } };
+  return { c: 'ذاكرة', pre: 'احفظ هذه الأرقام جيداً!', q: q, o: w.o, ok: w.ok, vis: h, rev: h, hide: 1, readMs: 6500, dbg: { seq: seq, x: x, absent: absent },
+    xp: 'الأرقام التي ظهرت: ' + LT(seq.join(' ')) + '. ' + (/^كم مرة/.test(q) ? 'عدد مرات ظهور الرقم ' + x + ': ' + k + '.' : 'الرقم ' + absent + ' ليس بينها.') };
 };
 /* لمحة خاطفة: نقاط ملونة تظهر لحظات */
 PZ.flash = function (d) {
@@ -589,7 +595,8 @@ PZ.flash = function (d) {
   }
   w = win4(cnt[T], 1);
   return { c: 'دقة ملاحظة', pre: 'لمحة خاطفة: نقاط ملوّنة تظهر لحظات ثم تختفي. انتبه لعدد كل لون!', q: 'كم نقطة ' + PCOL[cs[T]].f + ' ظهرت؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), hide: 1, readMs: d ? 4200 : 3600,
-    dbg: { pts: pts, c: cs[T] } };
+    dbg: { pts: pts, c: cs[T] },
+    xp: 'عدد النقاط من كل لون: ' + cs.map(function (c, j) { return PCOL[c].m + ' ' + cnt[j]; }).join('، ') + '.' };
 };
 
 /* ===== صناديق وعبارات: واحدة فقط صادقة (أو واحدة فقط كاذبة) ===== */

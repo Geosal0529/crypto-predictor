@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const SRC = path.join(__dirname, '../src');
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
-const FILES = ['common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'bankq.js'];
+const FILES = ['common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'bankq.js'];
 const store = {};
 const window = { location: { search: '' }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
 const document = { getElementById: () => null, documentElement: {} };

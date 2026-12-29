@@ -27,6 +27,7 @@ if (typeof DEV !== 'undefined' && DEV && typeof qp === 'function' && qp('lens'))
 /* القواعد الافتراضية. كلها قابلة للتعديل عند إنشاء المحرك. */
 var RULES = {
   maxPlayers: 20,
+  xqMax: 40,           /* أقصى عدد من الأسئلة التي يُطلب شرحها في مباراة واحدة («اشرح لاحقاً») */
   pts: [100, 200, 300],     /* نقاط الإجابة الصحيحة حسب المستوى */
   wrongLv: 1,               /* الإجابة الخاطئة أو انتهاء مهلة صاحب الحق يخصم قيمة السؤال في مرحلته: 100 ثم 200 ثم 300 (طلب المالك) */
   wrong: 50,                /* الخصم الثابت إذا عُطّل wrongLv */
@@ -88,7 +89,7 @@ function makeEngine(o) {
     return { ver: PROTO, gid: 0, room: room, ph: 'lobby', players: [], len: 'm', qs: [], qi: -1, att: 0, who: null, first: 0, x: [], ev: [], end: '',
       until: 0, dur: 0, paused: 0, left: 0, openAt: 0, ld: null, v: 0, led: [],
       puOn: R.pu ? 1 : 0, puMode: 'all', fzq: [], pe: [], pseq: 0, pur: {}, sn: 0, dbl: 0, mu: 1, u: 0, rp: 0, sw: 0, idle: 0, nx: null,
-      qt: R.qt || 0, ta: R.at || 0, mix: 'mix', gi: 0 };      /* qt وقت السؤال، ta وقت الجواب بعد الكبس (الحقل at محجوز لوقت الحفظ في صفحة العرض) */
+      qt: R.qt || 0, ta: R.at || 0, mix: 'mix', gi: 0, xq: [], rv: -1 };      /* qt وقت السؤال، ta وقت الجواب بعد الكبس (الحقل at محجوز لوقت الحفظ في صفحة العرض) */
   }
   if (!G) G = fresh(o.room);
   (function fill() {          /* حالة محفوظة من نسخة أقدم: تُكمَّل الحقول الناقصة */
@@ -98,6 +99,7 @@ function makeEngine(o) {
     if (G.qt === undefined) G.qt = R.qt || 0; if (G.ta === undefined) G.ta = R.at || 0; if (!G.mix) G.mix = 'mix'; if (!G.gi) G.gi = 0;
     if (!G.u) G.u = 0; if (!G.rp) G.rp = 0; if (!G.sw) G.sw = 0; if (!G.idle) G.idle = 0; if (G.nx === undefined) G.nx = null;
     if (!G.puMode) G.puMode = 'all';
+    if (!G.xq) G.xq = []; if (G.rv === undefined || G.rv >= G.xq.length) G.rv = -1;      /* xq: الأسئلة المطلوب شرحها بعد المباراة، rv: المعروض منها الآن على الشاشة (‎-1: لا شيء) */
     if (!G.fzq) G.fzq = []; if (!G.pe) G.pe = []; if (!G.pur) G.pur = {}; if (!G.pseq) G.pseq = 0; if (!G.sn) G.sn = 0;
     for (j = 0; j < G.players.length; j++) if (!G.players[j].pu) G.players[j].pu = { x2: 0, fz: 0, sc: 0, im: 0, st: 0 };
   })();
@@ -265,7 +267,7 @@ function makeEngine(o) {
   function newGame(t) {
     var j, p;
     G.gid++; G.qs = o.build(G.len, { mix: G.mix }); G.qi = -1; G.gi = 0; G.led = []; G.att = 0; G.who = null; G.x = []; G.ev = []; G.end = '';
-    G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0; G.u = 0; G.rp = 0; G.sw = 0; G.idle = 0; G.nx = null;
+    G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0; G.u = 0; G.rp = 0; G.sw = 0; G.idle = 0; G.nx = null; G.xq = []; G.rv = -1;
     G.puMode = PICKS && G.players.length > R.puPickAbove ? 'pick' : 'all';
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j]; p.s = 0; p.lk = 0; p.bq = 0; p.pen = 0; p.fs = 0; p.cs = 0; p.ok = 0; p.bad = 0; p.bz = 0; p.rt = 0;
@@ -336,13 +338,39 @@ function makeEngine(o) {
     judge(i, t);
     return 'ok';
   }
+  /* «اشرح لاحقاً»: لاعب يطلب شرح السؤال المعروض الآن (أو يتراجع عن طلبه). يُحتفظ بالسؤال نفسه ليُعرض مع جوابه وشرحه بعد النهاية،
+     ولو استُبدل بسؤال آخر يحمل رقمه. لا أثر للطلب في النقاط ولا في سير السؤال. */
+  function mark(t, id, k, u, on) {
+    var p = seen(t, id), q = curQ(), e = null, j;
+    if (!p) return 'noplayer';
+    if (!q || !inQ() || k !== G.qi || u !== G.u) return 'late';
+    for (j = 0; j < G.xq.length; j++) if (G.xq[j].u === G.u) e = G.xq[j];
+    if (on) {
+      if (!e) { if (G.xq.length >= R.xqMax) return 'full'; e = { u: G.u, n: G.qi + 1, rp: G.rp ? 1 : 0, by: [], q: q }; G.xq.push(e); }
+      if (e.by.indexOf(id) < 0) e.by.push(id);
+    } else if (e) {
+      j = e.by.indexOf(id); if (j >= 0) e.by.splice(j, 1);
+      if (!e.by.length) G.xq.splice(G.xq.indexOf(e), 1);
+    }
+    touch();
+    return 'ok';
+  }
   function control(t, cmd, arg) {
     var ph;
     advance(t);
     ph = G.ph;
     if (cmd === 'len') { if (ph === 'lobby' && LENS[arg]) { G.len = arg; touch(); } }
     else if (cmd === 'start') { if ((ph === 'lobby' || ph === 'end') && G.players.length) newGame(t); }
-    else if (cmd === 'lobby') { if (ph === 'end') { G.ph = 'lobby'; touch(); } }
+    else if (cmd === 'lobby') { if (ph === 'end') { G.ph = 'lobby'; G.rv = -1; touch(); } }
+    /* عرض الأسئلة المطلوب شرحها على الشاشة بعد نهاية المباراة: فتح، التالي، السابق، إغلاق */
+    else if (cmd === 'rv') {
+      if (ph === 'end' && G.xq.length) {
+        if (arg === 'open') G.rv = 0; else if (arg === 'close') G.rv = -1;
+        else if (arg === 'next' && G.rv >= 0) G.rv = Math.min(G.xq.length - 1, G.rv + 1);
+        else if (arg === 'prev' && G.rv >= 0) G.rv = Math.max(0, G.rv - 1);
+        touch();
+      }
+    }
     else if (cmd === 'pause') { if (inGame() && !G.paused) { G.paused = 1; G.left = Math.max(0, G.until - t); touch(); } }
     else if (cmd === 'resume') { if (G.paused) { G.paused = 0; G.idle = 0; G.until = t + G.left; touch(); } }
     else if (cmd === 'skip') { if (inGame()) { G.paused = 0; if (ph === 'show' || ph === 'open' || ph === 'ans') reveal('skip', t); else timeout(t); } }
@@ -472,25 +500,27 @@ function makeEngine(o) {
   }
   /* الحالة العلنية المرسلة إلى الهواتف: لا مفاتيح سرية، ولا إجابة صحيحة قبل الكشف */
   function view(t) {
-    var q = curQ(), ph = G.ph, ps = [], S, j, p, tm;
+    var q = curQ(), ph = G.ph, ps = [], S, j, p, tm, xe = null;
+    if (inQ()) for (j = 0; j < G.xq.length; j++) if (G.xq[j].u === G.u) xe = G.xq[j];
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j];
       /* 9: الاستخدامات الباقية لكل قدرة بترتيب PUK (‎-1: لم تُمنح في هذه المباراة) · 10: أعلام (1 مجمَّد الآن، 2 حصانة فعّالة، 4 مضاعفة مجهَّزة، 8 سيُجمَّد في السؤال القادم، 16 فرصة ثانية مجهَّزة، 32 له إجابة صحيحة) · 11: اختياره قبل المباراة */
       ps.push([p.id, p.n, p.s, p.c, isOn(p, t) ? 1 : 0, p.lk ? 1 : 0, p.bq ? 1 : 0, p.pen || 0, p.fs || 0,
-        [usesOf(p, 0), usesOf(p, 1), usesOf(p, 2), usesOf(p, 3), usesOf(p, 4)], (p.fz ? 1 : 0) | (p.imOn ? 2 : 0) | (p.dbl ? 4 : 0) | (pending(p) ? 8 : 0) | (p.scArm ? 16 : 0) | (p.ok > 0 ? 32 : 0), p.sel || 0]);
+        [usesOf(p, 0), usesOf(p, 1), usesOf(p, 2), usesOf(p, 3), usesOf(p, 4)], (p.fz ? 1 : 0) | (p.imOn ? 2 : 0) | (p.dbl ? 4 : 0) | (pending(p) ? 8 : 0) | (p.scArm ? 16 : 0) | (p.ok > 0 ? 32 : 0) | (xe && xe.by.indexOf(p.id) >= 0 ? 64 : 0), p.sel || 0]);      /* 64: طلب شرح السؤال المعروض */
     }
     G.v = Math.max((G.v || 0) + 1, t);
     S = { pv: PROTO, v: G.v, g: G.gid, ph: ph, len: G.len, ld: G.ld, ps: ps, N: G.qs.length, n: G.qi + 1, u: G.u, pz: G.paused === 2 ? 2 : G.paused ? 1 : 0, mx: R.maxPlayers,
       r: [R.wrongLv ? (ph === 'level' ? R.pts[G.qs[G.qi + 1].lv] : inGame() && curQ() ? lossOf(curQ()) : R.pts[0]) : R.wrong, R.penN, R.penLen], wl: R.wrongLv ? 1 : 0, pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, PICKS ? R.puPickAbove : 99, R.steal, OFFM], pe: G.pe.slice(-6), mu: G.mu ? 1 : 0,
       cf: [G.qt || 0, G.ta || 0, G.mix === 'iq' ? 1 : 0, R.qtMin, R.qtMax, R.qtStep, R.atMin, R.atMax] };      /* cf: إعدادات الوقت ونوع الأسئلة وحدودها */
     if (inGame()) { tm = timer(t); S.t = tm.left; S.T = tm.total; }
+    if (ph === 'end' && G.xq.length) { S.xn = G.xq.length; S.rv = G.rv + 1; }      /* xn: عدد الأسئلة المطلوب شرحها، rv: رقم المعروض منها على الشاشة (0: لا شيء) */
     if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; if (G.gi) { S.gi = 1; S.pts = R.gold; S.gt = Math.round(openMs(G.qs[G.qi + 1]) / 1000); } }      /* gi: بطاقة السؤال الذهبي، و gt ثواني وقته */
     else if (ph === 'board' && q) S.lv = q.lv;
     else if (q && inQ()) {
       S.lv = q.lv; S.c = q.c; S.a = G.att; S.who = G.who; S.x = G.x; S.pts = ptsOf(q); S.gd = q.gold ? 1 : 0; S.xr = q.x2 ? 1 : 0; S.dz = G.dbl ? 1 : 0;
       if (ph === 'show' && (q.pre || q.steps)) { S.q = q.pre; S.pre = 1; }
       else { S.q = q.q; S.o = q.o; }
-      if (ph === 'reveal') { S.ok = q.ok; S.ev = G.ev; S.end = G.end; if (G.nx) S.sw = 1; }      /* sw: السؤال لم يُحتسب وبديله قادم */
+      if (ph === 'reveal') { S.ok = q.ok; S.ev = G.ev; S.end = G.end; if (G.nx) S.sw = 1; S.w = String(q.xp || q.why || '').slice(0, 400); }      /* w: شرح الجواب لمن طلب «اشرح لاحقاً»؛ لا يُرسل قبل الكشف */      /* sw: السؤال لم يُحتسب وبديله قادم */
       if (G.rp) S.rp = G.rp;
     }
     return S;
@@ -498,7 +528,7 @@ function makeEngine(o) {
   return {
     state: function () { return G; }, rules: R,
     join: join, leave: leave, seen: seen, buzz: buzz, answer: answer, control: control, tick: tick, restore: restore,
-    view: view, timer: timer, find: find, isOn: isOn, curQ: curQ, inGame: inGame, inQ: inQ, power: power, select: select, ptsOf: ptsOf,
+    view: view, timer: timer, find: find, isOn: isOn, curQ: curQ, inGame: inGame, inQ: inQ, power: power, select: select, ptsOf: ptsOf, mark: mark,
     fx: function () { var a = fx; fx = []; return a; },
     dirty: function () { var d = dirty; dirty = false; return d; },
     reset: function (room) { G = fresh(room); touch(); return G; }
