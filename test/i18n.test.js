@@ -29,9 +29,21 @@ const CODE = ['host.js', 'player.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'b
 let missing = 0;
 CODE.forEach(f => keysOf(path.join(__dirname, '../src', f)).forEach(([k, line]) => { if (!rows[k]) { missing++; ok(false, f + ':' + line + ' has no row: «' + k + '»'); } else pass++; }));
 console.log('   ' + Object.keys(rows).length + ' rows; texts in the code without a row: ' + missing);
+// every counted phrase TN('key', n) has its Arabic rule (NAR) and its singular and plural in the five languages (XN)
+const xn = {};
+['lang-ui.js', 'lang-q.js'].forEach(f => { new Function('X', 'XN', read(f))(function () {}, function (k) { xn[k] = [].slice.call(arguments, 1); }); });
+let narObj = {};
+try { narObj = new Function('window', 'document', ['i18n.js', 'lang-ui.js', 'lang-q.js', 'geo-i18n.js', 'common.js', 'engine.js', 'data-geo.js', 'data-flags.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js'].map(read).join('\n') + '\nreturn NAR;')({ location: { search: '', pathname: '/' }, localStorage: { getItem: () => null, setItem: () => {} } }, { documentElement: {} }); } catch (e) { ok(false, 'the Arabic number rules load: ' + e.message); }
+const tnKeys = {};
+fs.readdirSync(path.join(__dirname, '../src')).filter(f => /\.js$/.test(f)).forEach(f => (read(f).match(/\bTN\('([\w]+)'/g) || []).forEach(m => { tnKeys[m.replace(/^TN\('|'$/g, '')] = f; }));
+Object.keys(tnKeys).forEach(k => {
+  ok(typeof narObj[k] === 'function' && typeof narObj[k](3) === 'string', 'the counted phrase «' + k + '» (' + tnKeys[k] + ') has its Arabic rule');
+  ok(xn[k] && xn[k].length === 5 && xn[k].every(p => p instanceof Array && p.length === 2 && /\{0\}/.test(p[0] + p[1]) && !AR.test(p.join(''))), 'the counted phrase «' + k + '» has a singular and a plural in the five languages');
+});
+console.log('   counted phrases: ' + Object.keys(tnKeys).length);
 
 // loads the question code in one language; Math.random is replaced by a seeded generator
-const QFILES = ['i18n.js', 'lang-ui.js', 'lang-q.js', 'geo-i18n.js', 'common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js'];
+const QFILES = ['i18n.js', 'lang-ui.js', 'lang-q.js', 'geo-i18n.js', 'common.js', 'engine.js', 'data-geo.js', 'data-flags.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js'];
 function world(lang) {
   const store = {};
   const window = { location: { search: lang === 'ar' ? '' : '?l=' + lang, pathname: '/' }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
@@ -99,9 +111,9 @@ const BA = bank('ar', true), arItem = {}, arKinds = {};
 BA.QB.items().forEach(it => { arItem[it.id] = it; arKinds[it.k] = (arKinds[it.k] || 0) + 1; });
 const FULL = bank('ar');
 ok(FULL.QB.items().length > 4000 && FULL.QB.items().every(it => !arItem[it.id] || arItem[it.id].k === it.k), 'ar: the full Arabic bank holds the written questions too (' + FULL.QB.items().length + ' items)');
-const CALK = { mna: 1, mnb: 1, dya: 1, dyb: 1, dy2: 1, dyn: 1 }, GEOK = { cap: 1, capr: 1, cont: 1 };
+const CALK = { mna: 1, mnb: 1, dya: 1, dyb: 1, dy2: 1, dyn: 1 }, GEOK = { cap: 1, capr: 1, cont: 1, flag: 1 };
 const SAME = ['add', 'sub', 'mul', 'div', 'half', 'dbl', 'mul2', 'asb', 'pct', 'sq', 'rt', 'min', 'sec', 'chg', 'dvc', 'clk', 'ord', 'ord2', 'mm', 'rem', 'age', 'spd', 'dig', 'k1a', 'k1s', 'k1n', 'k1p', 'k1b', 'k1m', 'k1c',
-  'sqa', 'sqd', 'sqg', 'sqq', 'sqt', 'sqm', 'sqf', 'dya', 'dyb', 'dy2', 'dyn', 'cont', 'kid'];
+  'sqa', 'sqd', 'sqg', 'sqq', 'sqt', 'sqm', 'sqf', 'dya', 'dyb', 'dy2', 'dyn', 'cont', 'kid', 'flag'];
 const bidi = s => String(s).replace(/[\u202A\u202C]/g, '');
 LANGS.forEach(lang => {
   const B = bank(lang), items = B.QB.items(), kinds = {}, bad = { ar: 0, item: 0, shape: 0, calc: 0, cal: 0, geo: 0, kid: 0 }, eg = {};
@@ -118,8 +130,10 @@ LANGS.forEach(lang => {
       if (AR.test([q.q, q.c, q.xp].concat(q.o).join(' '))) note('ar', it, q);
       if (q.o.length !== 4 || q.o.some((x, j) => x === '' || x === undefined || q.o.indexOf(x) !== j) || !(q.ok >= 0 && q.ok < 4) || !q.q || !q.c) note('shape', it, q);
       if (GEOK[it.k]) {
-        const ctry = it.f.split('|')[1], want = it.k === 'cap' ? B.capX(ctry) : it.k === 'capr' ? B.ctryX(ctry) : B.tr(qa.o[qa.ok]);
-        if (!want || q.o[q.ok] !== want || q.q.indexOf(it.k === 'capr' ? B.capX(ctry) : B.ctryX(ctry)) < 0 || q.xp.indexOf(B.ctryX(ctry)) < 0 || q.xp.indexOf(want) < 0) note('geo', it, q);
+        const ctry = it.f.split('|')[1], want = it.k === 'cap' ? B.capX(ctry) : it.k === 'capr' || it.k === 'flag' ? B.ctryX(ctry) : B.tr(qa.o[qa.ok]);
+        // a flag question shows the same drawing as in Arabic and names the same country; the other kinds name the country or its capital in the question
+        if (!want || q.o[q.ok] !== want || q.xp.indexOf(B.ctryX(ctry)) < 0 || q.xp.indexOf(want) < 0) note('geo', it, q);
+        else if (it.k === 'flag' ? (!q.vis || q.vis !== qa.vis || q.kind !== 'flag' || ctry !== qa.o[qa.ok]) : q.q.indexOf(it.k === 'capr' ? B.capX(ctry) : B.ctryX(ctry)) < 0) note('geo', it, q);
       } else if (it.k === 'kid') {
         const row = B.tr('kid:' + a.text).split('|');
         if (row.length !== 5 || q.q !== row[0] || q.o[q.ok] !== row[1] || q.o.slice().sort().join('|') !== row.slice(1).sort().join('|') || q.ok !== qa.ok) note('kid', it, q);

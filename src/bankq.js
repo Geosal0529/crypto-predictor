@@ -207,6 +207,25 @@ var QB = (function () {
       }
     });
   }
+  /* ----- الأعلام: «علم أي بلد هذا؟» مع رسم العلم (data-flags.js). الاختيارات من البلدان التي لها رسم، وأغلبها من منطقة البلد نفسه.
+     FLAGCONF: علمان يكادان يتطابقان (رومانيا وتشاد، هولندا ولوكسمبورغ) لا يجتمعان في اختيارات سؤال واحد ----- */
+  var FLAGCONF = [['رومانيا', 'تشاد'], ['هولندا', 'لوكسمبورغ']];
+  function flagFig(ar) {
+    return fig('<rect x="290" y="16" width="380" height="288" rx="8" fill="' + INK + '"/><svg x="296" y="22" width="368" height="276" viewBox="0 0 640 480">' + FLAGS[ar] + '</svg>');
+  }
+  function addFlags() {
+    var rows = [], names = [], i, t = { k: 'flag', near: 1, conf: FLAGCONF }, q = tr('علم أي بلد هذا؟');
+    function CN(ar) { return LI < 0 ? ar : ctryX(ar); }
+    if (typeof FLAGS === 'undefined') return;
+    for (i = 0; i < COUNTRIES.length; i++) rows.push(COUNTRIES[i].split('|'));
+    rows.forEach(function (r) { if (FLAGS[r[0]]) names.push(r[0]); });
+    rows.forEach(function (r) {
+      var cn = CN(r[0]);
+      if (!FLAGS[r[0]]) return;
+      add({ id: hid('flag|' + r[0]), lv: +r[2] - 1, g: 'geo', k: 'flag', f: 'flag|' + r[0], st: 'gen', c: tr('أعلام'),
+        mk: function () { var m = mc(q, cn, choose(t, names, r[0], null).map(CN)); m.vis = flagFig(r[0]); return m; }, x: function () { return TF('هذا علم {0}', cn) + '.'; } });
+    });
+  }
   function addBank() {
     ['e', 'm', 'h'].forEach(function (key, lv) {
       BANK[key].forEach(function (a) {
@@ -416,11 +435,11 @@ var QB = (function () {
     if (LI < 0) {
       addBank(); addCountries();
       for (i = 0; i < TABLES.length; i++) addTable(TABLES[i]);
-      addCats(); addMath(); addSeq(); addWords(); addCal();
+      addCats(); addMath(); addSeq(); addWords(); addCal(); addFlags();
     } else {      /* بلغة أخرى: البلدان، ومعلومات الصغار، والأسئلة المحسوبة. أسئلة العربية وثقافتها (الجداول، التصنيف، الكلمات، الرصيد المكتوب) للعربية وحدها */
       addCountries();
       for (i = 0; i < TABLES.length; i++) if (TABLES[i].k === 'kid') addTable(TABLES[i]);
-      addMath(); addSeq(); addCal();
+      addMath(); addSeq(); addCal(); addFlags();
     }
     for (i = 0; i < POOL.length; i++) if (!(POOL[i].lv === 0 && SKIP0[POOL[i].k])) BYLV[POOL[i].lv].push(POOL[i]);
   }
@@ -478,6 +497,7 @@ var QB = (function () {
     var m = it.mk(), len = m.q.length, q = { id: it.id, lv: it.lv, c: it.c, q: m.q, o: m.o, ok: m.ok, st: it.st };
     /* شرح الجواب لمن طلب «اشرح لاحقاً» من هاتفه: من السؤال نفسه، أو من نوعه، أو من الشروح المكتوبة (WHYS). لا يُرسل قبل كشف الجواب. */
     q.xp = m.x || (it.x ? it.x(m) : '') || (typeof WHYS !== 'undefined' && WHYS[m.q]) || '';
+    if (m.vis) { q.vis = m.vis; q.kind = it.k; }      /* سؤال رصيد معه رسم (علم بلد) */
     q.openMs = it.lv === 2 ? Math.min(32000, Math.max(20000, 9000 + len * 170)) : Math.min(26000, Math.max(15000, 6000 + len * 150));
     return q;
   }
@@ -667,7 +687,7 @@ var QB = (function () {
     ant: [6, 9, 0], syn: [10, 13, 15], snd: [9, 12, 14], baby: [8, 11, 14], fem: [9, 12, 14], job: [6, 9, 12], meas: [10, 12, 14], prov: [11, 13, 0], isa: [5, 8, 0], odd: [5, 8, 0], arab: [11, 13, 15],
     cap: [10, 13, 15], capr: [10, 13, 15], cont: [10, 12, 0], city: [11, 14, 0], lm: [10, 13, 15], dish: [10, 13, 15], co: [11, 13, 0], cf: [11, 13, 0], club: [10, 12, 15], plr: [10, 12, 15], cur: [12, 14, 0],
     lang: [11, 13, 15], nat: [11, 13, 15], cnick: [12, 14, 0], sym: [13, 14, 0], unit: [0, 14, 0], inv: [12, 14, 0], rom: [10, 12, 13], sci: [10, 12, 14], ani: [9, 11, 13], hist: [12, 13, 0], art: [11, 13, 0],
-    spo: [10, 12, 15], gen: [9, 11, 13], bank: [9, 12, 12], rid: [0, 11, 13] };
+    spo: [10, 12, 15], gen: [9, 11, 13], bank: [9, 12, 12], rid: [0, 11, 13], flag: [8, 11, 14] };
   var KX = { dya: 8, dyb: 8, k1a: 7, k1s: 7, k1n: 6, k1p: 7, k1b: 6, k1m: 6, k1c: 7, kid: 8, isa: 9, odd: 9, mna: 10, mnb: 10, job: 10, ant: 10, dy2: 10, sqa: 10 };
   var ADULT = { sng: 1, nick: 1, sact: 1, sdir: 1, swri: 1, sdr: 1, sbook: 1, sart: 1 };      /* أغانٍ ودراما وفن: للكبار فقط */
   var PA = { count: 5, arrows: 6, odd: 5, mode: 5, missnum: 6, dupnum: 7, sumcol: 8, diff: 7, stroop: 7, chain: 10, memColors: 6, memWords: 8, memNums: 9, memShapes: 5, memDig: 8, flash: 5,

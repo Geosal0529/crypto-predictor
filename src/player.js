@@ -45,7 +45,7 @@ function startPlayer(room) {
   /* «اشرح لاحقاً»: قائمة محلية في هذا الهاتف بالأسئلة التي طلب صاحبه شرحها. يُحفظ نص السؤال عند الطلب، والجواب وشرحه عند كشفه (لا يصلان قبل ذلك). */
   var XMAX = 40, xl = load(PK + 'xl'), xview = false, xAt = 0, xTries = 0, xSent = '';
   /* «من يلعب؟»: شاشة الاختيار عند القائد (whoOpen)، واختيار اللاعب «من الصغار» محفوظ في هاتفه (kidPref) ويُعاد إرساله إن لم يكن عند شاشة العرض */
-  var whoOpen = false, kidPref = load(PK + 'kid'), kidAt = 0, hsT = null;
+  var whoOpen = false, kidPref = load(PK + 'kid'), kidAt = 0, hsT = null, lgGo = false;
   if (kidPref !== 0 && kidPref !== 1) kidPref = null;
   function whoOK() { return !!S && !!S.cf && !!MODES[S.cf[8]]; }      /* شاشة عرض بإصدار أقدم لا ترسل هذه الإعدادات */
   /* «أسئلتنا»: يكتبها القائد من هاتفه وتُحفظ على شاشة العرض. myL القائمة كما أرسلتها الشاشة (على أجزاء)، myScr الشاشة المفتوحة: '' أو list أو form أو paste. */
@@ -189,13 +189,13 @@ function startPlayer(room) {
 
   /* ----- الرسم ----- */
   function hdHTML(m) {
-    if (!joined || !m) return '<div class="brand"><span class="dsp">' + tr('مين الأسرع؟') + '</span><small>' + TF('الغرفة {0}', esc(room)) + '</small></div>';
+    if (!joined || !m) return '<div class="brand"><span class="dsp">' + GAME + '</span><small>' + TF('الغرفة {0}', esc(room)) + '</small></div>';
     var lob = S.ph === 'lobby', r = rankOf(S.ps, pid), k = lob ? 0 : m[7] + (m[6] ? 1 : 0), t = sc(lob ? 0 : m[2]);      /* في غرفة الانتظار لا رصيد ولا إنذار من المباراة التي انتهت */
     /* الحرمان والإنذار والتجميد القادم قبل المركز: إن ضاق السطر بجانب رصيد طويل قُصّ آخره، وآخره المركز */
     return '<div class="me">' + avHTML(m[3], m[1]) + '<span class="nm">' + esc(m[1]) + '<small>' + (k ? TF('محروم {0}', k) + ' · ' : !lob && m[8] && S.r[1] ? TF('إنذار {0} من {1}', m[8], S.r[1]) + ' · ' : '') + (!lob && (m[10] & 8) ? (tr('تجميد قادم ·') + ' ') : '') + (lob ? tr('في غرفة الانتظار') : TF('المركز {0} من {1}', ordR(r), S.ps.length)) + '</small></span><span class="sc dsp' + (!lob && String(m[2]).length > 4 ? ' lg' : '') + '">' + t + '</span></div>';
   }
   function joinHTML() {
-    return '<form class="joinf" id="jf"><h1 class="dsp big">' + tr('مين الأسرع؟') + '</h1><p>' + tr('اكتب اسمك كما سيظهر على الشاشة.') + '</p>' + '<input id="nm" type="text" maxlength="16" autocomplete="off" autocorrect="off" enterkeyhint="go" placeholder="' + tr('اسمك') + '" value="' + esc(name) + '">' + '<button class="btn big" type="submit">' + tr('ادخل اللعبة') + '</button></form>';
+    return '<form class="joinf" id="jf"><h1 class="dsp big">' + GAME + '</h1><p>' + tr('اكتب اسمك كما سيظهر على الشاشة.') + '</p>' + '<input id="nm" type="text" maxlength="16" autocomplete="off" autocorrect="off" enterkeyhint="go" placeholder="' + tr('اسمك') + '" value="' + esc(name) + '">' + '<button class="btn big" type="submit">' + tr('ادخل اللعبة') + '</button></form>';
   }
   /* شاشة السؤال منطقتان ثابتتان لا تتقاطعان: الخيارات في الأعلى والزر في الأسفل.
      الخيارات تظهر من أول السؤال باهتة في مكانها ثم تُفعَّل لصاحب الكبسة وحده (mine)، فلا يظهر شيء تحت الإصبع، والكبسة الثانية بالخطأ تقع على زر خامد لا على جواب. */
@@ -590,6 +590,8 @@ function startPlayer(room) {
     if (s && s.y) { if (joined) onMy(s); return; }      /* «أسئلتنا»: قائمة شاشة العرض وأحكامها */
     if (!s || !s.ps) return;
     if (s.pv !== PROTO) { stale = s.pv > PROTO; if (stale) render(); return; }
+    /* لغة الغرفة تختارها شاشة العرض: هاتف فُتح بلغة أخرى (رابط قديم، أو كُتب الرمز باليد) يعيد تحميل صفحته بلغة الغرفة مرة واحدة */
+    if (s.lg && s.lg !== LG && LGK.indexOf(s.lg) >= 0) { if (!lgGo) { lgGo = true; W.location.replace(lgUrl(s.lg)); } return; }
     if (S && !(s.v > S.v) && now() - sAt < 5000) return;      /* نسخة مكررة أو أقدم وصلت عبر خادم آخر */
     /* تصحيح الانحراف: لا يُعاد ضبط الشريط إلا إذا اختلف الموعد الجديد عن المتوقع بأكثر من 300 مللي ثانية */
     same = S && S.g === s.g && S.n === s.n && S.u === s.u && S.a === s.a && S.ph === s.ph && S.pz === s.pz;
@@ -635,7 +637,7 @@ function startChooser() {
   var small = Math.min(W.innerWidth || 9999, W.innerHeight || 9999) < 600 && (('ontouchstart' in W) || (navigator.maxTouchPoints > 0));
   var play = '<div class="hcard"><h2 class="dsp">' + tr('لاعب') + '</h2><p class="dim">' + tr('اكتب رمز الغرفة الظاهر على شاشة اللعبة.') + '</p>' + '<form class="joinf" id="cf"><input id="rc" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="K7QMX">' + '<button class="btn big" type="submit">' + tr('انضم كلاعب') + '</button></form></div>';
   var show = '<div class="hcard"><h2 class="dsp">' + tr('شاشة العرض') + '</h2><p class="dim">' + tr('هذا الجهاز يعرض الأسئلة والنتائج للجميع: تلفزيون أو آيباد أو حاسوب.') + '</p>' + '<button type="button" class="btn big alt" id="astv">' + tr('افتح شاشة العرض') + '</button></div>';
-  app.innerHTML = '<div class="phone home"><div class="mid"><h1 class="dsp big">' + tr('مين الأسرع؟') + '</h1><p>' + tr('شاشة واحدة يراها الجميع، وكل لاعب يكبس من هاتفه.') + '</p>' + (small ? play + show : show + play) + '</div></div>';
+  app.innerHTML = '<div class="phone home"><div class="mid"><h1 class="dsp big">' + GAME + '</h1><p>' + tr('شاشة واحدة يراها الجميع، وكل لاعب يكبس من هاتفه.') + '</p>' + (small ? play + show : show + play) + ('<button type="button" class="link lgl" id="lgc" aria-label="' + tr('تغيير اللغة') + '">' + GLOBE + '<b>') + esc(lgName(LG)) + '</b></button></div></div>';
   $('cf').addEventListener('submit', function (e) {
     var v = String($('rc').value || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
     e.preventDefault();
@@ -643,7 +645,26 @@ function startChooser() {
     W.location.href = W.location.pathname + '?r=' + v + dev;
   });
   $('astv').addEventListener('click', function () { W.location.href = W.location.pathname + '?tv=1' + dev; });
+  $('lgc').addEventListener('click', function () { W.location.href = lgUrl('ask'); });
   if (!small) try { $('astv').focus(); } catch (e) {}      /* تلفزيون بجهاز تحكم: زر «موافق» يفتح شاشة العرض */
+}
+
+/* ---------- شاشة اللغة: أول ما يظهر على رابط شاشة العرض وعلى صفحة البداية إن لم تُختر لغة على هذا الجهاز (طلب المالك) ----------
+   كل لغة باسمها بلغتها، فلا تحتاج الشاشة نفسها إلى لغة. الاختيار يُحفظ على الجهاز ثم تُحمَّل الصفحة به. */
+function startLang() {
+  D.documentElement.className += ' ph';
+  var app = $('app'), h = '<div class="phone home"><div class="mid lgs"><div class="lgi">' + GLOBE + '</div><div class="lgg">', i, c;
+  for (i = 0; i < LANGS.length; i++) {
+    c = LANGS[i][0];
+    h += '<button type="button" class="btn big' + (c === LGSET ? ' on' : '') + '" data-l="' + c + '" lang="' + c + '" dir="' + (c === 'ar' ? 'rtl' : 'ltr') + '">' + LANGS[i][1] + '</button>';
+  }
+  app.innerHTML = h + '</div></div></div>';
+  app.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== app && !(t.getAttribute && t.getAttribute('data-l'))) t = t.parentNode;
+    if (t && t !== app) setLang(t.getAttribute('data-l'));
+  });
+  try { (app.querySelector('.btn.on') || app.querySelector('.btn')).focus(); } catch (e) {}      /* تلفزيون بجهاز تحكم: الأسهم تنتقل بين اللغات و«موافق» يختار */
 }
 
 /* ---------- فحص الاتصال بالخوادم (?diag=1) ---------- */
@@ -674,5 +695,6 @@ function boot() {
   var r = qp('r');
   if (qp('diag')) { startDiag(); return; }
   if (r) { startPlayer(r); return; }
+  if (!LGSET || LGASK) { startLang(); return; }      /* اللغة أولاً */
   if (qp('tv') || liveHost()) startHost(); else startChooser();
 }

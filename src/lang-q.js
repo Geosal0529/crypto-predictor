@@ -471,6 +471,9 @@ X('ثلاثة من هذه الأعداد تجمعها صفة حسابية واح
   R('عواصم', 'Capitals', 'Huvudstäder', 'Hauptstädte', 'Capitales', 'Capitales');
   R('جغرافيا', 'Geography', 'Geografi', 'Geografie', 'Géographie', 'Geografía');
   R('معلومة', 'Facts', 'Fakta', 'Wissen', 'Connaissances', 'Conocimientos');
+  R('أعلام', 'Flags', 'Flaggor', 'Flaggen', 'Drapeaux', 'Banderas');
+  R('علم أي بلد هذا؟', 'Which country’s flag is this?', 'Vilket lands flagga är det här?', 'Zu welchem Land gehört diese Flagge?', 'À quel pays appartient ce drapeau ?', '¿De qué país es esta bandera?');
+  R('هذا علم {0}', '{0}: this is its flag', '{0}: det här är landets flagga', '{0}: Das ist die Flagge dieses Landes', '{0} : c’est le drapeau de ce pays', '{0}: esta es la bandera de este país');
   /* القارات */
   R('آسيا', 'Asia', 'Asien', 'Asien', 'Asie', 'Asia');
   R('أفريقيا', 'Africa', 'Afrika', 'Afrika', 'Afrique', 'África');

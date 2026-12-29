@@ -37,7 +37,7 @@ X('فرصة ثانية: عودة {0} إلى السؤال', 'Second chance: {0} i
 X('حصانة {0} أسقطت عقوبة الكبسة', '{0}’s shield cancelled the buzz penalty', 'Skölden hos {0} tog bort tryckstraffet', 'Der Schild von {0} hat die Buzzer-Strafe aufgehoben', 'Le bouclier de {0} a annulé la pénalité de buzz', 'El escudo de {0} anuló la penalización de pulsación');
 X('رُفع التجميد عن {0}', 'The freeze on {0} was lifted', 'Frysen på {0} hävdes', 'Das Eis auf {0} wurde aufgehoben', 'Le gel de {0} est levé', 'Se levantó el hielo de {0}');
 X('السؤال لا يُحتسب: يأتي بديله بالرقم نفسه', 'This question does not count: a new one comes with the same number', 'Frågan räknas inte: en ny kommer med samma nummer', 'Die Frage zählt nicht: Es kommt eine neue mit derselben Nummer', 'La question ne compte pas : une autre arrive avec le même numéro', 'La pregunta no cuenta: llega otra con el mismo número');
-X('مين الأسرع؟', 'Buzz IQ', 'Buzz IQ', 'Buzz IQ', 'Buzz IQ', 'Buzz IQ');
+X('تغيير اللغة', 'Change language', 'Byt språk', 'Sprache ändern', 'Changer de langue', 'Cambiar idioma');
 X('للانضمام امسح الرمز', 'Scan the code to join', 'Skanna koden för att gå med', 'Code scannen und mitspielen', 'Scanne le code pour jouer', 'Escanea el código para unirte');
 X('مجمَّد', 'Frozen', 'Fryst', 'Eingefroren', 'Gel', 'Hielo');
 X('محروم {0}', 'Locked out {0}', 'Avstängd {0}', 'Gesperrt {0}', 'Blocage {0}', 'Bloqueo {0}');

@@ -3,7 +3,7 @@
 // Then the composition of whole games. Run: node test/iq.test.js [runs-per-pattern]
 const fs = require('fs'), path = require('path');
 const read = f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8');
-const FILES = ['i18n.js', 'common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'bankq.js'];
+const FILES = ['i18n.js', 'common.js', 'engine.js', 'data-geo.js', 'data-flags.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'bankq.js'];
 function boot(store) {
   const window = { location: { search: '' }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
   const document = { getElementById: () => null, documentElement: {} };

@@ -9,7 +9,9 @@ async function setup(opts = {}) {
   const srv = await serve(8080, process.env.DIST || path.join(__dirname, '../dist/index.html'));      // DIST=<file> checks another build, e.g. the published one
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--enable-precise-memory-info', '--js-flags=--expose-gc', '--autoplay-policy=no-user-gesture-required', '--disable-background-networking', '--disable-sync', '--no-first-run', '--disable-component-update', '--disable-features=OptimizationHints,MediaRouter'] });
   const fast = opts.fast || 1;
-  const q = '?dev=' + encodeURIComponent(BROKER + ',' + BROKER2) + '&fast=' + fast + (opts.rules ? '&rules=' + encodeURIComponent(opts.rules) : '') + (opts.lens ? '&lens=' + encodeURIComponent(opts.lens) : '');
+  // GAME_LANG=sv (or opts.lang) runs the pages in another language: for the checks that measure places and sizes, not words
+  const lang = opts.lang || process.env.GAME_LANG || '';
+  const q = '?dev=' + encodeURIComponent(BROKER + ',' + BROKER2) + '&fast=' + fast + (opts.rules ? '&rules=' + encodeURIComponent(opts.rules) : '') + (opts.lens ? '&lens=' + encodeURIComponent(opts.lens) : '') + (lang ? '&l=' + lang : '');
   const errors = [];
   const watch = (page, tag) => {
     page.on('pageerror', e => errors.push(tag + ': ' + e.message));

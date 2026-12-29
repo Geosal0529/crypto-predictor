@@ -128,7 +128,7 @@ function startHost() {
   function beat() {
     lastBeat = now();
     var S;
-    if (up && net) { S = E.view(now()); S.myn = MY.count(); net.pub(topicS(G.room), JSON.stringify(S)); }      /* myn: عدد أسئلة الأهل المحفوظة على هذه الشاشة */
+    if (up && net) { S = E.view(now()); S.myn = MY.count(); S.lg = LG; net.pub(topicS(G.room), JSON.stringify(S)); }      /* myn: عدد أسئلة الأهل المحفوظة على هذه الشاشة */
   }
   function changed() { if (dirty) return; dirty = true; setTimeout(flush, 0); }
   function flush() { dirty = false; persist(); render(); beat(); arm(); tune(now()); }
@@ -139,7 +139,8 @@ function startHost() {
   }
 
   /* ----- الرسم ----- */
-  function joinUrl() { return W.location.protocol + '//' + W.location.host + W.location.pathname + '?r=' + G.room + (DEV ? '&dev=' + encodeURIComponent(DEV) : ''); }
+  /* رابط الانضمام يحمل لغة الغرفة، فيفتح هاتف اللاعب بها مباشرة */
+  function joinUrl() { return W.location.protocol + '//' + W.location.host + W.location.pathname + '?r=' + G.room + '&l=' + LG + (DEV ? '&dev=' + encodeURIComponent(DEV) : ''); }
   function qr() {
     var u = joinUrl();
     if (qrFor !== u) { qrFor = u; qrHtml = qrSvg(u); }
@@ -153,7 +154,7 @@ function startHost() {
   }
   function others(k) { return TN('others', k); }
   function topHTML() {
-    var h = ('<div class="logo dsp">' + tr('مين الأسرع؟') + '</div><div class="prog">'), lv, j, cur = -1, q = E.curQ(), dots, st, n = [0, 0, 0], d, big;
+    var h = ('<div class="logo dsp">' + GAME + '</div><div class="prog">'), lv, j, cur = -1, q = E.curQ(), dots, st, n = [0, 0, 0], d, big;
     if (G.ph === 'level') cur = G.qs[G.qi + 1].lv; else if (q) cur = q.lv;
     for (j = 0; j < G.qs.length; j++) n[G.qs[j].lv]++;
     big = Math.max(n[0], n[1], n[2]) > 12;          /* مرحلة طويلة: عدّاد بدل نقطة لكل سؤال */
@@ -184,7 +185,7 @@ function startHost() {
   /* عرض الشروح بعد النهاية: السؤال كما كان عند كشف جوابه، وبجانبه من طلب شرحه وأزرار التنقل (تعمل باللمس والفأرة، ومن هاتف القائد) */
   function rvOn() { return G.ph === 'end' && G.rv >= 0 && G.rv < G.xq.length; }
   function rvTopHTML() {
-    return ('<div class="logo dsp">' + tr('مين الأسرع؟') + '</div><div class="prog"><div class="pill cur rvp"><span>' + tr('شرح الأسئلة') + '</span><b dir="ltr">') + (G.rv + 1) + '/' + G.xq.length + '</b></div></div>';
+    return ('<div class="logo dsp">' + GAME + '</div><div class="prog"><div class="pill cur rvp"><span>' + tr('شرح الأسئلة') + '</span><b dir="ltr">') + (G.rv + 1) + '/' + G.xq.length + '</b></div></div>';
   }
   function rvSideHTML() {
     var e = G.xq[G.rv], h = ('<h2 class="dsp">' + tr('طلب الشرح') + '</h2>'), j, p, n = 0;
@@ -204,7 +205,7 @@ function startHost() {
     /* تنبيه قبل نفاد الأسئلة الجديدة */
     if (wr[0] + wr[1] + wr[2] > 0) note = tr('بدأ تكرار أسئلة سبق عرضها على هذه الشاشة.');
     else if (left < 20) note = TF('تنبيه: الأسئلة الجديدة تكفي {0} بهذا الطول ثم تبدأ بالتكرار.', TN('games', left));
-    h = ('<div class="lobby"><div class="lob-r"><div class="title dsp">' + tr('مين الأسرع؟') + '</div>') +
+    h = ('<div class="lobby"><div class="lob-r"><div class="title dsp">' + GAME + '</div>') +
       ('<p class="sub">' + tr('وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.') + '</p>') +
       '<p class="rules">' + (G.a0 < 16 ? '<b>' + (G.a0 === G.a1 ? TF('الأسئلة لعمر {0}.', G.a0) : TF('الأسئلة لعمر {0} إلى {1}.', G.a0, G.a1)) + (E.headSec() ? ' ' + TF('من اختار «من الصغار» في هاتفه يُفتح زره قبل الكبار بـ{0}.', secN(E.headSec())) : '') + '</b> ' : '') +
       (G.mix === 'iq' ? (tr('كل الأسئلة ذكاء ودقة ملاحظة، سهلها وصعبها بلا ترتيب.') + ' ') : (tr('ذكاء ودقة ملاحظة ومعلومات، سهلها وصعبها بلا ترتيب.') + ' ')) + TF('الصحيحة تربح {0} نقطة حسب المرحلة،', R.pts.join(RTL ? ' ثم ' : ' / ')) + ' ' + (R.wrongLv ? (R.floor0 ? tr('والخاطئة تخسر مثلها،') : tr('والخاطئة تخسر مثلها ولو نزل الرصيد تحت الصفر،')) : TF('والخاطئة تخصم {0}', R.wrong)) + ' ' + tr('ويبقى السؤال مفتوحاً للبقية.') + (R.swap ? (' ' + tr('سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.')) : '') +
@@ -222,7 +223,7 @@ function startHost() {
     }
     h += '</div></div><div class="lob-l"><div class="qrbox">' + qr() + ('</div><div class="codeline">' + tr('رمز الغرفة') + '<b class="dsp">') + esc(G.room) + '</b></div>' + cfgHTML() +
       (MY.count() ? '<div class="snd myl">' + TF(G.my ? 'أسئلتنا: {0}، تدخل المباراة' : 'أسئلتنا: {0}، لا تدخل المباراة', MY.count()) + '</div>' : '') +
-      (AC && AC.state === 'running' ? '' : ('<div class="snd">' + tr('لتشغيل الصوت اضغط OK أو انقر على الشاشة') + '</div>')) + (note ? '<div class="snd warn">' + note + '</div>' : '') + ('<div class="ver">' + tr('الإصدار') + ' <span dir="ltr">') + esc(BUILD) + '</span></div></div></div>';
+      (AC && AC.state === 'running' ? '' : ('<div class="snd">' + tr('لتشغيل الصوت اضغط OK أو انقر على الشاشة') + '</div>')) + (note ? '<div class="snd warn">' + note + '</div>' : '') + ('<div class="ver">' + tr('الإصدار') + ' <span dir="ltr">') + esc(BUILD) + ('</span><button type="button" class="lgb" data-c="lang" aria-label="' + tr('تغيير اللغة') + '">' + GLOBE + '<b>') + esc(lgName(LG)) + '</b></button></div></div></div>';
     return h;
   }
   /* إعدادات القائد قبل المباراة: بطاقة تحت رمز الغرفة، يراها الجميع، ويمكن تعديلها من الشاشة نفسها باللمس أو الفأرة */
@@ -236,8 +237,8 @@ function startHost() {
   }
   function whoHTML() {
     var i = MODEK.indexOf(G.md), M = MODES[G.md], n = MODEK.length;
-    return ('<div class="cf who"><i>' + tr('من يلعب؟') + '</i><span class="stp"><button type="button" class="sb" data-c="md" data-v="') + MODEK[(i + n - 1) % n] + ('" aria-label="' + tr('الاختيار السابق') + '">›</button><b class="wn">') + tr(M.n) + '</b>' +
-      '<button type="button" class="sb" data-c="md" data-v="' + MODEK[(i + 1) % n] + ('" aria-label="' + tr('الاختيار التالي') + '">‹</button></span></div>') +
+    return ('<div class="cf who"><i>' + tr('من يلعب؟') + '</i><span class="stp"><button type="button" class="sb" data-c="md" data-v="') + MODEK[(i + n - 1) % n] + ('" aria-label="' + tr('الاختيار السابق') + '">' + (RTL ? '›' : '‹') + '</button><b class="wn">') + tr(M.n) + '</b>' +
+      '<button type="button" class="sb" data-c="md" data-v="' + MODEK[(i + 1) % n] + ('" aria-label="' + tr('الاختيار التالي') + '">' + (RTL ? '‹' : '›') + '</button></span></div>') +
       '<div class="cf ag"><i>' + (G.md === 'grp' ? tr('الأعمار') : tr('عمر الأولاد')) + '</i><span class="stp">' + ageStep('a0', G.a0, M.lo, M.hi) + ('<u>' + tr('إلى') + '</u>') + ageStep('a1', G.a1, M.lo, M.hi) + '</span></div>';
   }
   function secN(n) { return TN('sec', n); }
@@ -309,8 +310,11 @@ function startHost() {
     return h;
   }
   function qHTML(rv) {
-    var q = rv ? rv.q : E.curQ(), ph = rv ? 'reveal' : G.ph, pre, txt, sz, vis = '', h, j, cls, r4 = true, why, gx = rv ? [] : G.x;
+    var q = rv ? rv.q : E.curQ(), ph = rv ? 'reveal' : G.ph, pre, txt, sz, vis = '', h, j, cls, r4 = true, why, gx = rv ? [] : G.x, ol = 0;
     if (!q) return '';
+    /* الاختيارات صف واحد من أربعة حين تقصر كلها (حتى 9 أحرف)، وخطها يصغر مع أطولها (o7 إلى o9) فلا تخرج كلمة من صندوقها؛ وما طال منها صفان */
+    for (j = 0; j < q.o.length; j++) ol = Math.max(ol, String(q.o[j]).length);
+    r4 = ol <= 9;
     pre = ph === 'show' && (q.pre || q.steps);
     why = ph === 'reveal' && q.why ? q.why : '';                 /* شرح قصير للجواب عند كشفه */
     if (rv && !why && q.xp && !(q.vis || q.rev)) why = q.xp;      /* في عرض الشروح: شرح الأسئلة المكتوبة أيضاً؛ سؤال الصورة يُعرض كما كُشف: صورته وقد عُلّم فيها الجواب */
@@ -325,12 +329,12 @@ function startHost() {
     else if (ph === 'reveal' && q.rev) vis = q.rev;
     else if (q.hide && !pre) vis = ('<div class="pzbox veil"><span class="dsp">' + tr('؟') + '</span></div>');
     else if (q.vis) vis = q.vis;
-    if (vis) h += '<div class="vis k-' + q.kind + (sz === 'v3' ? ' sm' : '') + '">' + vis + '</div>'; else if (why) h += '<div class="why">' + esc(why) + '</div>';
+    /* two: الاختيارات صفان، فيقصر الرسم بمقدار صف ليبقى كل شيء داخل البطاقة */
+    if (vis) h += '<div class="vis k-' + q.kind + (sz === 'v3' ? ' sm' : '') + (!r4 && !pre ? ' two' : '') + '">' + vis + '</div>'; else if (why) h += '<div class="why">' + esc(why) + '</div>';
     h += '</div>';
     if (pre) return h + '</div>';
     /* الاختيارات ظاهرة للجميع من لحظة ظهور السؤال */
-    for (j = 0; j < 4; j++) if (String(q.o[j]).length > 9) r4 = false;
-    h += '<div class="opts' + (r4 ? ' r4' : '') + '">';
+    h += '<div class="opts' + (r4 ? ' r4' + (ol >= 7 ? ' o' + ol : '') : '') + '">';
     for (j = 0; j < q.o.length; j++) {
       cls = 'opt';
       if (ph === 'reveal' && j === q.ok) cls += ' ok'; else if (gx.indexOf(j) >= 0) cls += ' x'; else if (ph === 'reveal') cls += ' no';
@@ -478,6 +482,7 @@ function startHost() {
     if (!was) setTimeout(changed, 300);
     if (t && (t.id === 'go' || t.id === 'again')) control('start');
     else if (t && t.id === 'resume') control('resume');
+    else if (t && t.getAttribute && t.getAttribute('data-c') === 'lang') { if (G.ph === 'lobby') W.location.href = lgUrl('ask'); }      /* تغيير اللغة من غرفة الانتظار فقط: شاشة اللغات ثم تعود الغرفة كما هي */
     else if (t && t.getAttribute && t.getAttribute('data-c')) control(t.getAttribute('data-c'), t.getAttribute('data-v'));
   });
   D.addEventListener('visibilitychange', function () { if (!D.hidden) { wake(); if (net) net.kick(); tick(); } });

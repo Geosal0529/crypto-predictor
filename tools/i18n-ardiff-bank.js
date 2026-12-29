@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ref = process.argv[2], REPS = +process.argv[3] || 3, root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, 'src', f), 'utf8');
-const PRE = ['i18n.js', 'lang-ui.js', 'lang-q.js', 'geo-i18n.js', 'common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js'];
+const PRE = ['i18n.js', 'lang-ui.js', 'lang-q.js', 'geo-i18n.js', 'common.js', 'engine.js', 'data-geo.js', 'data-flags.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js'];
 const oldSrc = cp.execSync('git show ' + ref + ':src/bankq.js', { cwd: root, maxBuffer: 1 << 26 }).toString();
 function world(src) {
   const store = {}, window = { location: { search: '', pathname: '/' }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };

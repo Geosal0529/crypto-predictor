@@ -31,14 +31,26 @@ var NXT = {};
 function XN(key, en, sv, de, fr, es) { if (LI >= 0) NXT[key] = arguments[LI + 1]; }
 function one(n) { n = Math.abs(n); return LG === 'fr' ? n < 2 : n === 1; }      /* الفرنسية: 0 و1 مفرد */
 function TN(key, n) { var f; if (LI < 0) return NAR[key](n); f = NXT[key]; return f ? (one(n) ? f[0] : f[1]).replace('{0}', n) : String(n); }
+/* رابط هذه الصفحة نفسها بلغة أخرى (أو بسؤال اللغة: ask) */
+function lgUrl(code) {
+  var q = window.location.search.replace(/([?&])(l=[a-z]{2}|lang=ask)(?=&|$)/g, '$1').replace(/&&+/g, '&').replace(/[?&]+$/, '').replace(/^\?&/, '?');
+  return window.location.pathname + (q && q !== '?' ? q + '&' : '?') + (code === 'ask' ? 'lang=ask' : 'l=' + code);
+}
 /* حفظ اللغة وإعادة تحميل الصفحة بها: تُكتب في الرابط أيضاً، فتعمل ولو رفض المتصفح الحفظ */
 function setLang(code) {
-  var q = window.location.search.replace(/([?&])(l=[a-z]{2}|lang=ask)(?=&|$)/g, '$1').replace(/&&+/g, '&').replace(/[?&]+$/, '').replace(/^\?&/, '?');
   if (LGK.indexOf(code) < 0) return;
   try { window.localStorage.setItem(LGSTORE, JSON.stringify(code)); } catch (e) {}
-  window.location.replace(window.location.pathname + (q && q !== '?' ? q + '&' : '?') + 'l=' + code);
+  window.location.replace(lgUrl(code));
 }
-try { document.documentElement.lang = LG; document.documentElement.dir = RTL ? 'rtl' : 'ltr'; } catch (e) {}
+function lgName(code) { var i = LGK.indexOf(code); return i < 0 ? code : LANGS[i][1]; }
+/* اتجاه الصفحة ولغتها، وورقة الأنماط: البناء يضع ورقتين (يمين إلى يسار، ومعكوستها)، وتُفعَّل هنا ما يوافق اللغة */
+try {
+  document.documentElement.lang = LG; document.documentElement.dir = RTL ? 'rtl' : 'ltr';
+  if (!RTL) {
+    document.title = APP;
+    (function () { var a = document.getElementById('css-rtl'), b = document.getElementById('css-ltr'); if (a && b) { b.media = 'all'; a.media = 'not all'; } })();
+  }
+} catch (e) {}
 /* المركز في جملة: «الأول» بالعربية، ‎1st‎ بالإنجليزية، ‎1re‎ بالفرنسية، والرقم وحده في الباقي (plats 1, Platz 1, puesto 1) */
 function ordR(r) {
   var t = r % 100, u = r % 10;
@@ -50,6 +62,7 @@ function ordR(r) {
 var QM = RTL ? '؟' : '?';      /* علامة الاستفهام المرسومة داخل صور الأسئلة */
 NAR.hrs = function (n) { return n === 1 ? 'ساعة' : n === 2 ? 'ساعتين' : n + ' ساعات'; };
 NAR.mins = function (n) { return n + (n <= 10 ? ' دقائق' : ' دقيقة'); };
+NAR.abil = function (n) { return ['قدرات', 'قدرة واحدة', 'قدرتان', 'ثلاث قدرات', 'أربع قدرات', 'خمس قدرات'][n] || n + ' قدرات'; };
 NAR.dys = function (n) { var m = n % 100; return n + (m >= 3 && m <= 10 ? ' أيام' : m >= 11 ? ' يوماً' : ' يوم'); };
 /* النسبة المئوية: 30% بالعربية والإنجليزية، وبمسافة قبل العلامة في السويدية والألمانية والفرنسية والإسبانية */
 function PCT(n) { return n + (RTL || LG === 'en' ? '%' : '\u00A0%'); }
