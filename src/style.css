@@ -12,6 +12,7 @@ button{color:inherit;border:0;background:none;cursor:pointer}
 
 /* ================= شاشة التلفزيون ================= */
 html.tv,html.tv body{overflow:hidden}
+html.tv body{position:fixed;left:0;top:0;right:0;bottom:0}
 .stage{position:absolute;left:50%;top:50%;width:100rem;height:56.25rem;margin:-28.125rem 0 0 -50rem;overflow:hidden;background-color:#0e3b43;background-color:var(--petrol);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23134a54' stroke-width='2'%3E%3Crect x='35' y='35' width='50' height='50'/%3E%3Crect x='35' y='35' width='50' height='50' transform='rotate(45 60 60)'/%3E%3Cpath d='M0 60h24.6M95.4 60H120M60 0v24.6M60 95.4V120'/%3E%3C/g%3E%3C/svg%3E");background-size:7.5rem 7.5rem}
 .top{position:absolute;top:0;right:0;left:0;height:6.4rem;display:flex;align-items:center;padding:0 2rem}
@@ -463,3 +464,18 @@ html.ph .btn:active,.popt:active,.seg button:active{transform:translate(3px,3px)
 .qz .buzz{margin:2px 0 22px}
 .mid.qz p.note{height:24px;line-height:24px}
 }
+
+/* ---------- صفحة البداية: لاعب أو شاشة عرض ---------- */
+.home .mid{justify-content:flex-start;padding-top:22px}
+.home .mid>p{margin-top:6px}
+.hcard{width:100%;margin-top:18px;padding:14px 14px 18px;border:2px solid var(--line);border-radius:18px;background:rgba(0,0,0,.14)}
+.hcard h2{font-size:26px;color:var(--mustard);text-shadow:2px 2px 0 var(--ink)}
+.hcard .joinf input{margin-top:10px}
+.hcard .btn.big{margin-top:12px}
+html.ph .btn.alt{background:#4fb8d1}
+@media (min-width:900px) and (min-height:520px){.home{max-width:980px}.home .mid{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center}.home .mid>h1,.home .mid>p{width:100%}.home .hcard{width:46%;margin:22px 2% 0}}
+/* ---------- شاشة العرض على جهاز بالطول: اللوحة كاملة في الوسط، وتحتها طلب قلب الجهاز ---------- */
+.rot{display:none;position:fixed;left:0;right:0;text-align:center;color:var(--cream);padding:0 18px;font-size:15px;line-height:1.5}
+.rot.on{display:block}
+.rot svg{display:block;width:54px;height:54px;margin:0 auto 6px;color:var(--mustard)}
+.rot b{display:block;font-size:26px;color:var(--mustard);text-shadow:2px 2px 0 var(--ink)}

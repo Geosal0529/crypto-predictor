@@ -3,17 +3,24 @@ function startHost() {
   D.documentElement.className += ' tv';
   $('app').innerHTML = '<div class="stage" id="stage"><div class="top" id="top"></div><div class="main" id="main"></div>' +
     '<div class="side" id="side"></div><div class="ban" id="ban"></div><div class="toast" id="toast"></div><div class="slam" id="slam"></div>' +
-    '<div class="pz" id="pz"><span class="dsp">إيقاف مؤقت</span></div><div class="net" id="net"></div></div>';
+    '<div class="pz" id="pz"><span class="dsp">إيقاف مؤقت</span></div><div class="net" id="net"></div></div>' +
+    '<div class="rot" id="rot"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="22" width="48" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M20 14a16 16 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M46 6v9h-9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '<b class="dsp">اقلب الجهاز بالعرض</b><span>لتظهر شاشة اللعبة أكبر وأوضح.</span></div>';
   var stage = $('stage'), elTop = $('top'), elMain = $('main'), elSide = $('side'), elBan = $('ban'), elSlam = $('slam'), elPz = $('pz'), elNet = $('net'), elToast = $('toast');
   var E, G, R, net = null, up = false, everUp = false, t0 = Date.now(), dirty = false, lastBeat = 0, slamT = null, toastT = null, dlT = null,
     qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, qsSaved = '', saved, sq, cfgKey;
 
+  /* اللوحة 100 × 56.25 وحدة. الوحدة لا تنزل عن 5 بكسل (حد الخطوط الصغيرة في المتصفحات)؛ على شاشة أضيق من ذلك، كهاتف بالطول،
+     تُصغَّر اللوحة كلها بالنسبة نفسها فلا يُقص منها شيء، ويظهر تحتها طلب قلب الجهاز (طلب المالك). */
   function fit() {
-    var w = W.innerWidth || D.documentElement.clientWidth, h = W.innerHeight || D.documentElement.clientHeight;
-    D.documentElement.style.fontSize = Math.max(5, Math.min(w / 100, h / 56.25)) + 'px';
+    var w = W.innerWidth || D.documentElement.clientWidth, h = W.innerHeight || D.documentElement.clientHeight, u = Math.min(w / 100, h / 56.25), k = u < 5 ? u / 5 : 1, tf = k < 1 ? 'scale(' + k + ')' : '';
+    D.documentElement.style.fontSize = Math.max(5, u) + 'px';
+    stage.style.webkitTransform = tf; stage.style.transform = tf;
+    $('rot').className = 'rot' + (h > w * 1.1 ? ' on' : '');
+    $('rot').style.top = Math.round((h + 56.25 * u) / 2 + 10) + 'px';      /* تحت اللوحة مباشرة */
   }
   fit();
-  W.addEventListener('resize', fit);
+  W.addEventListener('resize', fit); W.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
   function now() { return Date.now(); }
 
   /* ----- إنشاء المحرك، أو استكمال مباراة جارية إذا أُعيد تحميل الصفحة ----- */

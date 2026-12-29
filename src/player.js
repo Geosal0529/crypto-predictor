@@ -455,10 +455,15 @@ function startPlayer(room) {
 function startChooser() {
   D.documentElement.className += ' ph';
   var app = $('app'), dev = DEV ? '&dev=' + encodeURIComponent(DEV) : '';
-  app.innerHTML = '<div class="phone"><div class="mid"><h1 class="dsp big">مين الأسرع؟</h1><p>للعب: اكتب رمز الغرفة الظاهر على شاشة اللعبة.</p>' +
+  /* صفحة البداية لكل جهاز (طلب المالك): لاعب أو شاشة عرض. الهاتف يبدأ ببطاقة اللاعب، والشاشة الكبيرة ببطاقة العرض */
+  var small = Math.min(W.innerWidth || 9999, W.innerHeight || 9999) < 600 && (('ontouchstart' in W) || (navigator.maxTouchPoints > 0));
+  var play = '<div class="hcard"><h2 class="dsp">لاعب</h2><p class="dim">اكتب رمز الغرفة الظاهر على شاشة اللعبة.</p>' +
     '<form class="joinf" id="cf"><input id="rc" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="K7QMX">' +
-    '<button class="btn big" type="submit">انضم كلاعب</button></form>' +
-    '<p class="dim">أو اعرض اللعبة من هذا الجهاز على التلفزيون.</p><button type="button" class="btn ghost" id="astv">استخدمه كشاشة عرض</button></div></div>';
+    '<button class="btn big" type="submit">انضم كلاعب</button></form></div>';
+  var show = '<div class="hcard"><h2 class="dsp">شاشة العرض</h2><p class="dim">هذا الجهاز يعرض الأسئلة والنتائج للجميع: تلفزيون أو آيباد أو حاسوب.</p>' +
+    '<button type="button" class="btn big alt" id="astv">افتح شاشة العرض</button></div>';
+  app.innerHTML = '<div class="phone home"><div class="mid"><h1 class="dsp big">مين الأسرع؟</h1><p>شاشة واحدة يراها الجميع، وكل لاعب يكبس من هاتفه.</p>' +
+    (small ? play + show : show + play) + '</div></div>';
   $('cf').addEventListener('submit', function (e) {
     var v = String($('rc').value || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
     e.preventDefault();
@@ -466,6 +471,7 @@ function startChooser() {
     W.location.href = W.location.pathname + '?r=' + v + dev;
   });
   $('astv').addEventListener('click', function () { W.location.href = W.location.pathname + '?tv=1' + dev; });
+  if (!small) try { $('astv').focus(); } catch (e) {}      /* تلفزيون بجهاز تحكم: زر «موافق» يفتح شاشة العرض */
 }
 
 /* ---------- فحص الاتصال بالخوادم (?diag=1) ---------- */
@@ -487,10 +493,14 @@ function startDiag() {
 }
 
 /* ---------- التوجيه ---------- */
+/* مباراة أو غرفة فيها لاعبون محفوظة على هذا الجهاز: الرابط المجرد يكملها شاشةَ عرض كما كان، فلا يقطعها تحديث الصفحة */
+function liveHost() {
+  var s = load(SK + 'host');
+  return !!(s && s.ver === PROTO && s.at && Date.now() - s.at < 6 * 3600 * 1000 && (s.dev || null) === DEV && s.players && (s.players.length || (s.ph && s.ph !== 'lobby')));
+}
 function boot() {
-  var r = qp('r'), small;
+  var r = qp('r');
   if (qp('diag')) { startDiag(); return; }
   if (r) { startPlayer(r); return; }
-  small = Math.min(W.innerWidth || 9999, W.innerHeight || 9999) < 600 && (('ontouchstart' in W) || (navigator.maxTouchPoints > 0));
-  if (qp('tv') || !small) startHost(); else startChooser();
+  if (qp('tv') || liveHost()) startHost(); else startChooser();
 }
