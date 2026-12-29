@@ -19,7 +19,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   let s = await st();
   ok(s.qt === 30 && s.ta === 5 && s.mix === 'mix', 'defaults: question 30 s, answer 5 s, mixed questions (' + s.qt + '/' + s.ta + '/' + s.mix + ')');
   ok(await has(p1, '.cfgp') && !(await has(p2, '.cfgp')) && !(await has(p3, '.cfgp')), 'only the leader\'s phone shows the settings');
-  ok((await txt(host, '.cfg')).replace(/\s+/g, ' ').includes('وقت السؤال') && (await host.evaluate(() => [].map.call(document.querySelectorAll('.cfg .cf b'), b => b.textContent).join('/'))) === '30/5', 'the display shows them: 30 and 5');
+  ok((await txt(host, '.cfg')).replace(/\s+/g, ' ').includes('وقت السؤال') && (await host.evaluate(() => [].map.call(document.querySelectorAll('.cfg .cf:not(.who):not(.ag) b'), b => b.textContent).join('/'))) === '30/5', 'the display shows them: 30 and 5');
   const tap = async (k, dir) => { await p1.click(`[data-act=cfg][data-v^="${k}:"]:not([disabled]) >> nth=${dir > 0 ? 1 : 0}`); await T.sleep(250); };
   await tap('qt', 1); await tap('qt', 1); await tap('at', -1); await tap('at', -1);
   s = await st(); ok(s.qt === 40 && s.ta === 3, 'two taps each way: question 40 s, answer 3 s (' + s.qt + '/' + s.ta + ')');

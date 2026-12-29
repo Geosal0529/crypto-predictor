@@ -34,6 +34,19 @@ const ok = (c, name) => { if (c) pass++; else { fail++; console.log('  FAIL: ' +
       }
       if (vp.width === 1920 && (n === 10 || n === 20 || n === 4)) await host.screenshot({ path: __dirname + '/shots/lobbyfit-' + n + '.png' });
     }
+    // the fullest case: a game for children with the head start, and every one of the 20 players marked young (each chip carries «صغير»)
+    await host.evaluate(() => { const h = window.__host; h.control('md', 'par'); h.state().players.forEach(p => h.engine.kid(Date.now(), p.id, 1)); h.control('mix', 'mix'); });
+    await T.sleep(400);
+    const kd = await host.evaluate(() => {
+      const R = e => e.getBoundingClientRect(), st = R(document.getElementById('stage')), q = s => document.querySelector(s);
+      const inside = b => b.top >= st.top - 0.5 && b.bottom <= st.bottom + 0.5 && b.left >= st.left - 0.5 && b.right <= st.right + 0.5;
+      const els = ['.title', '.sub', '.rules', '.cfg', '.pcount', '.chips', '.startrow', '.qrbox', '.codeline', '.ver'].map(s => q(s)).filter(e => e && getComputedStyle(e).display !== 'none');
+      const chips = [].map.call(document.querySelectorAll('.pchip'), R), tags = [].map.call(document.querySelectorAll('.pchip em.kd'), R), order = ['.title', '.sub', '.rules', '.pcount', '.chips', '.startrow'].map(s => q(s)).filter(e => e && getComputedStyle(e).display !== 'none').map(R);
+      let overlap = 0; for (let i = 1; i < order.length; i++) if (order[i].top < order[i - 1].bottom - 1) overlap++;
+      return { n: chips.length, tags: tags.length, all: els.every(e => inside(R(e))), chips: chips.every(inside), tagsIn: tags.every(inside), go: q('#go') ? inside(R(q('#go'))) : true, overlap, d: q('.lobby').className, who: q('.cf.who b') ? q('.cf.who b').textContent : '' };
+    });
+    ok(kd.n === 20 && kd.tags === 20 && kd.all && kd.chips && kd.tagsIn && kd.go && !kd.overlap, vp.width + 'x' + vp.height + ' 20 players all marked young in a game with the head start: every chip and its «صغير» tag inside the screen ' + JSON.stringify(kd));
+    if (vp.width === 1920 || vp.width === 1024) await host.screenshot({ path: __dirname + '/shots/lobbyfit-young-' + vp.width + '.png' });
     await host.context().close();
   }
   console.log('errors', JSON.stringify(T.errors)); ok(T.errors.length === 0, 'no page errors');
