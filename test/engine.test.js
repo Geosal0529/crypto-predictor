@@ -485,7 +485,7 @@ console.log('17) times chosen by the leader, the question mix, and the golden ca
 {
   const T = { qt: RULES.qt, at: RULES.at };
   let w = world({ rules: T }); w.join(3);
-  eq(JSON.stringify(w.E.view(w.t).cf), JSON.stringify([30, 5, 0, 15, 50, 5, 3, 15]), 'phones are told both times, the mix, and the limits of each');
+  eq(JSON.stringify(w.E.view(w.t).cf), JSON.stringify([30, 5, 0, 15, 50, 5, 3, 15, 'grp', 20, 50, 1, 0, 1]), 'phones are told both times, the mix, and the limits of each; then who plays, the age range and the head start (since preview.11)');
   w.E.control(w.t, 'qt', 40); w.E.control(w.t, 'at', 3); eq(w.G().qt, 40, 'leader sets the question time'); eq(w.G().ta, 3, 'and the answer time');
   [['qt', 55], ['qt', 10], ['qt', 'abc'], ['qt', null], ['at', 2], ['at', 16], ['at', NaN], ['mix', 'x'], ['mix', 1]].forEach(([c, a]) => w.E.control(w.t, c, a));
   eq(w.G().qt + '/' + w.G().ta + '/' + w.G().mix, '40/3/mix', 'values outside the limits, and unknown mixes, are refused');

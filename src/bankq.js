@@ -3,6 +3,71 @@
      id معرف ثابت · lv الصعوبة · g المجموعة · k المصدر · f الحقيقة التي يختبرها · st حالة التحقق · c التصنيف المعروض
    حالات التحقق: calc = الجواب محسوب آلياً ومفحوص بالاختبارات · gen = مكتوب بالذكاء الاصطناعي ولم يراجعه بشر · rev = راجعه بشر (لا شيء بعد).
    يختار أسئلة كل مباراة متنوعةً، ويسجّل ما عُرض في تخزين الشاشة حتى لا يتكرر. */
+/* ---------- «أسئلتنا»: أسئلة يكتبها الأهل (طلب المالك 2026-12-29) ----------
+   تُحفظ في تخزين شاشة العرض، يكتبها قائد اللعبة من هاتفه، وتدخل المباراة إن شاء. لكل سؤال نص وأربعة أجوبة مختلفة أولها الصحيح وشرح اختياري.
+   لا تُرسل إلى أي خادم؛ ولأن تخزين المتصفح قد يُمسح، لها نص يُنسخ ويُحفظ خارج اللعبة ثم يُعاد لصقه (toText و fromText). */
+var MY = (function () {
+  var D = null, MAX = 60, LQ = 160, LO = 40, LX = 200;
+  function ld() { if (!D) { D = load(SK + 'my'); if (!D || !(D.it instanceof Array)) D = { n: 1, g: 0, it: [] }; } return D; }
+  function st() { save(SK + 'my', D); }
+  function clean(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '').slice(0, max); }
+  /* يفحص سؤالاً ويعيده نظيفاً {q, o, x}، أو رمز سبب الرفض: q نص قصير، o جواب ناقص، same جوابان متطابقان */
+  function check(q, o, x) {
+    var a = [], j, t;
+    q = clean(q, LQ);
+    if (q.length < 3) return 'q';
+    if (!(o instanceof Array) || o.length !== 4) return 'o';
+    for (j = 0; j < 4; j++) { t = clean(o[j], LO); if (!t) return 'o'; if (a.indexOf(t) >= 0) return 'same'; a.push(t); }
+    return { q: q, o: a, x: clean(x, LX) };
+  }
+  function add(q, o, x) {
+    var d = ld(), c = check(q, o, x), j;
+    if (typeof c === 'string') return c;
+    for (j = 0; j < d.it.length; j++) if (d.it[j].q === c.q) return 'dup';
+    if (d.it.length >= MAX) return 'full';
+    d.it.push({ i: d.n++, q: c.q, o: c.o, x: c.x, u: 0 });
+    st();
+    return d.n - 1;
+  }
+  function del(i) { var d = ld(), j; for (j = 0; j < d.it.length; j++) if (d.it[j].i === i) { d.it.splice(j, 1); st(); return true; } return false; }
+  /* حتى n سؤالاً لمباراة: الأقدم استعمالاً أولاً، وبين المتساوية بالقرعة؛ اختيارات كل سؤال مخلوطة */
+  function pick(n) {
+    var d = ld(), a, out = [], j, e, o;
+    if (!d.it.length || n <= 0) return out;
+    d.g++;
+    a = shuffle(d.it.slice()); a.sort(function (x, y) { return x.u - y.u; });
+    for (j = 0; j < a.length && j < n; j++) {
+      e = a[j]; e.u = d.g; o = shuffle(e.o.slice());
+      out.push({ id: 'my' + e.i, c: 'أسئلتنا', q: e.q, o: o, ok: o.indexOf(e.o[0]), xp: e.x || '', st: 'my', my: 1, dl: 1, openMs: Math.min(32000, Math.max(20000, 9000 + e.q.length * 170)) });
+    }
+    st();
+    return out;
+  }
+  /* نص يُحفظ خارج اللعبة: «س:» السؤال، «ص:» الجواب الصحيح، ثلاثة أسطر «خ:» للأجوبة الخاطئة، «ش:» الشرح إن وُجد، وسطر فارغ بين سؤال وآخر */
+  function toText(list) {
+    var out = [], j, e;
+    for (j = 0; j < list.length; j++) { e = list[j]; out.push('س: ' + e.q + '\nص: ' + e.o[0] + '\nخ: ' + e.o[1] + '\nخ: ' + e.o[2] + '\nخ: ' + e.o[3] + (e.x ? '\nش: ' + e.x : '')); }
+    return out.join('\n\n');
+  }
+  function fromText(text) {
+    var lines = String(text || '').split(/\r?\n/), out = [], cur = null, j, m, c;
+    function flush() { if (cur) { c = check(cur.q, [cur.r].concat(cur.w.slice(0, 3)), cur.x); out.push(typeof c === 'string' || cur.w.length < 3 || !cur.r ? { bad: typeof c === 'string' ? c : 'o', q: clean(cur.q, LQ) } : c); } cur = null; }      /* جواب خاطئ رابع فما فوق يُهمل */
+    for (j = 0; j < lines.length; j++) {
+      m = /^\s*([سصخش])\s*[:：]\s*(.*)$/.exec(lines[j]);
+      if (!m) continue;
+      if (m[1] === 'س') { flush(); cur = { q: m[2], r: '', w: [], x: '' }; }
+      else if (!cur) continue;
+      else if (m[1] === 'ص') cur.r = m[2];
+      else if (m[1] === 'خ') cur.w.push(m[2]);
+      else cur.x = m[2];
+    }
+    flush();
+    return out;
+  }
+  return { add: add, del: del, pick: pick, check: check, list: function () { return ld().it; }, count: function () { return ld().it.length; }, toText: toText, fromText: fromText, forget: function () { D = null; },
+    max: MAX, lim: [LQ, LO, LX] };
+})();
+
 var QB = (function () {
   var VERSION = '2026.12.26', POOL = null, BYLV = null, ID = null, seenText = null, U = null, REG = null, issues = [];
   var STAGED = 0;      /* 1 يعيد الترتيب القديم: سهل ثم وسط ثم صعب بحسب المرحلة. 0 (المعتمد): الصعوبة مخلوطة على المباراة كلها */
@@ -170,6 +235,13 @@ var QB = (function () {
   function E(s) { return ltr(s); }
   var XG = {
     add: function (p) { var a = +p[0], b = +p[1]; return E(a + ' + ' + b + ' = ' + (a + b)) + '.'; },
+    k1a: function (p) { var a = +p[0], b = +p[1]; return E(a + ' + ' + b + ' = ' + (a + b)) + '.'; },
+    k1s: function (p) { var a = +p[0], b = +p[1]; return E(a + ' − ' + b + ' = ' + (a - b)) + '.'; },
+    k1n: function (p) { var n = +p[0]; return 'نعدّ: ' + E(n + ' ، ' + (n + 1)) + '. بعد ' + n + ' يأتي ' + (n + 1) + '.'; },
+    k1p: function (p) { var n = +p[0]; return 'نعدّ: ' + E((n - 1) + ' ، ' + n) + '. قبل ' + n + ' يأتي ' + (n - 1) + '.'; },
+    k1b: function (p) { var a = p.map(Number).sort(function (x, y) { return x - y; }); return 'بالترتيب من الأصغر إلى الأكبر: ' + E(a.join(' ، ')) + '. الأكبر ' + a[3] + '.'; },
+    k1m: function (p) { var a = p.map(Number).sort(function (x, y) { return x - y; }); return 'بالترتيب من الأصغر إلى الأكبر: ' + E(a.join(' ، ')) + '. الأصغر ' + a[0] + '.'; },
+    k1c: function (p) { var s0 = +p[0]; return 'العدّ كاملاً: ' + E(s0 + ' ، ' + (s0 + 1) + ' ، ' + (s0 + 2) + ' ، ' + (s0 + 3)) + '.'; },
     sub: function (p) { var a = +p[0], b = +p[1]; return E(a + ' − ' + b + ' = ' + (a - b)) + '.'; },
     mul: function (p) { var a = +p[0], b = +p[1]; return E(a + ' × ' + b + ' = ' + (a * b)) + '.'; },
     div: function (p) { var a = +p[0], b = +p[1]; return E((a * b) + ' ÷ ' + a + ' = ' + b) + ' لأن ' + E(a + ' × ' + b + ' = ' + (a * b)) + '.'; },
@@ -247,6 +319,19 @@ var QB = (function () {
     [3, 4, 5].forEach(function (k) { for (var s = 6; s <= 12; s++) (function (k, s) { var q = 'عمر الأب ' + k + ' أضعاف عمر ابنه، ومجموع عمريهما ' + (s * (k + 1)) + ' سنة. كم عمر الابن؟'; G('age', k + ',' + s, 2, 'logic', 'منطق', q, function () { return numQ(q, s, 1, 3); }); })(k, s); });
     [60, 80, 90, 120].forEach(function (sp) { [15, 20, 30, 45, 90].forEach(function (m) { var v = sp * m / 60, q = 'سيارة تسير بسرعة ثابتة ' + sp + ' كيلومتراً في الساعة. كم كيلومتراً تقطع في ' + m + ' دقيقة؟'; if (v === Math.floor(v)) G('spd', sp + ',' + m, 2, 'logic', 'منطق', q, function () { return numQ(q, v, v >= 60 ? 10 : 5, 5); }); }); });
     for (d = 1; d <= 9; d++) [50, 80, 100].forEach(function (N) { var dd = d, cnt = 0, i, s, j; for (i = 1; i <= N; i++) { s = String(i); for (j = 0; j < s.length; j++) if (s.charAt(j) === String(dd)) cnt++; } var q = 'كم مرة نكتب الرقم ' + dd + ' عند كتابة الأعداد من 1 إلى ' + N + '؟'; G('dig', dd + ',' + N, 2, 'logic', 'تركيز', q, function () { return numQ(q, cnt, 1, 1); }); });
+    /* للصغار (5 إلى 7 سنوات): جمع وطرح حتى 10، العدد التالي والسابق، الأكبر والأصغر، العدد الناقص من العدّ */
+    for (a = 1; a <= 9; a++) for (b = 1; a + b <= 10; b++) (function (a, b) { var q = expr(a + ' + ' + b); G('k1a', a + ',' + b, 0, 'math', 'حساب', q, function () { return numQ(q, a + b, 1, 1); }); })(a, b);
+    for (a = 2; a <= 10; a++) for (b = 1; b < a; b++) (function (a, b) { var q = expr(a + ' − ' + b); G('k1s', a + ',' + b, 0, 'math', 'حساب', q, function () { return numQ(q, a - b, 1, 0); }); })(a, b);
+    for (n = 1; n <= 19; n++) (function (n) { var q = 'أي عدد يأتي بعد العدد ' + n + ' مباشرة؟'; G('k1n', n, 0, 'math', 'أعداد', q, function () { return numQ(q, n + 1, 1, 1); }); })(n);
+    for (n = 2; n <= 20; n++) (function (n) { var q = 'أي عدد يأتي قبل العدد ' + n + ' مباشرة؟'; G('k1p', n, 0, 'math', 'أعداد', q, function () { return numQ(q, n - 1, 1, 0); }); })(n);
+    for (n = 0; n < 40; n++) (function (i) {
+      var set = [1 + (i * 7) % 20, 1 + (i * 7 + 3 + i % 4) % 20, 1 + (i * 7 + 9 + i % 3) % 20, 1 + (i * 7 + 14 + i % 2) % 20], big = i % 2 === 0, v, j, ok = true;
+      for (j = 0; j < 4; j++) if (set.indexOf(set[j]) !== j) ok = false;
+      if (!ok) return;
+      v = big ? Math.max.apply(null, set) : Math.min.apply(null, set);
+      G(big ? 'k1b' : 'k1m', set.join(','), 0, 'math', 'أعداد', null, function () { var o = shuffle(set.slice()).map(String); return { q: big ? 'أي عدد من هذه هو الأكبر؟' : 'أي عدد من هذه هو الأصغر؟', o: o, ok: o.indexOf(String(v)) }; });
+    })(n);
+    for (n = 1; n <= 16; n++) (function (s0) { var q = 'ما العدد الناقص في هذا العدّ؟  ' + ltr(s0 + ' ، ' + (s0 + 1) + ' ، … ، ' + (s0 + 3)); G('k1c', s0, 0, 'math', 'أعداد', q, function () { var o = [s0 - 1, s0 + 2, s0 + 4, s0 + 5].map(String); return { q: q, o: o, ok: 1 }; }); })(n);      /* الاختيارات ليست من الأعداد الظاهرة في السؤال */
     void q; void v;
   }
   function seqQ(kind, key, lv, terms, next, step) {
@@ -501,8 +586,22 @@ var QB = (function () {
     var L = LENS[len], iq = mix === 'iq', mp = iq ? L.m : Math.min(L.m, L.mp === undefined ? Math.ceil(L.m / 2) : L.mp), hp = iq ? L.h - Math.round(L.h * 0.16) : Math.min(L.h, L.hp);
     return { e: L.e, mp: mp, hp: hp, mb: L.m - mp, hb: L.h - hp, iq: iq };
   }
+  /* أسئلة المباراة، ثم «أسئلتنا» إن طُلبت: تأخذ مواضع عشوائية بدل أسئلة من اللعبة (لا موضع الذهبي)، كل ما كُتب منها حتى يمتلئ ما عدا الذهبي.
+     السؤال الذي أُخذ مكانه يعود إلى الرصيد؛ وفي مباراة أعمار يحمل سؤال الأهل عمر الموضع، فبديله إن لم يكبس عليه أحد سؤال لذلك العمر. */
   function build(len, opt) {
+    var qs = buildGame(len, opt), slots = [], mine, rel = [], j, k;
+    if (opt && opt.my) {
+      for (j = 0; j < qs.length; j++) if (!qs[j].gold) slots.push(j);
+      mine = MY.pick(slots.length);
+      slots = shuffle(slots);
+      for (k = 0; k < mine.length; k++) { j = slots[k]; rel.push(qs[j]); mine[k].lv = qs[j].lv; if (qs[j].ag) mine[k].ag = qs[j].ag; qs[j] = mine[k]; }
+      if (rel.length) release(rel);
+    }
+    return qs;
+  }
+  function buildGame(len, opt) {
     var C = counts(len, opt && opt.mix), L = LENS[len], facts = {}, plan, grp = [[], [], [], [], []], st, gold = null, a, j, t, q, at, n, lo;
+    if (opt && opt.a0 && opt.a0 < ADU) return buildAges(len, opt.a0, opt.a1 || opt.a0, opt);      /* بين اللاعبين من هو دون 16: أسئلة تناسب الأعمار */
     init(); loadU();
     plan = planIQ([C.e, C.mp, Math.max(0, C.hp - 1), C.hp > 0 ? 1 : 0]);
     for (t = 0; t < 3; t++) for (j = 0; j < plan[t].length; j++) { q = IQ.gen(plan[t][j], t); q.dl = t; grp[t === 0 ? 0 : t === 1 ? 1 : 3].push(q); }
@@ -526,11 +625,171 @@ var QB = (function () {
     }
     return st[0].concat(st[1], st[2]);
   }
+  /* ===== أسئلة تناسب عمر اللاعبين (طلب المالك 2026-12-29) =====
+     KA: لكل نوع من أسئلة الرصيد أصغر عمر يناسب كل مستوى فيه (السهل، المتوسط، الصعب؛ 0: ليس للصغار). PA: لكل نمط ذكاء أصغر عمر لأدنى درجاته،
+     وكل درجة أعلى بسنتين. هذه تقديرات المطوّر (لم يجرّبها أطفال). مدى السؤال: من ذلك العمر إلى خمس سنوات بعده للمستوى السهل (بعدها يصير
+     بديهياً؛ KX حيث يختلف ذلك)، وإلى 15 لما فوقه. من 16 فما فوق: أسئلة المباراة العادية، وأنواع الأغاني والدراما والفن لها وحدها. */
+  var KA = { add: [7, 0, 0], sub: [7, 0, 0], mul: [8, 0, 0], div: [9, 0, 0], half: [9, 0, 0], dbl: [8, 0, 0], mul2: [0, 10, 0], asb: [0, 10, 0], pct: [0, 12, 0], sq: [0, 12, 0], rt: [0, 12, 0],
+    min: [0, 9, 0], sec: [0, 9, 0], chg: [0, 10, 0], dvc: [0, 11, 0], clk: [0, 12, 0], ord: [0, 0, 11], ord2: [0, 0, 12], mm: [0, 0, 11], rem: [0, 0, 10], age: [0, 0, 12], spd: [0, 0, 12], dig: [0, 0, 11],
+    sqa: [7, 9, 0], sqd: [0, 9, 0], sqg: [0, 10, 0], sqq: [0, 0, 12], sqt: [0, 0, 12], sqm: [0, 0, 12], sqf: [0, 0, 12], wscr: [0, 0, 9],
+    mna: [7, 0, 0], mnb: [7, 0, 0], mnd: [0, 9, 0], mnx: [10, 10, 0], dya: [5, 0, 0], dyb: [5, 0, 0], dy2: [7, 0, 0], dyn: [0, 10, 12],
+    k1a: [5, 0, 0], k1s: [5, 0, 0], k1n: [5, 0, 0], k1p: [5, 0, 0], k1b: [5, 0, 0], k1m: [5, 0, 0], k1c: [5, 0, 0], kid: [5, 0, 0],
+    ant: [6, 9, 0], syn: [10, 13, 15], snd: [9, 12, 14], baby: [8, 11, 14], fem: [9, 12, 14], job: [6, 9, 12], meas: [10, 12, 14], prov: [11, 13, 0], isa: [5, 8, 0], odd: [5, 8, 0], arab: [11, 13, 15],
+    cap: [10, 13, 15], capr: [10, 13, 15], cont: [10, 12, 0], city: [11, 14, 0], lm: [10, 13, 15], dish: [10, 13, 15], co: [11, 13, 0], cf: [11, 13, 0], club: [10, 12, 15], plr: [10, 12, 15], cur: [12, 14, 0],
+    lang: [11, 13, 15], nat: [11, 13, 15], cnick: [12, 14, 0], sym: [13, 14, 0], unit: [0, 14, 0], inv: [12, 14, 0], rom: [10, 12, 13], sci: [10, 12, 14], ani: [9, 11, 13], hist: [12, 13, 0], art: [11, 13, 0],
+    spo: [10, 12, 15], gen: [9, 11, 13], bank: [9, 12, 12], rid: [0, 11, 13] };
+  var KX = { dya: 8, dyb: 8, k1a: 7, k1s: 7, k1n: 6, k1p: 7, k1b: 6, k1m: 6, k1c: 7, kid: 8, isa: 9, odd: 9, mna: 10, mnb: 10, job: 10, ant: 10, dy2: 10, sqa: 10 };
+  var ADULT = { sng: 1, nick: 1, sact: 1, sdir: 1, swri: 1, sdr: 1, sbook: 1, sart: 1 };      /* أغانٍ ودراما وفن: للكبار فقط */
+  var PA = { count: 5, arrows: 6, odd: 5, mode: 5, missnum: 6, dupnum: 7, sumcol: 8, diff: 7, stroop: 7, chain: 10, memColors: 6, memWords: 8, memNums: 9, memShapes: 5, memDig: 8, flash: 5,
+    cubes: 9, tri: 8, sq: 8, rect: 10, amida: 8, rotodd: 10, clockmir: 12, clockadd: 9, dice: 9, eq: 8, eqtrick: 12, pyramid: 8, magic: 9, oper: 11, gears: 9, truth: 13, order: 10,
+    bat: 12, mach: 12, lily: 12, race: 10, queue: 9, snail: 11, posts: 10, cuts: 10, floors: 12, strikes: 12, socks: 12, shake: 11, knock: 12, pills: 10, pct: 13, half: 11, chick: 13, sis: 11, sibs: 11,
+    day2: 9, cal: 12, weights: 13, book: 13, fson: 12, sumdiff: 10, revop: 10, digsum: 10, oddnum: 11,
+    'seq.alt': 11, 'seq.two': 11, 'seq.inc': 8, 'seq.dec': 8, 'seq.fact': 13, 'seq.cube': 13, 'seq.dig': 13, 'seq.trib': 13, 'seq.prim': 12, 'seq.mul': 11 };
+  var AMIN = 5, ADU = 16;      /* أصغر عمر يُختار، وأول عمر يُعدّ صاحبه كبيراً */
+  /* مدى الأعمار [من، إلى] لسؤال رصيد أو لنمط بدرجة t؛ null: ليس للصغار */
+  function fitB(it) { var a = KA[it.k], lo = a ? a[it.lv] : 0; return lo ? [lo, it.lv === 0 ? Math.min(15, KX[it.k] || lo + 5) : 15] : null; }
+  function fitP(e, t) {
+    var b = PA[e.pk], lo;
+    if (!b || t < e.lo || t > e.hi) return null;
+    lo = b + 2 * (t - e.lo);
+    if (lo > 15) return null;
+    return [lo, t < e.hi && lo + 2 <= 15 ? Math.min(15, lo + 4) : 15];
+  }
+  var AGEB = {}, AGEP = {};
+  /* ما يناسب العمر A: أسئلة الرصيد، وأزواج (نمط، درجة). الكبير (16 فما فوق): الرصيد المتوسط، وكل نمط بدرجتيه 1 و2 */
+  function ageItems(A) {
+    var out, j, f;
+    init();
+    if (A >= ADU) return BYLV[1];
+    if (AGEB[A]) return AGEB[A];
+    out = [];
+    for (j = 0; j < POOL.length; j++) { f = fitB(POOL[j]); if (f && f[0] <= A && A <= f[1]) out.push(POOL[j]); }
+    AGEB[A] = out;
+    return out;
+  }
+  function agePats(A) {
+    var out, j, e, t, f;
+    if (AGEP[A]) return AGEP[A];
+    out = [];
+    for (j = 0; j < IQ.list.length; j++) {
+      e = IQ.list[j];
+      for (t = e.lo; t <= e.hi; t++) {
+        if (A >= ADU) { if (t === 1 || t === 2) out.push([e, t, ADU]); continue; }
+        f = fitP(e, t);
+        if (f && f[0] <= A && A <= f[1]) out.push([e, t, f[0]]);
+      }
+    }
+    AGEP[A] = out;
+    return out;
+  }
+  /* صعوبة السؤال بالنسبة إلى عمر صاحبه: 0 مريح (يناسب من هم أصغر منه بثلاث سنوات)، 1 وسط، 2 في حدّ عمره */
+  function ageDl(A, lo) { return A >= ADU ? 1 : A - lo >= 3 ? 0 : A - lo >= 1 ? 1 : 2; }
+  /* نمط لعمر A: الأقل ظهوراً في هذه المباراة، ثم الأقدم ظهوراً على هذه الشاشة. لا يتكرر نمط أكثر من cap مرة في المباراة. */
+  function agePat(A, usedN, H, cap, avoidFam) {
+    var c = agePats(A), best = null, bs = 0, j, s, n;
+    for (j = 0; j < c.length; j++) {
+      n = usedN[c[j][0].pk] || 0;
+      if (n >= cap) continue;
+      s = n * 1000 + (c[j][0].f === avoidFam ? 500 : 0) + (H.k[c[j][0].pk] || 0) + Math.random() * 1.5;
+      if (!best || s < bs) { best = c[j]; bs = s; }
+    }
+    return best;
+  }
+  /* سؤال رصيد لعمر A: من النوع الأقل ظهوراً في هذه المباراة، لم يُعرض على هذه الشاشة، ولا يكرر حقيقة وردت في المباراة */
+  function ageItem(A, kinds, facts) {
+    var all = ageItems(A), by = {}, names = [], j, it, min = 1e9, pickFrom = [], pass;
+    for (pass = 0; pass < 2 && !names.length; pass++) {
+      for (j = 0; j < all.length; j++) {
+        it = all[j];
+        if (U.ids[it.id] || facts[it.f]) continue;
+        if (!by[it.k]) { by[it.k] = []; names.push(it.k); }
+        by[it.k].push(it);
+      }
+      if (!names.length && !pass) { for (j = 0; j < all.length; j++) delete U.ids[all[j].id]; }      /* نفد ما يناسب هذا العمر: يبدأ من جديد */
+    }
+    if (!names.length) return null;
+    for (j = 0; j < names.length; j++) if ((kinds[names[j]] || 0) < min) min = kinds[names[j]] || 0;
+    for (j = 0; j < names.length; j++) if ((kinds[names[j]] || 0) === min) pickFrom.push(names[j]);
+    it = pick(by[pick(pickFrom)]);
+    U.ids[it.id] = 1; U.facts[it.f] = 1; facts[it.f] = 1; kinds[it.k] = (kinds[it.k] || 0) + 1;
+    return it;
+  }
+  /* مباراة لأعمار من a0 إلى a1: كل سؤال موجَّه إلى عمر من المدى، والأعمار موزعة على الأسئلة بالتساوي، فينال كل لاعب نصيبه مما يناسبه.
+     نصف الأسئلة ذكاء وملاحظة ونصفها معلومات وحساب («ذكاء فقط»: كلها ذكاء ما وُجدت أنماط تناسب العمر). سؤال ذهبي واحد: أصعب أنماط المباراة. */
+  function buildAges(len, a0, a1, opt) {
+    var L = LENS[len], N = L.e + L.m + L.h, lo = Math.max(AMIN, Math.min(a0, ADU)), hi = Math.max(lo, Math.min(a1, ADU)), span = hi - lo + 1, ages = [], iq = [], i, A, q, c, it,
+      H = load(SK + 'kinds'), usedN = {}, kinds = {}, facts = {}, grp = [[], [], []], st, gold = null, nIQ, t, j, prevFam = null, f;
+    init(); loadU();
+    if (!H || !H.k) H = { n: 0, k: {} };
+    H.n++;
+    for (i = 0; i < N; i++) ages.push(lo + (i % span));
+    ages = shuffle(ages);
+    nIQ = opt && opt.mix === 'iq' ? N : Math.round(N / 2);
+    for (i = 0; i < N; i++) iq.push(i < nIQ ? 1 : 0);
+    iq = shuffle(iq);
+    for (i = 0; i < N; i++) {
+      A = ages[i]; q = null;
+      if (iq[i]) {
+        /* نمط لم يظهر في هذه المباراة أولاً؛ إن نفدت أنماط هذا العمر جاز تكرار النمط بسؤال آخر منه، مرتين ثم ثلاثاً على الأكثر، وما زاد يأخذه الرصيد */
+        c = agePat(A, usedN, H, 1, prevFam) || agePat(A, usedN, H, 2, prevFam) || agePat(A, usedN, H, 3, prevFam);
+        if (c) { q = IQ.gen(c[0].pk, c[1]); q.dl = ageDl(A, c[2]); q.am = c[2]; usedN[c[0].pk] = (usedN[c[0].pk] || 0) + 1; H.k[c[0].pk] = H.n; prevFam = c[0].f; }
+      }
+      if (!q) {
+        it = ageItem(A, kinds, facts);
+        if (it) { q = realize(it); f = fitB(it); q.am = f ? f[0] : ADU; q.dl = ageDl(A, q.am); }
+        else { c = agePat(A, usedN, H, 3, prevFam); if (c) { q = IQ.gen(c[0].pk, c[1]); q.dl = ageDl(A, c[2]); q.am = c[2]; usedN[c[0].pk] = (usedN[c[0].pk] || 0) + 1; } }
+      }
+      if (!q) continue;
+      q.ag = A;
+      grp[q.dl].push(q);
+    }
+    save(SK + 'kinds', H); saveU();
+    /* الذهبي: نمط الذكاء صاحب أكبر «أصغر عمر» في المباراة (أصعبها)، ويُفضَّل ما كان في حدّ عمر صاحبه */
+    for (t = 2; t >= 0 && !gold; t--) for (j = 0; j < grp[t].length; j++) { q = grp[t][j]; if (q.pk && !q.hide && (!gold || q.am > gold.am)) gold = q; }
+    if (gold) { grp[gold.dl].splice(grp[gold.dl].indexOf(gold), 1); gold.dl = 3; gold.lv = 2; gold.gold = 1; }
+    st = spread(deal(grp, [L.e, L.m, L.h - (gold ? 1 : 0)]), gold);
+    for (t = 0; t < 3; t++) { st[t] = arrange(st[t]); for (j = 0; j < st[t].length; j++) st[t][j].lv = t; }
+    if (gold) placeGold(st, gold);
+    return st[0].concat(st[1], st[2]);
+  }
+  /* الذهبي في النصف الثاني من المرحلة الثالثة، وحيث لا يجاوره سؤال من أسرته إن وُجد مثل هذا الموضع */
+  function placeGold(st, gold) {
+    var n = st[2].length, lo = n < 2 ? n : Math.ceil(n / 2), t, a, j, at;
+    for (t = 0; ; t++) {
+      a = [];
+      for (j = lo; j <= n; j++) if (!(j > 0 && fam(st[2][j - 1]) === gold.fam) && !(j < n && fam(st[2][j]) === gold.fam)) a.push(j);
+      if (a.length || t >= 8) break;
+      st[2] = arrange(st[2]);      /* لا موضع يصلح في هذا الترتيب: ترتيب عشوائي آخر للمرحلة */
+    }
+    at = a.length ? a[rnd(a.length)] : lo + rnd(n - lo + 1);
+    st[2].splice(at, 0, gold);
+  }
+  /* بديل لسؤال في مباراة أعمار: سؤال آخر للعمر نفسه ومن النوع نفسه (ذكاء بذكاء، معلومات بمعلومات) */
+  function moreAge(q, qs) {
+    var facts = {}, usedN = {}, kinds = {}, j, it, c, nq, f, H = load(SK + 'kinds');
+    init(); loadU();
+    if (!H || !H.k) H = { n: 0, k: {} };
+    for (j = 0; j < qs.length; j++) { if (qs[j].pk) usedN[qs[j].pk] = (usedN[qs[j].pk] || 0) + 1; else { it = ID[qs[j].id]; if (it) { facts[it.f] = 1; kinds[it.k] = (kinds[it.k] || 0) + 1; } } }
+    if (q.pk) {
+      usedN[q.pk] = 99;      /* لا النمط نفسه */
+      c = agePat(q.ag, usedN, H, 98, q.fam);
+      if (!c) return null;
+      nq = IQ.gen(c[0].pk, c[1]); nq.am = c[2];
+    } else {
+      it = ageItem(q.ag, kinds, facts);
+      if (!it) return null;
+      nq = realize(it); f = fitB(it); nq.am = f ? f[0] : ADU;
+      saveU();
+    }
+    nq.lv = q.lv; nq.dl = q.gold ? 3 : ageDl(q.ag, nq.am); nq.ag = q.ag;
+    return nq;
+  }
   /* بديل لسؤال لم يكبس عليه أحد: سؤال الذكاء يُستبدل بنمط آخر من الدرجة نفسها ومن أسرة أخرى لم تظهر في المباراة،
      وسؤال المعلومات بسؤال من الرصيد نفسه (المتوسط أو الصعب) لا يكرر حقيقة وردت في أسئلة المباراة (qs). البديل يأخذ مرحلة
      السؤال الذي يحل محله (موضعه وقيمته) ودرجة صعوبته. */
   function more(q, qs) {
     var facts = {}, used = {}, j, it, a, nq, plan, t, pl;
+    if (q.ag) return moreAge(q, qs);
     init(); loadU();
     if (q.pk) {
       for (j = 0; j < qs.length; j++) if (qs[j].pk) used[qs[j].pk] = 1;
@@ -569,5 +828,7 @@ var QB = (function () {
     s.wraps = U.wraps;
     return s;
   }
-  return { build: build, more: more, release: release, left: left, stats: stats, realize: realize, counts: counts, wraps: function () { init(); loadU(); return U.wraps; }, items: function () { init(); return POOL; }, forget: function () { U = null; }, dif: function (q) { init(); return dif(q); }, version: VERSION };
+  return { build: build, more: more, release: release, left: left, stats: stats, realize: realize, counts: counts, wraps: function () { init(); loadU(); return U.wraps; }, items: function () { init(); return POOL; }, forget: function () { U = null; }, dif: function (q) { init(); return dif(q); }, version: VERSION,
+    fitB: function (it) { return fitB(it); }, fitP: function (pk, t) { return fitP(IQ.by[pk], t); }, ageItems: function (A) { return ageItems(A); }, agePats: function (A) { return agePats(A); },
+    ages: { min: AMIN, adult: ADU }, adultOnly: ADULT, tagged: KA, tagP: PA };
 })();

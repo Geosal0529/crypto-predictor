@@ -74,7 +74,7 @@ const log = m => console.log(m);
   await N.click('[data-act=pause]'); await until(() => window.__host.state().paused === 1); await N.click('[data-act=end]'); await T.waitPh(host, 'end');
   await N.click('[data-act=lobby]'); await T.waitPh(host, 'lobby'); await N.click('[data-act=putoggle]'); await until(() => window.__host.state().puOn === 0);
   await N.click('[data-act=start]'); await T.waitPh(host, 'open'); await N.waitForSelector('.buzz.on');
-  ok((await N.locator('.pwc').count()) === 0 && (await hs()).players.every(p => p.pu.x2 === 0 && p.pu.fz === 0), 'organiser switched powers off: no power bar and no powers');
+  ok((await N.locator('.pwc[data-act="pw"], .pwc.hlp').count()) === 0 && (await N.locator('.pwc.xl').count()) === 1 && (await hs()).players.every(p => p.pu.x2 === 0 && p.pu.fz === 0), 'organiser switched powers off: no power buttons and no powers; the row holds «اشرح لاحقاً» alone (since preview.10)');
 
   for (const p of [N, H, R]) await p.context().close(); await host.context().close();
 

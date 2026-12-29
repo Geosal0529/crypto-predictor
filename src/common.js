@@ -63,6 +63,7 @@ function setBar(el, from, to, ms, run) {
 }
 function topicS(room) { return NS + room + '/s'; }
 function topicC(room) { return NS + room + '/c'; }
+function topicY(room) { return NS + room + '/y'; }      /* «أسئلتنا»: قائمة أسئلة الأهل من شاشة العرض إلى هاتف القائد */
 function rankOf(ps, id) {           /* ps: [[id,name,score,...]] */
   var i, mine = null, r = 1;
   for (i = 0; i < ps.length; i++) if (ps[i][0] === id) mine = ps[i][2];

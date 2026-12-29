@@ -41,14 +41,15 @@ function startHost() {
   E = makeEngine({ state: saved, room: newCode(), rules: rules, speed: SPEED, colors: COLORS.length, build: QB.build, release: QB.release, extra: QB.more });
   G = E.state(); R = E.rules;
   if (saved) { qsSaved = G.gid + '/' + G.qs.length + '/' + (G.sw || 0); xqSaved = xqKey(); E.restore(now(), saved.at); }
-  else { sq = load(SK + 'cfg'); if (sq) { E.control(now(), 'qt', sq.qt); E.control(now(), 'at', sq.at); E.control(now(), 'mix', sq.mix); } }      /* غرفة جديدة: إعدادات الوقت ونوع الأسئلة كما تُركت آخر مرة على هذه الشاشة */
-  cfgKey = G.qt + '/' + G.ta + '/' + G.mix;
+  else { sq = load(SK + 'cfg'); if (sq) { E.control(now(), 'qt', sq.qt); E.control(now(), 'at', sq.at); E.control(now(), 'mix', sq.mix); if (sq.md) { E.control(now(), 'md', sq.md); E.control(now(), 'a0', sq.a0); E.control(now(), 'a1', sq.a1); E.control(now(), 'hs', sq.hs); if (sq.my !== undefined) E.control(now(), 'my', sq.my); } } }      /* غرفة جديدة: إعدادات الوقت ونوع الأسئلة كما تُركت آخر مرة على هذه الشاشة */
+  cfgKey = cfgSig();
+  function cfgSig() { return [G.qt, G.ta, G.mix, G.md, G.a0, G.a1, G.hsOn, G.my].join('/'); }
 
   function xqKey() { var a = [G.gid], j; for (j = 0; j < G.xq.length; j++) a.push(G.xq[j].u + '.' + G.xq[j].by.length); return a.join('/'); }
   function persist() {
     var qs = G.qs, xq = G.xq, key = G.gid + '/' + qs.length + '/' + (G.sw || 0);      /* sw: عدد الأسئلة التي استُبدلت، فيُحفظ البديل أيضاً */
     G.at = now(); G.dev = DEV;
-    if (cfgKey !== G.qt + '/' + G.ta + '/' + G.mix) { cfgKey = G.qt + '/' + G.ta + '/' + G.mix; save(SK + 'cfg', { qt: G.qt, at: G.ta, mix: G.mix }); }
+    if (cfgKey !== cfgSig()) { cfgKey = cfgSig(); save(SK + 'cfg', { qt: G.qt, at: G.ta, mix: G.mix, md: G.md, a0: G.a0, a1: G.a1, hs: G.hsOn, my: G.my }); }
     if (qsSaved !== key) { qsSaved = key; save(SK + 'qs', { gid: G.gid, room: G.room, qs: qs }); }   /* أسئلة المباراة تُحفظ عند بدئها وعند استبدال سؤال، لا مع كل تغيير */
     key = xqKey();
     if (xqSaved !== key) { xqSaved = key; save(SK + 'xq', { gid: G.gid, room: G.room, xq: xq }); }      /* تُحفظ عند كل طلب شرح أو تراجع عنه فقط */
@@ -58,7 +59,7 @@ function startHost() {
   /* ----- رسائل اللاعبين ----- */
   function onMsg(txt) {
     var m, id, t = now(), r, p;
-    if (typeof txt !== 'string' || txt.length > 700) return;
+    if (typeof txt !== 'string' || txt.length > 1400) return;      /* أطول رسالة: سؤال يكتبه القائد (نص وأربعة أجوبة وشرح) */
     try { m = JSON.parse(txt); } catch (e) { return; }
     if (!m || typeof m.key !== 'string' || m.key.length < 12 || m.key.length > 40) return;
     id = pubId(m.key);
@@ -76,12 +77,27 @@ function startHost() {
     else if (m.t === 'b') E.buzz(t, id, m.k, m.a, m.u);
     else if (m.t === 'a') E.answer(t, id, m.k, m.i, m.u);
     else if (m.t === 'm') E.mark(t, id, m.k, m.u, m.on ? 1 : 0);      /* «اشرح لاحقاً» */
+    else if (m.t === 'y') { p = E.seen(t, id); if (p && id === G.ld) myMsg(m); }      /* «أسئلتنا»: من هاتف القائد وحده */
     else if (m.t === 'c') { p = E.seen(t, id); if (p && id === G.ld) E.control(t, m.cmd, m.arg); }
     else if (m.t === 'u') {                       /* القدرات: كل الطلبات تُحكَّم في المحرك بترتيب وصولها */
       if (m.k === 'sel') E.select(t, id, m.a instanceof Array ? m.a : null);
+      else if (m.k === 'kid') E.kid(t, id, m.a ? 1 : 0);      /* «من الصغار» أو «من الكبار» */
       else if (typeof m.k === 'string' && typeof m.r === 'string' && m.r.length > 0 && m.r.length <= 24) E.power(t, id, m.r, m.k, typeof m.a === 'string' ? m.a : null, typeof m.q === 'number' ? m.q : undefined);
     }
     after();
+  }
+  /* «أسئلتنا»: إضافة سؤال، حذف سؤال، طلب القائمة. الرد على قناة الغرفة الثالثة: حكم الطلب، ثم القائمة كاملة في رسائل صغيرة (5 أسئلة في الرسالة). */
+  var myV = 0;
+  function myMsg(m) {
+    var res = null, list, j, n;
+    if (m.a === 'add') res = MY.add(m.q, m.o, m.x);
+    else if (m.a === 'del') res = MY.del(+m.i) ? 'ok' : 'none';
+    else if (m.a !== 'list') return;
+    if (!up || !net) return;
+    if (res !== null && typeof m.r === 'string' && m.r.length <= 24) net.pub(topicY(G.room), JSON.stringify({ y: 1, ack: m.r, res: res }));
+    list = MY.list(); n = Math.max(1, Math.ceil(list.length / 5)); myV++;
+    for (j = 0; j < n; j++) net.pub(topicY(G.room), JSON.stringify({ y: 1, lv: G.room + '.' + myV, k: j, of: n, n: list.length, it: list.slice(j * 5, j * 5 + 5).map(function (e) { return { i: e.i, q: e.q, o: e.o, x: e.x }; }) }));
+    changed();      /* العدد في غرفة الانتظار وعلى الهواتف */
   }
   function control(cmd, arg) { E.control(now(), cmd, arg); after(); }
   /* بعد كل حدث: مؤثرات الصوت والصورة ثم الحفظ والرسم والبث إذا تغيّرت الحالة */
@@ -111,7 +127,8 @@ function startHost() {
   }
   function beat() {
     lastBeat = now();
-    if (up && net) net.pub(topicS(G.room), JSON.stringify(E.view(now())));
+    var S;
+    if (up && net) { S = E.view(now()); S.myn = MY.count(); net.pub(topicS(G.room), JSON.stringify(S)); }      /* myn: عدد أسئلة الأهل المحفوظة على هذه الشاشة */
   }
   function changed() { if (dirty) return; dirty = true; setTimeout(flush, 0); }
   function flush() { dirty = false; persist(); render(); beat(); arm(); tune(now()); }
@@ -153,6 +170,7 @@ function startHost() {
     if (p.fz && E.inQ()) tags = '<em class="tg ice">مجمَّد</em>';
     else if (k) tags = '<em class="tg">محروم ' + k + '</em>';
     else for (j = 0; j < (p.fs || 0); j++) tags += '<i class="wr"></i>';
+    if (p.kid && E.headSec()) tags = '<i class="tg kd">صغير</i>' + tags;
     return '<div class="row' + (p.id === G.who ? ' act' : '') + (E.isOn(p, now()) ? '' : ' off') + (p.lk ? ' lk' : '') + '"><span class="rk dsp">' + p._r + '</span>' + avHTML(p.c, p.n) +
       '<span class="nm">' + esc(p.n) + '</span>' + tags + '<span class="sc dsp">' + sc(p.s) + '</span></div>';
   }
@@ -188,7 +206,8 @@ function startHost() {
     else if (left < 20) note = 'تنبيه: الأسئلة الجديدة تكفي ' + left + ' مباراة بهذا الطول ثم تبدأ بالتكرار.';
     h = '<div class="lobby"><div class="lob-r"><div class="title dsp">مين الأسرع؟</div>' +
       '<p class="sub">وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.</p>' +
-      '<p class="rules">' + (G.mix === 'iq' ? 'كل الأسئلة ذكاء ودقة ملاحظة، سهلها وصعبها بلا ترتيب. ' : 'ذكاء ودقة ملاحظة ومعلومات، سهلها وصعبها بلا ترتيب. ') + 'الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، ' + (R.wrongLv ? 'والخاطئة تخسر مثلها' + (R.floor0 ? '،' : ' ولو نزل الرصيد تحت الصفر،') : 'والخاطئة تخصم ' + R.wrong) + ' ويبقى السؤال مفتوحاً للبقية.' + (R.swap ? ' سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.' : '') +
+      '<p class="rules">' + (G.a0 < 16 ? '<b>الأسئلة لعمر ' + (G.a0 === G.a1 ? G.a0 : G.a0 + ' إلى ' + G.a1) + '.' + (E.headSec() ? ' من اختار «من الصغار» في هاتفه يُفتح زره قبل الكبار بـ' + secN(E.headSec()) + '.' : '') + '</b> ' : '') +
+      (G.mix === 'iq' ? 'كل الأسئلة ذكاء ودقة ملاحظة، سهلها وصعبها بلا ترتيب. ' : 'ذكاء ودقة ملاحظة ومعلومات، سهلها وصعبها بلا ترتيب. ') + 'الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، ' + (R.wrongLv ? 'والخاطئة تخسر مثلها' + (R.floor0 ? '،' : ' ولو نزل الرصيد تحت الصفر،') : 'والخاطئة تخصم ' + R.wrong) + ' ويبقى السؤال مفتوحاً للبقية.' + (R.swap ? ' سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.' : '') +
       (R.penN ? ' ' + R.penN + ' كبسات أولى خاطئة متتالية تحرم صاحبها من الكبسة الأولى ' + R.penLen + ' أسئلة.' : '') +
       (G.puOn && pun.length ? ' لكل لاعب قدرات تُستخدم مرة واحدة من هاتفه: ' + pun.join('، ') + (pun.length > R.puPickN && n > R.puPickAbove ? '، ويختار كل لاعب ثلاثاً منها.' : '.') : '') + '</p>' +
       '<div class="plist"><div class="pcount">' + (n ? 'اللاعبون: ' + n + ' من ' + R.maxPlayers : 'بانتظار أول لاعب…') + '</div><div class="chips">';
@@ -202,6 +221,7 @@ function startHost() {
         (ld ? 'قائد اللعبة ' + esc(ld.n) + ' والبدء من هاتف القائد. ' : '') + 'لعبة ' + L.n + ' من ' + (L.e + L.m + L.h) + ' سؤالاً.</span></div>';
     }
     h += '</div></div><div class="lob-l"><div class="qrbox">' + qr() + '</div><div class="codeline">رمز الغرفة<b class="dsp">' + esc(G.room) + '</b></div>' + cfgHTML() +
+      (MY.count() ? '<div class="snd myl">أسئلتنا: ' + MY.count() + (G.my ? '، تدخل المباراة' : '، لا تدخل المباراة') + '</div>' : '') +
       (AC && AC.state === 'running' ? '' : '<div class="snd">لتشغيل الصوت اضغط OK أو انقر على الشاشة</div>') + (note ? '<div class="snd warn">' + note + '</div>' : '') + '<div class="ver">الإصدار <span dir="ltr">' + esc(BUILD) + '</span></div></div></div>';
     return h;
   }
@@ -210,9 +230,20 @@ function startHost() {
     return '<div class="cf"><i>' + label + '</i><span class="stp"><button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + ' aria-label="أقل">−</button><b class="dsp">' + v + '</b><u>ث</u>' +
       '<button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + ' aria-label="أكثر">+</button></span></div>';
   }
+  function ageStep(cmd, v, min, max) {
+    return '<button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v - 1) + '"' + (v - 1 < min ? ' disabled' : '') + ' aria-label="أقل">−</button><b class="dsp">' + v + '</b>' +
+      '<button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v + 1) + '"' + (v + 1 > max ? ' disabled' : '') + ' aria-label="أكثر">+</button>';
+  }
+  function whoHTML() {
+    var i = MODEK.indexOf(G.md), M = MODES[G.md], n = MODEK.length;
+    return '<div class="cf who"><i>من يلعب؟</i><span class="stp"><button type="button" class="sb" data-c="md" data-v="' + MODEK[(i + n - 1) % n] + '" aria-label="الاختيار السابق">›</button><b class="wn">' + M.n + '</b>' +
+      '<button type="button" class="sb" data-c="md" data-v="' + MODEK[(i + 1) % n] + '" aria-label="الاختيار التالي">‹</button></span></div>' +
+      '<div class="cf ag"><i>' + (G.md === 'grp' ? 'الأعمار' : 'عمر الأولاد') + '</i><span class="stp">' + ageStep('a0', G.a0, M.lo, M.hi) + '<u>إلى</u>' + ageStep('a1', G.a1, M.lo, M.hi) + '</span></div>';
+  }
+  function secN(n) { return n === 1 ? 'ثانية' : n === 2 ? 'ثانيتين' : n + (n <= 10 ? ' ثوانٍ' : ' ثانية'); }
   function cfgHTML() {
     if (!G.qt || !G.ta) return '';
-    return '<div class="cfg">' + stepHTML('وقت السؤال', 'qt', G.qt, R.qtMin, R.qtMax, R.qtStep) + stepHTML('وقت الجواب بعد الكبس', 'at', G.ta, R.atMin, R.atMax, 1) +
+    return '<div class="cfg">' + whoHTML() + stepHTML('وقت السؤال', 'qt', G.qt, R.qtMin, R.qtMax, R.qtStep) + stepHTML('وقت الجواب بعد الكبس', 'at', G.ta, R.atMin, R.atMax, 1) +
       '<div class="cf mx"><button type="button" class="sb' + (G.mix !== 'iq' ? ' on' : '') + '" data-c="mix" data-v="mix">ذكاء ومعلومات</button><button type="button" class="sb' + (G.mix === 'iq' ? ' on' : '') + '" data-c="mix" data-v="iq">ذكاء فقط</button></div></div>';
   }
   /* غرفة الانتظار تبقى في شاشة واحدة مهما كثر اللاعبون وطالت أسماؤهم: تُجرَّب درجات التصغير حتى يظهر صف البدء كاملاً */
@@ -318,7 +349,7 @@ function startHost() {
     }
     if (!q || !E.inQ()) { elBan.className = 'ban off'; setHTML(elBan, ''); return; }
     if (ph === 'show') { cls += ' st-read'; msg = (q.pre || q.steps) ? 'ركّزوا جيداً واحفظوا ما على الشاشة' : 'استعدوا…'; }
-    else if (ph === 'open' && !G.att) { cls += ' st-open'; msg = q.gold ? 'السؤال الذهبي: اكبس إذا عرفت الجواب!' : 'اكبس الزر إذا عرفت الجواب!'; }
+    else if (ph === 'open' && !G.att) { cls += ' st-open'; msg = E.headMs() ? 'الصغار أولاً! زر الكبار يُفتح بعد ' + secN(E.headSec()) : q.gold ? 'السؤال الذهبي: اكبس إذا عرفت الجواب!' : 'اكبس الزر إذا عرفت الجواب!'; }
     else if (ph === 'open') {
       last = G.ev[G.ev.length - 1]; p = last ? E.find(last.id) : null;
       cls += ' st-open st-re';
@@ -445,5 +476,5 @@ function startHost() {
 
   render(); arm();
   setInterval(tick, 100);
-  W.__host = { state: function () { return G; }, engine: E, control: control, relays: function () { return net ? net.count() : 0; }, mus: MUS, ac: function (c) { if (c !== undefined) AC = c; return AC; }, dev: DEV ? { PZ: PZ, QB: QB, BANK: BANK, IQ: IQ } : null };
+  W.__host = { state: function () { return G; }, engine: E, control: control, relays: function () { return net ? net.count() : 0; }, mus: MUS, ac: function (c) { if (c !== undefined) AC = c; return AC; }, dev: DEV ? { PZ: PZ, QB: QB, BANK: BANK, IQ: IQ, MY: MY } : null };
 }
