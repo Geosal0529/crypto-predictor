@@ -1,6 +1,6 @@
 // Sensitivity check for the engine tests: break one rule at a time and see whether the unit tests notice.
 // A rule whose removal goes unnoticed is either untested or redundant; both are listed at the end.
-// Run: node test/mutate.js        (about three minutes)
+// Run: node test/mutate.js        (about fifteen minutes)
 const fs = require('fs'), path = require('path'), os = require('os');
 const { spawnSync } = require('child_process');
 const SRC = fs.readFileSync(path.join(__dirname, '../src/engine.js'), 'utf8');
@@ -37,9 +37,9 @@ const M = [
   ['answer time below the limit accepted', "arg >= R.atMin && arg <= R.atMax) { G.ta = arg;", 'arg <= R.atMax) { G.ta = arg;'],
   ['question mix can be changed in the middle of a game', "if ((ph === 'lobby' || ph === 'end') && (arg === 'mix' || arg === 'iq')) { G.mix = arg; touch(); }", "if ((arg === 'mix' || arg === 'iq')) { G.mix = arg; touch(); }"],
   ['any word accepted as a question mix', "(arg === 'mix' || arg === 'iq')) { G.mix = arg;", "true) { G.mix = arg;"],
-  ['the question bank is not told the chosen mix', 'G.qs = o.build(G.len, { mix: G.mix });', 'G.qs = o.build(G.len, {});'],
+  ['the question bank is not told the chosen mix', 'G.qs = o.build(G.len, { mix: G.mix, md: G.md, a0: G.a0, a1: G.a1, my: G.my });', 'G.qs = o.build(G.len, { md: G.md, a0: G.a0, a1: G.a1, my: G.my });'],
   ['phones are not told the chosen times and mix', "cf: [G.qt || 0, G.ta || 0, G.mix === 'iq' ? 1 : 0,", 'cf: [0, 0, 0,'],
-  ['phones are told wrong limits for the times', 'R.qtMin, R.qtMax, R.qtStep, R.atMin, R.atMax] };', 'R.qtMin, R.qtMax + 5, R.qtStep, R.atMin, R.atMax] };'],
+  ['phones are told wrong limits for the times', 'R.qtMin, R.qtMax, R.qtStep, R.atMin, R.atMax, G.md,', 'R.qtMin, R.qtMax + 5, R.qtStep, R.atMin, R.atMax, G.md,'],
   ['the golden card is not sent to phones', 'if (G.gi) { S.gi = 1; S.pts = R.gold;', 'if (false) { S.gi = 1; S.pts = R.gold;'],
   ['the golden card announces the plain stage prize', 'if (G.gi) { S.gi = 1; S.pts = R.gold;', 'if (G.gi) { S.gi = 1;'],
   ['the golden card announces the plain question time', 'S.gt = Math.round(openMs(G.qs[G.qi + 1]) / 1000);', 'S.gt = G.qt;'],
@@ -146,23 +146,86 @@ const M = [
   ['lifted freeze not returned to its owner', 'else { if (by) by.pu.fz++;', 'else { if (false) by.pu.fz++;'],
   ['frozen player may buzz', "if (p.fz) return 'frozen';", ''],
   ['frozen player counts as able to answer', 'if (!p.lk && !p.fz && isOn(p, t)) return true;', 'if (!p.lk && isOn(p, t)) return true;'],
-  ['freeze not spent', 'p.pu.fz--; p.puq = c;', 'p.puq = c;']
+  ['freeze not spent', 'p.pu.fz--; p.puq = c;', 'p.puq = c;'],
+  // ----- preview.10: «اشرح لاحقاً» (explain later) -----
+  ['explain-later accepted for a question that is no longer on screen', "if (!q || !inQ() || k !== G.qi || u !== G.u) return 'late';", "if (!q || !inQ()) return 'late';"],
+  ['explain-later accepted between questions', "if (!q || !inQ() || k !== G.qi || u !== G.u) return 'late';", "if (!q || k !== G.qi || u !== G.u) return 'late';"],
+  ['no cap on the questions kept for explanation', "if (G.xq.length >= R.xqMax) return 'full';", ''],
+  ['one player counted twice for one question', 'if (e.by.indexOf(id) < 0) e.by.push(id);', 'e.by.push(id);'],
+  ['withdrawing does not remove the player', 'j = e.by.indexOf(id); if (j >= 0) e.by.splice(j, 1);', ''],
+  ['a question nobody asks about any more is still kept', 'if (!e.by.length) G.xq.splice(G.xq.indexOf(e), 1);', ''],
+  ['the review opens in the middle of a game', "if (ph === 'end' && G.xq.length) {\n        if (arg === 'open')", "if (G.xq.length) {\n        if (arg === 'open')"],
+  ['the review opens with nothing to explain', "if (ph === 'end' && G.xq.length) {\n        if (arg === 'open')", "if (ph === 'end') {\n        if (arg === 'open')"],
+  ['next goes past the last explained question', 'G.rv = Math.min(G.xq.length - 1, G.rv + 1);', 'G.rv = G.rv + 1;'],
+  ['previous goes before the first explained question', 'G.rv = Math.max(0, G.rv - 1);', 'G.rv = G.rv - 1;'],
+  ['next and previous work while the review is closed', "else if (arg === 'next' && G.rv >= 0) G.rv = Math.min(G.xq.length - 1, G.rv + 1);", "else if (arg === 'next') G.rv = Math.min(G.xq.length - 1, G.rv + 1);"],
+  ['back to the waiting room leaves the review open', "if (ph === 'end') { G.ph = 'lobby'; G.rv = -1; touch(); }", "if (ph === 'end') { G.ph = 'lobby'; touch(); }"],
+  ['a new game keeps the explanation requests of the old one', 'G.xq = []; G.rv = -1;', 'G.rv = -1;'],
+  ['a new game starts with the review open', 'G.xq = []; G.rv = -1;', 'G.xq = [];'],
+  ['the explanation leaves the display before the reveal', "if (ph === 'reveal') { S.ok = q.ok; S.ev = G.ev; S.end = G.end; if (G.nx) S.sw = 1; S.w = String(q.xp || q.why || '').slice(0, 400); }", "S.w = String(q.xp || q.why || '').slice(0, 400); if (ph === 'reveal') { S.ok = q.ok; S.ev = G.ev; S.end = G.end; if (G.nx) S.sw = 1; }"],
+  ['no explanation sent at the reveal', "S.w = String(q.xp || q.why || '').slice(0, 400); }", '}'],
+  ['the phone explanation is not preferred over the display one', "String(q.xp || q.why || '')", "String(q.why || q.xp || '')"],
+  ['the explanation is not cut at 400 characters', "String(q.xp || q.why || '').slice(0, 400)", "String(q.xp || q.why || '')"],
+  ['phones are not told that their request arrived', '(xe && xe.by.indexOf(p.id) >= 0 ? 64 : 0)', '0'],
+  ['every phone is told it asked for the explanation', '(xe && xe.by.indexOf(p.id) >= 0 ? 64 : 0)', '(xe ? 64 : 0)'],
+  ['the number of explained questions is not sent at the end', "if (ph === 'end' && G.xq.length) { S.xn = G.xq.length; S.rv = G.rv + 1; }", ''],
+  // ----- preview.11: who plays, the ages, the head start of the young, the parents' questions -----
+  ['adults may buzz during the head start of the young', "if (!G.att && !p.kid && G.dur - Math.max(0, G.until - t) < headMs()) return 'early';", ''],
+  ['the young are held back too', "if (!G.att && !p.kid && G.dur", 'if (!G.att && G.dur'],
+  ['the head start applies again after a wrong answer', "if (!G.att && !p.kid && G.dur", 'if (!p.kid && G.dur'],
+  ['head start in a group game', "if (!R.head || !G.hsOn || G.md === 'grp') return 0;", 'if (!R.head || !G.hsOn) return 0;'],
+  ['the head start cannot be switched off', "if (!R.head || !G.hsOn || G.md === 'grp') return 0;", "if (!R.head || G.md === 'grp') return 0;"],
+  ['the head-start rule cannot be removed from the rules', "if (!R.head || !G.hsOn || G.md === 'grp') return 0;", "if (!G.hsOn || G.md === 'grp') return 0;"],
+  ['head start with no young player in the room', 'return kids && big ? Math.round(headSec() * 1000 / speed) : 0;', 'return big ? Math.round(headSec() * 1000 / speed) : 0;'],
+  ['head start when everybody is young', 'return kids && big ? Math.round(headSec() * 1000 / speed) : 0;', 'return kids ? Math.round(headSec() * 1000 / speed) : 0;'],
+  ['the head start ignores the speed of the engine clock', 'Math.round(headSec() * 1000 / speed)', 'Math.round(headSec() * 1000)'],
+  ['siblings: head start above 4 seconds', 'Math.max(1, Math.min(4, Math.round((G.a1 - G.a0) / 2)))', 'Math.max(1, Math.round((G.a1 - G.a0) / 2))'],
+  ['siblings of one age: no head start', 'Math.max(1, Math.min(4, Math.round((G.a1 - G.a0) / 2)))', 'Math.min(4, Math.round((G.a1 - G.a0) / 2))'],
+  ['siblings: head start is the whole age gap', 'Math.round((G.a1 - G.a0) / 2)', 'Math.round(G.a1 - G.a0)'],
+  ['with parents: head start above 5 seconds', 'Math.max(2, Math.min(5, Math.round((18 - G.a0) * 0.4)))', 'Math.max(2, Math.round((18 - G.a0) * 0.4))', 'the youngest age allowed is 5, where the formula itself gives 5; the cap only matters if younger ages are ever allowed'],
+  ['with parents: head start below 2 seconds', 'Math.max(2, Math.min(5, Math.round((18 - G.a0) * 0.4)))', 'Math.min(5, Math.round((18 - G.a0) * 0.4))'],
+  ['with parents: head start counted from the oldest child', 'Math.round((18 - G.a0) * 0.4)', 'Math.round((18 - G.a1) * 0.4)'],
+  ['a player switches between young and adult while a question is on', "if (G.ph === 'show' || G.ph === 'open' || G.ph === 'ans') return 'phase';", ''],
+  ['«أنا من الصغار» is not stored', 'if ((p.kid ? 1 : 0) !== (v ? 1 : 0)) { p.kid = v ? 1 : 0; touch(); }', 'touch();'],
+  ['phones are not told who is young', '| (p.kid ? 128 : 0)', ''],
+  ['phones are not told the head start of the question', "if (!G.att && (ph === 'show' || ph === 'open') && headMs()) S.hs = headMs();", ''],
+  ['phones are told of a head start after a wrong answer', "if (!G.att && (ph === 'show' || ph === 'open') && headMs()) S.hs = headMs();", "if ((ph === 'show' || ph === 'open') && headMs()) S.hs = headMs();"],
+  ['who plays can be changed in the middle of a game', "if ((ph === 'lobby' || ph === 'end') && MODES.hasOwnProperty(arg) && arg !== G.md) {", 'if (MODES.hasOwnProperty(arg) && arg !== G.md) {'],
+  ['any word accepted as who plays', "if ((ph === 'lobby' || ph === 'end') && MODES.hasOwnProperty(arg) && arg !== G.md) {", "if ((ph === 'lobby' || ph === 'end') && arg !== G.md) {"],
+  ['choosing who plays keeps the ages of the previous choice', 'G.md = arg; G.a0 = MODES[arg].a[0]; G.a1 = MODES[arg].a[1]; touch();', 'G.md = arg; touch();'],
+  ['choosing the same again resets the ages', "MODES.hasOwnProperty(arg) && arg !== G.md) {", 'MODES.hasOwnProperty(arg)) {'],
+  ['an age below the limit of the choice accepted', 'arg >= MODES[G.md].lo && arg <= MODES[G.md].hi) {', 'arg <= MODES[G.md].hi) {'],
+  ['an age above the limit of the choice accepted', 'arg >= MODES[G.md].lo && arg <= MODES[G.md].hi) {', 'arg >= MODES[G.md].lo) {'],
+  ['ages can be changed in the middle of a game', "if ((ph === 'lobby' || ph === 'end') && arg >= MODES[G.md].lo", 'if (arg >= MODES[G.md].lo'],
+  ['«من» may pass «إلى»', "if (G.a0 > G.a1) { if (cmd === 'a0') G.a1 = arg; else G.a0 = arg; }", ''],
+  ['the head-start switch does nothing', "else if (cmd === 'hs') { if (ph === 'lobby' || ph === 'end') { G.hsOn = arg ? 1 : 0; touch(); } }", "else if (cmd === 'hs') { touch(); }"],
+  ['the head-start switch works in the middle of a game', "else if (cmd === 'hs') { if (ph === 'lobby' || ph === 'end') { G.hsOn = arg ? 1 : 0; touch(); } }", "else if (cmd === 'hs') { G.hsOn = arg ? 1 : 0; touch(); }"],
+  ['the switch of the parents\' questions does nothing', "else if (cmd === 'my') { if (ph === 'lobby' || ph === 'end') { G.my = arg ? 1 : 0; touch(); } }", "else if (cmd === 'my') { touch(); }"],
+  ['the switch of the parents\' questions works in the middle of a game', "else if (cmd === 'my') { if (ph === 'lobby' || ph === 'end') { G.my = arg ? 1 : 0; touch(); } }", "else if (cmd === 'my') { G.my = arg ? 1 : 0; touch(); }"],
+  ['the question bank is not told who plays', '{ mix: G.mix, md: G.md, a0: G.a0, a1: G.a1, my: G.my }', '{ mix: G.mix, a0: G.a0, a1: G.a1, my: G.my }'],
+  ['the question bank is not told the ages', '{ mix: G.mix, md: G.md, a0: G.a0, a1: G.a1, my: G.my }', '{ mix: G.mix, md: G.md, my: G.my }'],
+  ['the question bank is not told whether the parents\' questions go in', '{ mix: G.mix, md: G.md, a0: G.a0, a1: G.a1, my: G.my }', '{ mix: G.mix, md: G.md, a0: G.a0, a1: G.a1 }'],
+  ['phones are told a wrong head start for the settings card', "G.hsOn ? 1 : 0, headSec(), G.my ? 1 : 0] };", "G.hsOn ? 1 : 0, 0, G.my ? 1 : 0] };"]
 ];
 
 const tmp = path.join(os.tmpdir(), 'engine-mutant-' + process.pid + '.js');
-const run = f => spawnSync(process.execPath, [path.join(__dirname, f)], { env: Object.assign({}, process.env, { ENGINE_SRC: tmp }), encoding: 'utf8', timeout: 120000 });
+// the unit tests that read the engine, in the order they are tried; each takes the mutated engine through ENGINE_SRC
+const TESTS = [['engine.test.js'], ['power.test.js'], ['who.test.js'], ['explain.test.js', '1']];
+const run = (f, arg) => spawnSync(process.execPath, [path.join(__dirname, f)].concat(arg ? [arg] : []), { env: Object.assign({}, process.env, { ENGINE_SRC: tmp }), encoding: 'utf8', timeout: 120000 });
 let caught = 0; const survived = [], equivalent = [];
-for (const [name, find, rep, note] of M) {
+const FROM = +process.argv[2] || 0;      // node test/mutate.js 129 runs only the mutations from number 129 on
+for (const [name, find, rep, note] of M.slice(FROM)) {
   const n = SRC.split(find).length - 1;
   if (n !== 1) { console.error('mutation "' + name + '": the text occurs ' + n + ' times in engine.js; update test/mutate.js'); process.exit(2); }
   fs.writeFileSync(tmp, SRC.replace(find, rep));
-  const a = run('engine.test.js'), b = a.status === 0 ? run('power.test.js') : null;
-  const hit = a.status !== 0 || (b && b.status !== 0);
+  let by = '';
+  for (const f of TESTS) { if (run(f[0], f[1]).status !== 0) { by = f[0].replace('.js', ''); break; } }
+  const hit = !!by;
   if (hit) caught++; else if (note) equivalent.push(name + ' (' + note + ')'); else survived.push(name);
-  console.log((hit ? 'caught   ' : note ? 'equiv.   ' : 'SURVIVED ') + name + (hit ? '  [' + (a.status !== 0 ? 'engine.test' : 'power.test') + ']' : ''));
+  console.log((hit ? 'caught   ' : note ? 'equiv.   ' : 'SURVIVED ') + name + (hit ? '  [' + by + ']' : ''));
 }
 try { fs.unlinkSync(tmp); } catch (e) {}
-console.log('\n' + caught + ' of ' + M.length + ' broken rules were noticed by the tests.');
+console.log('\n' + caught + ' of ' + (M.length - FROM) + ' broken rules were noticed by the tests.');
 if (equivalent.length) console.log('Known equivalent (no behaviour change): ' + equivalent.join('; '));
 if (survived.length) console.log('NOT noticed: ' + survived.join('; '));
 process.exit(survived.length ? 1 : 0);

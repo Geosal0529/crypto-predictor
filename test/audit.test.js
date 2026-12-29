@@ -46,6 +46,11 @@ const CH = {
   mul2: q => evalExpr(q.split('يساوي')[1]), asb: q => evalExpr(q.split('يساوي')[1]), mm: q => evalExpr(q.split('يساوي')[1]),
   ord: q => evalExpr(q.split('ناتج')[1]), ord2: q => evalExpr(q.split('ناتج')[1]),
   half: q => nums(q)[0] / 2, dbl: q => nums(q)[0] * 2,
+  // for the youngest (preview.11): sums and differences up to 10, the number after and before, the largest and smallest of four, the missing number of a count
+  k1a: q => evalExpr(q.split('يساوي')[1]), k1s: q => evalExpr(q.split('يساوي')[1]),
+  k1n: q => nums(q)[0] + 1, k1p: q => nums(q)[0] - 1,
+  k1b: q => Math.max(...nums(q)), k1m: q => Math.min(...nums(q)),
+  k1c: q => { const n = nums(q); return n.length === 3 && n[1] === n[0] + 1 && n[2] === n[0] + 3 ? n[0] + 2 : NaN; },
   pct: q => { const [p, x] = nums(q); return p * x / 100; },
   sq: q => nums(q)[0] ** 2, rt: q => Math.sqrt(nums(q)[0]),
   min: q => { const n = nums(q); let h, m; if (/ساعتين/.test(q)) { h = 2; m = n[0]; } else if (/في ساعة و/.test(q)) { h = 1; m = n[0]; } else { h = n[0]; m = n[1]; } return h * 60 + (m || 0); },

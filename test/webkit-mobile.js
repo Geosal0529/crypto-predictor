@@ -5,6 +5,7 @@
 //  2. the display page: the whole board inside the window upright and turned; upright, the request to turn the device under the board
 //  3. «اشرح لاحقاً» with a WebKit display of iPad size and a WebKit phone: the button, the list on the phone at the end,
 //     the review on the display with the picture of the question
+//  4. (preview.11) «من يلعب؟» and «أنا من الصغار» by real clicks, the head start, and a question of the parents typed into the form
 // WebKitGTK's MiniBrowser is NOT Safari on an iPhone: no iOS bars, no iOS viewport behaviour, no touch. A real iPhone was not available.
 // Needs: apt-get install webkit2gtk-driver xvfb.   Run: node build.js && node test/webkit-mobile.js
 const path = require('path'), fs = require('fs');
@@ -123,6 +124,45 @@ const strip = s => String(s == null ? '' : s).replace(/[\u202a-\u202e\u2066-\u20
     ok(/2 من 2/.test(await P.text('.rvs')), 'the phone of the leader follows: «2 من 2»');
     await P.click('.rvn [data-v=close]'); await D.until('return window.__host.state().rv === -1'); await sleep(300);
     ok(await D.has('.final'), 'closed from the phone: the final screen is back');
+
+    console.log('4. preview.11 on WebKit: «من يلعب؟», «أنا من الصغار», the head start, and a question typed into the form');
+    await D.js('window.__host.control("lobby"); return 1'); await D.until('return window.__host.state().ph === "lobby"');
+    await P.until('return !!document.querySelector("[data-act=whoopen]")');
+    await P.click('[data-act=whoopen]'); await P.until('return document.querySelectorAll(".whg button").length === 6');
+    let w = await P.js('var d = document.documentElement; return { sx: d.scrollWidth - innerWidth, b: [].map.call(document.querySelectorAll(".whg button, .cfr button, .btn.big"), function (x) { var r = x.getBoundingClientRect(); return [x.innerText, r.left >= -0.5 && r.right <= innerWidth + 0.5, x.scrollWidth <= x.clientWidth + 1, Math.round(r.height)]; }) }');
+    ok(w.sx <= 0 && w.b.every(x => x[1] && x[2]) && w.b.slice(0, 6).every(x => x[3] >= 48), 'the «من يلعب؟» screen in WebKit: six choices, the steppers and «تم» inside the window, every word fits');
+    await P.shot(path.join(shots, 'wkm-who.png'));
+    await P.click('.whg [data-v="md:dad"]'); await D.until('return window.__host.state().md === "dad"');
+    ok((await D.js('var G = window.__host.state(); return [G.md, G.a0, G.a1].join()')) === 'dad,8,10', 'a real click chooses «ولد مع أبيه»: the WebKit display follows, 8 to 10');
+    const dc = await D.js('var st = document.getElementById("stage").getBoundingClientRect(); return [].map.call(document.querySelectorAll(".cfg .cf, .qrbox, .codeline, .ver"), function (x) { var r = x.getBoundingClientRect(); return [x.className, r.left >= st.left - 0.6 && r.right <= st.right + 0.6 && r.top >= st.top - 0.6 && r.bottom <= st.bottom + 0.6, x.scrollWidth <= x.clientWidth + 1]; })');
+    ok(dc.length === 8 && dc.every(x => x[1] && x[2]) && /ولد مع أبيه/.test(await D.text('.cf.who .wn')), 'the settings card of the WebKit display (iPad size): five rows, the QR code, the room code and the version line inside the board');
+    await D.shot(path.join(shots, 'wkm-tv-who.png'));
+    await P.click('[data-act=whoclose]'); await P.until('return !!document.querySelector(".kds")');
+    await P.click('.kds [data-v="1"]'); await D.until('return window.__host.state().players.filter(function (p) { return p.kid; }).length === 1');
+    ok((await D.js('return window.__host.state().players.filter(function (p) { return p.kid; })[0].n')) === 'ليلى', '«أنا من الصغار» by a real click: the display marks ليلى');
+    // a question typed into the form with the keyboard path of WebKit
+    await P.click('[data-act=myopen]'); await P.until('return /لا أسئلة بعد|xli/.test(document.getElementById("bd").innerHTML)');
+    await P.click('[data-act=myadd]'); await P.until('return !!document.querySelector("#myq")');
+    await P.type('#myq', 'ما اسم قطة جدّتي؟'); await P.type('#my0', 'لولو'); await P.type('#my1', 'ميمي'); await P.type('#my2', 'سكر'); await P.type('#my3', 'فلفل'); await P.type('#myx', 'لولو قطة بيضاء عمرها ثلاث سنوات.');
+    const fw = await P.js('return [].map.call(document.querySelectorAll(".myf input, .myf textarea"), function (x) { var r = x.getBoundingClientRect(); return [x.value, r.left >= -0.5 && r.right <= innerWidth + 0.5, getComputedStyle(x).direction, parseFloat(getComputedStyle(x).fontSize)]; })');
+    ok(fw.length === 6 && fw[0][0] === 'ما اسم قطة جدّتي؟' && fw.every(x => x[1] && x[2] === 'rtl' && x[3] >= 16), 'Arabic typed into the six boxes: kept as typed, right-to-left, inside the window, letters of 16 px or more (no zoom on focus in Safari)');
+    await P.shot(path.join(shots, 'wkm-my-form.png'));
+    await P.click('[data-act=mysave]'); await P.until('return document.querySelectorAll(".xli").length === 1', [], 12000);
+    const saved = await D.js('var e = window.__host.dev.MY.list(); return e.length === 1 ? [e[0].q, e[0].o.join("|"), e[0].x].join(" / ") : "count " + e.length');
+    ok(saved === 'ما اسم قطة جدّتي؟ / لولو|ميمي|سكر|فلفل / لولو قطة بيضاء عمرها ثلاث سنوات.', 'saved on the WebKit display exactly as typed: ' + saved);
+    ok(/أسئلتنا: 1، تدخل المباراة/.test(await D.text('.snd.myl')), 'and its lobby counts it');
+    await P.click('[data-act=myclose]'); await P.until('return !!document.querySelector("[data-act=start]")');
+    // a game for 8 to 10: the young player's buzzer is live at once, and the typed question is in the game
+    await D.js('var h = window.__host; h.control("len", "s"); h.control("start"); return 1');
+    await D.until('return window.__host.state().ph === "open"', [], 90000); await sleep(250);
+    const gq = await D.js('var G = window.__host.state(); return { ages: G.qs.map(function (q) { return q.ag; }), my: G.qs.filter(function (q) { return q.my; }).map(function (q) { return q.q; }), hs: window.__host.engine.headMs(), ban: document.querySelector("#ban .msg").innerText }');
+    ok(gq.ages.every(a => a >= 8 && a <= 10) && gq.my.join() === 'ما اسم قطة جدّتي؟', 'the game: every question aimed at 8 to 10, and the typed question among them');
+    ok(gq.hs > 0 && /الصغار أولاً/.test(gq.ban), 'the display announces the head start: ' + strip(gq.ban));
+    const kb = await P.js('var b = document.querySelector(".buzz"), n = document.querySelector(".note"); return [b.className, n.innerText]');
+    ok(/\bon\b/.test(kb[0]) && /أنت أولاً/.test(kb[1]), 'the young player\'s buzzer in WebKit is live at once: «' + strip(kb[1]) + '»');
+    await P.click('.buzz'); await D.until('return window.__host.state().ph === "ans"');
+    ok((await D.js('var G = window.__host.state(); return G.players.filter(function (p) { return p.id === G.who; })[0].n')) === 'ليلى', 'and a real click on it takes the answer');
+    await D.js('var h = window.__host; h.control("pause"); h.control("end"); return 1');
     console.log('\n' + pass + ' passed, ' + fail + ' failed');
     await done(fail ? 1 : 0);
   } catch (e) { console.error(e); console.log(pass + ' passed, ' + fail + ' failed (aborted)'); await done(1); }

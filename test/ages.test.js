@@ -123,8 +123,8 @@ console.log('5) the questions for the youngest, recomputed from their text');
       else if (it.k === 'k1s') want = +num[0] - +num[1];
       else if (it.k === 'k1n') want = +num[0] + 1;
       else if (it.k === 'k1p') want = +num[0] - 1;
-      else if (it.k === 'k1b') want = Math.max(...q.o.map(Number));
-      else if (it.k === 'k1m') want = Math.min(...q.o.map(Number));
+      else if (it.k === 'k1b') { want = Math.max(...num.map(Number)); ok(num.slice().sort().join() === q.o.slice().sort().join(), 'the largest: the four numbers of the question are the four answers: ' + t, 'k1b'); }
+      else if (it.k === 'k1m') { want = Math.min(...num.map(Number)); ok(num.slice().sort().join() === q.o.slice().sort().join(), 'the smallest: the four numbers of the question are the four answers: ' + t, 'k1m'); }
       else if (it.k === 'k1c') { want = +num[0] + 2; ok(+num[1] === +num[0] + 1 && +num[2] === +num[0] + 3 && q.o.every(o => o === right || num.indexOf(o) < 0), 'the missing number: a run of four, and no shown number among the answers: ' + t, 'k1c'); }
       if (want !== null) { ok(String(want) === right, it.k + ': ' + t + ' => ' + right + ' (recomputed ' + want + ')', 'calc' + it.k); ok(q.o.every(o => +o >= 0 && +o <= 23), it.k + ': answers between 0 and 23', 'range' + it.k); }
       ok(new Set(q.o).size === 4 && q.o.indexOf(right) === q.ok, it.k + ': four different answers', 'four' + it.k);

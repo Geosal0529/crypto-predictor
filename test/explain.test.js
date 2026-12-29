@@ -6,7 +6,7 @@
 // 5) the engine sends the explanation only together with the revealed answer
 // 6) the engine keeps the questions players ask to have explained, and steps through them after the game
 const fs = require('fs'), path = require('path');
-const read = f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8');
+const read = f => fs.readFileSync(f === 'engine.js' && process.env.ENGINE_SRC ? process.env.ENGINE_SRC : path.join(__dirname, '../src', f), 'utf8');
 const FILES = ['common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'bankq.js'];
 const store = {};
 const window = { location: { search: '' }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
@@ -112,6 +112,20 @@ console.log('5) the engine: the explanation leaves the display only with the rev
   ok(viaWhy > 0, 'a pattern with only its display explanation sends that one (' + viaWhy + ')');
   ok(empty > 0, 'a question without an explanation sends an empty one (' + empty + ')');
   ok(['show', 'open', 'ans', 'reveal'].every(p => phases[p]), 'the run passed through show, open, ans and reveal');
+  // a question that has both: the phone gets the one written for it; a very long one is cut
+  const long = new Array(61).join('0123456789');
+  const E4 = A.makeEngine({ room: 'ABCDE', rules: Object.assign({}, A.RULES, { goldN: 0, x2N: 0, qt: 0, at: 0 }), build: () => [{ id: 'b1', lv: 0, c: 'cat', q: 'Q', o: ['a', 'b', 'c', 'd'], ok: 1, xp: 'FOR-PHONE', why: 'FOR-DISPLAY' }, { id: 'b2', lv: 0, c: 'cat', q: 'Q2', o: ['a', 'b', 'c', 'd'], ok: 2, xp: long }] });
+  let t4 = 1e6, w1 = null, w2 = null;
+  E4.join(t4, 'a', 'A'); E4.control(t4, 'start');
+  while (E4.state().ph !== 'end' && t4 < 1e6 + 600000) {
+    t4 += 50; if (t4 % 2000 < 50) E4.seen(t4, 'a');
+    const g = E4.state();
+    if (g.ph === 'open') E4.buzz(t4, 'a', g.qi, g.att); else if (g.ph === 'ans') E4.answer(t4, 'a', g.qi, E4.curQ().ok);
+    E4.tick(t4);
+    const S4 = E4.view(t4); if (S4.ph === 'reveal') { if (E4.state().qi === 0) w1 = S4.w; else w2 = S4.w; }
+  }
+  ok(w1 === 'FOR-PHONE', 'a question with both explanations sends the one written for the phone (got ' + w1 + ')');
+  ok(long.length === 600 && w2 === long.slice(0, 400), 'an explanation of 600 characters leaves the display cut at 400 (got ' + (w2 || '').length + ')');
 }
 
 console.log('6) the engine: requests to explain a question, and the review after the game');
@@ -167,7 +181,12 @@ console.log('6) the engine: requests to explain a question, and the review after
   }
   ok(E2.state().ph === 'end' && asked === 3 && full > 0 && E2.state().xq.length === 3, 'no more than the cap of requests in one game (3 kept, ' + full + ' refused)');
   // to the end of the first game
-  while (G().ph !== 'end' && t < 1e6 + 7200000) { step(50); if (G().ph === 'open') E.control(t, 'skip'); }
+  let between = 0, refused = 0;
+  while (G().ph !== 'end' && t < 1e6 + 7200000) {
+    step(50); if (G().ph === 'open') E.control(t, 'skip');
+    if (G().ph === 'level' || G().ph === 'board') { between++; if (E.mark(t, 'a', G().qi, G().u, 1) === 'late') refused++; }
+  }
+  ok(between > 0 && refused === between, 'between two questions (stage card, standings) a request is dropped (' + refused + ' of ' + between + ')');
   ok(G().ph === 'end' && G().xq.length === 2, 'at the end two questions wait to be explained');
   let S = E.view(t);
   ok(S.xn === 2 && S.rv === 0, 'the state at the end carries their number, nothing shown yet');
@@ -181,6 +200,13 @@ console.log('6) the engine: requests to explain a question, and the review after
   E.control(t, 'rv', 'close'); ok(G().rv === -1 && E.view(t).rv === 0, 'close returns to the final screen');
   E.control(t, 'rv', 'open'); E.control(t, 'lobby'); ok(G().ph === 'lobby' && G().rv === -1 && !('xn' in E.view(t)), 'back to the lobby closes the review');
   E.control(t, 'start'); ok(G().xq.length === 0 && G().rv === -1, 'a new game starts with an empty list');
+  // a game with no request: nothing to open; then a game started straight from an open review
+  while (G().ph !== 'end' && t < 1e6 + 14400000) { step(50); if (G().ph === 'open') E.control(t, 'skip'); }
+  E.control(t, 'rv', 'open'); ok(G().ph === 'end' && G().xq.length === 0 && G().rv === -1 && !('rv' in E.view(t)), 'with nothing to explain the review does not open');
+  E.control(t, 'start'); to('open'); E.mark(t, 'a', G().qi, G().u, 1);
+  while (G().ph !== 'end' && t < 1e6 + 21600000) { step(50); if (G().ph === 'open') E.control(t, 'skip'); }
+  E.control(t, 'rv', 'open'); ok(G().rv === 0 && G().xq.length === 1, 'the third game: one request, its review opened');
+  E.control(t, 'start'); ok(G().ph !== 'end' && G().xq.length === 0 && G().rv === -1, 'a new game started from the open review closes it and empties the list');
   // a saved state of an older version has no list: the engine completes it
   const old = JSON.parse(JSON.stringify(G())); delete old.xq; delete old.rv;
   const E3 = A.makeEngine({ room: 'ABCDE', rules: A.RULES, build, state: old });

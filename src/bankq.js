@@ -326,11 +326,12 @@ var QB = (function () {
     for (n = 1; n <= 19; n++) (function (n) { var q = 'أي عدد يأتي بعد العدد ' + n + ' مباشرة؟'; G('k1n', n, 0, 'math', 'أعداد', q, function () { return numQ(q, n + 1, 1, 1); }); })(n);
     for (n = 2; n <= 20; n++) (function (n) { var q = 'أي عدد يأتي قبل العدد ' + n + ' مباشرة؟'; G('k1p', n, 0, 'math', 'أعداد', q, function () { return numQ(q, n - 1, 1, 0); }); })(n);
     for (n = 0; n < 40; n++) (function (i) {
-      var set = [1 + (i * 7) % 20, 1 + (i * 7 + 3 + i % 4) % 20, 1 + (i * 7 + 9 + i % 3) % 20, 1 + (i * 7 + 14 + i % 2) % 20], big = i % 2 === 0, v, j, ok = true;
+      var set = [1 + (i * 7) % 20, 1 + (i * 7 + 3 + i % 4) % 20, 1 + (i * 7 + 9 + i % 3) % 20, 1 + (i * 7 + 14 + i % 2) % 20], big = i % 2 === 0, v, v2, j, ok = true;
       for (j = 0; j < 4; j++) if (set.indexOf(set[j]) !== j) ok = false;
       if (!ok) return;
       v = big ? Math.max.apply(null, set) : Math.min.apply(null, set);
-      G(big ? 'k1b' : 'k1m', set.join(','), 0, 'math', 'أعداد', null, function () { var o = shuffle(set.slice()).map(String); return { q: big ? 'أي عدد من هذه هو الأكبر؟' : 'أي عدد من هذه هو الأصغر؟', o: o, ok: o.indexOf(String(v)) }; });
+      v2 = (big ? 'أي عدد هو الأكبر؟  ' : 'أي عدد هو الأصغر؟  ') + ltr(set.join(' ، '));      /* الأعداد في نص السؤال، فلا سؤالان بنص واحد */
+      G(big ? 'k1b' : 'k1m', set.join(','), 0, 'math', 'أعداد', v2, (function (text) { return function () { var o = shuffle(set.slice()).map(String); return { q: text, o: o, ok: o.indexOf(String(v)) }; }; })(v2));
     })(n);
     for (n = 1; n <= 16; n++) (function (s0) { var q = 'ما العدد الناقص في هذا العدّ؟  ' + ltr(s0 + ' ، ' + (s0 + 1) + ' ، … ، ' + (s0 + 3)); G('k1c', s0, 0, 'math', 'أعداد', q, function () { var o = [s0 - 1, s0 + 2, s0 + 4, s0 + 5].map(String); return { q: q, o: o, ok: 1 }; }); })(n);      /* الاختيارات ليست من الأعداد الظاهرة في السؤال */
     void q; void v;
@@ -529,6 +530,7 @@ var QB = (function () {
         if (rb >= 2 && !rest[i].pk) w -= 60;
         if (prev && prev.hide && rest[i].hide) w -= 5;
         if (run >= 3 && d === pd) w -= 40;
+        if (run >= 4 && d === pd) w -= 200;      /* خامس على التوالي من الدرجة نفسها: لا يوضع ما بقي غيره، ولو كان البديل من أسرة السؤال السابق */
         if (w > bw) { bw = w; best = i; }
       }
       out.push(rest.splice(best, 1)[0]);

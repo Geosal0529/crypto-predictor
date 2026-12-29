@@ -11,8 +11,8 @@ const ok = (c, name) => { if (c) pass++; else { fail++; console.log('  FAIL: ' +
 const shot = (p, n) => p.screenshot({ path: path.join(__dirname, 'shots', 'mb-' + n + '.png') });
 const BASE = 'http://127.0.0.1:8080/index.html?dev=' + encodeURIComponent('ws://127.0.0.1:1884,ws://127.0.0.1:1886') + '&fast=1';
 // visible browser areas (not device sizes): [width, height, touch, label]
-const PHONES_UP = [[320, 454, 'iPhone SE 1'], [375, 548, 'iPhone 8'], [390, 664, 'iPhone 12-14 Safari'], [393, 759, 'iPhone 15 in-app browser'], [430, 740, 'iPhone Pro Max'], [360, 640, 'Android']];
-const PHONES_TURNED = [[667, 331, 'iPhone 8 turned'], [844, 340, 'iPhone 14 turned'], [852, 393, 'iPhone 15 turned, full screen'], [932, 380, 'iPhone Pro Max turned'], [640, 360, 'Android turned']];
+const PHONES_UP = [[320, 454, 'iPhone SE 1'], [375, 548, 'iPhone 8'], [390, 664, 'iPhone 12-14 Safari'], [393, 759, 'iPhone 15 in-app browser'], [430, 740, 'iPhone Pro Max'], [440, 956, 'iPhone 16/17 Pro Max, page under the bars (the owner\'s screenshot of 2026-12-29 is 1320x2868 px)'], [440, 800, 'iPhone 16/17 Pro Max with bars'], [360, 640, 'Android']];
+const PHONES_TURNED = [[667, 331, 'iPhone 8 turned'], [844, 340, 'iPhone 14 turned'], [852, 393, 'iPhone 15 turned, full screen'], [932, 380, 'iPhone Pro Max turned'], [956, 440, 'iPhone 16/17 Pro Max turned, full screen'], [956, 380, 'iPhone 16/17 Pro Max turned with bars'], [640, 360, 'Android turned']];
 const BIG = [[768, 1024, true, 'iPad upright'], [1024, 768, true, 'iPad turned'], [1366, 768, false, 'laptop'], [1920, 1080, false, 'television']];
 
 (async () => {

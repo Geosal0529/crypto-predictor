@@ -507,7 +507,7 @@ html.ph .btn.big.lng{font-size:20px;padding:14px 10px}
 @media (max-width:345px){html.ph .btn.big.lng{font-size:17px;padding:14px 6px}}
 .cf.who .wn{font-size:1.3rem;min-width:9.6rem;color:var(--mustard)}
 .cf.who .sb,.cf.ag .sb{width:2.3rem;height:2.3rem;font-size:1.5rem}
-.cf.ag b{font-size:1.9rem;min-width:2.3rem}
+.cf.ag b{font-size:1.9rem;min-width:2.75rem}
 .cf.ag u{margin:0 .45rem}
 .lobby .rules b{color:var(--mustard);font-weight:800}
 .row .tg.kd{background:var(--mint);color:var(--ink)}
