@@ -62,7 +62,7 @@ ok(noXp === 0, 'the explanation names the country (' + noXp + ')');
 ok(CONF.every(p => p.every(x => W.FLAGS[x])), 'the nearly identical pairs are among the drawings');
 
 console.log('3) levels, ages and games');
-ok(items.every(it => it.lv === ctry[it.f.split('|')[1]] - 1 && it.g === 'geo' && it.st === 'gen'), 'the level of a flag question is its country’s level');
+ok(items.every(it => it.lv === ctry[it.f.split('|')[1]] - 1 && it.g === 'flag' && it.st === 'gen'), 'the level of a flag question is its country’s level');
 const fit = it => W.QB.fitB(it);
 ok(items.every(it => { const f = fit(it); return f && f[0] === [8, 11, 14][it.lv] && f[1] <= 15; }), 'ages: from 8 for the best-known flags, 11 and 14 for the others');
 let withFlag = 0, picOK = 0, flagsIn = 0, games = 0;

@@ -20,6 +20,50 @@ function qp(name) {
   return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : null;
 }
 function setHTML(el, html) { if (el && el._h !== html) { el._h = html; el.innerHTML = html; } }
+/* سطر واحد لا يلتف (شريط الجواب، سطر التنبيه فوق الزر، كلمة داخل زر…): إن لم يتسع نصه، في لغة أطول كلماتٍ أو مع اسم طويل، صغُر خطه
+   بالنسبة اللازمة ولا ينزل عن min من حجمه؛ وما زاد بعدها يُقص بثلاث نقاط كما كان. النص الذي يتسع لا يُمس.
+   العرض يُقاس من النص نفسه لا من صندوقه (الزر يوسّط نصه فلا يظهر في مقاس الصندوق إلا نصف الزيادة)، ويُقسم على تكبير الحركة إن كان العنصر ينبض.
+   room: الجزء من العرض الذي يُسمح للنص به (1 إن لم يُذكر)؛ شريط الشاشة ينبض فيكبر نصه 7%، فيُترك له مكان النبضة. */
+function fitLine(el, min, room) {
+  var cs, avail, nat, base, root, r, b, sc = 1, pn, ps, pw;
+  if (!el || !W.getComputedStyle || !D.createRange) return 1;
+  if (el.style.fontSize) el.style.fontSize = '';
+  if (!el.clientWidth || !el.firstChild) return 1;
+  cs = W.getComputedStyle(el);
+  avail = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  /* عنصر يتمدد مع كلمته (عنوان موسَّط في عمود) عرضه هو عرض كلمته ولو خرجت من الشاشة: المتاح له عرض ما يحتويه */
+  pn = el.parentNode;
+  if (pn && pn.clientWidth) { ps = W.getComputedStyle(pn); pw = pn.clientWidth - (parseFloat(ps.paddingLeft) || 0) - (parseFloat(ps.paddingRight) || 0) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0); if (pw > 0 && pw < avail) avail = pw; }
+  avail *= (room || 1);
+  try { r = D.createRange(); r.selectNodeContents(el); b = el.getBoundingClientRect(); if (el.offsetWidth && b.width) sc = b.width / el.offsetWidth; nat = r.getBoundingClientRect().width / sc; } catch (e) { return 1; }
+  if (avail > 0 && nat > avail + 0.5) {
+    base = parseFloat(cs.fontSize) || 0; root = parseFloat(W.getComputedStyle(D.documentElement).fontSize) || 16;
+    if (base) el.style.fontSize = (Math.floor(base * Math.max(min, avail / nat * 0.985) / root * 1000) / 1000) + 'rem';      /* بوحدة الصفحة، فيتبع تغيّر مقاس الشاشة */
+    return avail / nat;      /* النسبة التي احتاجها النص: أقل من min يعني أنه لم يتسع حتى بأصغر خط */
+  }
+  return 1;
+}
+/* اختيار فيه كلمة أطول من سطره (اسم بلد طويل على هاتف صغير): يصغر خطه حتى تتسع الكلمة كاملة، فلا تُكسر في وسطها. ما يتسع لا يُمس. */
+function fitWords(el, min) {
+  var cs, base, root, need, w;
+  if (!el || !W.getComputedStyle) return;
+  if (el.style.fontSize) el.style.fontSize = '';
+  w = el.clientWidth; if (!w) return;
+  el.style.overflowWrap = 'normal'; el.style.wordWrap = 'normal';      /* بلا كسر داخل الكلمة: فتظهر الزيادة في عرض المحتوى */
+  need = el.scrollWidth;
+  el.style.overflowWrap = ''; el.style.wordWrap = '';
+  if (need > w + 1) {
+    cs = W.getComputedStyle(el); base = parseFloat(cs.fontSize) || 0; root = parseFloat(W.getComputedStyle(D.documentElement).fontSize) || 16;
+    if (base) el.style.fontSize = (Math.floor(base * Math.max(min, w / need * 0.98) / root * 1000) / 1000) + 'rem';
+  }
+}
+/* أزرار الهاتف وعناوينه: كلمة أعرض من زرها أو من سطرها (في لغة أطول كلماتٍ) يصغر خطها حتى تتسع. ما يتسع لا يُمس. */
+function fitAll(root) {
+  var a, i;
+  if (!root || !root.querySelectorAll) return;
+  a = root.querySelectorAll('.btn, h1, .seg button, .ctl button, .pwc, .rvn button, .whob, .link, .back, .whg button, .tgt');
+  for (i = 0; i < a.length; i++) fitLine(a[i], 0.6);
+}
 function initial(n) {
   n = String(n || '').replace(/^\s+/, '');
   if (!n) return RTL ? '؟' : '?';

@@ -79,8 +79,8 @@ var QB = (function () {
     'لغة': 'lang', 'أدب': 'art', 'تكنولوجيا': 'sci', 'تركيز': 'logic', 'منطق': 'logic', 'متتاليات': 'logic', 'ألغاز': 'logic', 'دقة ملاحظة': 'logic', 'معلومة': 'gen' };
   /* أوزان اختيار أسئلة المعلومات: وزن المجموعة = المعامل × الجذر التربيعي لما بقي منها (المعامل 1 إن لم يُذكر).
      الأغاني والدراما والفن بوزن عالٍ (طلب المالك)، والقوالب المتكررة (حساب، تقويم، تصنيف، مفردات) بوزن منخفض: أسئلة الذكاء المولَّدة تغطي التفكير. */
-  var W = [{}, { math: 0.3, cat: 0.4, cal: 0.3, word: 0.4, lang: 0.5, geo: 0.7, sci: 0.8, world: 0.8, hist: 0.8, sport: 0.7, nature: 0.7, gen: 0.7, logic: 1.6, song: 3.2, drama: 4.2, art: 2.6 },
-    { logic: 2.2, math: 0.5, word: 0.4, cal: 0.4, geo: 0.5, world: 0.5, sport: 0.5, lang: 0.5, sci: 0.7, nature: 0.6, hist: 0.7, gen: 0.6, cat: 0.4, song: 3, drama: 4, art: 2.4 }];
+  var W = [{}, { math: 0.3, cat: 0.4, cal: 0.3, word: 0.4, lang: 0.5, geo: 0.7, flag: 0.9, sci: 0.8, world: 0.8, hist: 0.8, sport: 0.7, nature: 0.7, gen: 0.7, logic: 1.6, song: 3.2, drama: 4.2, art: 2.6 },
+    { logic: 2.2, math: 0.5, word: 0.4, cal: 0.4, geo: 0.5, flag: 0.8, world: 0.5, sport: 0.5, lang: 0.5, sci: 0.7, nature: 0.6, hist: 0.7, gen: 0.6, cat: 0.4, song: 3, drama: 4, art: 2.4 }];
   var SKIP0 = { dya: 1, dyb: 1, mna: 1, mnb: 1, mul: 1, div: 1 };   /* أنواع بديهية من الرصيد السهل (لم يعد يُسحب منه في المباريات) */
 
   function norm(s) { return String(s).replace(/[\u202A\u202C\u0640\s،؟?!.«»"':,-]/g, ''); }
@@ -195,7 +195,7 @@ var QB = (function () {
     rows.forEach(function (r) { if (r[1] && REG[r[0]] === 'arab') REG[r[1]] = 'arab'; });
     rows.forEach(function (r) {
       var lv = +r[2] - 1, q, q2, q3, others, cn = CN(r[0]), cp = r[1] ? CP(r[1]) : '';
-      function xcap() { return TF('عاصمة {0} هي {1}', cn, cp) + '.'; }
+      function xcap() { var s = TF('عاصمة {0} هي {1}', cn, cp); return /\.$/.test(s) ? s : s + '.'; }      /* اسم ينتهي بنقطة (Washington, D.C.) لا تُضاف بعده نقطة ثانية */
       if (r[1]) {
         q = TF('ما عاصمة {0}؟', cn); q2 = TF('{0} عاصمة أي بلد؟', cp);
         add({ id: hid('cap>' + r[0]), lv: lv, g: 'geo', k: 'cap', f: 'cap|' + r[0], st: 'gen', c: tr('عواصم'), text: q, mk: function () { return mc(q, cp, choose(tc, caps, r[1], null).map(CP)); }, x: xcap });
@@ -222,7 +222,7 @@ var QB = (function () {
     rows.forEach(function (r) {
       var cn = CN(r[0]);
       if (!FLAGS[r[0]]) return;
-      add({ id: hid('flag|' + r[0]), lv: +r[2] - 1, g: 'geo', k: 'flag', f: 'flag|' + r[0], st: 'gen', c: tr('أعلام'),
+      add({ id: hid('flag|' + r[0]), lv: +r[2] - 1, g: 'flag', k: 'flag', f: 'flag|' + r[0], st: 'gen', c: tr('أعلام'),      /* مجموعة مستقلة عن الجغرافيا: للأعلام حصتها في كل مباراة ولا تُحسب من حصة العواصم والقارات */
         mk: function () { var m = mc(q, cn, choose(t, names, r[0], null).map(CN)); m.vis = flagFig(r[0]); return m; }, x: function () { return TF('هذا علم {0}', cn) + '.'; } });
     });
   }

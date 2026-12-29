@@ -30,6 +30,8 @@ var NAR = {
 var NXT = {};
 function XN(key, en, sv, de, fr, es) { if (LI >= 0) NXT[key] = arguments[LI + 1]; }
 function one(n) { n = Math.abs(n); return LG === 'fr' ? n < 2 : n === 1; }      /* الفرنسية: 0 و1 مفرد */
+/* رصيد يُكتب بعده «نقطة» داخل جملة: في غير العربية تُختار جملة المفرد حين يكون العدد مفرداً في تلك اللغة (1، و0 بالفرنسية) */
+function PL1(n) { return LI >= 0 && one(n); }
 function TN(key, n) { var f; if (LI < 0) return NAR[key](n); f = NXT[key]; return f ? (one(n) ? f[0] : f[1]).replace('{0}', n) : String(n); }
 /* رابط هذه الصفحة نفسها بلغة أخرى (أو بسؤال اللغة: ask) */
 function lgUrl(code) {
@@ -66,3 +68,12 @@ NAR.abil = function (n) { return ['قدرات', 'قدرة واحدة', 'قدرت
 NAR.dys = function (n) { var m = n % 100; return n + (m >= 3 && m <= 10 ? ' أيام' : m >= 11 ? ' يوماً' : ' يوم'); };
 /* النسبة المئوية: 30% بالعربية والإنجليزية، وبمسافة قبل العلامة في السويدية والألمانية والفرنسية والإسبانية */
 function PCT(n) { return n + (RTL || LG === 'en' ? '%' : '\u00A0%'); }
+/* عدد عشري مكتوب بنقطة: بفاصلة في السويدية والألمانية والفرنسية والإسبانية (‎11,4 s‎) */
+function DEC(s) { return RTL || LG === 'en' ? String(s) : String(s).replace('.', ','); }
+/* لغة الجهاز إن كانت من لغات اللعبة ('' إن لم تكن): شاشة اللغات تبدأ التحديد عندها */
+function navLang() {
+  var a = [], i, c;
+  try { a = window.navigator.languages && window.navigator.languages.length ? window.navigator.languages : [window.navigator.language || '']; } catch (e) { a = []; }
+  for (i = 0; i < a.length; i++) { c = String(a[i] || '').slice(0, 2).toLowerCase(); if (LGK.indexOf(c) >= 0) return c; }
+  return '';
+}

@@ -258,11 +258,11 @@ function startPlayer(room) {
     if (picker && ph !== 'lobby' && ph !== 'end') {
       /* اختيار الهدف: المتصدرون أولاً، وزر الرجوع فوق القائمة حتى لا يحتاج إلى تمرير؛ إن فُتح السؤال أثناء الاختيار يُنبَّه اللاعب ولا تتبدل الشاشة تحت إصبعه */
       /* الترتيب يثبت كما كان عند فتح القائمة (pickOrder) ولو تغيّرت النقاط، حتى لا ينتقل اسم تحت الإصبع؛ من دخل بعدها يُلحق بآخرها */
-      if (picker === 'help') return '<p class="note pkq">' + tr('قدراتك في هذه المباراة') + '</p><button type="button" class="back" data-act="nopick">' + tr('رجوع') + '</button>' + legend(m, true);
+      if (picker === 'help') return '<p class="note pkq">' + tr('قدراتك في هذه المباراة') + '</p><button type="button" class="back" data-act="nopick" data-hot="' + tr('، السؤال مفتوح الآن') + '">' + tr('رجوع') + '</button>' + legend(m, true);
       o = [];
       for (i = 0; i < pickOrder.length; i++) { p = who(pickOrder[i]); if (p) o.push(p); }
       for (i = 0; i < S.ps.length; i++) if (S.ps[i][0] !== pid && pickOrder.indexOf(S.ps[i][0]) < 0) o.push(S.ps[i]);
-      h = '<p class="note pkq">' + (picker === 'fz' ? tr('من تجمّد في السؤال القادم؟') : TF('ممّن تسرق حتى {0} نقطة؟', S.pu[4])) + '</p>' + '<button type="button" class="back" data-act="nopick">' + tr('رجوع') + '</button>';
+      h = '<p class="note pkq">' + (picker === 'fz' ? tr('من تجمّد في السؤال القادم؟') : TF('ممّن تسرق حتى {0} نقطة؟', S.pu[4])) + '</p>' + '<button type="button" class="back" data-act="nopick" data-hot="' + tr('، السؤال مفتوح الآن') + '">' + tr('رجوع') + '</button>';
       if (!o.length) return h + '<p class="dim">' + tr('لا يوجد لاعب آخر في الغرفة الآن.') + '</p>';
       h += '<div class="rl' + (o.length > 8 ? ' two' : '') + '">';
       for (i = 0; i < o.length; i++) {
@@ -276,7 +276,7 @@ function startPlayer(room) {
     if (myScr && ph === 'lobby' && S.ld === pid && myOK()) return myHTML();
     if (ph === 'lobby') {
       n = S.ps.length; ld = who(S.ld);
-      h = '<h1 class="dsp">' + TF('أهلاً {0}', esc(m[1])) + '!</h1>';
+      h = '<h1 class="dsp">' + TF('أهلاً {0}!', esc(m[1])) + '</h1>';
       if (S.ld === pid) {
         h += '<p>' + TF('أنت قائد اللعبة: اختيار المدة والبدء عندك. دخل {0} من {1} حتى الآن.', n, S.mx) + '</p><div class="seg">';
         for (k in LENS) if (LENS.hasOwnProperty(k)) h += '<button type="button" data-act="len" data-v="' + k + '" class="' + (S.len === k ? 'on' : '') + '">' + tr(LENS[k].n) + '<small>' + TF('{0} سؤالاً', (LENS[k].e + LENS[k].m + LENS[k].h)) + '</small></button>';
@@ -335,11 +335,11 @@ function startPlayer(room) {
       if (S.sw) h += ('<p class="dim">' + tr('لم يكبس أحد، فالسؤال لا يُحتسب: يأتي بديله بالرقم نفسه.') + '</p>');
       return h;
     }
-    if (ph === 'board') return '<p class="dim">' + tr('استراحة قصيرة') + '</p><h1 class="dsp">' + TF('أنت في المركز {0}', ordR(rankOf(S.ps, pid))) + '</h1><p>' + TF('رصيدك {0} نقطة. قيمة الأسئلة القادمة أعلى!', sc(m[2])) + '</p>' + rankList();
+    if (ph === 'board') return '<p class="dim">' + tr('استراحة قصيرة') + '</p><h1 class="dsp">' + TF('أنت في المركز {0}', ordR(rankOf(S.ps, pid))) + '</h1><p>' + TF(PL1(m[2]) ? 'رصيدك {0} نقطة (مفرد). قيمة الأسئلة القادمة أعلى!' : 'رصيدك {0} نقطة. قيمة الأسئلة القادمة أعلى!', sc(m[2])) + '</p>' + rankList();
     if (ph === 'end') {
       n = rankOf(S.ps, pid);
       h = n === 1 && m[2] > 0 ? ('<h1 class="dsp big ok">' + tr('مبروك الفوز!') + '</h1>') : ('<h1 class="dsp">' + tr('انتهت اللعبة') + '</h1>');
-      h += '<p>' + TF('أنهيت اللعبة في المركز {0} برصيد {1} نقطة.', ordR(n), sc(m[2])) + '</p>';
+      h += '<p>' + TF(PL1(m[2]) ? 'أنهيت اللعبة في المركز {0} برصيد {1} نقطة (مفرد).' : 'أنهيت اللعبة في المركز {0} برصيد {1} نقطة.', ordR(n), sc(m[2])) + '</p>';
       /* عرض الشروح على الشاشة الكبيرة بصور الأسئلة: يفتحه القائد ويتنقل فيه من هاتفه */
       if (S.rv) {
         h += '<p class="rvs">' + TF('على الشاشة الآن: شرح الأسئلة، {0} من {1}', S.rv, S.xn) + '.</p>';
@@ -411,11 +411,15 @@ function startPlayer(room) {
   function vhFix() { var ph = $('bd') && $('bd').parentNode; if (ph && NODVH && W.innerHeight) ph.style.minHeight = W.innerHeight + 'px'; }
   /* حجم الزر يُحسب من الارتفاع المرئي فعلاً ناقص كل ما عداه، فتبقى المنطقتان كاملتين بلا تمرير على أي هاتف، ولا تدخل الخيارات مكان الزر */
   function fit() {
-    var bd = $('bd'), ph, bz, zo, zb, cs, row, room, size, max;
+    var bd = $('bd'), ph, bz, zo, zb, cs, row, room, size, max, sp, hd = $('hd'), ops, i;
     vhFix();
+    if (hd) fitLine(hd.querySelector('.me .nm small'), 0.78);      /* سطر المركز والإنذار تحت الاسم */
+    fitAll($('app'));
     if (!bd || bd.className.indexOf(' qz') < 0 || !W.getComputedStyle) return;
     ph = bd.parentNode; bz = bd.querySelector('.buzz'); zo = bd.querySelector('.zo'); zb = bd.querySelector('.zb');
     if (!bz || !zo || !zb) return;
+    ops = zo.querySelectorAll('.popts span');                      /* قبل القياس: اختيار فيه كلمة أطول من سطره يصغر خطه، فلا تُكسر الكلمة */
+    for (i = 0; i < ops.length; i++) fitWords(ops[i], 0.72);
     bz.style.display = 'none';                                     /* قياس ما عدا الزر */
     cs = W.getComputedStyle(bd); row = cs.flexDirection === 'row';
     room = W.innerHeight - (ph.offsetHeight - bd.offsetHeight) - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - zb.offsetHeight - (row ? 0 : zo.offsetHeight);
@@ -424,6 +428,12 @@ function startPlayer(room) {
     cs = W.getComputedStyle(bz);
     size = Math.floor(Math.max(96, Math.min(max, room - (parseFloat(cs.marginTop) || 0) - (parseFloat(cs.marginBottom) || 0))));      /* الهامش السفلي يحمل ظل الزر */
     bz.style.width = bz.style.height = size + 'px'; bz.style.fontSize = Math.round(size * 0.262) + 'px';
+    /* كلمة الزر وسطر التنبيه فوقه: في لغة أطول كلماتٍ يصغر الخط حتى تتسع الكلمة داخل الزر والسطر في عرض الشاشة، ولا تتغير المقاسات */
+    sp = bz.firstChild;
+    fitLine(sp, 0.42, 0.9);
+    /* سطر التنبيه: يصغر خطه حتى 0.8 من حجمه، وما لا يتسع بعدها (جملة طويلة مع اسم طويل) يُكتب سطرين صغيرين في الارتفاع نفسه */
+    sp = zb.querySelector('.note');
+    if (sp) { if (sp.className.indexOf(' two') >= 0) sp.className = sp.className.replace(' two', ''); if (fitLine(sp, 0.8) < 0.8) { sp.style.fontSize = ''; sp.className += ' two'; } }
   }
   /* شريط وقت الإجابة: حركة واحدة متصلة حتى الصفر، ويُعاد ضبطه فقط إذا تغيّر الموعد فعلاً */
   function drawBar() {
@@ -626,13 +636,14 @@ function startPlayer(room) {
   D.addEventListener('visibilitychange', function () { if (!D.hidden) { net.kick(); wake(); barBase++; if (joined && up) send({ t: 'p' }); render(); } });
   W.addEventListener('pagehide', function () { if (joined && S && S.ph === 'lobby') send({ t: 'x' }); });
   render();
+  if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(function () { render(); });      /* مقاسات الكلمات تُعاد بعد اكتمال تحميل الخط */
   W.__player = { state: function () { return S; }, id: pid };
 }
 
 /* ---------- صفحة الاختيار: هاتف فتح الرابط بلا رمز ---------- */
 function startChooser() {
   D.documentElement.className += ' ph';
-  var app = $('app'), dev = DEV ? '&dev=' + encodeURIComponent(DEV) : '';
+  var app = $('app'), dev = (DEV ? '&dev=' + encodeURIComponent(DEV) : '') + (LGSET ? '&l=' + LG : '');      /* اللغة المختارة تبقى في الرابط، فتعمل ولو رفض المتصفح حفظها */
   /* صفحة البداية لكل جهاز (طلب المالك): لاعب أو شاشة عرض. الهاتف يبدأ ببطاقة اللاعب، والشاشة الكبيرة ببطاقة العرض */
   var small = Math.min(W.innerWidth || 9999, W.innerHeight || 9999) < 600 && (('ontouchstart' in W) || (navigator.maxTouchPoints > 0));
   var play = '<div class="hcard"><h2 class="dsp">' + tr('لاعب') + '</h2><p class="dim">' + tr('اكتب رمز الغرفة الظاهر على شاشة اللعبة.') + '</p>' + '<form class="joinf" id="cf"><input id="rc" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="K7QMX">' + '<button class="btn big" type="submit">' + tr('انضم كلاعب') + '</button></form></div>';
@@ -646,6 +657,8 @@ function startChooser() {
   });
   $('astv').addEventListener('click', function () { W.location.href = W.location.pathname + '?tv=1' + dev; });
   $('lgc').addEventListener('click', function () { W.location.href = lgUrl('ask'); });
+  fitAll(app); W.addEventListener('resize', function () { fitAll(app); });
+  if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(function () { fitAll(app); });      /* الخط يكتمل تحميله بعد الرسم الأول، وبه يتغير عرض الكلمات */
   if (!small) try { $('astv').focus(); } catch (e) {}      /* تلفزيون بجهاز تحكم: زر «موافق» يفتح شاشة العرض */
 }
 
@@ -653,10 +666,12 @@ function startChooser() {
    كل لغة باسمها بلغتها، فلا تحتاج الشاشة نفسها إلى لغة. الاختيار يُحفظ على الجهاز ثم تُحمَّل الصفحة به. */
 function startLang() {
   D.documentElement.className += ' ph';
-  var app = $('app'), h = '<div class="phone home"><div class="mid lgs"><div class="lgi">' + GLOBE + '</div><div class="lgg">', i, c;
+  /* ترتيب الأزرار ثابت مهما كانت لغة الصفحة (العربية أعلى اليمين والإنجليزية أعلى اليسار). التحديد يبدأ عند اللغة المختارة من قبل،
+     وإلا فعند لغة الجهاز إن كانت من لغات اللعبة، وإلا فعند الإنجليزية. */
+  var app = $('app'), h = '<div class="phone home"><div class="mid lgs"><div class="lgi">' + GLOBE + '</div><div class="lgg" dir="rtl">', i, c, pre = LGSET || navLang() || 'en';
   for (i = 0; i < LANGS.length; i++) {
     c = LANGS[i][0];
-    h += '<button type="button" class="btn big' + (c === LGSET ? ' on' : '') + '" data-l="' + c + '" lang="' + c + '" dir="' + (c === 'ar' ? 'rtl' : 'ltr') + '">' + LANGS[i][1] + '</button>';
+    h += '<button type="button" class="btn big' + (c === pre ? ' on' : '') + '" data-l="' + c + '" lang="' + c + '" dir="' + (c === 'ar' ? 'rtl' : 'ltr') + '">' + LANGS[i][1] + '</button>';
   }
   app.innerHTML = h + '</div></div></div>';
   app.addEventListener('click', function (e) {
@@ -673,7 +688,7 @@ function startDiag() {
   var app = $('app'), h = ('<div class="phone"><div class="mid diag"><h1 class="dsp">' + tr('فحص الاتصال') + '</h1>'), i;
   function nm(n) { return (n + 1) + ' ' + RELAYS[n].u.replace(/^wss?:\/\//, ''); }
   for (i = 0; i < RELAYS.length; i++) h += '<p id="dg' + i + '" dir="ltr">' + esc(nm(i)) + ' : …</p>';
-  app.innerHTML = h + '<p class="dim" dir="rtl">' + tr('الإصدار') + ' <span dir="ltr">' + esc(BUILD) + '</span></p></div></div>';
+  app.innerHTML = h + '<p class="dim" dir="' + (RTL ? 'rtl' : 'ltr') + '">' + tr('الإصدار') + ' <span dir="ltr">' + esc(BUILD) + '</span></p></div></div>';
   function test(n) {
     var topic = NS + 'diag/' + Math.random().toString(36).slice(2, 10), t0 = Date.now(), tc = 0, done = false, m;
     function out(s) { $('dg' + n).textContent = nm(n) + ' : ' + s; }

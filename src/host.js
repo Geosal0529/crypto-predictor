@@ -171,7 +171,8 @@ function startHost() {
     if (p.fz && E.inQ()) tags = ('<em class="tg ice">' + tr('مجمَّد') + '</em>');
     else if (k) tags = '<em class="tg">' + TF('محروم {0}', k) + '</em>';
     else for (j = 0; j < (p.fs || 0); j++) tags += '<i class="wr"></i>';
-    if (p.kid && E.headSec()) tags = ('<i class="tg kd">' + tr('صغير') + '</i>') + tags;
+    /* شارة «صغير» تُترك حين يحمل اللاعب شارة حرمان أو تجميد: شارتان تقصّان اسمه، والمحروم أو المجمَّد لا مهلة له في هذا السؤال أصلاً */
+    if (p.kid && E.headSec() && !k && !(p.fz && E.inQ())) tags = ('<i class="tg kd">' + tr('صغير') + '</i>') + tags;
     return '<div class="row' + (p.id === G.who ? ' act' : '') + (E.isOn(p, now()) ? '' : ' off') + (p.lk ? ' lk' : '') + '"><span class="rk dsp">' + p._r + '</span>' + avHTML(p.c, p.n) +
       '<span class="nm">' + esc(p.n) + '</span>' + tags + '<span class="sc dsp">' + sc(p.s) + '</span></div>';
   }
@@ -260,6 +261,25 @@ function startHost() {
       if (pl.getBoundingClientRect().bottom <= low - 2) break;
     }
   }
+  /* كلمات في صناديق بعرض ثابت (عناوين بطاقة الإعدادات وأزرارها، حبوب المراحل، شارات السؤال، الأزرار): إن طالت كلمة في لغة أخرى صغُر خطها حتى تتسع */
+  function fitRows() {
+    var a = stage.querySelectorAll('.cf i, .cf .wn, .cf.mx .sb, .btn, .top .pill, .qhead .chip, .qhead .qn, .side h2, .codeline, .pcount, .lvl .n, .lvl .k, .board h1, .final .k, .snd, .ver, .join small'), j;
+    for (j = 0; j < a.length; j++) fitLine(a[j], 0.62);
+  }
+  /* سطور الرسم النصي (عبارات الصناديق، معلومات الترتيب): كل سطر يبقى في سطر واحد. إن طال أطولها في لغة أخرى صغُر خط السطور كلها معاً بالنسبة اللازمة،
+     ولا ينزل عن 0.7 من حجمه؛ وما لا يتسع بعدها يلتف كما كان. المقاس من النص نفسه نسبةً إلى عرض سطره، فلا يتأثر بحركة دخول البطاقة. */
+  function fitLines() {
+    var ps = stage.querySelectorAll('.vis .lines p'), j, r, a, k = 1, base, root, wrap = 0;
+    if (!ps.length || !D.createRange || !W.getComputedStyle) return;
+    function need(el) { try { r = D.createRange(); r.selectNodeContents(el); return el.getBoundingClientRect().width / r.getBoundingClientRect().width; } catch (e) { return 1; } }
+    for (j = 0; j < ps.length; j++) { ps[j].style.fontSize = ''; ps[j].style.whiteSpace = 'nowrap'; a = need(ps[j]); if (a > 0 && a < k) k = a; }
+    if (k < 1) {
+      base = parseFloat(W.getComputedStyle(ps[0]).fontSize) || 0; root = parseFloat(W.getComputedStyle(D.documentElement).fontSize) || 16;
+      if (base) for (j = 0; j < ps.length; j++) ps[j].style.fontSize = (Math.floor(base * Math.max(0.7, k * 0.985) / root * 1000) / 1000) + 'rem';
+      for (j = 0; j < ps.length; j++) if (need(ps[j]) < 0.999) wrap = 1;
+    }
+    for (j = 0; j < ps.length; j++) ps[j].style.whiteSpace = wrap ? '' : 'nowrap';
+  }
   function secs(n) { return TN('secs', n); }
   function levelHTML() {
     var lv = G.qs[G.qi + 1].lv;
@@ -300,9 +320,9 @@ function startHost() {
     h = '<div class="final' + (many ? ' many' : '') + '"><div class="conf">' + conf + '</div><div class="fin-r"><div class="k">' + (win.length > 1 ? tr('تعادل على المركز الأول') : tr('المركز الأول')) + '</div>';
     for (j = 0; j < win.length && j < 3; j++) h += '<div class="winner dsp' + (win.length > 1 || win[j].n.length > (many ? 5 : 8) ? ' sm' : '') + '" style="color:' + COLORS[win[j].c % COLORS.length] + '">' + esc(win[j].n) + '</div>';
     if (win.length > 3) h += '<div class="r">' + others(win.length - 3) + '</div>';
-    h += '<div class="r">' + (win.length ? TF('برصيد {0} نقطة', sc(win[0].s)) : '') + '</div>';
+    h += '<div class="r">' + (win.length ? TF(PL1(win[0].s) ? 'برصيد {0} نقطة (مفرد)' : 'برصيد {0} نقطة', sc(win[0].s)) : '') + '</div>';
     if (best || fast) h += '<div class="stats">' + (best ? TF('الأكثر إجابات صحيحة: {0} ({1})', esc(best.n), best.ok) : '') + (best && fast ? '<br>' : '') +
-      (fast ? TF('الأسرع في الكبس: {0} ({1} ث)', esc(fast.n), (fast.rt / fast.bz / 1000).toFixed(1)) : '') + '</div>';
+      (fast ? TF('الأسرع في الكبس: {0} ({1} ث)', esc(fast.n), DEC((fast.rt / fast.bz / 1000).toFixed(1))) : '') + '</div>';
     h += ('<div class="startrow"><button class="btn" id="again" type="button">' + tr('لعبة جديدة') + '</button>') +
       (G.xq.length ? '<button class="btn sec" type="button" data-c="rv" data-v="open">' + TF('شرح الأسئلة ({0})', G.xq.length) + '</button>'
         : ('<span class="hint">' + tr('أو يبدأها قائد اللعبة من هاتفه. لشرح سؤال بعد المباراة: زر «اشرح لاحقاً» على الهاتف أثناء السؤال.') + '</span>')) + '</div></div>' +
@@ -357,6 +377,7 @@ function startHost() {
       if (elBan.className !== 'ban st-none') elBan.className = 'ban st-none';
       elBan.style.backgroundColor = '';
       setHTML(elBan, '<span class="msg dsp">' + esc(TF('الجواب الصحيح: {0}', q.o[q.ok])) + '</span>');
+      fitLine(elBan.querySelector('.msg'), 0.55, 0.92);
       return;
     }
     if (!q || !E.inQ()) { elBan.className = 'ban off'; setHTML(elBan, ''); return; }
@@ -384,6 +405,7 @@ function startHost() {
     if (elBan.className !== cls) elBan.className = cls;
     elBan.style.backgroundColor = col;
     setHTML(elBan, '<i class="fill tm" id="fill"></i><span class="msg dsp">' + esc(msg) + '</span><span class="cnt dsp" id="cnt"></span>');
+    fitLine(elBan.querySelector('.msg'), 0.55, 0.92);
   }
   function render() {
     var ph = G.ph, cls = 'stage', mainH, rv = rvOn();
@@ -392,7 +414,7 @@ function startHost() {
     if (stage.className !== cls) stage.className = cls;
     setHTML(elTop, rv ? rvTopHTML() : (ph === 'lobby' || ph === 'end') ? '' : topHTML());
     mainH = rv ? qHTML(G.xq[G.rv]) : ph === 'lobby' ? lobbyHTML() : ph === 'level' ? levelHTML() : ph === 'board' ? boardHTML() : ph === 'end' ? finalHTML() : qHTML();
-    setHTML(elMain, mainH); fitLobby(ph === 'lobby' ? mainH : '');
+    setHTML(elMain, mainH); fitLobby(ph === 'lobby' ? mainH : ''); fitRows(); fitLines();
     setHTML(elSide, rv ? rvSideHTML() : (ph === 'lobby' || ph === 'end' || ph === 'level' || ph === 'board') ? '' : sideHTML());
     renderBan();
     elPz.className = 'pz' + (G.paused ? ' on' : '');
@@ -436,6 +458,7 @@ function startHost() {
     for (j = 0; j < lines.length; j++) h += '<div>' + esc(lines[j]) + '</div>';
     elToast.innerHTML = '<div class="tb">' + h + '</div>';
     elToast.className = 'toast'; void elToast.offsetWidth; elToast.className = 'toast on';
+    fitLine(elToast.firstChild, 0.7);
     elTop.className = 'top hush';                   /* شريط المراحل يُخفى لحظة ظهور الإشعار فوقه */
     clearTimeout(toastT);
     toastT = setTimeout(function () { elToast.className = 'toast'; elTop.className = 'top'; }, 3600);
@@ -478,6 +501,9 @@ function startHost() {
   });
   stage.addEventListener('click', function (e) {
     var t = e.target, was = AC && AC.state === 'running';
+    /* النقر على ما بداخل زر (رمز الكرة واسم اللغة في زر اللغة) يُحسب للزر نفسه */
+    while (t && t !== stage && !(t.getAttribute && (t.getAttribute('data-c') || t.id === 'go' || t.id === 'again' || t.id === 'resume'))) t = t.parentNode;
+    if (t === stage) t = null;
     audioOn(); wake();
     if (!was) setTimeout(changed, 300);
     if (t && (t.id === 'go' || t.id === 'again')) control('start');
@@ -492,6 +518,7 @@ function startHost() {
   net = new Net({ relays: RELAYS, subs: [topicC(G.room)], onmsg: onMsg, onstate: function (s) { up = s; changed(); } });
 
   render(); arm();
+  if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(function () { lobFit = ''; render(); });      /* مقاسات الكلمات تُعاد بعد اكتمال تحميل الخط */
   setInterval(tick, 100);
   W.__host = { state: function () { return G; }, engine: E, control: control, relays: function () { return net ? net.count() : 0; }, mus: MUS, ac: function (c) { if (c !== undefined) AC = c; return AC; }, dev: DEV ? { PZ: PZ, QB: QB, BANK: BANK, IQ: IQ, MY: MY } : null };
 }

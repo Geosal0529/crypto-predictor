@@ -1,6 +1,8 @@
 // The display's question card in every language: nothing leaves the card, the text, the picture and the choices do not run over each other,
-// no choice is wider than its box. For each language: every drawn and written pattern at its lowest and highest degree (question and reveal),
-// one or two questions of every bank kind, flags and countries with the longest and the tightest names of that language.
+// no choice is wider than its box. For each language: every drawn and written pattern at its lowest and highest degree - one sample as it comes
+// and the worst of 120 samples by each length that varies (question, explanation, text in the picture, longest line of a text picture, choices);
+// of every bank kind some questions spread over the kind and its longest question, explanation and choice; flags and countries with the longest
+// and the tightest names of that language. Each is measured as the question, as the revealed answer and as it shows in the explanations review.
 // Run: node build.js && node test/layout-lang.js [languages, default ar,en,sv,de,fr,es] [folder for screenshots of problems]
 const { setup } = require('./lib');
 const LANGS = (process.argv[2] || 'ar,en,sv,de,fr,es').split(','), out = process.argv[3] || (__dirname + '/shots');
@@ -45,10 +47,25 @@ const measure = host => host.evaluate(() => {
     ok(await host.evaluate(l => document.documentElement.lang === l && document.documentElement.dir === (l === 'ar' ? 'rtl' : 'ltr'), lang), lang + ': the display runs in this language and direction');
     // what to show: [tag, how to make the question in the page]
     const plan = await host.evaluate(() => {
-      const d = window.__host.dev, P = [], items = d.QB.items(), by = {};
-      d.IQ.list.forEach(e => (e.lo === e.hi ? [e.hi] : [e.lo, e.hi]).forEach(t => P.push(['iq ' + e.pk + ' ' + t, 'iq', e.pk, t])));
+      const d = window.__host.dev, P = [], items = d.QB.items(), by = {}, keep = window.__ll = {};
+      const strip = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      const lineMax = s => { let m = 0; String(s || '').replace(/<p>(.*?)<\/p>/g, (a, b) => { m = Math.max(m, strip(b).length); return a; }); return m; };
+      const optMax = q => Math.max.apply(null, q.o.map(x => String(x).length)), optSum = q => q.o.join('').length;
+      // the lengths that can vary between two questions of one pattern or kind; the worst sample by each is measured too
+      const BY = [['q', q => String(q.q).length], ['w', q => String(q.why || '').length], ['x', q => String(q.xp || '').length], ['v', q => strip(q.vis).length + strip(q.rev).length],
+        ['l', q => lineMax(q.vis)], ['o', optMax], ['oo', optSum], ['p', q => String(q.pre || '').length]];
+      const worst = (tag, S) => { const seen = [0]; BY.forEach(c => { let b = 0; S.forEach((q, i) => { if (c[1](q) > c[1](S[b])) b = i; }); if (seen.indexOf(b) < 0) { seen.push(b); keep[tag + ' ' + c[0]] = S[b]; P.push([tag + ' ' + c[0], 'kept']); } }); };
+      d.IQ.list.forEach(e => (e.lo === e.hi ? [e.hi] : [e.lo, e.hi]).forEach(t => {
+        const S = [], tag = 'iq ' + e.pk + ' ' + t; for (let i = 0; i < 120; i++) { const q = d.IQ.gen(e.pk, t); q.lv = Math.min(2, t); if (t === 3) q.gold = 1; S.push(q); }
+        keep[tag] = S[0]; P.push([tag, 'kept']); worst(tag, S);
+      }));
       items.forEach((it, i) => { (by[it.k] = by[it.k] || []).push(i); });
-      Object.keys(by).forEach(k => { const a = by[k], n = k === 'flag' || k === 'capr' || k === 'cap' ? 6 : k === 'kid' ? 8 : 2; for (let j = 0; j < n && j < a.length; j++) P.push(['bank ' + k + ' ' + j, 'bank', a[Math.floor((j + 0.5) * a.length / n)]]); });
+      Object.keys(by).forEach(k => {
+        const a = by[k], n = k === 'flag' || k === 'capr' || k === 'cap' ? 6 : k === 'kid' ? 8 : 2, S = [];
+        for (let j = 0; j < n && j < a.length; j++) P.push(['bank ' + k + ' ' + j, 'bank', a[Math.floor((j + 0.5) * a.length / n)]]);
+        a.forEach(i => { const q = d.QB.realize(items[i]); q.lv = 1; S.push(q); });
+        S.unshift(S[0]); worst('bank ' + k, S);
+      });
       // names of countries with a flag, by length: the longest four (two rows), and four of each length from 7 to 9 (one row, smaller letters)
       const fl = items.filter(it => it.k === 'flag'), names = fl.map(it => { const q = d.QB.realize(it); return q.o[q.ok]; });
       const byLen = names.slice().sort((a, b) => b.length - a.length);
@@ -63,17 +80,25 @@ const measure = host => host.evaluate(() => {
     for (const item of plan) {
       const info = await host.evaluate(item => {
         const h = window.__host, G = h.state(), d = h.dev; let q;
-        if (item[1] === 'iq') { q = d.IQ.gen(item[2], item[3]); q.lv = Math.min(2, item[3]); if (item[3] === 3) q.gold = 1; }
+        if (item[1] === 'kept') q = window.__ll[item[0]];
         else if (item[1] === 'bank') { q = d.QB.realize(d.QB.items()[item[2]]); q.lv = 1; }
         else { const it = d.QB.items().filter(x => x.k === 'flag')[0]; q = d.QB.realize(it); q.o = item[2]; q.ok = 0; q.lv = 1; }
-        G.qs[0] = q; G.qi = 0; G.ph = q.hide || q.steps ? 'show' : 'open'; G.x = []; G.ev = []; G.end = ''; G.who = null; G.att = 0; G.paused = 0; G.dur = 600000; G.until = Date.now() + 600000; G.nx = null;
+        G.qs[0] = q; G.qi = 0; G.ph = q.hide || q.steps ? 'show' : 'open'; G.x = []; G.ev = []; G.end = ''; G.who = null; G.att = 0; G.paused = 0; G.dur = 600000; G.until = Date.now() + 600000; G.nx = null; G.xq = []; G.rv = -1;
         h.control('mu', 0);
         return { pre: G.ph === 'show', o: q.o.join(' | '), pic: !!q.vis };
       }, item);
       await T.sleep(120);
-      const phases = info.pre ? ['show', 'open', 'reveal'] : ['open', 'reveal'];
+      const phases = info.pre ? ['show', 'open', 'reveal', 'review'] : ['open', 'reveal', 'review'];
       for (const ph of phases) {
-        if (ph !== (info.pre ? 'show' : 'open')) { await host.evaluate(ph => { const h = window.__host, G = h.state(); G.ph = ph; if (ph === 'reveal') G.end = 'time'; h.control('mu', 0); }, ph); await T.sleep(120); }
+        if (ph !== (info.pre ? 'show' : 'open')) {
+          await host.evaluate(ph => {
+            const h = window.__host, G = h.state();
+            if (ph === 'review') { G.xq = [{ u: G.u, n: 1, rp: 0, by: [G.players[0].id], q: G.qs[0] }]; G.rv = 0; G.ph = 'end'; }      // the explanations review after the game: this question, asked for by one player
+            else { G.ph = ph; if (ph === 'reveal') G.end = 'time'; }
+            h.control('mu', 0);
+          }, ph);
+          await T.sleep(120);
+        }
         const m = await measure(host); n++;
         if (m.none || m.bad.length) {
           bad++; ok(false, lang + ' ' + item[0] + ' at ' + ph + ': ' + (m.none ? 'no question card' : m.bad.slice(0, 3).join('; ')) + ' {' + info.o + '}');

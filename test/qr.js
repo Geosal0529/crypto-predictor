@@ -1,4 +1,5 @@
-// The join code on the TV page, read back from screenshots.
+// The join code on the TV page, read back from screenshots. The display link is opened as on a new device: the language screen comes
+// first, a language is chosen there, and the join link in the code must carry that language (a phone that scans it opens in it).
 // The built page is opened at the published preview address but answered from dist, with sockets stubbed, so the test needs
 // no network and the code holds the same link as on the live page. Reading the picture needs python3 with OpenCV (cv2).
 // The waiting-room code must read at both TV sizes. The small corner code shown during a game is reported, not judged:
@@ -25,14 +26,18 @@ const read = files => JSON.parse(execFileSync('python3', ['-I', '-c', PY].concat
   const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? 'ok   ' : 'FAIL ') + m); };
   const html = fs.readFileSync(DIST), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'qr-'));
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
-  for (const vp of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
-    const tag = vp.width + 'x' + vp.height, ctx = await browser.newContext({ viewport: vp });
+  for (const [vp, lang] of [[{ width: 1280, height: 720 }, 'ar'], [{ width: 1920, height: 1080 }, 'ar'], [{ width: 1280, height: 720 }, 'sv']]) {
+    const tag = vp.width + 'x' + vp.height + ' ' + lang, ctx = await browser.newContext({ viewport: vp });
     await ctx.route('**/*', r => r.request().url().indexOf(LIVE) === 0 ? r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }) : r.abort());
     const page = await ctx.newPage();
     await page.routeWebSocket(/.*/, () => {});
     await page.goto(LIVE + '?tv=1');
+    await page.waitForSelector('[data-l]');
+    ok(await page.evaluate(() => !window.__host && document.querySelectorAll('[data-l]').length === 6), tag + ': a new device sees the language screen before the display');
+    await page.click('[data-l="' + lang + '"]');
     await page.waitForFunction(() => window.__host && window.__host.state().room);
-    const room = await page.evaluate(() => window.__host.state().room), want = LIVE + '?r=' + room;
+    ok(await page.evaluate(l => document.documentElement.lang === l && new RegExp('[?&]l=' + l + '(&|$)').test(location.search) && /[?&]tv=1/.test(location.search), lang), tag + ': the display opened in the chosen language (' + (await page.evaluate(() => location.search)) + ')');
+    const room = await page.evaluate(() => window.__host.state().room), want = LIVE + '?r=' + room + '&l=' + lang;
     await page.waitForSelector('.qrbox svg');
     const big = await page.evaluate(() => Math.round(document.querySelector('.qrbox svg').getBoundingClientRect().width));
     const lobby = path.join(tmp, 'lobby-' + tag + '.png');
