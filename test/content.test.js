@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 global.window = global; global.document = { getElementById() { return null; } };
 global.location = { search: '' }; window.location = global.location;
-const ctx = ['common.js', 'bank.js', 'puzzles.js'].map(f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8')).join('\n');
+const ctx = ['i18n.js', 'common.js', 'bank.js', 'puzzles.js'].map(f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8')).join('\n');
 vm.runInThisContext(ctx + '\n;globalThis.BANK=BANK;globalThis.PZ=PZ;');
 // the drawn patterns kept from the previous version, with the difficulty degrees each is used at (the new patterns: test/iq.test.js)
 const KEPT = { count: [0, 1], arrows: [0, 1], odd: [0, 1], memWords: [1, 2], memNums: [1, 2], memColors: [0, 1], stroop: [0, 1], chain: [1, 2] };

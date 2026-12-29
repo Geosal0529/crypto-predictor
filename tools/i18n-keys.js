@@ -1,0 +1,24 @@
+// Lists the Arabic texts that the given source files hand to tr() and F() (every string inside their first argument).
+//   node tools/i18n-keys.js src/host.js src/player.js            one key per line: number, lines, text
+// Used by test/i18n.test.js to check that each key has a translation in every language.
+const fs = require('fs'), acorn = require('acorn');
+function keysOf(file) {
+  const src = fs.readFileSync(file, 'utf8'), ast = acorn.parse(src, { ecmaVersion: 5, locations: true }), out = [];
+  const strs = (n, line) => { if (!n || typeof n.type !== 'string') return; if (n.type === 'Literal' && typeof n.value === 'string') { if (/[\u0600-\u06FF]/.test(n.value)) out.push([n.value, line]); return; } if (n.type === 'CallExpression') return; for (const k in n) { const v = n[k]; if (Array.isArray(v)) v.forEach(x => strs(x, line)); else if (v && typeof v.type === 'string') strs(v, line); } };
+  (function walk(n) {
+    if (!n || typeof n.type !== 'string') return;
+    if (n.type === 'CallExpression' && n.callee.type === 'Identifier' && /^(tr|F)$/.test(n.callee.name) && n.arguments[0]) strs(n.arguments[0], n.loc.start.line);
+    for (const k in n) { const v = n[k]; if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v.type === 'string') walk(v); }
+  })(ast);
+  return out;
+}
+module.exports = { keysOf };
+if (require.main === module) {
+  // --not <lang file> ...: leave out the keys that already have a row in those tables
+  const args = process.argv.slice(2), ni = args.indexOf('--not'), files = ni < 0 ? args : args.slice(0, ni), have = {};
+  (ni < 0 ? [] : args.slice(ni + 1)).forEach(f => { const ast = acorn.parse(fs.readFileSync(f, 'utf8'), { ecmaVersion: 5 }); ast.body.forEach(st => { const c = st.expression; if (c && c.type === 'CallExpression' && c.callee.name === 'X') have[c.arguments[0].value] = 1; }); });
+  const seen = {}, order = [];
+  files.forEach(f => keysOf(f).forEach(([k, l]) => { if (have[k]) return; if (!seen[k]) { seen[k] = []; order.push(k); } seen[k].push(f.replace(/^.*\//, '').replace('.js', '') + ':' + l); }));
+  order.forEach((k, i) => console.log((i + 1) + '\t' + k));
+  console.error(order.length + ' keys');
+}

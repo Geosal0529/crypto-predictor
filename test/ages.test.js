@@ -8,7 +8,7 @@
 // 6) players of 16 and over get the usual game, unchanged
 const fs = require('fs'), path = require('path');
 const read = f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8');
-const FILES = ['common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'bankq.js'];
+const FILES = ['i18n.js', 'common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'bankq.js'];
 const code = FILES.map(read).join('\n') + '\nreturn { QB: QB, IQ: IQ, LENS: LENS };';
 const boot = () => { const store = {}; const window = { location: { search: '' }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } }; return new Function('window', 'document', code)(window, { getElementById: () => null, documentElement: {} }); };
 const GAMES = +process.argv[2] || 30;

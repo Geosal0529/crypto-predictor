@@ -1,7 +1,7 @@
 // «أسئلتنا»: questions written by the parents. Storage, checks, rotation, the text copy, and how they enter a game. Run: node test/my.test.js
 const fs = require('fs'), path = require('path');
 const read = f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8');
-const FILES = ['common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'bankq.js'];
+const FILES = ['i18n.js', 'common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'bankq.js'];
 const code = FILES.map(read).join('\n') + '\nreturn { QB: QB, IQ: IQ, LENS: LENS, MY: MY, makeEngine: makeEngine, RULES: RULES };';
 const boot = (store = {}) => { const window = { location: { search: '' }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } }; const A = new Function('window', 'document', code)(window, { getElementById: () => null, documentElement: {} }); A.store = store; return A; };
 let pass = 0, fail = 0;

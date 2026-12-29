@@ -17,14 +17,14 @@ function startPlayer(room) {
   var NODVH = !(W.CSS && W.CSS.supports && W.CSS.supports('height', '100dvh')) || (DEV && qp('nodvh') === '1');      /* nodvh=1: لاختبار المسار محلياً */
   /* القدرات: picker = قدرة تنتظر اختيار هدف، pwRid = آخر طلب أُرسل، pwWait = طلب لم يصل حكمه بعد، pwMsg = آخر حكم أو إشعار، pwSeen = آخر حدث عُرض */
   var picker = '', pickOrder = [], pwCtx = '', pwRev = 0, pwRid = '', pwSeen = -1, pwMsg = '', pwGood = 0, pwAt = 0, pwT = null, pwWait = '', tries2 = 0, selAt = 0, sel = load(PK + 'sel');
-  var PWN = { x2: 'ضعف', fz: 'تجميد', sc: 'فرصة', im: 'حصانة', st: 'سرقة' };
-  var PWL = { x2: 'ضعف النقاط', fz: 'تجميد منافس', sc: 'فرصة ثانية', im: 'حصانة', st: 'سرقة نقاط' };
-  var PWH = { x2: 'فعّلها قبل أن تكبس. إن أصبت تضاعفت نقاط السؤال.', fz: 'منافس تختاره لا يكبس في السؤال القادم. تحتاج 3 لاعبين.', sc: 'أخطأت؟ عُد إلى السؤال نفسه مرة ثانية.',
-    im: 'تصد أول تجميد أو أول حرمان يصيبك.', st: 'خذ حتى 50 نقطة من منافس، بعد أول إجابة صحيحة لك.' };
-  var WHY = { none: 'لا استخدامات باقية لهذه القدرة.', off: 'القدرات معطلة في هذه المباراة.', phase: 'لا تُستخدم الآن.', paused: 'اللعبة متوقفة مؤقتاً.', one: 'قدرة واحدة في السؤال.',
-    active: 'مفعّلة أصلاً.', inelig: 'لا يحق لك في هذا السؤال.', x2round: 'السؤال مضاعف أصلاً، فاحتفظ بها.', late: 'المضاعفة تُفعَّل قبل الكبسة.', stale: 'انتهى ذلك السؤال.', target: 'اختر لاعباً آخر.',
-    last: 'لا سؤال قادم.', few: 'التجميد يحتاج ثلاثة لاعبين على الأقل.', already: 'على هذا اللاعب تجميد قادم أصلاً.', consec: 'لا يُجمَّد اللاعب نفسه سؤالين متتاليين.', cap: 'بلغ التجميد حده لهذا السؤال.',
-    ended: 'انتهى السؤال.', once: 'محاولتان فقط في السؤال.', noneed: 'تُستخدم بعد جواب خاطئ أو قبل جوابك.', early: 'السرقة بعد أول إجابة صحيحة لك.', zero: 'الرصيد صفر، اختر لاعباً آخر.', lifted: 'رُفع التجميد وعادت القدرة إليك.' };
+  var PWN = { x2: tr('ضعف'), fz: tr('تجميد'), sc: tr('فرصة'), im: tr('حصانة'), st: tr('سرقة') };
+  var PWL = { x2: tr('ضعف النقاط'), fz: tr('تجميد منافس'), sc: tr('فرصة ثانية'), im: tr('حصانة'), st: tr('سرقة نقاط') };
+  var PWH = { x2: tr('فعّلها قبل أن تكبس. إن أصبت تضاعفت نقاط السؤال.'), fz: tr('منافس تختاره لا يكبس في السؤال القادم. تحتاج 3 لاعبين.'), sc: tr('أخطأت؟ عُد إلى السؤال نفسه مرة ثانية.'),
+    im: tr('تصد أول تجميد أو أول حرمان يصيبك.'), st: tr('خذ حتى 50 نقطة من منافس، بعد أول إجابة صحيحة لك.') };
+  var WHY = { none: tr('لا استخدامات باقية لهذه القدرة.'), off: tr('القدرات معطلة في هذه المباراة.'), phase: tr('لا تُستخدم الآن.'), paused: tr('اللعبة متوقفة مؤقتاً.'), one: tr('قدرة واحدة في السؤال.'),
+    active: tr('مفعّلة أصلاً.'), inelig: tr('لا يحق لك في هذا السؤال.'), x2round: tr('السؤال مضاعف أصلاً، فاحتفظ بها.'), late: tr('المضاعفة تُفعَّل قبل الكبسة.'), stale: tr('انتهى ذلك السؤال.'), target: tr('اختر لاعباً آخر.'),
+    last: tr('لا سؤال قادم.'), few: tr('التجميد يحتاج ثلاثة لاعبين على الأقل.'), already: tr('على هذا اللاعب تجميد قادم أصلاً.'), consec: tr('لا يُجمَّد اللاعب نفسه سؤالين متتاليين.'), cap: tr('بلغ التجميد حده لهذا السؤال.'),
+    ended: tr('انتهى السؤال.'), once: tr('محاولتان فقط في السؤال.'), noneed: tr('تُستخدم بعد جواب خاطئ أو قبل جوابك.'), early: tr('السرقة بعد أول إجابة صحيحة لك.'), zero: tr('الرصيد صفر، اختر لاعباً آخر.'), lifted: tr('رُفع التجميد وعادت القدرة إليك.') };
   sel = (function (a) {                            /* اختيار محفوظ من جلسة سابقة: تُقبل منه المفاتيح المعروفة غير المكررة فقط */
     var r = [], i;
     if (a instanceof Array) for (i = 0; i < a.length && r.length < 3; i++) if (typeof a[i] === 'string' && PWL.hasOwnProperty(a[i]) && r.indexOf(a[i]) < 0) r.push(a[i]);
@@ -34,7 +34,7 @@ function startPlayer(room) {
   room = String(room).toUpperCase().replace(/[^0-9A-Z]/g, '');
   app.innerHTML = '<div class="phone"><div class="pnet" id="pnet"></div><div id="hd"></div><div class="mid" id="bd"></div><div id="pw"></div><div id="ft"></div></div>';
   if (!CODE_RE.test(room)) {
-    $('bd').innerHTML = '<h1 class="dsp">رمز الغرفة غير صحيح</h1><p>امسح رمز QR الظاهر على شاشة اللعبة من جديد.</p>';
+    $('bd').innerHTML = ('<h1 class="dsp">' + tr('رمز الغرفة غير صحيح') + '</h1><p>' + tr('امسح رمز QR الظاهر على شاشة اللعبة من جديد.') + '</p>');
     return;
   }
   /* هوية اللاعب مفتاح سري يبقى في هذا الهاتف؛ الاسم وحده لا يكفي لاستعادة مكان لاعب آخر */
@@ -52,7 +52,7 @@ function startPlayer(room) {
   var myScr = '', myL = null, myBuf = null, myNote = '', myReq = '', myT = null, myQ = [], mySeq = 0, myBad = 0, myOkN = 0;
   function myOK() { return !!S && S.myn !== undefined && !!S.cf && S.cf.length > 13; }
   function myAsk() { send({ t: 'y', a: 'list' }); }
-  var MYERR = { q: 'اكتب نص السؤال (ثلاثة أحرف على الأقل).', o: 'اكتب الجواب الصحيح وثلاثة أجوبة خاطئة.', same: 'جوابان متطابقان: يجب أن تختلف الأجوبة الأربعة.', dup: 'هذا السؤال موجود من قبل.', full: 'بلغت أسئلتكم ' + MY.max + '، وهو أقصى عدد. احذف سؤالاً لتضيف غيره.' };
+  var MYERR = { q: tr('اكتب نص السؤال (ثلاثة أحرف على الأقل).'), o: tr('اكتب الجواب الصحيح وثلاثة أجوبة خاطئة.'), same: tr('جوابان متطابقان: يجب أن تختلف الأجوبة الأربعة.'), dup: tr('هذا السؤال موجود من قبل.'), full: F('بلغت أسئلتكم {0}، وهو أقصى عدد. احذف سؤالاً لتضيف غيره.', MY.max) };
   function mySet(id, txt, cls) { var e = $(id); if (e) { e.textContent = txt; e.className = cls || 'dim'; } }
   /* الأسئلة تُرسل واحداً واحداً، وكل واحد ينتظر حكم شاشة العرض قبل التالي */
   function myNext() {
@@ -61,7 +61,7 @@ function startPlayer(room) {
     if (!myQ.length) { myReq = ''; return; }
     c = myQ[0]; myReq = 'y' + sess + (++mySeq);
     send({ t: 'y', a: 'add', r: myReq, q: c.q, o: c.o, x: c.x });
-    myT = setTimeout(function () { myReq = ''; myQ = []; myNote = 'لم يصل رد شاشة اللعبة. تأكد أنها مفتوحة ثم حاول ثانية.'; mySet('myerr', myNote, 'dim bad'); mySet('mymsg', myNote, 'dim bad'); }, 6000);
+    myT = setTimeout(function () { myReq = ''; myQ = []; myNote = tr('لم يصل رد شاشة اللعبة. تأكد أنها مفتوحة ثم حاول ثانية.'); mySet('myerr', myNote, 'dim bad'); mySet('mymsg', myNote, 'dim bad'); }, 6000);
   }
   function onMy(o) {
     var j, all;
@@ -70,13 +70,13 @@ function startPlayer(room) {
       clearTimeout(myT); myReq = '';
       if (typeof o.res === 'number' || o.res === 'ok') myOkN++; else myBad++;
       if (myScr === 'form') {
-        if (typeof o.res === 'number') { myQ = []; myScr = 'list'; myNote = 'حُفظ السؤال على شاشة اللعبة.'; render(); }
-        else { myQ = []; mySet('myerr', MYERR[o.res] || 'لم يُحفظ السؤال.', 'dim bad'); }
+        if (typeof o.res === 'number') { myQ = []; myScr = 'list'; myNote = tr('حُفظ السؤال على شاشة اللعبة.'); render(); }
+        else { myQ = []; mySet('myerr', MYERR[o.res] || tr('لم يُحفظ السؤال.'), 'dim bad'); }
         return;
       }
       myQ.shift();
       if (myQ.length) myNext();
-      else if (myScr === 'paste' || myScr === 'list') { myNote = 'أُضيف ' + myOkN + (myBad ? '، ولم يُضف ' + myBad + ' (مكرر أو ناقص أو فوق الحد)' : '') + '.'; myScr = 'list'; render(); }
+      else if (myScr === 'paste' || myScr === 'list') { myNote = myBad ? F('أُضيف {0}، ولم يُضف {1} (مكرر أو ناقص أو فوق الحد).', myOkN, myBad) : F('أُضيف {0}.', myOkN); myScr = 'list'; render(); }
       return;
     }
     if (!o.lv || typeof o.k !== 'number' || !(o.it instanceof Array)) return;
@@ -88,39 +88,25 @@ function startPlayer(room) {
     if (myScr === 'list') render();
   }
   function myHTML() {
-    var h = '<p class="note pkq">أسئلتنا</p>', j, e, lim = MY.lim;
+    var h = ('<p class="note pkq">' + tr('أسئلتنا') + '</p>'), j, e, lim = MY.lim;
     if (myScr === 'form') {
-      return h + '<p class="dim">يراها اللاعبون في المباراة كأي سؤال. اكتبها بعيداً عن أعينهم.</p><div class="myf">' +
-        '<label>السؤال<textarea id="myq" rows="3" maxlength="' + lim[0] + '" autocomplete="off"></textarea></label>' +
-        '<label class="okl">الجواب الصحيح<input id="my0" type="text" maxlength="' + lim[1] + '" autocomplete="off"></label>' +
-        '<label>جواب خاطئ<input id="my1" type="text" maxlength="' + lim[1] + '" autocomplete="off"></label>' +
-        '<label>جواب خاطئ<input id="my2" type="text" maxlength="' + lim[1] + '" autocomplete="off"></label>' +
-        '<label>جواب خاطئ<input id="my3" type="text" maxlength="' + lim[1] + '" autocomplete="off"></label>' +
-        '<label>شرح الجواب (اختياري)<textarea id="myx" rows="2" maxlength="' + lim[2] + '" autocomplete="off"></textarea></label></div>' +
-        '<p class="dim" id="myerr">الأجوبة تُعرض في المباراة بترتيب عشوائي.</p>' +
-        '<button type="button" class="btn big" data-act="mysave">احفظ السؤال</button><button type="button" class="link" data-act="myback">إلغاء</button>';
+      return h + '<p class="dim">' + tr('يراها اللاعبون في المباراة كأي سؤال. اكتبها بعيداً عن أعينهم.') + '</p><div class="myf">' + '<label>' + tr('السؤال') + '<textarea id="myq" rows="3" maxlength="' + lim[0] + '" autocomplete="off"></textarea></label>' + '<label class="okl">' + tr('الجواب الصحيح') + '<input id="my0" type="text" maxlength="' + lim[1] + '" autocomplete="off"></label>' + '<label>' + tr('جواب خاطئ') + '<input id="my1" type="text" maxlength="' + lim[1] + '" autocomplete="off"></label>' + '<label>' + tr('جواب خاطئ') + '<input id="my2" type="text" maxlength="' + lim[1] + '" autocomplete="off"></label>' + '<label>' + tr('جواب خاطئ') + '<input id="my3" type="text" maxlength="' + lim[1] + '" autocomplete="off"></label>' + '<label>' + tr('شرح الجواب (اختياري)') + '<textarea id="myx" rows="2" maxlength="' + lim[2] + '" autocomplete="off"></textarea></label></div>' + '<p class="dim" id="myerr">' + tr('الأجوبة تُعرض في المباراة بترتيب عشوائي.') + '</p>' + '<button type="button" class="btn big" data-act="mysave">' + tr('احفظ السؤال') + '</button><button type="button" class="link" data-act="myback">' + tr('إلغاء') + '</button>';
     }
     if (myScr === 'paste') {
-      return h + '<p class="dim">الصق هنا النص الذي نسخته من قبل. لكل سؤال: سطر «س:» ثم «ص:» للجواب الصحيح وثلاثة أسطر «خ:» للخاطئة، و«ش:» للشرح إن وُجد.</p>' +
-        '<div class="myf"><label>النص<textarea id="mytx" rows="9" autocomplete="off"></textarea></label></div><p class="dim" id="myerr"></p>' +
-        '<button type="button" class="btn big" data-act="myimport">أضف هذه الأسئلة</button><button type="button" class="link" data-act="myback">إلغاء</button>';
+      return h + '<p class="dim">' + tr('الصق هنا النص الذي نسخته من قبل. لكل سؤال: سطر «س:» ثم «ص:» للجواب الصحيح وثلاثة أسطر «خ:» للخاطئة، و«ش:» للشرح إن وُجد.') + '</p>' + '<div class="myf"><label>' + tr('النص') + '<textarea id="mytx" rows="9" autocomplete="off"></textarea></label></div><p class="dim" id="myerr"></p>' + '<button type="button" class="btn big" data-act="myimport">' + tr('أضف هذه الأسئلة') + '</button><button type="button" class="link" data-act="myback">' + tr('إلغاء') + '</button>';
     }
-    h += '<button type="button" class="back" data-act="myclose">رجوع</button>' +
-      '<div class="seg mys"><button type="button" data-act="cfg" data-v="my:1" class="' + (S.cf[13] ? 'on' : '') + '">تدخل المباراة</button><button type="button" data-act="cfg" data-v="my:0" class="' + (S.cf[13] ? '' : 'on') + '">لا تدخل</button></div>' +
-      '<button type="button" class="btn big" data-act="myadd">اكتب سؤالاً جديداً</button><p class="dim' + (/لم يصل/.test(myNote) ? ' bad' : '') + '" id="mymsg">' + esc(myNote || 'تُحفظ على شاشة اللعبة هذه، وتأخذ في المباراة مواضع عشوائية بين أسئلتها.') + '</p>';
-    if (!myL) return h + '<p class="dim">جارٍ جلب القائمة من شاشة اللعبة…</p>';
-    if (!myL.length) return h + '<p class="dim">لا أسئلة بعد.</p><button type="button" class="link" data-act="mypaste">أضف أسئلة من نص منسوخ</button>';
+    h += '<button type="button" class="back" data-act="myclose">' + tr('رجوع') + '</button>' + '<div class="seg mys"><button type="button" data-act="cfg" data-v="my:1" class="' + (S.cf[13] ? 'on' : '') + '">' + tr('تدخل المباراة') + '</button><button type="button" data-act="cfg" data-v="my:0" class="' + (S.cf[13] ? '' : 'on') + '">' + tr('لا تدخل') + '</button></div>' + '<button type="button" class="btn big" data-act="myadd">' + tr('اكتب سؤالاً جديداً') + '</button><p class="dim' + (/لم يصل/.test(myNote) ? ' bad' : '') + '" id="mymsg">' + esc(myNote || tr('تُحفظ على شاشة اللعبة هذه، وتأخذ في المباراة مواضع عشوائية بين أسئلتها.')) + '</p>';
+    if (!myL) return h + '<p class="dim">' + tr('جارٍ جلب القائمة من شاشة اللعبة…') + '</p>';
+    if (!myL.length) return h + '<p class="dim">' + tr('لا أسئلة بعد.') + '</p><button type="button" class="link" data-act="mypaste">' + tr('أضف أسئلة من نص منسوخ') + '</button>';
     h += '<div class="xls">';
     for (j = 0; j < myL.length; j++) {
       e = myL[j];
-      h += '<div class="xli"><p class="xq">' + esc(e.q) + '</p><p class="xa">الجواب الصحيح: <b>' + esc(e.o[0]) + '</b></p><p class="dim">الخاطئة: ' + esc(e.o[1]) + '، ' + esc(e.o[2]) + '، ' + esc(e.o[3]) + '</p>' +
-        (e.x ? '<p class="xw">' + esc(e.x) + '</p>' : '') + '<button type="button" class="link del" data-act="mydel" data-v="' + e.i + '">حذف هذا السؤال</button></div>';
+      h += '<div class="xli"><p class="xq">' + esc(e.q) + '</p><p class="xa">' + tr('الجواب الصحيح:') + ' <b>' + esc(e.o[0]) + '</b></p><p class="dim">' + F('الخاطئة: {0}، {1}، {2}', esc(e.o[1]), esc(e.o[2]), esc(e.o[3])) + '</p>' + (e.x ? '<p class="xw">' + esc(e.x) + '</p>' : '') + '<button type="button" class="link del" data-act="mydel" data-v="' + e.i + '">' + tr('حذف هذا السؤال') + '</button></div>';
     }
-    return h + '</div><button type="button" class="link" data-act="mycopy">انسخ كل الأسئلة نصاً (نسخة تحفظها عندك)</button><button type="button" class="link" data-act="mypaste">أضف أسئلة من نص منسوخ</button>' +
-      '<div class="myf" id="mycp" style="display:none"><label>انسخ هذا النص واحفظه<textarea id="myct" rows="6" readonly></textarea></label></div>';
+    return h + '</div><button type="button" class="link" data-act="mycopy">' + tr('انسخ كل الأسئلة نصاً (نسخة تحفظها عندك)') + '</button><button type="button" class="link" data-act="mypaste">' + tr('أضف أسئلة من نص منسوخ') + '</button>' + '<div class="myf" id="mycp" style="display:none"><label>' + tr('انسخ هذا النص واحفظه') + '<textarea id="myct" rows="6" readonly></textarea></label></div>';
   }
-  function secN(n) { return n === 1 ? 'ثانية' : n === 2 ? 'ثانيتين' : n + (n <= 10 ? ' ثوانٍ' : ' ثانية'); }
-  function ageTxt() { var c = S.cf; return c[9] === c[10] ? 'عمر ' + c[9] : 'من ' + c[9] + ' إلى ' + c[10]; }
+  function secN(n) { return N('sec', n); }
+  function ageTxt() { var c = S.cf; return c[9] === c[10] ? F('عمر {0}', c[9]) : F('من {0} إلى {1}', c[9], c[10]); }
   /* مهلة الصغار: كم بقي حتى يُفتح زر هذا اللاعب (صفر للصغير، ولمن انقضت مهلته، وحين لا مهلة) */
   function hsLeft() {
     var m = me(), el;
@@ -129,17 +115,15 @@ function startPlayer(room) {
     return Math.max(0, S.hs - Math.max(0, el));
   }
   function whoHTML() {
-    var c = S.cf, M = MODES[c[8]], h = '<p class="note pkq">من يلعب؟</p><div class="whg">', i, k;
+    var c = S.cf, M = MODES[c[8]], h = ('<p class="note pkq">' + tr('من يلعب؟') + '</p><div class="whg">'), i, k;
     function arow(label, cmd, v) {
       return '<div class="cfr"><span>' + label + '</span><button type="button" data-act="cfg" data-v="' + cmd + ':' + (v - 1) + '"' + (v - 1 < M.lo ? ' disabled' : '') + '>−</button><b class="dsp">' + v + '</b>' +
         '<button type="button" data-act="cfg" data-v="' + cmd + ':' + (v + 1) + '"' + (v + 1 > M.hi ? ' disabled' : '') + '>+</button></div>';
     }
-    for (i = 0; i < MODEK.length; i++) { k = MODEK[i]; h += '<button type="button" data-act="cfg" data-v="md:' + k + '" class="' + (c[8] === k ? 'on' : '') + '">' + MODES[k].n + '</button>'; }
-    h += '</div><div class="cfgp">' + arow(c[8] === 'grp' ? 'العمر من' : 'عمر الأولاد من', 'a0', c[9]) + arow('إلى', 'a1', c[10]) + '</div>' +
-      '<p class="dim">' + (c[9] < 16 ? 'الأسئلة تُختار لهذه الأعمار، ولكل عمر نصيبه منها.' : 'من 16 سنة فما فوق: أسئلة المباراة العادية.') + '</p>';
-    if (c[8] !== 'grp') h += '<button type="button" class="link" data-act="cfg" data-v="hs:' + (c[11] ? 0 : 1) + '">مهلة الصغار: ' + (c[11] ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>' +
-      (c[12] ? '<p class="dim">من يختار «من الصغار» في هاتفه يُفتح زره قبل الكبار بـ' + secN(c[12]) + '.</p>' : '');
-    return h + '<button type="button" class="btn big" data-act="whoclose">تم</button>';
+    for (i = 0; i < MODEK.length; i++) { k = MODEK[i]; h += '<button type="button" data-act="cfg" data-v="md:' + k + '" class="' + (c[8] === k ? 'on' : '') + '">' + tr(MODES[k].n) + '</button>'; }
+    h += '</div><div class="cfgp">' + arow(c[8] === 'grp' ? tr('العمر من') : tr('عمر الأولاد من'), 'a0', c[9]) + arow(tr('إلى'), 'a1', c[10]) + '</div>' + '<p class="dim">' + (c[9] < 16 ? tr('الأسئلة تُختار لهذه الأعمار، ولكل عمر نصيبه منها.') : tr('من 16 سنة فما فوق: أسئلة المباراة العادية.')) + '</p>';
+    if (c[8] !== 'grp') h += '<button type="button" class="link" data-act="cfg" data-v="hs:' + (c[11] ? 0 : 1) + '">' + F('مهلة الصغار: {0}', (c[11] ? tr('مفعّلة (اضغط للتعطيل)') : tr('معطلة (اضغط للتفعيل)'))) + '</button>' + (c[12] ? '<p class="dim">' + F('من يختار «من الصغار» في هاتفه يُفتح زره قبل الكبار بـ{0}', secN(c[12])) + '.</p>' : '');
+    return h + '<button type="button" class="btn big" data-act="whoclose">' + tr('تم') + '</button>';
   }
   if (!xl || !xl.it || !xl.it.length) xl = { g: '', it: [] };
   function now() { return Date.now(); }
@@ -173,22 +157,21 @@ function startPlayer(room) {
     if (!xOn() || !me()) return;
     k = xKey(); i = xFind(k);
     pwAt = now(); pwCtx = S.g + '/' + S.n; pwRev = 0; pwGood = 1;
-    if (xl.g === xGame() && i >= 0) { xl.it.splice(i, 1); pwMsg = 'أُلغي طلب شرح هذا السؤال.'; pwGood = 0; }
+    if (xl.g === xGame() && i >= 0) { xl.it.splice(i, 1); pwMsg = tr('أُلغي طلب شرح هذا السؤال.'); pwGood = 0; }
     else {
       if (xl.g !== xGame()) xl = { g: xGame(), it: [] };            /* مباراة جديدة: تبدأ قائمتها عند أول طلب، وقائمة المباراة السابقة تبقى إلى ذلك الحين */
-      if (xl.it.length >= XMAX) { pwMsg = 'بلغت ' + XMAX + ' سؤالاً، وهو أقصى ما يُشرح في مباراة واحدة.'; pwGood = 0; render(); return; }
+      if (xl.it.length >= XMAX) { pwMsg = F('بلغت {0} سؤالاً، وهو أقصى ما يُشرح في مباراة واحدة.', XMAX); pwGood = 0; render(); return; }
       xl.it.push({ k: k, n: S.n, r: S.rp ? 1 : 0, c: S.c || '', q: '', o: null, ok: -1, w: '' });
-      pwMsg = 'سيُشرح هذا السؤال في آخر المباراة.';
+      pwMsg = tr('سيُشرح هذا السؤال في آخر المباراة.');
       xFill();
     }
     save(PK + 'xl', xl); buzzV(15); xSync(true); render();
   }
   function xListHTML() {
-    var h = '<p class="note pkq">' + (S.ph === 'end' && xl.g === xGame() ? 'شروح الأسئلة التي طلبتها' : 'شروح المباراة السابقة') + '</p><button type="button" class="back" data-act="xclose">رجوع</button><div class="xls">', i, e;
+    var h = '<p class="note pkq">' + (S.ph === 'end' && xl.g === xGame() ? tr('شروح الأسئلة التي طلبتها') : tr('شروح المباراة السابقة')) + '</p><button type="button" class="back" data-act="xclose">' + tr('رجوع') + '</button><div class="xls">', i, e;
     for (i = 0; i < xl.it.length; i++) {
       e = xl.it[i];
-      h += '<div class="xli"><small>السؤال ' + e.n + (e.r ? ' (بديل)' : '') + (e.c ? ' · ' + esc(e.c) : '') + '</small>' + (e.q ? '<p class="xq">' + esc(e.q) + '</p>' : '<p class="xq dim">لم يصل نص هذا السؤال إلى هاتفك.</p>') +
-        (e.ok >= 0 && e.o ? '<p class="xa">الجواب الصحيح: <b>' + esc(e.o[e.ok]) + '</b></p>' + (e.w ? '<p class="xw">' + esc(e.w) + '</p>' : '') : '<p class="xw dim">لم يصل جواب هذا السؤال إلى هاتفك.</p>') + '</div>';
+      h += '<div class="xli"><small>' + F(e.r ? 'السؤال {0} (بديل)' : 'السؤال {0}', e.n) + (e.c ? ' · ' + esc(e.c) : '') + '</small>' + (e.q ? '<p class="xq">' + esc(e.q) + '</p>' : ('<p class="xq dim">' + tr('لم يصل نص هذا السؤال إلى هاتفك.') + '</p>')) + (e.ok >= 0 && e.o ? '<p class="xa">' + tr('الجواب الصحيح:') + ' <b>' + esc(e.o[e.ok]) + '</b></p>' + (e.w ? '<p class="xw">' + esc(e.w) + '</p>' : '') : ('<p class="xw dim">' + tr('لم يصل جواب هذا السؤال إلى هاتفك.') + '</p>')) + '</div>';
     }
     return h + '</div>';
   }
@@ -204,17 +187,13 @@ function startPlayer(room) {
 
   /* ----- الرسم ----- */
   function hdHTML(m) {
-    if (!joined || !m) return '<div class="brand"><span class="dsp">مين الأسرع؟</span><small>الغرفة ' + esc(room) + '</small></div>';
+    if (!joined || !m) return '<div class="brand"><span class="dsp">' + tr('مين الأسرع؟') + '</span><small>' + F('الغرفة {0}', esc(room)) + '</small></div>';
     var r = rankOf(S.ps, pid), k = m[7] + (m[6] ? 1 : 0), t = sc(m[2]);
     /* الحرمان والإنذار والتجميد القادم قبل المركز: إن ضاق السطر بجانب رصيد طويل قُصّ آخره، وآخره المركز */
-    return '<div class="me">' + avHTML(m[3], m[1]) + '<span class="nm">' + esc(m[1]) + '<small>' +
-      (k ? 'محروم ' + k + ' · ' : m[8] && S.r[1] ? 'إنذار ' + m[8] + ' من ' + S.r[1] + ' · ' : '') + ((m[10] & 8) ? 'تجميد قادم · ' : '') +
-      (S.ph === 'lobby' ? 'في غرفة الانتظار' : 'المركز ' + (ORD[r] || r) + ' من ' + S.ps.length) + '</small></span><span class="sc dsp' + (String(m[2]).length > 4 ? ' lg' : '') + '">' + t + '</span></div>';
+    return '<div class="me">' + avHTML(m[3], m[1]) + '<span class="nm">' + esc(m[1]) + '<small>' + (k ? F('محروم {0}', k) + ' · ' : m[8] && S.r[1] ? F('إنذار {0} من {1}', m[8], S.r[1]) + ' · ' : '') + ((m[10] & 8) ? (tr('تجميد قادم ·') + ' ') : '') + (S.ph === 'lobby' ? tr('في غرفة الانتظار') : F('المركز {0} من {1}', ordR(r), S.ps.length)) + '</small></span><span class="sc dsp' + (String(m[2]).length > 4 ? ' lg' : '') + '">' + t + '</span></div>';
   }
   function joinHTML() {
-    return '<form class="joinf" id="jf"><h1 class="dsp big">مين الأسرع؟</h1><p>اكتب اسمك كما سيظهر على الشاشة.</p>' +
-      '<input id="nm" type="text" maxlength="16" autocomplete="off" autocorrect="off" enterkeyhint="go" placeholder="اسمك" value="' + esc(name) + '">' +
-      '<button class="btn big" type="submit">ادخل اللعبة</button></form>';
+    return '<form class="joinf" id="jf"><h1 class="dsp big">' + tr('مين الأسرع؟') + '</h1><p>' + tr('اكتب اسمك كما سيظهر على الشاشة.') + '</p>' + '<input id="nm" type="text" maxlength="16" autocomplete="off" autocorrect="off" enterkeyhint="go" placeholder="' + tr('اسمك') + '" value="' + esc(name) + '">' + '<button class="btn big" type="submit">' + tr('ادخل اللعبة') + '</button></form>';
   }
   /* شاشة السؤال منطقتان ثابتتان لا تتقاطعان: الخيارات في الأعلى والزر في الأسفل.
      الخيارات تظهر من أول السؤال باهتة في مكانها ثم تُفعَّل لصاحب الكبسة وحده (mine)، فلا يظهر شيء تحت الإصبع، والكبسة الثانية بالخطأ تقع على زر خامد لا على جواب. */
@@ -261,33 +240,32 @@ function startPlayer(room) {
     }
     return h + '</div>';
   }
-  function penNote() { return 'بعد ' + S.r[1] + ' كبسات أولى خاطئة متتالية تُحرم من الكبسة الأولى ' + S.r[2] + ' أسئلة.'; }
+  function penNote() { return F('بعد {0} كبسات أولى خاطئة متتالية تُحرم من الكبسة الأولى {1} أسئلة.', S.r[1], S.r[2]); }
   function bdHTML(m) {
     var ph, h = '', i, o, p, ev, mine = null, n, ld, k, cls, x, win, armed;
-    if (stale) return '<h1 class="dsp">نسخة قديمة</h1><p>شاشة اللعبة تعمل بنسخة أحدث. حدّث الصفحة للمتابعة.</p><button type="button" class="btn big" data-act="reload">تحديث الصفحة</button>';
+    if (stale) return ('<h1 class="dsp">' + tr('نسخة قديمة') + '</h1><p>' + tr('شاشة اللعبة تعمل بنسخة أحدث. حدّث الصفحة للمتابعة.') + '</p><button type="button" class="btn big" data-act="reload">' + tr('تحديث الصفحة') + '</button>');
     if (!joined) return joinHTML();
-    if (!S) return '<h1 class="dsp">لحظة…</h1><p>جارٍ الاتصال بشاشة اللعبة.</p>';
+    if (!S) return ('<h1 class="dsp">' + tr('لحظة…') + '</h1><p>' + tr('جارٍ الاتصال بشاشة اللعبة.') + '</p>');
     if (!m) {
-      if (S.ps.length >= S.mx) return '<h1 class="dsp">اللعبة ممتلئة</h1><p>وصل عدد اللاعبين إلى ' + S.mx + '. يمكنك المتابعة على الشاشة.</p>';
-      return '<h1 class="dsp">لحظة…</h1><p>جارٍ الدخول إلى الغرفة.</p>';
+      if (S.ps.length >= S.mx) return '<h1 class="dsp">' + tr('اللعبة ممتلئة') + '</h1><p>' + F('وصل عدد اللاعبين إلى {0}. يمكنك المتابعة على الشاشة.', S.mx) + '</p>';
+      return ('<h1 class="dsp">' + tr('لحظة…') + '</h1><p>' + tr('جارٍ الدخول إلى الغرفة.') + '</p>');
     }
     ph = S.ph;
-    if (S.pz === 2) return '<h1 class="dsp">توقفت اللعبة</h1><p>مرّت أسئلة متتالية بلا أي كبسة. ' + (S.ld === pid ? 'اضغط «متابعة اللعبة» في الأسفل حين تجهزون.' : 'المتابعة من هاتف قائد اللعبة.') + '</p>' + (S.ld === pid ? muHTML() : '');
-    if (S.pz) return '<h1 class="dsp">إيقاف مؤقت</h1><p>اللعبة متوقفة للحظات.</p>' + (S.ld === pid ? muHTML() : '');
+    if (S.pz === 2) return '<h1 class="dsp">' + tr('توقفت اللعبة') + '</h1><p>' + F('مرّت أسئلة متتالية بلا أي كبسة. {0}', (S.ld === pid ? tr('اضغط «متابعة اللعبة» في الأسفل حين تجهزون.') : tr('المتابعة من هاتف قائد اللعبة.'))) + '</p>' + (S.ld === pid ? muHTML() : '');
+    if (S.pz) return '<h1 class="dsp">' + tr('إيقاف مؤقت') + '</h1><p>' + tr('اللعبة متوقفة للحظات.') + '</p>' + (S.ld === pid ? muHTML() : '');
     if (picker && ph !== 'lobby' && ph !== 'end') {
       /* اختيار الهدف: المتصدرون أولاً، وزر الرجوع فوق القائمة حتى لا يحتاج إلى تمرير؛ إن فُتح السؤال أثناء الاختيار يُنبَّه اللاعب ولا تتبدل الشاشة تحت إصبعه */
       /* الترتيب يثبت كما كان عند فتح القائمة (pickOrder) ولو تغيّرت النقاط، حتى لا ينتقل اسم تحت الإصبع؛ من دخل بعدها يُلحق بآخرها */
-      if (picker === 'help') return '<p class="note pkq">قدراتك في هذه المباراة</p><button type="button" class="back" data-act="nopick">رجوع</button>' + legend(m, true);
+      if (picker === 'help') return '<p class="note pkq">' + tr('قدراتك في هذه المباراة') + '</p><button type="button" class="back" data-act="nopick">' + tr('رجوع') + '</button>' + legend(m, true);
       o = [];
       for (i = 0; i < pickOrder.length; i++) { p = who(pickOrder[i]); if (p) o.push(p); }
       for (i = 0; i < S.ps.length; i++) if (S.ps[i][0] !== pid && pickOrder.indexOf(S.ps[i][0]) < 0) o.push(S.ps[i]);
-      h = '<p class="note pkq">' + (picker === 'fz' ? 'من تجمّد في السؤال القادم؟' : 'ممّن تسرق حتى ' + S.pu[4] + ' نقطة؟') + '</p>' +
-        '<button type="button" class="back" data-act="nopick">رجوع</button>';
-      if (!o.length) return h + '<p class="dim">لا يوجد لاعب آخر في الغرفة الآن.</p>';
+      h = '<p class="note pkq">' + (picker === 'fz' ? tr('من تجمّد في السؤال القادم؟') : F('ممّن تسرق حتى {0} نقطة؟', S.pu[4])) + '</p>' + '<button type="button" class="back" data-act="nopick">' + tr('رجوع') + '</button>';
+      if (!o.length) return h + '<p class="dim">' + tr('لا يوجد لاعب آخر في الغرفة الآن.') + '</p>';
       h += '<div class="rl' + (o.length > 8 ? ' two' : '') + '">';
       for (i = 0; i < o.length; i++) {
         p = o[i];
-        h += '<button type="button" class="rli tgt" data-act="target" data-v="' + esc(p[0]) + '">' + avHTML(p[3], p[1]) + '<span>' + esc(p[1]) + ((p[10] & 8) ? ' (تجميد قادم)' : (p[10] & 1) ? ' (في تجميد الآن)' : '') + '</span><i class="dsp">' + sc(p[2]) + '</i></button>';
+        h += '<button type="button" class="rli tgt" data-act="target" data-v="' + esc(p[0]) + '">' + avHTML(p[3], p[1]) + '<span>' + esc(p[1]) + ((p[10] & 8) ? (' ' + tr('(تجميد قادم)')) : (p[10] & 1) ? (' ' + tr('(في تجميد الآن)')) : '') + '</span><i class="dsp">' + sc(p[2]) + '</i></button>';
       }
       return h + '</div>';
     }
@@ -296,88 +274,79 @@ function startPlayer(room) {
     if (myScr && ph === 'lobby' && S.ld === pid && myOK()) return myHTML();
     if (ph === 'lobby') {
       n = S.ps.length; ld = who(S.ld);
-      h = '<h1 class="dsp">أهلاً ' + esc(m[1]) + '!</h1>';
+      h = '<h1 class="dsp">' + F('أهلاً {0}', esc(m[1])) + '!</h1>';
       if (S.ld === pid) {
-        h += '<p>أنت قائد اللعبة: اختيار المدة والبدء عندك. دخل ' + n + ' من ' + S.mx + ' حتى الآن.</p><div class="seg">';
-        for (k in LENS) if (LENS.hasOwnProperty(k)) h += '<button type="button" data-act="len" data-v="' + k + '" class="' + (S.len === k ? 'on' : '') + '">' + LENS[k].n + '<small>' + (LENS[k].e + LENS[k].m + LENS[k].h) + ' سؤالاً</small></button>';
-        h += '</div>' + (whoOK() ? '<button type="button" class="whob" data-act="whoopen"><span>من يلعب؟</span><b>' + MODES[S.cf[8]].n + '، ' + ageTxt() + '</b></button>' : '') +
-          (myOK() ? '<button type="button" class="whob" data-act="myopen"><span>أسئلتنا</span><b>' + (S.myn ? S.myn + (S.cf[13] ? '، تدخل المباراة' : '، لا تدخل المباراة') : 'اكتبوا أسئلتكم') + '</b></button>' : '') +
-          cfgHTML() + '<button type="button" class="btn big" data-act="start">ابدأ اللعبة</button>' +
-          '<button type="button" class="link" data-act="putoggle">القدرات الخاصة: ' + (S.pu[0] ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>' + muHTML();
+        h += '<p>' + F('أنت قائد اللعبة: اختيار المدة والبدء عندك. دخل {0} من {1} حتى الآن.', n, S.mx) + '</p><div class="seg">';
+        for (k in LENS) if (LENS.hasOwnProperty(k)) h += '<button type="button" data-act="len" data-v="' + k + '" class="' + (S.len === k ? 'on' : '') + '">' + tr(LENS[k].n) + '<small>' + F('{0} سؤالاً', (LENS[k].e + LENS[k].m + LENS[k].h)) + '</small></button>';
+        h += '</div>' + (whoOK() ? '<button type="button" class="whob" data-act="whoopen"><span>' + tr('من يلعب؟') + '</span><b>' + F('{0}، {1}', tr(MODES[S.cf[8]].n), ageTxt()) + '</b></button>' : '') + (myOK() ? '<button type="button" class="whob" data-act="myopen"><span>' + tr('أسئلتنا') + '</span><b>' + (S.myn ? F(S.cf[13] ? '{0}، تدخل المباراة' : '{0}، لا تدخل المباراة', S.myn) : tr('اكتبوا أسئلتكم')) + '</b></button>' : '') + cfgHTML() + '<button type="button" class="btn big" data-act="start">' + tr('ابدأ اللعبة') + '</button>' + '<button type="button" class="link" data-act="putoggle">' + F('القدرات الخاصة: {0}', (S.pu[0] ? tr('مفعّلة (اضغط للتعطيل)') : tr('معطلة (اضغط للتفعيل)'))) + '</button>' + muHTML();
       } else {
-        h += '<p>أنت في اللعبة. ' + (ld ? 'البدء عند قائد اللعبة: ' + esc(ld[1]) + '.' : 'انتظر بدء اللعبة.') + '</p><p class="dim">عدد اللاعبين الآن: ' + n + (whoOK() && S.cf[8] !== 'grp' ? '. المباراة: ' + MODES[S.cf[8]].n + '، ' + ageTxt() : '') + '</p>';
+        h += '<p>' + F('أنت في اللعبة. {0}', (ld ? F('البدء عند قائد اللعبة: {0}', esc(ld[1])) + '.' : tr('انتظر بدء اللعبة.'))) + '</p><p class="dim">' + F('عدد اللاعبين الآن: {0}', n) + (whoOK() && S.cf[8] !== 'grp' ? F('. المباراة: {0}، {1}', tr(MODES[S.cf[8]].n), ageTxt()) : '') + '</p>';
       }
       if (whoOK() && S.cf[8] !== 'grp') {      /* مباراة أولاد: كل لاعب يقول إن كان من الصغار */
-        h += '<div class="seg kds"><button type="button" data-act="kid" data-v="0" class="' + ((m[10] & 128) ? '' : 'on') + '">أنا من الكبار</button><button type="button" data-act="kid" data-v="1" class="' + ((m[10] & 128) ? 'on' : '') + '">أنا من الصغار</button></div>' +
-          (S.cf[12] ? '<p class="dim">زر الصغار يُفتح قبل زر الكبار بـ' + secN(S.cf[12]) + '.</p>' : '');
+        h += '<div class="seg kds"><button type="button" data-act="kid" data-v="0" class="' + ((m[10] & 128) ? '' : 'on') + '">' + tr('أنا من الكبار') + '</button><button type="button" data-act="kid" data-v="1" class="' + ((m[10] & 128) ? 'on' : '') + '">' + tr('أنا من الصغار') + '</button></div>' + (S.cf[12] ? '<p class="dim">' + F('زر الصغار يُفتح قبل زر الكبار بـ{0}', secN(S.cf[12])) + '.</p>' : '');
       }
       if (S.pu[0] && n > S.pu[3]) {       /* أكثر من 10 لاعبين: ثلاث قدرات يختارها كل لاعب قبل البدء */
-        h += '<p class="dim">اختر ' + S.pu[2] + ' قدرات لهذه المباراة (' + sel.length + ' من ' + S.pu[2] + '):</p><div class="pks">';
+        h += '<p class="dim">' + F('اختر {0} قدرات لهذه المباراة ({1} من {2}):', S.pu[2], sel.length, S.pu[2]) + '</p><div class="pks">';
         i = 0; for (k in PWL) if (PWL.hasOwnProperty(k)) { if (offered(i)) h += '<button type="button" data-act="pick" data-v="' + k + '" class="' + (sel.indexOf(k) >= 0 ? 'on' : '') + '">' + PWL[k] + '</button>'; i++; }
         h += '</div>';
         if (sel.length < S.pu[2]) {                 /* اختيار ناقص: يُذكر ما سيُعتمد فعلاً عند البدء */
           o = m[11] && m[11].length ? m[11] : defSel(S.pu[5] == null ? 31 : S.pu[5], RULES); x = [];
           for (i = 0; i < o.length; i++) x.push(PWL[o[i]] || o[i]);
-          h += '<p class="dim">' + (m[11] && m[11].length ? 'المعتمد الآن اختيارك السابق: ' : 'إن لم تكمل الاختيار تحصل على: ') + x.join('، ') + '.</p>';
+          h += '<p class="dim">' + (m[11] && m[11].length ? (tr('المعتمد الآن اختيارك السابق:') + ' ') : (tr('إن لم تكمل الاختيار تحصل على:') + ' ')) + x.join((tr('،') + ' ')) + '.</p>';
         }
       }
-      if (S.pu[0]) h += '<p class="dim lgt">' + (n > S.pu[3] ? 'القدرات، كل واحدة مرة في المباراة:' : 'لكل لاعب ' + ['قدرات', 'قدرة واحدة', 'قدرتان', 'ثلاث قدرات', 'أربع قدرات', 'خمس قدرات'][offeredN()] + '، كل واحدة مرة في المباراة:') + '</p>' + legend(m, false);
-      if (xl.it.length) h += '<button type="button" class="link" data-act="xopen">شروح المباراة السابقة (' + xl.it.length + ')</button>';
-      return h + '<button type="button" class="link" data-act="rename">تغيير الاسم</button>' +
-        '<p class="dim xtip">لم تعرف جواب سؤال؟ اكبس «اشرح لاحقاً» أسفل الشاشة أثناء السؤال، وتجد جوابه وشرحه هنا في آخر المباراة.</p>';
+      if (S.pu[0]) h += '<p class="dim lgt">' + (n > S.pu[3] ? tr('القدرات، كل واحدة مرة في المباراة:') : F('لكل لاعب {0}، كل واحدة مرة في المباراة:', N('abil', offeredN()))) + '</p>' + legend(m, false);
+      if (xl.it.length) h += '<button type="button" class="link" data-act="xopen">' + F('شروح المباراة السابقة ({0})', xl.it.length) + '</button>';
+      return h + '<button type="button" class="link" data-act="rename">' + tr('تغيير الاسم') + '</button>' + '<p class="dim xtip">' + tr('لم تعرف جواب سؤال؟ اكبس «اشرح لاحقاً» أسفل الشاشة أثناء السؤال، وتجد جوابه وشرحه هنا في آخر المباراة.') + '</p>';
     }
     if (ph === 'level') {
-      if (S.gi) return '<p class="dim">استعد…</p><h1 class="dsp big gold">السؤال الذهبي</h1><p>' + points(S.pts) + ' للجواب الصحيح، والخطأ يخسر ' + points(S.r[0]) + ' فقط.</p>' +
-        '<p class="dim">سؤال ذكاء ودقة ملاحظة من أصعب درجة' + (S.gt ? '، ووقته ' + S.gt + ' ثانية' : '') + '. دقّق قبل أن تكبس!</p>';
-      return '<p class="dim">المرحلة ' + LVORD[S.lv] + '</p><h1 class="dsp big lvc' + S.lv + '">' + LVN[S.lv] + '</h1><p>الصحيحة تربح ' + points(S.pts) + '، والخاطئة تخسر ' + points(S.r[0]) + '.</p>' +
-        (S.r[1] ? '<p class="dim">' + penNote() + '</p>' : '');
+      if (S.gi) return '<p class="dim">' + tr('استعد…') + '</p><h1 class="dsp big gold">' + tr('السؤال الذهبي') + '</h1><p>' + F('{0} للجواب الصحيح، والخطأ يخسر {1} فقط.', points(S.pts), points(S.r[0])) + '</p>' + '<p class="dim">' + (S.gt ? F('سؤال ذكاء ودقة ملاحظة من أصعب درجة، ووقته {0} ثانية. دقّق قبل أن تكبس!', S.gt) : tr('سؤال ذكاء ودقة ملاحظة من أصعب درجة. دقّق قبل أن تكبس!')) + '</p>';
+      return '<p class="dim">' + F('المرحلة {0}', tr(LVORD[S.lv])) + '</p><h1 class="dsp big lvc' + S.lv + '">' + tr(LVN[S.lv]) + '</h1><p>' + F('الصحيحة تربح {0}، والخاطئة تخسر {1}.', points(S.pts), points(S.r[0])) + '</p>' + (S.r[1] ? '<p class="dim">' + penNote() + '</p>' : '');
     }
     if (ph === 'show' || ph === 'open') {
       armed = canBuzz();
-      if (m[10] & 1) return buzzer('off', 'مجمَّد', 'جمّدك منافس. تعود في السؤال التالي.');
-      if (S.pre) return buzzer('off', 'ركّز', 'احفظ ما على الشاشة، الزر مقفل.');
-      if (m[5]) return '<h1 class="dsp bad">أخطأت</h1><p>استنفدت فرصتك في هذا السؤال.' + (S.pu[0] && m[9][2] > 0 ? ' عندك «فرصة ثانية» في الأسفل.' : ' انتظر السؤال التالي.') + '</p>';
-      if (!S.a && m[6]) return buzzer('off', 'محروم', 'محروم الآن. يُفتح زرك إن أخطأ غيرك.');
-      if (!armed) return buzzer('off', 'استعد', 'عينك على الشاشة.');
-      if (hsLeft() > 0) return buzzer('off', 'انتظر', 'الصغار أولاً… ' + Math.ceil(hsLeft() / 1000));
-      if (buzzKey === qKey()) return buzzer('sent', 'تم!', 'وصلت كبستك…');
-      if (now() - nudgeAt < 1400) return buzzer('on nudge', 'اكبس!', 'اكبس الزر الأحمر أولاً!');
-      return buzzer('on', 'اكبس!', S.a ? 'السؤال ما زال مفتوحاً، اكبس!' : S.gd ? 'سؤال ذهبي: ' + points(S.pts) + '!' : S.hs && (m[10] & 128) ? 'أنت أولاً! اكبس إذا عرفت.' : 'اكبس إذا عرفت الجواب.');
+      if (m[10] & 1) return buzzer('off', tr('مجمَّد'), tr('جمّدك منافس. تعود في السؤال التالي.'));
+      if (S.pre) return buzzer('off', tr('ركّز'), tr('احفظ ما على الشاشة، الزر مقفل.'));
+      if (m[5]) return '<h1 class="dsp bad">' + tr('أخطأت') + '</h1><p>' + tr('استنفدت فرصتك في هذا السؤال.') + ' ' + (S.pu[0] && m[9][2] > 0 ? tr('عندك «فرصة ثانية» في الأسفل.') : tr('انتظر السؤال التالي.')) + '</p>';
+      if (!S.a && m[6]) return buzzer('off', tr('محروم'), tr('محروم الآن. يُفتح زرك إن أخطأ غيرك.'));
+      if (!armed) return buzzer('off', tr('استعد'), tr('عينك على الشاشة.'));
+      if (hsLeft() > 0) return buzzer('off', tr('انتظر'), F('الصغار أولاً… {0}', Math.ceil(hsLeft() / 1000)));
+      if (buzzKey === qKey()) return buzzer('sent', tr('تم!'), tr('وصلت كبستك…'));
+      if (now() - nudgeAt < 1400) return buzzer('on nudge', tr('اكبس!'), tr('اكبس الزر الأحمر أولاً!'));
+      return buzzer('on', tr('اكبس!'), S.a ? tr('السؤال ما زال مفتوحاً، اكبس!') : S.gd ? F('سؤال ذهبي: {0}!', points(S.pts)) : S.hs && (m[10] & 128) ? tr('أنت أولاً! اكبس إذا عرفت.') : tr('اكبس إذا عرفت الجواب.'));
     }
     if (ph === 'ans') {
       if (S.who !== pid) {
         p = who(S.who);
-        p = p ? esc(p[1]) : 'لاعب آخر';
-        return buzzer('off', 'انتظر', m[5] ? 'الجواب الآن عند ' + p + '.' : (buzzKey === qKey() ? 'سبقك ' : 'الجواب عند ') + p + '، استعد إن أخطأ!');
+        p = p ? esc(p[1]) : tr('لاعب آخر');
+        return buzzer('off', tr('انتظر'), m[5] ? F('الجواب الآن عند {0}.', p) : F(buzzKey === qKey() ? 'سبقك {0}، استعد إن أخطأ!' : 'الجواب عند {0}، استعد إن أخطأ!', p));
       }
-      return buzzer('pick', 'اختر', S.dz ? 'الكبسة لك، والنقاط مضاعفة!' : 'الكبسة لك! اختر الجواب', true);
+      return buzzer('pick', tr('اختر'), S.dz ? tr('الكبسة لك، والنقاط مضاعفة!') : tr('الكبسة لك! اختر الجواب'), true);
     }
     if (ph === 'reveal') {
       ev = S.ev || [];
       for (i = 0; i < ev.length; i++) { if (ev[i].id === pid) mine = ev[i]; if (ev[i].d > 0) win = who(ev[i].id); }
-      if (mine && mine.d > 0) h = '<h1 class="dsp big ok">صح!</h1><p class="delta ok dsp">+' + mine.d + '</p>' + (mine.b ? '<p>ومكافأة الإجابات المتتالية: +' + mine.b + '</p>' : '');
-      else if (mine) h = '<h1 class="dsp big bad">' + (mine.i < 0 ? 'انتهى وقتك' : 'خطأ') + '</h1>' + (mine.d < 0 ? '<p class="delta bad dsp">' + sc(mine.d) + '</p>' : '<p>رصيدك صفر فلا خصم.</p>') +
-        (mine.pen ? '<p>' + S.r[1] + ' كبسات أولى خاطئة متتالية: أنت محروم من الكبسة الأولى ' + S.r[2] + ' أسئلة.</p>' : m[8] && S.r[1] ? '<p class="dim">إنذار ' + m[8] + ' من ' + S.r[1] + '. ' + penNote() + '</p>' : '');
-      else h = '<h1 class="dsp">' + (win ? 'النقاط لصالح ' + esc(win[1]) : 'الجواب الصحيح') + '</h1>';
-      if (S.o && S.ok >= 0) h += '<p class="ansline">الجواب: <b>' + esc(S.o[S.ok]) + '</b></p>';
-      if (S.sw) h += '<p class="dim">لم يكبس أحد، فالسؤال لا يُحتسب: يأتي بديله بالرقم نفسه.</p>';
+      if (mine && mine.d > 0) h = '<h1 class="dsp big ok">' + tr('صح!') + '</h1><p class="delta ok dsp">+' + mine.d + '</p>' + (mine.b ? '<p>' + F('ومكافأة الإجابات المتتالية: +{0}', mine.b) + '</p>' : '');
+      else if (mine) h = '<h1 class="dsp big bad">' + (mine.i < 0 ? tr('انتهى وقتك') : tr('خطأ')) + '</h1>' + (mine.d < 0 ? '<p class="delta bad dsp">' + sc(mine.d) + '</p>' : ('<p>' + tr('رصيدك صفر فلا خصم.') + '</p>')) + (mine.pen ? '<p>' + F('{0} كبسات أولى خاطئة متتالية: أنت محروم من الكبسة الأولى {1} أسئلة.', S.r[1], S.r[2]) + '</p>' : m[8] && S.r[1] ? '<p class="dim">' + F('إنذار {0} من {1}. {2}', m[8], S.r[1], penNote()) + '</p>' : '');
+      else h = '<h1 class="dsp">' + (win ? F('النقاط لصالح {0}', esc(win[1])) : tr('الجواب الصحيح')) + '</h1>';
+      if (S.o && S.ok >= 0) h += '<p class="ansline">' + tr('الجواب:') + ' <b>' + esc(S.o[S.ok]) + '</b></p>';
+      if (S.sw) h += ('<p class="dim">' + tr('لم يكبس أحد، فالسؤال لا يُحتسب: يأتي بديله بالرقم نفسه.') + '</p>');
       return h;
     }
-    if (ph === 'board') return '<p class="dim">استراحة قصيرة</p><h1 class="dsp">أنت في المركز ' + (ORD[rankOf(S.ps, pid)] || rankOf(S.ps, pid)) + '</h1><p>رصيدك ' + sc(m[2]) + ' نقطة. قيمة الأسئلة القادمة أعلى!</p>' + rankList();
+    if (ph === 'board') return '<p class="dim">' + tr('استراحة قصيرة') + '</p><h1 class="dsp">' + F('أنت في المركز {0}', ordR(rankOf(S.ps, pid))) + '</h1><p>' + F('رصيدك {0} نقطة. قيمة الأسئلة القادمة أعلى!', sc(m[2])) + '</p>' + rankList();
     if (ph === 'end') {
       n = rankOf(S.ps, pid);
-      h = n === 1 && m[2] > 0 ? '<h1 class="dsp big ok">مبروك الفوز!</h1>' : '<h1 class="dsp">انتهت اللعبة</h1>';
-      h += '<p>أنهيت اللعبة في المركز ' + (ORD[n] || n) + ' برصيد ' + sc(m[2]) + ' نقطة.</p>';
+      h = n === 1 && m[2] > 0 ? ('<h1 class="dsp big ok">' + tr('مبروك الفوز!') + '</h1>') : ('<h1 class="dsp">' + tr('انتهت اللعبة') + '</h1>');
+      h += '<p>' + F('أنهيت اللعبة في المركز {0} برصيد {1} نقطة.', ordR(n), sc(m[2])) + '</p>';
       /* عرض الشروح على الشاشة الكبيرة بصور الأسئلة: يفتحه القائد ويتنقل فيه من هاتفه */
       if (S.rv) {
-        h += '<p class="rvs">على الشاشة الآن: شرح الأسئلة، ' + S.rv + ' من ' + S.xn + '.</p>';
-        if (S.ld === pid) h += '<div class="rvn"><button type="button" data-act="rv" data-v="next"' + (S.rv >= S.xn ? ' disabled' : '') + '>التالي</button><button type="button" data-act="rv" data-v="prev"' + (S.rv <= 1 ? ' disabled' : '') + '>السابق</button>' +
-          '<button type="button" data-act="rv" data-v="close">إغلاق</button></div>';
-      } else if (S.xn && S.ld === pid) h += '<button type="button" class="btn big alt lng" data-act="rv" data-v="open">شرح الأسئلة على الشاشة (' + S.xn + ')</button>';
-      if (xl.g === xGame() && xl.it.length) h += '<button type="button" class="btn big alt2 lng" data-act="xopen">شروح أسئلتك هنا (' + xl.it.length + ')</button>';
-      else h += '<p class="dim xtip">لم تطلب شرح أي سؤال. في المباراة القادمة اكبس «اشرح لاحقاً» عند أي سؤال لم تعرف جوابه، وتجد شرحه هنا.</p>';
-      if (S.ld === pid) h += '<button type="button" class="btn big" data-act="start">لعبة جديدة</button><button type="button" class="link" data-act="lobby">العودة إلى غرفة الانتظار</button>';
-      else h += '<p class="dim">لعبة جديدة؟ البدء من هاتف قائد اللعبة.</p>';
+        h += '<p class="rvs">' + F('على الشاشة الآن: شرح الأسئلة، {0} من {1}', S.rv, S.xn) + '.</p>';
+        if (S.ld === pid) h += '<div class="rvn"><button type="button" data-act="rv" data-v="next"' + (S.rv >= S.xn ? ' disabled' : '') + '>' + tr('التالي') + '</button><button type="button" data-act="rv" data-v="prev"' + (S.rv <= 1 ? ' disabled' : '') + '>' + tr('السابق') + '</button>' + '<button type="button" data-act="rv" data-v="close">' + tr('إغلاق') + '</button></div>';
+      } else if (S.xn && S.ld === pid) h += '<button type="button" class="btn big alt lng" data-act="rv" data-v="open">' + F('شرح الأسئلة على الشاشة ({0})', S.xn) + '</button>';
+      if (xl.g === xGame() && xl.it.length) h += '<button type="button" class="btn big alt2 lng" data-act="xopen">' + F('شروح أسئلتك هنا ({0})', xl.it.length) + '</button>';
+      else h += ('<p class="dim xtip">' + tr('لم تطلب شرح أي سؤال. في المباراة القادمة اكبس «اشرح لاحقاً» عند أي سؤال لم تعرف جوابه، وتجد شرحه هنا.') + '</p>');
+      if (S.ld === pid) h += ('<button type="button" class="btn big" data-act="start">' + tr('لعبة جديدة') + '</button><button type="button" class="link" data-act="lobby">' + tr('العودة إلى غرفة الانتظار') + '</button>');
+      else h += ('<p class="dim">' + tr('لعبة جديدة؟ البدء من هاتف قائد اللعبة.') + '</p>');
       return h + rankList();
     }
     return '';
@@ -385,8 +354,8 @@ function startPlayer(room) {
   function ftHTML(m) {
     if (stale || !joined || !S || !m || S.ld !== pid || S.ph === 'lobby' || S.ph === 'end') return '';
     if (picker && !S.pz) return '';                 /* أثناء اختيار الهدف تُخلى الشاشة للقائمة */
-    if (S.pz) return '<div class="ctl"><button type="button" data-act="resume">متابعة اللعبة</button><button type="button" data-act="end">إنهاء اللعبة</button></div>';
-    return '<div class="ctl"><button type="button" data-act="skip">تخطي</button><button type="button" data-act="pause">إيقاف مؤقت</button></div>';
+    if (S.pz) return ('<div class="ctl"><button type="button" data-act="resume">' + tr('متابعة اللعبة') + '</button><button type="button" data-act="end">' + tr('إنهاء اللعبة') + '</button></div>');
+    return ('<div class="ctl"><button type="button" data-act="skip">' + tr('تخطي') + '</button><button type="button" data-act="pause">' + tr('إيقاف مؤقت') + '</button></div>');
   }
   /* شريط القدرات: الباقي منها وحالتها، وتحته حكم المرجع على آخر طلب (القبول أو سبب الرفض) */
   /* مفتاح موسيقى الأسئلة للقائد. شاشة عرض بإصدار أقدم لا ترسل حالته، فلا يظهر. */
@@ -395,13 +364,11 @@ function startPlayer(room) {
     var c = S.cf;
     if (!c || !c[0] || !c[1]) return '';
     function row(label, k, v, min, max, step) {
-      return '<div class="cfr"><span>' + label + '</span><button type="button" data-act="cfg" data-v="' + k + ':' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + '>−</button><b class="dsp">' + v + ' ث</b>' +
-        '<button type="button" data-act="cfg" data-v="' + k + ':' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + '>+</button></div>';
+      return '<div class="cfr"><span>' + label + '</span><button type="button" data-act="cfg" data-v="' + k + ':' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + '>\u2212</button><b class="dsp">' + F('{0} ث', v) + '</b>' + '<button type="button" data-act="cfg" data-v="' + k + ':' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + '>+</button></div>';
     }
-    return '<div class="cfgp">' + row('وقت السؤال', 'qt', c[0], c[3], c[4], c[5]) + row('وقت الجواب بعد الكبس', 'at', c[1], c[6], c[7], 1) +
-      '<div class="seg mxs"><button type="button" data-act="cfg" data-v="mix:mix" class="' + (c[2] ? '' : 'on') + '">ذكاء ومعلومات</button><button type="button" data-act="cfg" data-v="mix:iq" class="' + (c[2] ? 'on' : '') + '">ذكاء فقط</button></div></div>';
+    return '<div class="cfgp">' + row(tr('وقت السؤال'), 'qt', c[0], c[3], c[4], c[5]) + row(tr('وقت الجواب بعد الكبس'), 'at', c[1], c[6], c[7], 1) + '<div class="seg mxs"><button type="button" data-act="cfg" data-v="mix:mix" class="' + (c[2] ? '' : 'on') + '">' + tr('ذكاء ومعلومات') + '</button><button type="button" data-act="cfg" data-v="mix:iq" class="' + (c[2] ? 'on' : '') + '">' + tr('ذكاء فقط') + '</button></div></div>';
   }
-  function muHTML() { return S.mu == null ? '' : '<button type="button" class="link" data-act="mutoggle">موسيقى الأسئلة: ' + (S.mu ? 'مفعّلة (اضغط للتعطيل)' : 'معطلة (اضغط للتفعيل)') + '</button>'; }
+  function muHTML() { return S.mu == null ? '' : '<button type="button" class="link" data-act="mutoggle">' + F('موسيقى الأسئلة: {0}', (S.mu ? tr('مفعّلة (اضغط للتعطيل)') : tr('معطلة (اضغط للتفعيل)'))) + '</button>'; }
   function pwHTML(m) {
     var h, k, i = 0, f, cls, show = pwMsg && now() - pwAt < 6000 && !(pwCtx && (pwCtx !== S.g + '/' + S.n || (pwRev && S.ph === 'reveal')));
     if (stale || !joined || !S || !m || S.pz || S.ph === 'lobby' || S.ph === 'end' || picker || (!S.pu[0] && !xOn())) return '';
@@ -413,15 +380,15 @@ function startPlayer(room) {
       }
       i++;
     }
-    if (S.pu[0]) h += '<button type="button" class="pwc av hlp" data-act="pwhelp" aria-label="شرح القدرات">؟</button>';
-    if (xOn()) { i = xMine(); h += '<button type="button" class="pwc xl ' + (i ? 'on' : 'av') + '" data-act="xl">' + (i ? 'سيُشرح ✓' : 'اشرح لاحقاً') + '</button>'; }
-    return h + '</div><p class="pwm' + (show ? (pwGood ? ' ok' : ' bad') : ' hint') + '">' + (show ? esc(pwMsg) : S.pu[0] ? 'قدراتك: كل واحدة مرة في المباراة. شرحها في «؟».' : 'لم تعرف الجواب؟ اكبس «اشرح لاحقاً» وتجد شرحه آخر المباراة.') + '</p>';
+    if (S.pu[0]) h += ('<button type="button" class="pwc av hlp" data-act="pwhelp" aria-label="' + tr('شرح القدرات') + '">' + tr('؟') + '</button>');
+    if (xOn()) { i = xMine(); h += '<button type="button" class="pwc xl ' + (i ? 'on' : 'av') + '" data-act="xl">' + (i ? tr('سيُشرح ✓') : tr('اشرح لاحقاً')) + '</button>'; }
+    return h + '</div><p class="pwm' + (show ? (pwGood ? ' ok' : ' bad') : ' hint') + '">' + (show ? esc(pwMsg) : S.pu[0] ? tr('قدراتك: كل واحدة مرة في المباراة. شرحها في «؟».') : tr('لم تعرف الجواب؟ اكبس «اشرح لاحقاً» وتجد شرحه آخر المباراة.')) + '</p>';
   }
   function render() {
     var m = me(), el = $('pnet'), lost = !up || (joined && S && now() - sAt > 7000), first = !everUp && now() - t0 < 4000, bd = $('bd'), cls, html;
     if (up) everUp = true;
     el.className = 'pnet' + (lost && !first ? (everUp ? ' on' : ' on wait') : '');
-    el.textContent = !up && !everUp ? 'جارٍ الاتصال بالإنترنت…' : (up ? 'لا إشارة من شاشة اللعبة. تأكد أنها مفتوحة.' : 'انقطع الاتصال، جارٍ إعادة المحاولة…');
+    el.textContent = !up && !everUp ? tr('جارٍ الاتصال بالإنترنت…') : (up ? tr('لا إشارة من شاشة اللعبة. تأكد أنها مفتوحة.') : tr('انقطع الاتصال، جارٍ إعادة المحاولة…'));
     zoned = false; html = bdHTML(m);
     cls = 'mid' + (zoned ? ' qz' : '') + (joined && S && m && !S.pz && (S.ph === 'board' || S.ph === 'end' || (picker && S.ph !== 'lobby') || (xview && xl.it.length && S.ph === 'lobby') || ((whoOpen || myScr) && S.ph === 'lobby' && S.ld === pid && whoOK())) ? ' up' : '') +
       (picker && joined && S && m && canBuzz() && !m[5] && !(m[10] & 1) ? ' hot' : '') +
@@ -513,9 +480,9 @@ function startPlayer(room) {
       if (e.n > top) top = e.n;
       if (e.id !== pid) {                           /* قدرة لاعب آخر أصابتني */
         if (e.tg !== pid || !e.ok) continue;
-        by = who(e.id); by = by ? by[1] : 'لاعب';
+        by = who(e.id); by = by ? by[1] : tr('لاعب');
         pwAt = now(); pwGood = e.blocked ? 1 : 0; pwRev = 0; pwCtx = e.k === 'fz' && !e.blocked ? S.g + '/' + S.n : '';
-        pwMsg = e.k === 'st' ? 'سُرقت منك ' + points(e.amt) + ' لصالح ' + by + '.' : e.blocked ? 'حصانتك صدّت تجميد ' + by + '.' : 'تجميد من ' + by + ': لن تكبس في السؤال القادم.';
+        pwMsg = e.k === 'st' ? F('سُرقت منك {0} لصالح {1}', points(e.amt), by) + '.' : e.blocked ? F('حصانتك صدّت تجميد {0}', by) + '.' : F('تجميد من {0}: لن تكبس في السؤال القادم.', by);
         continue;
       }
       if (e.r !== pwRid && e.why !== 'lifted') continue;
@@ -523,12 +490,12 @@ function startPlayer(room) {
       pwAt = now(); pwGood = e.ok ? 1 : 0; tg = e.tg ? who(e.tg) : null;
       pwRev = e.ok && (e.k === 'x2' || e.k === 'sc') ? 1 : 0;                    /* حكم مرتبط بسؤال بعينه: يختفي عند كشف جوابه */
       pwCtx = pwRev || (e.ok && e.k === 'fz') ? S.g + '/' + S.n : '';             /* «في السؤال القادم» لا يبقى معروضاً بعد أن يبدأ ذلك السؤال */
-      if (!e.ok) pwMsg = WHY[e.why] || 'مرفوضة.';
-      else if (e.k === 'x2') pwMsg = 'المضاعفة جاهزة: تُحسب إذا نلت حق الإجابة في هذا السؤال.';
-      else if (e.k === 'im') pwMsg = 'الحصانة فعّالة حتى تصد أول تجميد أو عقوبة.';
-      else if (e.k === 'sc') pwMsg = e.armed ? 'الفرصة الثانية جاهزة إن أخطأت.' : 'عدت إلى السؤال: اكبس عند فتحه.';
-      else if (e.k === 'fz') pwMsg = e.blocked ? 'حصانة ' + (tg ? tg[1] : 'اللاعب') + ' صدّت التجميد، وذهبت القدرة.' : 'التجميد على ' + (tg ? tg[1] : 'اللاعب') + ' في السؤال القادم.';
-      else if (e.k === 'st') pwMsg = 'نُقلت ' + points(e.amt) + ' إليك من ' + (tg ? tg[1] : 'اللاعب') + '.';
+      if (!e.ok) pwMsg = WHY[e.why] || tr('مرفوضة.');
+      else if (e.k === 'x2') pwMsg = tr('المضاعفة جاهزة: تُحسب إذا نلت حق الإجابة في هذا السؤال.');
+      else if (e.k === 'im') pwMsg = tr('الحصانة فعّالة حتى تصد أول تجميد أو عقوبة.');
+      else if (e.k === 'sc') pwMsg = e.armed ? tr('الفرصة الثانية جاهزة إن أخطأت.') : tr('عدت إلى السؤال: اكبس عند فتحه.');
+      else if (e.k === 'fz') pwMsg = e.blocked ? F('حصانة {0} صدّت التجميد، وذهبت القدرة.', (tg ? tg[1] : tr('اللاعب'))) : F('التجميد على {0} في السؤال القادم.', (tg ? tg[1] : tr('اللاعب')));
+      else if (e.k === 'st') pwMsg = F('نُقلت {0} إليك من {1}.', points(e.amt), (tg ? tg[1] : tr('اللاعب')));
     }
     pwSeen = top;
   }
@@ -561,21 +528,21 @@ function startPlayer(room) {
     else if (x.a === 'myadd') { myScr = 'form'; render(); W.scrollTo(0, 0); }
     else if (x.a === 'mypaste') { myScr = 'paste'; render(); W.scrollTo(0, 0); }
     else if (x.a === 'myback') { myScr = 'list'; myNote = ''; render(); }
-    else if (x.a === 'mydel') { myNote = 'حُذف السؤال.'; send({ t: 'y', a: 'del', i: +x.v, r: 'd' + sess + (++mySeq) }); }
+    else if (x.a === 'mydel') { myNote = tr('حُذف السؤال.'); send({ t: 'y', a: 'del', i: +x.v, r: 'd' + sess + (++mySeq) }); }
     else if (x.a === 'mysave') {
       v = MY.check($('myq').value, [$('my0').value, $('my1').value, $('my2').value, $('my3').value], $('myx').value);
-      if (typeof v === 'string') mySet('myerr', MYERR[v] || 'السؤال ناقص.', 'dim bad');
-      else if (!myReq) { mySet('myerr', 'جارٍ الحفظ على شاشة اللعبة…', 'dim'); myOkN = 0; myBad = 0; myQ = [v]; myNext(); }
+      if (typeof v === 'string') mySet('myerr', MYERR[v] || tr('السؤال ناقص.'), 'dim bad');
+      else if (!myReq) { mySet('myerr', tr('جارٍ الحفظ على شاشة اللعبة…'), 'dim'); myOkN = 0; myBad = 0; myQ = [v]; myNext(); }
     }
     else if (x.a === 'myimport') {
       v = MY.fromText($('mytx').value);
-      if (!v.length) mySet('myerr', 'لم أجد في النص أسئلة بالصيغة المطلوبة.', 'dim bad');
-      else if (!myReq) { myOkN = 0; myBad = v.filter(function (c) { return c.bad; }).length; myQ = v.filter(function (c) { return !c.bad; }); if (myQ.length) { mySet('myerr', 'جارٍ إضافة ' + myQ.length + '…', 'dim'); myNext(); } else mySet('myerr', 'الأسئلة في النص ناقصة: لكل سؤال جواب صحيح وثلاثة خاطئة مختلفة.', 'dim bad'); }
+      if (!v.length) mySet('myerr', tr('لم أجد في النص أسئلة بالصيغة المطلوبة.'), 'dim bad');
+      else if (!myReq) { myOkN = 0; myBad = v.filter(function (c) { return c.bad; }).length; myQ = v.filter(function (c) { return !c.bad; }); if (myQ.length) { mySet('myerr', F('جارٍ إضافة {0}', myQ.length) + '…', 'dim'); myNext(); } else mySet('myerr', tr('الأسئلة في النص ناقصة: لكل سؤال جواب صحيح وثلاثة خاطئة مختلفة.'), 'dim bad'); }
     }
     else if (x.a === 'mycopy') {
       v = MY.toText(myL || []);
       if ($('myct')) { $('myct').value = v; $('mycp').style.display = ''; try { $('myct').focus(); $('myct').select(); } catch (e2) {} }
-      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { mySet('mymsg', 'نُسخت الأسئلة. الصقها في ملاحظة أو رسالة واحفظها.', 'dim ok'); }, function () { mySet('mymsg', 'انسخ النص من المربع في الأسفل واحفظه.', 'dim'); }); else mySet('mymsg', 'انسخ النص من المربع في الأسفل واحفظه.', 'dim'); } catch (e3) { mySet('mymsg', 'انسخ النص من المربع في الأسفل واحفظه.', 'dim'); }
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { mySet('mymsg', tr('نُسخت الأسئلة. الصقها في ملاحظة أو رسالة واحفظها.'), 'dim ok'); }, function () { mySet('mymsg', tr('انسخ النص من المربع في الأسفل واحفظه.'), 'dim'); }); else mySet('mymsg', tr('انسخ النص من المربع في الأسفل واحفظه.'), 'dim'); } catch (e3) { mySet('mymsg', tr('انسخ النص من المربع في الأسفل واحفظه.'), 'dim'); }
     }
     else if (x.a === 'whoopen') { whoOpen = true; render(); W.scrollTo(0, 0); }
     else if (x.a === 'whoclose') { whoOpen = false; render(); }
@@ -663,13 +630,9 @@ function startChooser() {
   var app = $('app'), dev = DEV ? '&dev=' + encodeURIComponent(DEV) : '';
   /* صفحة البداية لكل جهاز (طلب المالك): لاعب أو شاشة عرض. الهاتف يبدأ ببطاقة اللاعب، والشاشة الكبيرة ببطاقة العرض */
   var small = Math.min(W.innerWidth || 9999, W.innerHeight || 9999) < 600 && (('ontouchstart' in W) || (navigator.maxTouchPoints > 0));
-  var play = '<div class="hcard"><h2 class="dsp">لاعب</h2><p class="dim">اكتب رمز الغرفة الظاهر على شاشة اللعبة.</p>' +
-    '<form class="joinf" id="cf"><input id="rc" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="K7QMX">' +
-    '<button class="btn big" type="submit">انضم كلاعب</button></form></div>';
-  var show = '<div class="hcard"><h2 class="dsp">شاشة العرض</h2><p class="dim">هذا الجهاز يعرض الأسئلة والنتائج للجميع: تلفزيون أو آيباد أو حاسوب.</p>' +
-    '<button type="button" class="btn big alt" id="astv">افتح شاشة العرض</button></div>';
-  app.innerHTML = '<div class="phone home"><div class="mid"><h1 class="dsp big">مين الأسرع؟</h1><p>شاشة واحدة يراها الجميع، وكل لاعب يكبس من هاتفه.</p>' +
-    (small ? play + show : show + play) + '</div></div>';
+  var play = '<div class="hcard"><h2 class="dsp">' + tr('لاعب') + '</h2><p class="dim">' + tr('اكتب رمز الغرفة الظاهر على شاشة اللعبة.') + '</p>' + '<form class="joinf" id="cf"><input id="rc" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="K7QMX">' + '<button class="btn big" type="submit">' + tr('انضم كلاعب') + '</button></form></div>';
+  var show = '<div class="hcard"><h2 class="dsp">' + tr('شاشة العرض') + '</h2><p class="dim">' + tr('هذا الجهاز يعرض الأسئلة والنتائج للجميع: تلفزيون أو آيباد أو حاسوب.') + '</p>' + '<button type="button" class="btn big alt" id="astv">' + tr('افتح شاشة العرض') + '</button></div>';
+  app.innerHTML = '<div class="phone home"><div class="mid"><h1 class="dsp big">' + tr('مين الأسرع؟') + '</h1><p>' + tr('شاشة واحدة يراها الجميع، وكل لاعب يكبس من هاتفه.') + '</p>' + (small ? play + show : show + play) + '</div></div>';
   $('cf').addEventListener('submit', function (e) {
     var v = String($('rc').value || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
     e.preventDefault();
@@ -683,10 +646,10 @@ function startChooser() {
 /* ---------- فحص الاتصال بالخوادم (?diag=1) ---------- */
 function startDiag() {
   D.documentElement.className += ' ph';
-  var app = $('app'), h = '<div class="phone"><div class="mid diag"><h1 class="dsp">فحص الاتصال</h1>', i;
+  var app = $('app'), h = ('<div class="phone"><div class="mid diag"><h1 class="dsp">' + tr('فحص الاتصال') + '</h1>'), i;
   function nm(n) { return (n + 1) + ' ' + RELAYS[n].u.replace(/^wss?:\/\//, ''); }
   for (i = 0; i < RELAYS.length; i++) h += '<p id="dg' + i + '" dir="ltr">' + esc(nm(i)) + ' : …</p>';
-  app.innerHTML = h + '<p class="dim" dir="rtl">الإصدار <span dir="ltr">' + esc(BUILD) + '</span></p></div></div>';
+  app.innerHTML = h + '<p class="dim" dir="rtl">' + tr('الإصدار') + ' <span dir="ltr">' + esc(BUILD) + '</span></p></div></div>';
   function test(n) {
     var topic = NS + 'diag/' + Math.random().toString(36).slice(2, 10), t0 = Date.now(), tc = 0, done = false, m;
     function out(s) { $('dg' + n).textContent = nm(n) + ' : ' + s; }

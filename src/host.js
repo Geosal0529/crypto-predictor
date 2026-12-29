@@ -3,9 +3,9 @@ function startHost() {
   D.documentElement.className += ' tv';
   $('app').innerHTML = '<div class="stage" id="stage"><div class="top" id="top"></div><div class="main" id="main"></div>' +
     '<div class="side" id="side"></div><div class="ban" id="ban"></div><div class="toast" id="toast"></div><div class="slam" id="slam"></div>' +
-    '<div class="pz" id="pz"><span class="dsp">إيقاف مؤقت</span></div><div class="net" id="net"></div></div>' +
+    ('<div class="pz" id="pz"><span class="dsp">' + tr('إيقاف مؤقت') + '</span></div><div class="net" id="net"></div></div>') +
     '<div class="rot" id="rot"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="22" width="48" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M20 14a16 16 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M46 6v9h-9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-    '<b class="dsp">اقلب الجهاز بالعرض</b><span>لتظهر شاشة اللعبة أكبر وأوضح.</span></div>';
+    ('<b class="dsp">' + tr('اقلب الجهاز بالعرض') + '</b><span>' + tr('لتظهر شاشة اللعبة أكبر وأوضح.') + '</span></div>');
   var stage = $('stage'), elTop = $('top'), elMain = $('main'), elSide = $('side'), elBan = $('ban'), elSlam = $('slam'), elPz = $('pz'), elNet = $('net'), elToast = $('toast');
   var E, G, R, net = null, up = false, everUp = false, t0 = Date.now(), dirty = false, lastBeat = 0, slamT = null, toastT = null, dlT = null,
     qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, qsSaved = '', xqSaved = '', saved, sq, cfgKey;
@@ -106,19 +106,19 @@ function startHost() {
     for (j = 0; j < a.length; j++) {
       f = a[j]; p = f.id ? E.find(f.id) : null; tg = f.tg ? E.find(f.tg) : null;
       if (f.t === 'buzz') { if (p) slam(p); beep('buzz'); }
-      else if (f.t === 'pen') { if (p) lines.push(p.n + ': حرمان من الكبسة الأولى ' + R.penLen + ' أسئلة'); }
-      else if (f.t === 'streak') { if (p) lines.push(p.n + ': ' + R.streakN + ' إجابات صحيحة متتالية، مكافأة ' + R.streakBonus); }
+      else if (f.t === 'pen') { if (p) lines.push(F('{0}: حرمان من الكبسة الأولى {1} أسئلة', p.n, R.penLen)); }
+      else if (f.t === 'streak') { if (p) lines.push(F('{0}: {1} إجابات صحيحة متتالية، مكافأة {2}', p.n, R.streakN, R.streakBonus)); }
       else if (f.t === 'pu') {
-        if (f.k === 'fz' && p && tg) lines.push('تجميد في السؤال القادم: ' + p.n + ' ← ' + tg.n);
-        else if (f.k === 'block' && p && tg) lines.push('حصانة ' + tg.n + ' صدّت تجميد ' + p.n);
-        else if (f.k === 'st' && p && tg) lines.push('سرقة ' + points(f.amt) + ': من ' + tg.n + ' إلى ' + p.n);
-        else if (f.k === 'sc' && p) lines.push('فرصة ثانية: عودة ' + p.n + ' إلى السؤال');
-        else if (f.k === 'immpen' && p) lines.push('حصانة ' + p.n + ' أسقطت عقوبة الكبسة');
-        else if (f.k === 'lift' && tg) lines.push('رُفع التجميد عن ' + tg.n);
+        if (f.k === 'fz' && p && tg) lines.push(F('تجميد في السؤال القادم: {0} ← {1}', p.n, tg.n));
+        else if (f.k === 'block' && p && tg) lines.push(F('حصانة {0} صدّت تجميد {1}', tg.n, p.n));
+        else if (f.k === 'st' && p && tg) lines.push(F('سرقة {0}: من {1} إلى {2}', points(f.amt), tg.n, p.n));
+        else if (f.k === 'sc' && p) lines.push(F('فرصة ثانية: عودة {0} إلى السؤال', p.n));
+        else if (f.k === 'immpen' && p) lines.push(F('حصانة {0} أسقطت عقوبة الكبسة', p.n));
+        else if (f.k === 'lift' && tg) lines.push(F('رُفع التجميد عن {0}', tg.n));
         beep('join');
       }
       else if (f.t === 'start') audioOn();
-      else if (f.t === 'noans') lines.push('السؤال لا يُحتسب: يأتي بديله بالرقم نفسه');      /* لم يكبس أحد: يُعلن مع كشف الجواب */
+      else if (f.t === 'noans') lines.push(tr('السؤال لا يُحتسب: يأتي بديله بالرقم نفسه'));      /* لم يكبس أحد: يُعلن مع كشف الجواب */
       else if (f.t === 'swap') { /* البديل ظهر: شارته في ترويسة السؤال تكفي */ }
       else beep(f.t);
     }
@@ -151,9 +151,9 @@ function startHost() {
     for (j = 0; j < ps.length; j++) { if (prev === null || ps[j].s !== prev) rk = j + 1; prev = ps[j].s; ps[j]._r = rk; }
     return ps;
   }
-  function others(k) { return k === 1 ? 'ولاعب آخر' : k === 2 ? 'ولاعبان آخران' : k <= 10 ? 'و' + k + ' لاعبين آخرين' : 'و' + k + ' لاعباً آخر'; }
+  function others(k) { return N('others', k); }
   function topHTML() {
-    var h = '<div class="logo dsp">مين الأسرع؟</div><div class="prog">', lv, j, cur = -1, q = E.curQ(), dots, st, n = [0, 0, 0], d, big;
+    var h = ('<div class="logo dsp">' + tr('مين الأسرع؟') + '</div><div class="prog">'), lv, j, cur = -1, q = E.curQ(), dots, st, n = [0, 0, 0], d, big;
     if (G.ph === 'level') cur = G.qs[G.qi + 1].lv; else if (q) cur = q.lv;
     for (j = 0; j < G.qs.length; j++) n[G.qs[j].lv]++;
     big = Math.max(n[0], n[1], n[2]) > 12;          /* مرحلة طويلة: عدّاد بدل نقطة لكل سؤال */
@@ -161,90 +161,90 @@ function startHost() {
       dots = ''; d = 0;
       for (j = 0; j < G.qs.length; j++) if (G.qs[j].lv === lv) { st = j < G.qi || (j === G.qi && G.ph === 'board') ? 'done' : (j === G.qi ? 'now' : ''); if (st) d++; dots += '<i class="' + st + '"></i>'; }
       if (big) dots = '<b dir="ltr">' + d + '/' + n[lv] + '</b>';
-      h += '<div class="pill lv' + lv + (lv === cur ? ' cur' : '') + '"><span>' + LVN[lv] + '</span>' + dots + '</div>';
+      h += '<div class="pill lv' + lv + (lv === cur ? ' cur' : '') + '"><span>' + tr(LVN[lv]) + '</span>' + dots + '</div>';
     }
-    return h + '</div><div class="join"><div class="jt"><small>للانضمام امسح الرمز</small><b class="dsp">' + esc(G.room || '') + '</b></div><div class="qr">' + qr() + '</div></div>';
+    return h + ('</div><div class="join"><div class="jt"><small>' + tr('للانضمام امسح الرمز') + '</small><b class="dsp">') + esc(G.room || '') + '</b></div><div class="qr">' + qr() + '</div></div>';
   }
   function rowHTML(p) {
     var tags = '', j, k = (p.pen || 0) + (p.bq ? 1 : 0);
-    if (p.fz && E.inQ()) tags = '<em class="tg ice">مجمَّد</em>';
-    else if (k) tags = '<em class="tg">محروم ' + k + '</em>';
+    if (p.fz && E.inQ()) tags = ('<em class="tg ice">' + tr('مجمَّد') + '</em>');
+    else if (k) tags = '<em class="tg">' + F('محروم {0}', k) + '</em>';
     else for (j = 0; j < (p.fs || 0); j++) tags += '<i class="wr"></i>';
-    if (p.kid && E.headSec()) tags = '<i class="tg kd">صغير</i>' + tags;
+    if (p.kid && E.headSec()) tags = ('<i class="tg kd">' + tr('صغير') + '</i>') + tags;
     return '<div class="row' + (p.id === G.who ? ' act' : '') + (E.isOn(p, now()) ? '' : ' off') + (p.lk ? ' lk' : '') + '"><span class="rk dsp">' + p._r + '</span>' + avHTML(p.c, p.n) +
       '<span class="nm">' + esc(p.n) + '</span>' + tags + '<span class="sc dsp">' + sc(p.s) + '</span></div>';
   }
   /* حتى 10 لاعبين: القائمة كاملة. أكثر من ذلك: الثمانية الأوائل واللاعب صاحب الحق، والترتيب الكامل بين المراحل وعلى الهواتف */
   function sideHTML() {
-    var ps = ranked(), n = ps.length, h = '<h2 class="dsp">الترتيب</h2>', j, max = n > 10 ? 8 : 10, shown = 0;
+    var ps = ranked(), n = ps.length, h = ('<h2 class="dsp">' + tr('الترتيب') + '</h2>'), j, max = n > 10 ? 8 : 10, shown = 0;
     for (j = 0; j < n; j++) if (j < max || ps[j].id === G.who) { h += rowHTML(ps[j]); shown++; }
-    if (n > shown) h += '<div class="more">' + others(n - shown) + '. الترتيب الكامل على هواتفكم.</div>';
+    if (n > shown) h += '<div class="more">' + F('{0}. الترتيب الكامل على هواتفكم.', others(n - shown)) + '</div>';
     return h;
   }
   /* عرض الشروح بعد النهاية: السؤال كما كان عند كشف جوابه، وبجانبه من طلب شرحه وأزرار التنقل (تعمل باللمس والفأرة، ومن هاتف القائد) */
   function rvOn() { return G.ph === 'end' && G.rv >= 0 && G.rv < G.xq.length; }
   function rvTopHTML() {
-    return '<div class="logo dsp">مين الأسرع؟</div><div class="prog"><div class="pill cur rvp"><span>شرح الأسئلة</span><b dir="ltr">' + (G.rv + 1) + '/' + G.xq.length + '</b></div></div>';
+    return ('<div class="logo dsp">' + tr('مين الأسرع؟') + '</div><div class="prog"><div class="pill cur rvp"><span>' + tr('شرح الأسئلة') + '</span><b dir="ltr">') + (G.rv + 1) + '/' + G.xq.length + '</b></div></div>';
   }
   function rvSideHTML() {
-    var e = G.xq[G.rv], h = '<h2 class="dsp">طلب الشرح</h2>', j, p, n = 0;
+    var e = G.xq[G.rv], h = ('<h2 class="dsp">' + tr('طلب الشرح') + '</h2>'), j, p, n = 0;
     for (j = 0; j < e.by.length; j++) {
       p = E.find(e.by[j]);
       if (p && n < 8) { h += '<div class="row">' + avHTML(p.c, p.n) + '<span class="nm">' + esc(p.n) + '</span></div>'; n++; }
     }
     if (e.by.length > n) h += '<div class="more">' + others(e.by.length - n) + '.</div>';
-    return h + '<div class="rvnav"><button type="button" class="btn" data-c="rv" data-v="next"' + (G.rv >= G.xq.length - 1 ? ' disabled' : '') + '>التالي</button>' +
-      '<button type="button" class="btn sec" data-c="rv" data-v="prev"' + (G.rv <= 0 ? ' disabled' : '') + '>السابق</button>' +
-      '<button type="button" class="btn sec" data-c="rv" data-v="close">إغلاق الشروح</button></div>';
+    return h + '<div class="rvnav"><button type="button" class="btn" data-c="rv" data-v="next"' + (G.rv >= G.xq.length - 1 ? ' disabled' : '') + ('>' + tr('التالي') + '</button>') +
+      '<button type="button" class="btn sec" data-c="rv" data-v="prev"' + (G.rv <= 0 ? ' disabled' : '') + ('>' + tr('السابق') + '</button>') +
+      ('<button type="button" class="btn sec" data-c="rv" data-v="close">' + tr('إغلاق الشروح') + '</button></div>');
   }
-  var PUNAME = { x2: 'مضاعفة', fz: 'تجميد', sc: 'فرصة ثانية', im: 'حصانة', st: 'سرقة' };
+  var PUNAME = { x2: tr('مضاعفة'), fz: tr('تجميد'), sc: tr('فرصة ثانية'), im: tr('حصانة'), st: tr('سرقة') };
   function lobbyHTML() {
     var n = G.players.length, ld = G.ld ? E.find(G.ld) : null, L = LENS[G.len], j, p, h, left = QB.left(G.len, G.mix), wr = QB.wraps(), note = '', pun = [];
     for (j = 0; j < PUK.length; j++) if (!R.pus || R.pus.indexOf(PUK[j]) >= 0) pun.push(PUNAME[PUK[j]]);      /* قدرات المباراة بأسمائها */
     /* تنبيه قبل نفاد الأسئلة الجديدة */
-    if (wr[0] + wr[1] + wr[2] > 0) note = 'بدأ تكرار أسئلة سبق عرضها على هذه الشاشة.';
-    else if (left < 20) note = 'تنبيه: الأسئلة الجديدة تكفي ' + left + ' مباراة بهذا الطول ثم تبدأ بالتكرار.';
-    h = '<div class="lobby"><div class="lob-r"><div class="title dsp">مين الأسرع؟</div>' +
-      '<p class="sub">وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.</p>' +
-      '<p class="rules">' + (G.a0 < 16 ? '<b>الأسئلة لعمر ' + (G.a0 === G.a1 ? G.a0 : G.a0 + ' إلى ' + G.a1) + '.' + (E.headSec() ? ' من اختار «من الصغار» في هاتفه يُفتح زره قبل الكبار بـ' + secN(E.headSec()) + '.' : '') + '</b> ' : '') +
-      (G.mix === 'iq' ? 'كل الأسئلة ذكاء ودقة ملاحظة، سهلها وصعبها بلا ترتيب. ' : 'ذكاء ودقة ملاحظة ومعلومات، سهلها وصعبها بلا ترتيب. ') + 'الصحيحة تربح ' + R.pts.join(' ثم ') + ' نقطة حسب المرحلة، ' + (R.wrongLv ? 'والخاطئة تخسر مثلها' + (R.floor0 ? '،' : ' ولو نزل الرصيد تحت الصفر،') : 'والخاطئة تخصم ' + R.wrong) + ' ويبقى السؤال مفتوحاً للبقية.' + (R.swap ? ' سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.' : '') +
-      (R.penN ? ' ' + R.penN + ' كبسات أولى خاطئة متتالية تحرم صاحبها من الكبسة الأولى ' + R.penLen + ' أسئلة.' : '') +
-      (G.puOn && pun.length ? ' لكل لاعب قدرات تُستخدم مرة واحدة من هاتفه: ' + pun.join('، ') + (pun.length > R.puPickN && n > R.puPickAbove ? '، ويختار كل لاعب ثلاثاً منها.' : '.') : '') + '</p>' +
-      '<div class="plist"><div class="pcount">' + (n ? 'اللاعبون: ' + n + ' من ' + R.maxPlayers : 'بانتظار أول لاعب…') + '</div><div class="chips">';
+    if (wr[0] + wr[1] + wr[2] > 0) note = tr('بدأ تكرار أسئلة سبق عرضها على هذه الشاشة.');
+    else if (left < 20) note = F('تنبيه: الأسئلة الجديدة تكفي {0} بهذا الطول ثم تبدأ بالتكرار.', N('games', left));
+    h = ('<div class="lobby"><div class="lob-r"><div class="title dsp">' + tr('مين الأسرع؟') + '</div>') +
+      ('<p class="sub">' + tr('وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.') + '</p>') +
+      '<p class="rules">' + (G.a0 < 16 ? '<b>' + (G.a0 === G.a1 ? F('الأسئلة لعمر {0}.', G.a0) : F('الأسئلة لعمر {0} إلى {1}.', G.a0, G.a1)) + (E.headSec() ? ' ' + F('من اختار «من الصغار» في هاتفه يُفتح زره قبل الكبار بـ{0}.', secN(E.headSec())) : '') + '</b> ' : '') +
+      (G.mix === 'iq' ? (tr('كل الأسئلة ذكاء ودقة ملاحظة، سهلها وصعبها بلا ترتيب.') + ' ') : (tr('ذكاء ودقة ملاحظة ومعلومات، سهلها وصعبها بلا ترتيب.') + ' ')) + F('الصحيحة تربح {0} نقطة حسب المرحلة،', R.pts.join(tr(' ثم '))) + ' ' + (R.wrongLv ? (R.floor0 ? tr('والخاطئة تخسر مثلها،') : tr('والخاطئة تخسر مثلها ولو نزل الرصيد تحت الصفر،')) : F('والخاطئة تخصم {0}', R.wrong)) + ' ' + tr('ويبقى السؤال مفتوحاً للبقية.') + (R.swap ? (' ' + tr('سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.')) : '') +
+      (R.penN ? ' ' + F('{0} كبسات أولى خاطئة متتالية تحرم صاحبها من الكبسة الأولى {1} أسئلة.', R.penN, R.penLen) : '') +
+      (G.puOn && pun.length ? ' ' + F('لكل لاعب قدرات تُستخدم مرة واحدة من هاتفه: {0}', pun.join(tr('، '))) + (pun.length > R.puPickN && n > R.puPickAbove ? tr('، ويختار كل لاعب ثلاثاً منها.') : '.') : '') + '</p>' +
+      '<div class="plist"><div class="pcount">' + (n ? F('اللاعبون: {0} من {1}', n, R.maxPlayers) : tr('بانتظار أول لاعب…')) + '</div><div class="chips">';
     for (j = 0; j < n; j++) {
       p = G.players[j];
-      h += '<span class="pchip' + (E.isOn(p, now()) ? '' : ' off') + (p.c >= COLORS.length ? ' sq' : '') + '" style="background:' + COLORS[p.c % COLORS.length] + '">' + esc(p.n) + (p.id === G.ld ? '<em>القائد</em>' : '') + '</span>';
+      h += '<span class="pchip' + (E.isOn(p, now()) ? '' : ' off') + (p.c >= COLORS.length ? ' sq' : '') + '" style="background:' + COLORS[p.c % COLORS.length] + '">' + esc(p.n) + (p.id === G.ld ? ('<em>' + tr('القائد') + '</em>') : '') + '</span>';
     }
     h += '</div>';
     if (n) {
-      h += '<div class="startrow"><button class="btn" id="go" type="button">ابدأ اللعبة</button><span class="hint">' +
-        (ld ? 'قائد اللعبة ' + esc(ld.n) + ' والبدء من هاتف القائد. ' : '') + 'لعبة ' + L.n + ' من ' + (L.e + L.m + L.h) + ' سؤالاً.</span></div>';
+      h += ('<div class="startrow"><button class="btn" id="go" type="button">' + tr('ابدأ اللعبة') + '</button><span class="hint">') +
+        (ld ? F('قائد اللعبة {0} والبدء من هاتف القائد.', esc(ld.n)) + ' ' : '') + F('لعبة {0} من {1} سؤالاً.', tr(L.n), L.e + L.m + L.h) + '</span></div>';
     }
-    h += '</div></div><div class="lob-l"><div class="qrbox">' + qr() + '</div><div class="codeline">رمز الغرفة<b class="dsp">' + esc(G.room) + '</b></div>' + cfgHTML() +
-      (MY.count() ? '<div class="snd myl">أسئلتنا: ' + MY.count() + (G.my ? '، تدخل المباراة' : '، لا تدخل المباراة') + '</div>' : '') +
-      (AC && AC.state === 'running' ? '' : '<div class="snd">لتشغيل الصوت اضغط OK أو انقر على الشاشة</div>') + (note ? '<div class="snd warn">' + note + '</div>' : '') + '<div class="ver">الإصدار <span dir="ltr">' + esc(BUILD) + '</span></div></div></div>';
+    h += '</div></div><div class="lob-l"><div class="qrbox">' + qr() + ('</div><div class="codeline">' + tr('رمز الغرفة') + '<b class="dsp">') + esc(G.room) + '</b></div>' + cfgHTML() +
+      (MY.count() ? '<div class="snd myl">' + F(G.my ? 'أسئلتنا: {0}، تدخل المباراة' : 'أسئلتنا: {0}، لا تدخل المباراة', MY.count()) + '</div>' : '') +
+      (AC && AC.state === 'running' ? '' : ('<div class="snd">' + tr('لتشغيل الصوت اضغط OK أو انقر على الشاشة') + '</div>')) + (note ? '<div class="snd warn">' + note + '</div>' : '') + ('<div class="ver">' + tr('الإصدار') + ' <span dir="ltr">') + esc(BUILD) + '</span></div></div></div>';
     return h;
   }
   /* إعدادات القائد قبل المباراة: بطاقة تحت رمز الغرفة، يراها الجميع، ويمكن تعديلها من الشاشة نفسها باللمس أو الفأرة */
   function stepHTML(label, cmd, v, min, max, step) {
-    return '<div class="cf"><i>' + label + '</i><span class="stp"><button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + ' aria-label="أقل">−</button><b class="dsp">' + v + '</b><u>ث</u>' +
-      '<button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + ' aria-label="أكثر">+</button></span></div>';
+    return '<div class="cf"><i>' + label + '</i><span class="stp"><button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + (' aria-label="' + tr('أقل') + '">−</button><b class="dsp">') + v + ('</b><u>' + tr('ث') + '</u>') +
+      '<button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + (' aria-label="' + tr('أكثر') + '">+</button></span></div>');
   }
   function ageStep(cmd, v, min, max) {
-    return '<button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v - 1) + '"' + (v - 1 < min ? ' disabled' : '') + ' aria-label="أقل">−</button><b class="dsp">' + v + '</b>' +
-      '<button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v + 1) + '"' + (v + 1 > max ? ' disabled' : '') + ' aria-label="أكثر">+</button>';
+    return '<button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v - 1) + '"' + (v - 1 < min ? ' disabled' : '') + (' aria-label="' + tr('أقل') + '">−</button><b class="dsp">') + v + '</b>' +
+      '<button type="button" class="sb" data-c="' + cmd + '" data-v="' + (v + 1) + '"' + (v + 1 > max ? ' disabled' : '') + (' aria-label="' + tr('أكثر') + '">+</button>');
   }
   function whoHTML() {
     var i = MODEK.indexOf(G.md), M = MODES[G.md], n = MODEK.length;
-    return '<div class="cf who"><i>من يلعب؟</i><span class="stp"><button type="button" class="sb" data-c="md" data-v="' + MODEK[(i + n - 1) % n] + '" aria-label="الاختيار السابق">›</button><b class="wn">' + M.n + '</b>' +
-      '<button type="button" class="sb" data-c="md" data-v="' + MODEK[(i + 1) % n] + '" aria-label="الاختيار التالي">‹</button></span></div>' +
-      '<div class="cf ag"><i>' + (G.md === 'grp' ? 'الأعمار' : 'عمر الأولاد') + '</i><span class="stp">' + ageStep('a0', G.a0, M.lo, M.hi) + '<u>إلى</u>' + ageStep('a1', G.a1, M.lo, M.hi) + '</span></div>';
+    return ('<div class="cf who"><i>' + tr('من يلعب؟') + '</i><span class="stp"><button type="button" class="sb" data-c="md" data-v="') + MODEK[(i + n - 1) % n] + ('" aria-label="' + tr('الاختيار السابق') + '">›</button><b class="wn">') + tr(M.n) + '</b>' +
+      '<button type="button" class="sb" data-c="md" data-v="' + MODEK[(i + 1) % n] + ('" aria-label="' + tr('الاختيار التالي') + '">‹</button></span></div>') +
+      '<div class="cf ag"><i>' + (G.md === 'grp' ? tr('الأعمار') : tr('عمر الأولاد')) + '</i><span class="stp">' + ageStep('a0', G.a0, M.lo, M.hi) + ('<u>' + tr('إلى') + '</u>') + ageStep('a1', G.a1, M.lo, M.hi) + '</span></div>';
   }
-  function secN(n) { return n === 1 ? 'ثانية' : n === 2 ? 'ثانيتين' : n + (n <= 10 ? ' ثوانٍ' : ' ثانية'); }
+  function secN(n) { return N('sec', n); }
   function cfgHTML() {
     if (!G.qt || !G.ta) return '';
-    return '<div class="cfg">' + whoHTML() + stepHTML('وقت السؤال', 'qt', G.qt, R.qtMin, R.qtMax, R.qtStep) + stepHTML('وقت الجواب بعد الكبس', 'at', G.ta, R.atMin, R.atMax, 1) +
-      '<div class="cf mx"><button type="button" class="sb' + (G.mix !== 'iq' ? ' on' : '') + '" data-c="mix" data-v="mix">ذكاء ومعلومات</button><button type="button" class="sb' + (G.mix === 'iq' ? ' on' : '') + '" data-c="mix" data-v="iq">ذكاء فقط</button></div></div>';
+    return '<div class="cfg">' + whoHTML() + stepHTML(tr('وقت السؤال'), 'qt', G.qt, R.qtMin, R.qtMax, R.qtStep) + stepHTML(tr('وقت الجواب بعد الكبس'), 'at', G.ta, R.atMin, R.atMax, 1) +
+      '<div class="cf mx"><button type="button" class="sb' + (G.mix !== 'iq' ? ' on' : '') + ('" data-c="mix" data-v="mix">' + tr('ذكاء ومعلومات') + '</button><button type="button" class="sb') + (G.mix === 'iq' ? ' on' : '') + ('" data-c="mix" data-v="iq">' + tr('ذكاء فقط') + '</button></div></div>');
   }
   /* غرفة الانتظار تبقى في شاشة واحدة مهما كثر اللاعبون وطالت أسماؤهم: تُجرَّب درجات التصغير حتى يظهر صف البدء كاملاً */
   var lobFit = '';
@@ -259,15 +259,15 @@ function startHost() {
       if (pl.getBoundingClientRect().bottom <= low - 2) break;
     }
   }
-  function secs(n) { return n + (n >= 3 && n <= 10 ? ' ثوانٍ' : ' ثانية'); }
+  function secs(n) { return N('secs', n); }
   function levelHTML() {
     var lv = G.qs[G.qi + 1].lv;
-    if (G.gi) return '<div class="lvl gold"><div class="k">استعدوا…</div><div class="n dsp">السؤال الذهبي</div><div class="r">' + points(R.gold) + ' لمن يجيب، والخطأ يخسر ' + points(R.wrongLv ? R.pts[lv] : R.wrong) + ' فقط.</div>' +
-      '<div class="r">سؤال ذكاء ودقة ملاحظة من أصعب درجة' + (G.qt ? '، ووقته ' + Math.round(Math.max(R.goldMin, G.qt * 1000 * R.goldX) / 1000) + ' ثانية' : '') + '. دقّقوا قبل أن تكبسوا!</div></div>';
-    return '<div class="lvl lv' + lv + '"><div class="k">المرحلة ' + LVORD[lv] + '</div><div class="n dsp">' + LVN[lv] + '</div>' +
-      '<div class="r">الإجابة الصحيحة تربح ' + points(R.pts[lv]) + '، والخاطئة تخسر ' + points(R.wrongLv ? R.pts[lv] : R.wrong) + '.</div>' +
-      '<div class="r">' + (lv === 0 ? 'السهل والصعب بلا ترتيب: اقرأ السؤال جيداً قبل أن تكبس!' : lv === 1 ? 'القيمة ارتفعت، والسهل والصعب ما زالا بلا ترتيب.' : 'أعلى قيمة' + (R.goldN ? '، وبينها السؤال الذهبي بـ' + points(R.gold) + '.' : '. عيونكم على الشاشة!')) + '</div>' +
-      (lv === 0 && G.qt && G.ta ? '<div class="r dimr">وقت السؤال ' + secs(G.qt) + '، ووقت الجواب بعد الكبس ' + secs(G.ta) + '.</div>' : '') + '</div>';
+    if (G.gi) return ('<div class="lvl gold"><div class="k">' + tr('استعدوا…') + '</div><div class="n dsp">' + tr('السؤال الذهبي') + '</div><div class="r">') + F('{0} لمن يجيب، والخطأ يخسر {1} فقط.', points(R.gold), points(R.wrongLv ? R.pts[lv] : R.wrong)) + '</div>' +
+      '<div class="r">' + (G.qt ? F('سؤال ذكاء ودقة ملاحظة من أصعب درجة، ووقته {0} ثانية. دقّقوا قبل أن تكبسوا!', Math.round(Math.max(R.goldMin, G.qt * 1000 * R.goldX) / 1000)) : tr('سؤال ذكاء ودقة ملاحظة من أصعب درجة. دقّقوا قبل أن تكبسوا!')) + '</div></div>';
+    return '<div class="lvl lv' + lv + '"><div class="k">' + F('المرحلة {0}', tr(LVORD[lv])) + '</div><div class="n dsp">' + tr(LVN[lv]) + '</div>' +
+      '<div class="r">' + F('الإجابة الصحيحة تربح {0}، والخاطئة تخسر {1}.', points(R.pts[lv]), points(R.wrongLv ? R.pts[lv] : R.wrong)) + '</div>' +
+      '<div class="r">' + (lv === 0 ? tr('السهل والصعب بلا ترتيب: اقرأ السؤال جيداً قبل أن تكبس!') : lv === 1 ? tr('القيمة ارتفعت، والسهل والصعب ما زالا بلا ترتيب.') : (R.goldN ? F('أعلى قيمة، وبينها السؤال الذهبي بـ{0}.', points(R.gold)) : tr('أعلى قيمة. عيونكم على الشاشة!'))) + '</div>' +
+      (lv === 0 && G.qt && G.ta ? '<div class="r dimr">' + F('وقت السؤال {0}، ووقت الجواب بعد الكبس {1}.', secs(G.qt), secs(G.ta)) + '</div>' : '') + '</div>';
   }
   function standings(two) {
     var ps = ranked(), n = ps.length, per = two ? Math.ceil(n / 2) : n, h = '', j, p, max = 1, lo = 0, fl = 30, w;
@@ -285,7 +285,7 @@ function startHost() {
   function browsCls() { var n = G.players.length; return 'brows' + (n > 10 ? ' two tight' : n > 6 ? ' tight' : ''); }
   function boardHTML() {
     var q = E.curQ();
-    return '<div class="board"><h1 class="dsp">الترتيب بعد المرحلة ' + (q ? LVORD[q.lv] : '') + '</h1><div class="' + browsCls() + '">' + standings(G.players.length > 10) + '</div></div>';
+    return '<div class="board"><h1 class="dsp">' + F('الترتيب بعد المرحلة {0}', q ? tr(LVORD[q.lv]) : '') + '</h1><div class="' + browsCls() + '">' + standings(G.players.length > 10) + '</div></div>';
   }
   function finalHTML() {
     var ps = ranked(), n = ps.length, win = [], j, h, conf = '', best = null, fast = null, p, many = n > 10;
@@ -296,15 +296,15 @@ function startHost() {
       if (p.bz >= 2 && (!fast || p.rt / p.bz < fast.rt / fast.bz)) fast = p;
     }
     for (j = 0; j < 26; j++) conf += '<i style="right:' + (2 + j * 3.7).toFixed(1) + '%;background:' + COLORS[j % COLORS.length] + ';animation-delay:' + ((j * 37 % 20) / 10).toFixed(1) + 's;animation-duration:' + (3 + (j * 13 % 20) / 10).toFixed(1) + 's"></i>';
-    h = '<div class="final' + (many ? ' many' : '') + '"><div class="conf">' + conf + '</div><div class="fin-r"><div class="k">' + (win.length > 1 ? 'تعادل على المركز الأول' : 'المركز الأول') + '</div>';
+    h = '<div class="final' + (many ? ' many' : '') + '"><div class="conf">' + conf + '</div><div class="fin-r"><div class="k">' + (win.length > 1 ? tr('تعادل على المركز الأول') : tr('المركز الأول')) + '</div>';
     for (j = 0; j < win.length && j < 3; j++) h += '<div class="winner dsp' + (win.length > 1 || win[j].n.length > (many ? 5 : 8) ? ' sm' : '') + '" style="color:' + COLORS[win[j].c % COLORS.length] + '">' + esc(win[j].n) + '</div>';
     if (win.length > 3) h += '<div class="r">' + others(win.length - 3) + '</div>';
-    h += '<div class="r">' + (win.length ? 'برصيد ' + sc(win[0].s) + ' نقطة' : '') + '</div>';
-    if (best || fast) h += '<div class="stats">' + (best ? 'الأكثر إجابات صحيحة: ' + esc(best.n) + ' (' + best.ok + ')' : '') + (best && fast ? '<br>' : '') +
-      (fast ? 'الأسرع في الكبس: ' + esc(fast.n) + ' (' + (fast.rt / fast.bz / 1000).toFixed(1) + ' ث)' : '') + '</div>';
-    h += '<div class="startrow"><button class="btn" id="again" type="button">لعبة جديدة</button>' +
-      (G.xq.length ? '<button class="btn sec" type="button" data-c="rv" data-v="open">شرح الأسئلة (' + G.xq.length + ')</button>'
-        : '<span class="hint">أو يبدأها قائد اللعبة من هاتفه. لشرح سؤال بعد المباراة: زر «اشرح لاحقاً» على الهاتف أثناء السؤال.</span>') + '</div></div>' +
+    h += '<div class="r">' + (win.length ? F('برصيد {0} نقطة', sc(win[0].s)) : '') + '</div>';
+    if (best || fast) h += '<div class="stats">' + (best ? F('الأكثر إجابات صحيحة: {0} ({1})', esc(best.n), best.ok) : '') + (best && fast ? '<br>' : '') +
+      (fast ? F('الأسرع في الكبس: {0} ({1} ث)', esc(fast.n), (fast.rt / fast.bz / 1000).toFixed(1)) : '') + '</div>';
+    h += ('<div class="startrow"><button class="btn" id="again" type="button">' + tr('لعبة جديدة') + '</button>') +
+      (G.xq.length ? '<button class="btn sec" type="button" data-c="rv" data-v="open">' + F('شرح الأسئلة ({0})', G.xq.length) + '</button>'
+        : ('<span class="hint">' + tr('أو يبدأها قائد اللعبة من هاتفه. لشرح سؤال بعد المباراة: زر «اشرح لاحقاً» على الهاتف أثناء السؤال.') + '</span>')) + '</div></div>' +
       '<div class="fin-l"><div class="' + browsCls() + '">' + standings(many) + '</div></div></div>';
     return h;
   }
@@ -315,15 +315,15 @@ function startHost() {
     why = ph === 'reveal' && q.why ? q.why : '';                 /* شرح قصير للجواب عند كشفه */
     if (rv && !why && q.xp && !(q.vis || q.rev)) why = q.xp;      /* في عرض الشروح: شرح الأسئلة المكتوبة أيضاً؛ سؤال الصورة يُعرض كما كُشف: صورته وقد عُلّم فيها الجواب */
     /* سؤال مع رسم: الشرح يحل مكان نص السؤال عند الكشف فيبقى الرسم ظاهراً كله؛ وسؤال بلا رسم: الشرح سطر تحته */
-    txt = pre ? q.pre : (why && (q.vis || q.rev) ? 'الشرح: ' + why : q.q);
+    txt = pre ? q.pre : (why && (q.vis || q.rev) ? F('الشرح: {0}', why) : q.q);
     if (q.vis || q.steps || q.hide || q.rev) sz = txt.length <= 44 ? 'v1' : txt.length <= 78 ? 'v2' : 'v3';      /* سؤال مع رسم: النص أصغر ليتسع الرسم */
     else sz = txt.length <= 34 ? 's1' : txt.length <= 70 ? 's2' : txt.length <= 110 ? 's3' : txt.length <= 165 ? 's4' : 's5';
     h = '<div class="qcard' + (q.gold ? ' gold' : '') + '"><div class="qhead"><span class="chip">' + esc(q.c) + '</span><span class="chip pts lv' + q.lv + '">' + points(E.ptsOf(q)) + '</span>' +
-      (q.gold ? '<span class="chip star">السؤال الذهبي</span>' : q.x2 ? '<span class="chip star">نقاط مضاعفة</span>' : '') + ((rv ? rv.rp : G.rp) ? '<span class="chip alt">سؤال بديل</span>' : '') +
-      '<span class="qn">السؤال ' + (rv ? rv.n : G.qi + 1) + ' من ' + G.qs.length + '</span></div><div class="qbody"><div class="qtext ' + sz + (why && (q.vis || q.rev) ? ' isw' : '') + '">' + esc(txt) + '</div>';
+      (q.gold ? ('<span class="chip star">' + tr('السؤال الذهبي') + '</span>') : q.x2 ? ('<span class="chip star">' + tr('نقاط مضاعفة') + '</span>') : '') + ((rv ? rv.rp : G.rp) ? ('<span class="chip alt">' + tr('سؤال بديل') + '</span>') : '') +
+      '<span class="qn">' + F('السؤال {0} من {1}', rv ? rv.n : G.qi + 1, G.qs.length) + '</span></div><div class="qbody"><div class="qtext ' + sz + (why && (q.vis || q.rev) ? ' isw' : '') + '">' + esc(txt) + '</div>';
     if (q.steps && pre) vis = '<div class="pzbox stepbox"><span class="dsp" id="step"></span></div>';
     else if (ph === 'reveal' && q.rev) vis = q.rev;
-    else if (q.hide && !pre) vis = '<div class="pzbox veil"><span class="dsp">؟</span></div>';
+    else if (q.hide && !pre) vis = ('<div class="pzbox veil"><span class="dsp">' + tr('؟') + '</span></div>');
     else if (q.vis) vis = q.vis;
     if (vis) h += '<div class="vis k-' + q.kind + (sz === 'v3' ? ' sm' : '') + '">' + vis + '</div>'; else if (why) h += '<div class="why">' + esc(why) + '</div>';
     h += '</div>';
@@ -344,27 +344,27 @@ function startHost() {
       q = G.xq[G.rv].q;
       if (elBan.className !== 'ban st-none') elBan.className = 'ban st-none';
       elBan.style.backgroundColor = '';
-      setHTML(elBan, '<span class="msg dsp">' + esc('الجواب الصحيح: ' + q.o[q.ok]) + '</span>');
+      setHTML(elBan, '<span class="msg dsp">' + esc(F('الجواب الصحيح: {0}', q.o[q.ok])) + '</span>');
       return;
     }
     if (!q || !E.inQ()) { elBan.className = 'ban off'; setHTML(elBan, ''); return; }
-    if (ph === 'show') { cls += ' st-read'; msg = (q.pre || q.steps) ? 'ركّزوا جيداً واحفظوا ما على الشاشة' : 'استعدوا…'; }
-    else if (ph === 'open' && !G.att) { cls += ' st-open'; msg = E.headMs() ? 'الصغار أولاً! زر الكبار يُفتح بعد ' + secN(E.headSec()) : q.gold ? 'السؤال الذهبي: اكبس إذا عرفت الجواب!' : 'اكبس الزر إذا عرفت الجواب!'; }
+    if (ph === 'show') { cls += ' st-read'; msg = (q.pre || q.steps) ? tr('ركّزوا جيداً واحفظوا ما على الشاشة') : tr('استعدوا…'); }
+    else if (ph === 'open' && !G.att) { cls += ' st-open'; msg = E.headMs() ? F('الصغار أولاً! زر الكبار يُفتح بعد {0}', secN(E.headSec())) : q.gold ? tr('السؤال الذهبي: اكبس إذا عرفت الجواب!') : tr('اكبس الزر إذا عرفت الجواب!'); }
     else if (ph === 'open') {
       last = G.ev[G.ev.length - 1]; p = last ? E.find(last.id) : null;
       cls += ' st-open st-re';
-      msg = (p ? (last.i < 0 ? 'انتهى وقت ' + p.n : 'جواب ' + p.n + ' خطأ') + '! ' : '') + 'السؤال مفتوح للبقية';
+      msg = (p ? (last.i < 0 ? F('انتهى وقت {0}!', p.n) : F('جواب {0} خطأ!', p.n)) + ' ' : '') + tr('السؤال مفتوح للبقية');
     }
-    else if (ph === 'ans') { p = E.find(G.who); cls += ' st-ans'; col = p ? COLORS[p.c % COLORS.length] : ''; msg = 'الجواب عند ' + (p ? p.n : '') + (G.dbl ? ' بنقاط مضاعفة' : ''); }
+    else if (ph === 'ans') { p = E.find(G.who); cls += ' st-ans'; col = p ? COLORS[p.c % COLORS.length] : ''; msg = F(G.dbl ? 'الجواب عند {0} بنقاط مضاعفة' : 'الجواب عند {0}', p ? p.n : ''); }
     else {
       ans = q.o[q.ok];
       for (j = 0; j < G.ev.length; j++) if (G.ev[j].d > 0) { win = E.find(G.ev[j].id); last = G.ev[j]; }
-      if (G.end === 'ok' && win) { cls += ' st-ok'; msg = 'صح! ' + points(last.d) + (last.x2 ? ' مضاعفة' : '') + ' لصالح ' + win.n + (last.b ? ' ومكافأة ' + last.b : ''); }
-      else if (G.end === 'ok') { cls += ' st-ok'; msg = 'إجابة صحيحة!'; }
-      else if (G.end === 'bad') { cls += ' st-bad'; msg = 'ما حدا عرفها! الجواب: ' + ans; }
-      else if (G.end === 'skip') { cls += ' st-none'; msg = 'تم تخطي السؤال. الجواب: ' + ans; }
-      else if (G.nx) { cls += ' st-none'; msg = 'لم يكبس أحد! الجواب: ' + ans; }      /* السؤال لا يُحتسب، والإشعار العلوي يعلن البديل */
-      else { cls += ' st-none'; msg = 'انتهى الوقت. الجواب: ' + ans; }
+      if (G.end === 'ok' && win) { cls += ' st-ok'; msg = F(last.x2 ? 'صح! {0} مضاعفة لصالح {1}' : 'صح! {0} لصالح {1}', points(last.d), win.n) + (last.b ? ' ' + F('ومكافأة {0}', last.b) : ''); }
+      else if (G.end === 'ok') { cls += ' st-ok'; msg = tr('إجابة صحيحة!'); }
+      else if (G.end === 'bad') { cls += ' st-bad'; msg = F('ما حدا عرفها! الجواب: {0}', ans); }
+      else if (G.end === 'skip') { cls += ' st-none'; msg = F('تم تخطي السؤال. الجواب: {0}', ans); }
+      else if (G.nx) { cls += ' st-none'; msg = F('لم يكبس أحد! الجواب: {0}', ans); }      /* السؤال لا يُحتسب، والإشعار العلوي يعلن البديل */
+      else { cls += ' st-none'; msg = F('انتهى الوقت. الجواب: {0}', ans); }
     }
     if (elBan.className !== cls) elBan.className = cls;
     elBan.style.backgroundColor = col;
@@ -382,12 +382,12 @@ function startHost() {
     renderBan();
     elPz.className = 'pz' + (G.paused ? ' on' : '');
     /* توقف تلقائي: أسئلة متتالية بلا أي كبسة. يتابعها القائد من هاتفه، أو من هذا الزر، أو بالحرف P */
-    setHTML(elPz, G.paused === 2 ? '<span class="dsp">توقفت اللعبة مؤقتاً</span><small>مرّت ' + R.swapIdle + ' أسئلة بلا أي كبسة. المتابعة من هاتف قائد اللعبة أو من هنا.</small><button class="btn" id="resume" type="button">متابعة اللعبة</button>'
-      : '<span class="dsp">إيقاف مؤقت</span>');
+    setHTML(elPz, G.paused === 2 ? ('<span class="dsp">' + tr('توقفت اللعبة مؤقتاً') + '</span><small>') + F('مرّت {0} أسئلة بلا أي كبسة. المتابعة من هاتف قائد اللعبة أو من هنا.', R.swapIdle) + ('</small><button class="btn" id="resume" type="button">' + tr('متابعة اللعبة') + '</button>')
+      : ('<span class="dsp">' + tr('إيقاف مؤقت') + '</span>'));
     if (ph !== 'ans') { clearTimeout(slamT); elSlam.className = 'slam'; }
     if (up) everUp = true;
     elNet.className = 'net' + (up ? '' : (everUp ? ' on' : (now() - t0 > 4000 ? ' on wait' : '')));
-    elNet.textContent = everUp ? 'انقطع الاتصال، جارٍ إعادة المحاولة…' : 'جارٍ الاتصال بالإنترنت…';
+    elNet.textContent = everUp ? tr('انقطع الاتصال، جارٍ إعادة المحاولة…') : tr('جارٍ الاتصال بالإنترنت…');
     drawTimer(now());
   }
   /* الشريط يتحرك بحركة واحدة متصلة حتى موعد الانتهاء، ولا يُعاد ضبطه إلا إذا تغيّر الموعد نفسه (حالة جديدة، إيقاف، استئناف) */
