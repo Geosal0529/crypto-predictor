@@ -39,6 +39,7 @@ var MY = (function () {
     for (j = 0; j < a.length && j < n; j++) {
       e = a[j]; e.u = d.g; o = shuffle(e.o.slice());
       out.push({ id: 'my' + e.i, c: 'أسئلتنا', q: e.q, o: o, ok: o.indexOf(e.o[0]), xp: e.x || '', st: 'my', my: 1, dl: 1, openMs: Math.min(32000, Math.max(20000, 9000 + e.q.length * 170)) });
+      if (e.x) { out[out.length - 1].why = e.x; out[out.length - 1].revMs = 9000; }      /* شرح الأهل يظهر على الشاشة عند كشف الجواب، ويبقى الكشف تسع ثوانٍ ليُقرأ */
     }
     st();
     return out;

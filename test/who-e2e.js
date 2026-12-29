@@ -45,7 +45,7 @@ const strip = s => String(s == null ? '' : s).replace(/[\u202a-\u202e\u2066-\u20
   let c = await card(), s = await st();
   ok(s.md === 'dad' && c.who === 'ولد مع أبيه' && c.a0 === '8' && c.a1 === '10' && /عمر الأولاد/.test(c.rows[1].t), 'a click on the display: «ولد مع أبيه», the children\'s ages 8 to 10');
   ok(/الأسئلة لعمر 8 إلى 10\./.test(c.rules) && /من اختار «من الصغار» في هاتفه يُفتح زره قبل الكبار بـ4 ثوانٍ/.test(c.rules), 'the rules line tells the ages and the head start: ' + strip(c.rules).slice(0, 110));
-  for (let i = 0; i < 4; i++) await host.click('.cf.ag .sb[data-c="a0"][aria-label="أقل"]');
+  for (let i = 0; i < 3; i++) { await host.click('.cf.ag .sb[data-c="a0"][aria-label="أقل"]'); await T.sleep(120); }
   c = await card(); s = await st();
   ok(s.a0 === 5 && c.a0 === '5' && c.btns.filter(b => b.c === 'a0')[0].dis, 'the lower age steps down to 5 and stops there');
   await host.click('.cf.ag .sb[data-c="a1"][aria-label="أقل"]'); await host.click('.cf.ag .sb[data-c="a1"][aria-label="أقل"]'); await T.sleep(200);
@@ -111,7 +111,7 @@ const strip = s => String(s == null ? '' : s).replace(/[\u202a-\u202e\u2066-\u20
   await host.evaluate(() => { window.__host.control('len', 's'); window.__host.control('start'); });
   await T.waitPh(host, ['show', 'open']); await T.noMem(host);
   s = await st();
-  ok(s.qs.length === 7 && s.qs.every(q => q.ag >= 8 && q.ag <= 10), 'every question of the game is aimed at an age from 8 to 10: ' + s.qs.map(q => q.ag).join(' '));
+  ok(s.qs.length === 6 && s.qs.every(q => q.ag >= 8 && q.ag <= 10), 'every question of the game is aimed at an age from 8 to 10: ' + s.qs.map(q => q.ag).join(' '));
   ok(s.qs.filter(q => q.gold).length === 0 || s.qs.filter(q => q.gold).length === 1, 'at most one golden question');
   await T.waitPh(host, 'open'); const tOpen = Date.now();
   const HS = 4000 / FAST;

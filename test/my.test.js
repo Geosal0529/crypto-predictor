@@ -70,12 +70,13 @@ console.log('3) into a game');
     if (mine.length !== 5 || new Set(mine.map(q => q.id)).size !== 5) all = false;
     if (qs.filter(q => q.gold).length !== 1 || qs.filter(q => q.gold)[0].my) golds++;
     if (qs.length !== N || [0, 1, 2].some(lv => qs.filter(q => q.lv === lv).length !== [L.e, L.m, L.h][lv]) || qs.some((q, i) => i && q.lv < qs[i - 1].lv)) sizes = false;
-    qs.forEach((q, i) => { if (q.my) { pos[i] = 1; if (q.c !== 'أسئلتنا' || !/^صحيح /.test(q.o[q.ok]) || q.xp !== 'شرح ' + q.o[q.ok].slice(5) || q.o.length !== 4 || q.ag !== undefined) rightOK = false; orders[q.o.join('|')] = 1; } });
+    qs.forEach((q, i) => { if (q.my) { pos[i] = 1; if (q.c !== 'أسئلتنا' || !/^صحيح /.test(q.o[q.ok]) || q.xp !== 'شرح ' + q.o[q.ok].slice(5) || q.why !== q.xp || q.revMs !== 9000 || q.o.length !== 4 || q.ag !== undefined) rightOK = false; orders[q.o.join('|')] = 1; } });
   }
   ok(all, 'all five are in every game, each once');
   ok(golds === 0, 'the golden question stays, and is never one of them');
   ok(sizes, 'the game keeps its ' + N + ' questions and its three stages');
-  ok(rightOK, 'each keeps its right answer whatever the order of the answers, its explanation, and the label «أسئلتنا»');
+  ok(rightOK, 'each keeps its right answer whatever the order of the answers, its explanation (shown at the reveal, which then lasts nine seconds), and the label «أسئلتنا»');
+  { const B2 = boot(); B2.MY.add(...Q(1, '')); const q = B2.QB.build('s', { mix: 'mix', my: 1 }).filter(x => x.my)[0]; ok(q && q.why === undefined && q.revMs === undefined && q.xp === '', 'a question without an explanation is revealed like any other'); }
   ok(Object.keys(pos).length >= 20, 'their places change from game to game (' + Object.keys(pos).length + ' different places in 40 games)');
   ok(Object.keys(orders).length > 40, 'and so does the order of their answers');
   ok(A.QB.build('s', { mix: 'mix' }).every(q => !q.my) && A.QB.build('s', { mix: 'mix', my: 0 }).every(q => !q.my), 'switched off: none in the game');
