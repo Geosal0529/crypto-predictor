@@ -25,19 +25,19 @@ Object.keys(rows).forEach(k => {
   ok(t.every(x => ph(x) === ph(k)), 'the same placeholders in every translation of «' + k + '»');
   ok(!t.some(x => AR.test(x)), 'no Arabic letters in the translations of «' + k + '»');
 });
-const CODE = ['host.js', 'player.js', 'puzzles.js', 'iq-fig.js'];
+const CODE = ['host.js', 'player.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js'];
 let missing = 0;
 CODE.forEach(f => keysOf(path.join(__dirname, '../src', f)).forEach(([k, line]) => { if (!rows[k]) { missing++; ok(false, f + ':' + line + ' has no row: «' + k + '»'); } else pass++; }));
 console.log('   ' + Object.keys(rows).length + ' rows; texts in the code without a row: ' + missing);
 
 // loads the question code in one language; Math.random is replaced by a seeded generator
-const QFILES = ['i18n.js', 'lang-ui.js', 'lang-q.js', 'geo-i18n.js', 'common.js', 'puzzles.js', 'iq-fig.js'];
+const QFILES = ['i18n.js', 'lang-ui.js', 'lang-q.js', 'geo-i18n.js', 'common.js', 'engine.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js'];
 function world(lang) {
   const store = {};
   const window = { location: { search: lang === 'ar' ? '' : '?l=' + lang, pathname: '/' }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
   let seed = 1;
   const M = Object.create(Math); M.random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-  const api = new Function('window', 'document', 'Math', QFILES.map(read).join('\n') + '\nreturn { PZ: PZ, LG: LG, tr: tr };')(window, { documentElement: {} }, M);
+  const api = new Function('window', 'document', 'Math', QFILES.map(read).join('\n') + '\nreturn { PZ: PZ, TQ: TQ, SQ: SQ, LG: LG, tr: tr };')(window, { documentElement: {} }, M);
   api.seed = s => { seed = s; };
   return api;
 }
@@ -46,21 +46,31 @@ const nums = s => (String(s).match(/\d+(?:[.,]\d+)?/g) || []).join(' ');
 // Arabic writes one and two as words (ساعة، ساعتين), so there the numbers in the question text cannot be compared one to one:
 // for these patterns the test names the numbers the translated question must hold, and compares the puzzle's own data with Arabic
 const QNUMS = {
-  clockadd: (q, a) => q.dbg.add === a.dbg.add && q.dbg.t0 === a.dbg.t0 && nums(q.q) === Math.floor(q.dbg.add / 60) + ' ' + (q.dbg.add % 60)
+  'PZ.clockadd': (q, a) => q.dbg.add === a.dbg.add && q.dbg.t0 === a.dbg.t0 && nums(q.q) === Math.floor(q.dbg.add / 60) + ' ' + (q.dbg.add % 60)
 };
+// Arabic writes positions as words too (الثالث), other languages as numerals (3rd, 3e): for these patterns the texts are not compared
+// number by number; the puzzle's own data and the right choice must still be the same
+const ORD = { 'TQ.race': 1, 'TQ.queue': 1, 'TQ.floors': 1 };
+// one and two are words in Arabic wherever a noun is counted (مترين، متراً واحداً), so the digits 1 and 2 are left out on both sides
+const core = s => nums(s).split(' ').filter(x => x !== '' && x !== '1' && x !== '2').join(' ');
+// the data a puzzle was built from, without its texts: the same in every language when the random numbers are the same
+const data = q => JSON.stringify(q.dbg === undefined ? null : q.dbg, (k, v) => (typeof v === 'string' ? undefined : v));
 const A = world('ar');
 LANGS.forEach(lang => {
   console.log('2-3) ' + lang);
   const W = world(lang);
   ok(W.LG === lang, 'the code runs in ' + lang);
-  Object.keys(W.PZ).forEach(k => {
+  const all = []; ['PZ', 'TQ', 'SQ'].forEach(g => Object.keys(W[g]).forEach(n => all.push(g + '.' + n)));
+  all.forEach(k => {
+    const g = k.split('.');
     let arabic = 0, diff = 0, sample = '';
     for (let r = 0; r < REPS; r++) {
       for (let d = 0; d < 4; d++) {
         const s = 1000 + r * 11 + d; W.seed(s); A.seed(s);
-        const q = W.PZ[k](d), a = A.PZ[k](d);
+        const q = W[g[0]][g[1]](d), a = A[g[0]][g[1]](d);
         if (AR.test(text(q))) { arabic++; if (!sample) sample = (text(q).match(/[^\n]*[\u0600-\u06FF][^\n]*/) || [''])[0].slice(0, 90); }
-        if (q.ok !== a.ok || q.o.length !== a.o.length || (QNUMS[k] ? !QNUMS[k](q, a) : nums(q.q) !== nums(a.q)) || q.o.map(nums).join('|') !== a.o.map(nums).join('|') || nums(q.xp || q.why || '') !== nums(a.xp || a.why || '')) diff++;
+        if (q.ok !== a.ok || q.o.length !== a.o.length || data(q) !== data(a)) diff++;
+        else if (!ORD[k] && ((QNUMS[k] ? !QNUMS[k](q, a) : core(q.q) !== core(a.q)) || q.o.map(nums).join('|') !== a.o.map(nums).join('|') || core(q.xp || q.why || '') !== core(a.xp || a.why || ''))) diff++;
       }
     }
     ok(arabic === 0, lang + ' ' + k + ': no Arabic letters (' + arabic + ' of ' + REPS * 4 + (sample ? '; e.g. ' + sample : '') + ')');
