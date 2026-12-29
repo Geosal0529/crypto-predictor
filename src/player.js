@@ -107,13 +107,15 @@ function startPlayer(room) {
   }
   function secN(n) { return TN('sec', n); }
   function ageTxt() { var c = S.cf; return c[9] === c[10] ? TF('عمر {0}', c[9]) : TF('من {0} إلى {1}', c[9], c[10]); }
-  /* مهلة الصغار: كم بقي حتى يُفتح زر هذا اللاعب (صفر للصغير، ولمن انقضت مهلته، وحين لا مهلة) */
-  function hsLeft() {
-    var m = me(), el;
-    if (!S || !S.hs || S.a || !m || (m[10] & 128) || S.pz) return 0;
+  /* مهلة الصغار: كم بقي منها في هذا السؤال (صفر بعد انقضائها، وحين لا مهلة) */
+  function hsRun() {
+    var el;
+    if (!S || !S.hs || S.a || S.pz) return 0;
     if (S.ph === 'open') el = S.T - left(); else if (S.ph === 'show' && !S.pre) el = (now() - sAt) - S.t; else return 0;
     return Math.max(0, S.hs - Math.max(0, el));
   }
+  /* كم بقي حتى يُفتح زر هذا اللاعب: صفر للصغير (زره مفتوح من أول السؤال) */
+  function hsLeft() { var m = me(); return !m || (m[10] & 128) ? 0 : hsRun(); }
   function whoHTML() {
     var c = S.cf, M = MODES[c[8]], h = ('<p class="note pkq">' + tr('من يلعب؟') + '</p><div class="whg">'), i, k;
     function arow(label, cmd, v) {
@@ -188,9 +190,9 @@ function startPlayer(room) {
   /* ----- الرسم ----- */
   function hdHTML(m) {
     if (!joined || !m) return '<div class="brand"><span class="dsp">' + tr('مين الأسرع؟') + '</span><small>' + TF('الغرفة {0}', esc(room)) + '</small></div>';
-    var r = rankOf(S.ps, pid), k = m[7] + (m[6] ? 1 : 0), t = sc(m[2]);
+    var lob = S.ph === 'lobby', r = rankOf(S.ps, pid), k = lob ? 0 : m[7] + (m[6] ? 1 : 0), t = sc(lob ? 0 : m[2]);      /* في غرفة الانتظار لا رصيد ولا إنذار من المباراة التي انتهت */
     /* الحرمان والإنذار والتجميد القادم قبل المركز: إن ضاق السطر بجانب رصيد طويل قُصّ آخره، وآخره المركز */
-    return '<div class="me">' + avHTML(m[3], m[1]) + '<span class="nm">' + esc(m[1]) + '<small>' + (k ? TF('محروم {0}', k) + ' · ' : m[8] && S.r[1] ? TF('إنذار {0} من {1}', m[8], S.r[1]) + ' · ' : '') + ((m[10] & 8) ? (tr('تجميد قادم ·') + ' ') : '') + (S.ph === 'lobby' ? tr('في غرفة الانتظار') : TF('المركز {0} من {1}', ordR(r), S.ps.length)) + '</small></span><span class="sc dsp' + (String(m[2]).length > 4 ? ' lg' : '') + '">' + t + '</span></div>';
+    return '<div class="me">' + avHTML(m[3], m[1]) + '<span class="nm">' + esc(m[1]) + '<small>' + (k ? TF('محروم {0}', k) + ' · ' : !lob && m[8] && S.r[1] ? TF('إنذار {0} من {1}', m[8], S.r[1]) + ' · ' : '') + (!lob && (m[10] & 8) ? (tr('تجميد قادم ·') + ' ') : '') + (lob ? tr('في غرفة الانتظار') : TF('المركز {0} من {1}', ordR(r), S.ps.length)) + '</small></span><span class="sc dsp' + (!lob && String(m[2]).length > 4 ? ' lg' : '') + '">' + t + '</span></div>';
   }
   function joinHTML() {
     return '<form class="joinf" id="jf"><h1 class="dsp big">' + tr('مين الأسرع؟') + '</h1><p>' + tr('اكتب اسمك كما سيظهر على الشاشة.') + '</p>' + '<input id="nm" type="text" maxlength="16" autocomplete="off" autocorrect="off" enterkeyhint="go" placeholder="' + tr('اسمك') + '" value="' + esc(name) + '">' + '<button class="btn big" type="submit">' + tr('ادخل اللعبة') + '</button></form>';
@@ -313,7 +315,7 @@ function startPlayer(room) {
       if (hsLeft() > 0) return buzzer('off', tr('انتظر'), TF('الصغار أولاً… {0}', Math.ceil(hsLeft() / 1000)));
       if (buzzKey === qKey()) return buzzer('sent', tr('تم!'), tr('وصلت كبستك…'));
       if (now() - nudgeAt < 1400) return buzzer('on nudge', tr('اكبس!'), tr('اكبس الزر الأحمر أولاً!'));
-      return buzzer('on', tr('اكبس!'), S.a ? tr('السؤال ما زال مفتوحاً، اكبس!') : S.gd ? TF('سؤال ذهبي: {0}!', points(S.pts)) : S.hs && (m[10] & 128) ? tr('أنت أولاً! اكبس إذا عرفت.') : tr('اكبس إذا عرفت الجواب.'));
+      return buzzer('on', tr('اكبس!'), S.a ? tr('السؤال ما زال مفتوحاً، اكبس!') : S.gd ? TF('سؤال ذهبي: {0}!', points(S.pts)) : (m[10] & 128) && hsRun() > 0 ? tr('أنت أولاً! اكبس إذا عرفت.') : tr('اكبس إذا عرفت الجواب.'));
     }
     if (ph === 'ans') {
       if (S.who !== pid) {
@@ -401,7 +403,8 @@ function startPlayer(room) {
     fit();
     drawBar();
     clearTimeout(hsT);
-    if (hsLeft() > 0 && canBuzz()) hsT = setTimeout(render, ((hsLeft() % 1000) || 1000) + 8);      /* العدّ التنازلي لمهلة الصغار، ثم فتح الزر */
+    /* الكبير: عدّ تنازلي لمهلة الصغار كل ثانية ثم فتح الزر. الصغير: رسم واحد عند انقضاء المهلة، فيزول «أنت أولاً» */
+    if (canBuzz()) { if (hsLeft() > 0) hsT = setTimeout(render, ((hsLeft() % 1000) || 1000) + 8); else if (hsRun() > 0) hsT = setTimeout(render, hsRun() + 8); }
   }
   /* متصفح لا يعرف وحدة dvh (iOS قبل 15.4، وأندرويد أقدم) يحسب 100vh على أطول ارتفاع ممكن، وأشرطته ظاهرة، فينزل أسفل الصفحة تحت الشاشة.
      هناك يُضبط ارتفاع الصفحة على الارتفاع المرئي نفسه. */

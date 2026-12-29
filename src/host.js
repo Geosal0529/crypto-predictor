@@ -8,7 +8,7 @@ function startHost() {
     ('<b class="dsp">' + tr('اقلب الجهاز بالعرض') + '</b><span>' + tr('لتظهر شاشة اللعبة أكبر وأوضح.') + '</span></div>');
   var stage = $('stage'), elTop = $('top'), elMain = $('main'), elSide = $('side'), elBan = $('ban'), elSlam = $('slam'), elPz = $('pz'), elNet = $('net'), elToast = $('toast');
   var E, G, R, net = null, up = false, everUp = false, t0 = Date.now(), dirty = false, lastBeat = 0, slamT = null, toastT = null, dlT = null,
-    qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, qsSaved = '', xqSaved = '', saved, sq, cfgKey;
+    qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, banHs = 0, qsSaved = '', xqSaved = '', saved, sq, cfgKey;
 
   /* اللوحة 100 × 56.25 وحدة. الوحدة لا تنزل عن 5 بكسل (حد الخطوط الصغيرة في المتصفحات)؛ على شاشة أضيق من ذلك، كهاتف بالطول،
      تُصغَّر اللوحة كلها بالنسبة نفسها فلا يُقص منها شيء، ويظهر تحتها طلب قلب الجهاز (طلب المالك). */
@@ -213,7 +213,7 @@ function startHost() {
       '<div class="plist"><div class="pcount">' + (n ? TF('اللاعبون: {0} من {1}', n, R.maxPlayers) : tr('بانتظار أول لاعب…')) + '</div><div class="chips">';
     for (j = 0; j < n; j++) {
       p = G.players[j];
-      h += '<span class="pchip' + (E.isOn(p, now()) ? '' : ' off') + (p.c >= COLORS.length ? ' sq' : '') + '" style="background:' + COLORS[p.c % COLORS.length] + '">' + esc(p.n) + (p.id === G.ld ? ('<em>' + tr('القائد') + '</em>') : '') + '</span>';
+      h += '<span class="pchip' + (E.isOn(p, now()) ? '' : ' off') + (p.c >= COLORS.length ? ' sq' : '') + '" style="background:' + COLORS[p.c % COLORS.length] + '">' + esc(p.n) + (p.id === G.ld ? ('<em>' + tr('القائد') + '</em>') : '') + (p.kid && E.headSec() ? ('<em class="kd">' + tr('صغير') + '</em>') : '') + '</span>';      /* «صغير»: من اختار «من الصغار» في مباراة فيها مهلة، ليتحقق الأهل قبل البدء */
     }
     h += '</div>';
     if (n) {
@@ -338,8 +338,16 @@ function startHost() {
     }
     return h + '</div></div>';
   }
+  /* مهلة الصغار على الشاشة: ما بقي منها في هذا السؤال بثواني اللعبة (صفر بعد انقضائها، وحين لا مهلة، وأثناء الإيقاف المؤقت) */
+  function hsSecs(t) {
+    var h = E.headMs(), left;
+    if (G.ph !== 'open' || G.att || G.paused || !h) return 0;
+    left = h - (G.dur - Math.max(0, G.until - t));
+    return left > 0 ? Math.ceil(left / h * E.headSec()) : 0;
+  }
   function renderBan() {
     var ph = G.ph, q = E.curQ(), cls = 'ban', msg = '', col = '', p, j, win = null, ans, last;
+    banHs = 0;
     if (rvOn()) {
       q = G.xq[G.rv].q;
       if (elBan.className !== 'ban st-none') elBan.className = 'ban st-none';
@@ -349,7 +357,10 @@ function startHost() {
     }
     if (!q || !E.inQ()) { elBan.className = 'ban off'; setHTML(elBan, ''); return; }
     if (ph === 'show') { cls += ' st-read'; msg = (q.pre || q.steps) ? tr('ركّزوا جيداً واحفظوا ما على الشاشة') : tr('استعدوا…'); }
-    else if (ph === 'open' && !G.att) { cls += ' st-open'; msg = E.headMs() ? TF('الصغار أولاً! زر الكبار يُفتح بعد {0}', secN(E.headSec())) : q.gold ? tr('السؤال الذهبي: اكبس إذا عرفت الجواب!') : tr('اكبس الزر إذا عرفت الجواب!'); }
+    else if (ph === 'open' && !G.att) {      /* أثناء مهلة الصغار عدّ تنازلي، وبعدها النص المعتاد: tick يعيد رسم الشريط كلما تغيّر العدد */
+      banHs = hsSecs(now()); cls += ' st-open';
+      msg = banHs ? TF('الصغار أولاً! زر الكبار يُفتح بعد {0}', secN(banHs)) : q.gold ? tr('السؤال الذهبي: اكبس إذا عرفت الجواب!') : tr('اكبس الزر إذا عرفت الجواب!');
+    }
     else if (ph === 'open') {
       last = G.ev[G.ev.length - 1]; p = last ? E.find(last.id) : null;
       cls += ' st-open st-re';
@@ -440,6 +451,7 @@ function startHost() {
     var t = now(), j;
     E.tick(t); after();
     drawTimer(t); tune(t);
+    if (banHs && hsSecs(t) !== banHs) renderBan();
     if (t - lastBeat > 2000) beat();
     if (!up && !everUp && t - t0 > 4000 && elNet.className === 'net') render();
     if (t - lastPrune > 15000) {

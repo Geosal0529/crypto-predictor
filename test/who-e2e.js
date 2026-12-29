@@ -122,7 +122,7 @@ const strip = s => String(s == null ? '' : s).replace(/[\u202a-\u202e\u2066-\u20
   ok(/off/.test(b.cls) && /الصغار أولاً/.test(b.note), 'the other adult\'s phone too (turned)');
   ok(/\bon\b/.test(k.cls) && /أنت أولاً/.test(k.note), 'the child\'s buzzer is live: «أنت أولاً! اكبس إذا عرفت.»');
   const ban = await host.evaluate(() => document.querySelector('#ban .msg').textContent);
-  ok(/الصغار أولاً! زر الكبار يُفتح بعد 4 ثوانٍ/.test(ban), 'the display\'s strip: ' + strip(ban));
+  ok(/الصغار أولاً! زر الكبار يُفتح بعد (4|3) ثوانٍ/.test(ban), 'the display\'s strip counts the head start down: ' + strip(ban));
   ok(await host.evaluate(() => { const r = Array.prototype.filter.call(document.querySelectorAll('.side .row'), x => x.querySelector('.tg.kd')); return r.length === 1 && /سامي/.test(r[0].textContent) && !/أبو|أم/.test(r[0].querySelector('.nm').textContent); }), 'the ranking marks سامي as «صغير»');
   await host.screenshot({ path: out + '/who-tv-open.png' }); await A.screenshot({ path: out + '/who-adult-wait-320.png' }); await K.screenshot({ path: out + '/who-kid-first-390.png' });
   // an adult touches the buzzer early: nothing happens
@@ -136,9 +136,19 @@ const strip = s => String(s == null ? '' : s).replace(/[\u202a-\u202e\u2066-\u20
   const opened = Date.now() - tOpen;
   ok(opened >= HS - 350 && opened <= HS + 900, 'the adult\'s buzzer opens when the head start is over: after ' + opened + ' ms (head start ' + HS + ' ms at this test speed)');
   a = await ph(A); ok(strip(a.label) === 'اكبس!' && !/الصغار/.test(a.note), 'and reads «اكبس!»');
+  // once the head start is over nothing on the screens still says it is running
+  await host.waitForFunction(() => !/الصغار/.test(document.querySelector('#ban .msg').textContent), null, { timeout: 3000 });
+  ok(strip(await host.evaluate(() => document.querySelector('#ban .msg').textContent)) === 'اكبس الزر إذا عرفت الجواب!', 'the display\'s strip after the head start: «اكبس الزر إذا عرفت الجواب!»');
+  await K.waitForFunction(() => !/أنت أولاً/.test(document.querySelector('.note').textContent), null, { timeout: 3000 });
+  k = await ph(K); ok(/\bon\b/.test(k.cls) && strip(k.note) === 'اكبس إذا عرفت الجواب.', 'the child\'s phone after the head start: «' + strip(k.note) + '»');
   await A.evaluate(() => document.querySelector('.buzz').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })));
   await T.waitPh(host, 'ans', 8000); s = await st();
   ok(s.who === s.players.filter(p => p.n === 'أبو سامي')[0].id, 'now his buzz is taken');
+  await host.evaluate(() => { const h = window.__host, G = h.state(), q = G.qs[G.qi]; h.engine.answer(Date.now(), G.who, G.qi, (q.ok + 1) % q.o.length, G.u); });
+  await T.sleep(300); s = await st();
+  const dad = s.players.filter(p => p.n === 'أبو سامي')[0];
+  ok(dad.s < 0, 'he answers wrong and is below zero: ' + dad.s);
+  ok(/إنذار/.test(await A.textContent('.me small')) && /−|-/.test(await A.textContent('.me .sc')), 'his phone header during the game: ' + strip(await A.textContent('.me')));
   // the next question: the child buzzes at once
   await host.evaluate(() => window.__host.control('skip'));
   await host.waitForFunction(() => { const G = window.__host.state(); return G.ph === 'open' && G.qi === 1; }, null, { timeout: 90000, polling: 30 });
@@ -152,6 +162,9 @@ const strip = s => String(s == null ? '' : s).replace(/[\u202a-\u202e\u2066-\u20
   log('5. a group of 13 to 15, then of 20 to 50');
   await host.evaluate(() => { const h = window.__host; h.control('lobby'); h.control('md', 'grp'); h.control('a0', 13); h.control('a1', 15); });
   await T.waitPh(host, 'lobby'); await T.sleep(400);
+  s = await st();
+  ok(s.players.filter(p => p.n === 'أبو سامي')[0].s < 0 && strip(await A.textContent('.me small')) === 'في غرفة الانتظار' && strip(await A.textContent('.me .sc')) === '0',
+    'back in the lobby his header shows no score and no warning from the game that ended: «' + strip(await A.textContent('.me')) + '»');
   c = await card();
   ok(c.who === 'مجموعة' && c.a0 === '13' && c.a1 === '15' && /الأسئلة لعمر 13 إلى 15\./.test(c.rules) && !/من الصغار/.test(c.rules), 'the display: «مجموعة», 13 to 15, the rules line tells the ages and no head start');
   ok(await K.evaluate(() => !document.querySelector('.kds')), 'no «من الصغار» switch on the phones of a group');

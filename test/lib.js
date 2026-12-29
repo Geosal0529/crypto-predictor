@@ -46,7 +46,7 @@ async function setup(opts = {}) {
     G.qs.forEach((x, i) => {
       if (i <= G.qi || x.fam !== 'mem') return;
       const fits = IQ.list.filter(e => e.f !== 'mem' && e.lo <= x.tr && x.tr <= e.hi), alt = fits.filter(e => !used[e.pk])[0] || fits[0];
-      const nq = IQ.gen(alt.pk, x.tr); nq.lv = x.lv; if (x.gold) nq.gold = 1; if (x.x2) nq.x2 = 1; used[alt.pk] = 1; G.qs[i] = nq; n++;
+      const nq = IQ.gen(alt.pk, x.tr); nq.lv = x.lv; if (x.gold) nq.gold = 1; if (x.x2) nq.x2 = 1; if (x.ag) nq.ag = x.ag; used[alt.pk] = 1; G.qs[i] = nq; n++;      // the stand-in keeps the age the question was aimed at
     });
     if (n) localStorage.setItem('mq2.qs', JSON.stringify({ gid: G.gid, room: G.room, qs: G.qs }));
     return n;
