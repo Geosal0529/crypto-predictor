@@ -50,6 +50,16 @@ function cmp(a, b, where) {
   const kids = n => n.type === 'FunctionDeclaration' || n.type === 'FunctionExpression' ? n.body.body : n.type === 'Program' || n.type === 'BlockStatement' ? n.body : null;
   const ka = kids(a), kb = kids(b);
   if (ka && kb && ka.length === kb.length) { ka.forEach((x, i) => cmp(x, kb[i], where + (x.type === 'FunctionDeclaration' ? '/' + x.id.name : ''))); return; }
+  // statements were added or removed: pair them by name (function f, var v, a.b = ...), and say which have no partner
+  if (ka && kb) {
+    const nameOf = (x, i) => x.type === 'FunctionDeclaration' ? 'function ' + x.id.name : x.type === 'VariableDeclaration' ? 'var ' + x.declarations[0].id.name
+      : x.type === 'ExpressionStatement' && x.expression.type === 'AssignmentExpression' && x.expression.left.type === 'MemberExpression' ? (x.expression.left.object.name || '?') + '.' + (x.expression.left.property.name || '?') : null;
+    const mb = {}; kb.forEach((x, i) => { const k = nameOf(x, i); if (k) mb[k] = x; });
+    const seenB = {};
+    ka.forEach((x, i) => { const k = nameOf(x, i); if (k && mb[k]) { seenB[k] = 1; cmp(x, mb[k], where + '/' + k); } else if (k) { bad++; console.log('REMOVED: ' + k); } });
+    kb.forEach((x, i) => { const k = nameOf(x, i); if (k && !seenB[k]) console.log('added: ' + k); });
+    return;
+  }
   bad++;
   const ca = C(a), cb = C(b); let i = 0; while (i < ca.length && ca[i] === cb[i]) i++;
   console.log('DIFFERENT at ' + (where || 'top') + ' (old line ' + (fs.readFileSync(process.argv[2], 'utf8').slice(0, a.start).split('\n').length) + ')\n  old: …' + ca.slice(Math.max(0, i - 60), i + 140) + '\n  new: …' + cb.slice(Math.max(0, i - 60), i + 140));

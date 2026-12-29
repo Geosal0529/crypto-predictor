@@ -25,13 +25,13 @@ Object.keys(rows).forEach(k => {
   ok(t.every(x => ph(x) === ph(k)), 'the same placeholders in every translation of «' + k + '»');
   ok(!t.some(x => AR.test(x)), 'no Arabic letters in the translations of «' + k + '»');
 });
-const CODE = ['host.js', 'player.js', 'puzzles.js'];
+const CODE = ['host.js', 'player.js', 'puzzles.js', 'iq-fig.js'];
 let missing = 0;
 CODE.forEach(f => keysOf(path.join(__dirname, '../src', f)).forEach(([k, line]) => { if (!rows[k]) { missing++; ok(false, f + ':' + line + ' has no row: «' + k + '»'); } else pass++; }));
 console.log('   ' + Object.keys(rows).length + ' rows; texts in the code without a row: ' + missing);
 
 // loads the question code in one language; Math.random is replaced by a seeded generator
-const QFILES = ['i18n.js', 'lang-ui.js', 'lang-q.js', 'geo-i18n.js', 'common.js', 'puzzles.js'];
+const QFILES = ['i18n.js', 'lang-ui.js', 'lang-q.js', 'geo-i18n.js', 'common.js', 'puzzles.js', 'iq-fig.js'];
 function world(lang) {
   const store = {};
   const window = { location: { search: lang === 'ar' ? '' : '?l=' + lang, pathname: '/' }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
@@ -43,6 +43,11 @@ function world(lang) {
 }
 const text = q => [q.q, q.c, q.pre || '', q.xp || '', q.why || ''].concat(q.o || [], q.steps || [], [String(q.vis || '').replace(/<[^>]*>/g, ' '), String(q.rev || '').replace(/<[^>]*>/g, ' ')]).join(' \n ');
 const nums = s => (String(s).match(/\d+(?:[.,]\d+)?/g) || []).join(' ');
+// Arabic writes one and two as words (ساعة، ساعتين), so there the numbers in the question text cannot be compared one to one:
+// for these patterns the test names the numbers the translated question must hold, and compares the puzzle's own data with Arabic
+const QNUMS = {
+  clockadd: (q, a) => q.dbg.add === a.dbg.add && q.dbg.t0 === a.dbg.t0 && nums(q.q) === Math.floor(q.dbg.add / 60) + ' ' + (q.dbg.add % 60)
+};
 const A = world('ar');
 LANGS.forEach(lang => {
   console.log('2-3) ' + lang);
@@ -51,14 +56,14 @@ LANGS.forEach(lang => {
   Object.keys(W.PZ).forEach(k => {
     let arabic = 0, diff = 0, sample = '';
     for (let r = 0; r < REPS; r++) {
-      for (let d = 0; d < 3; d++) {
-        const s = 1000 + r * 7 + d; W.seed(s); A.seed(s);
+      for (let d = 0; d < 4; d++) {
+        const s = 1000 + r * 11 + d; W.seed(s); A.seed(s);
         const q = W.PZ[k](d), a = A.PZ[k](d);
         if (AR.test(text(q))) { arabic++; if (!sample) sample = (text(q).match(/[^\n]*[\u0600-\u06FF][^\n]*/) || [''])[0].slice(0, 90); }
-        if (q.ok !== a.ok || q.o.length !== a.o.length || nums(q.q) !== nums(a.q) || q.o.map(nums).join('|') !== a.o.map(nums).join('|') || nums(q.xp || q.why || '') !== nums(a.xp || a.why || '')) diff++;
+        if (q.ok !== a.ok || q.o.length !== a.o.length || (QNUMS[k] ? !QNUMS[k](q, a) : nums(q.q) !== nums(a.q)) || q.o.map(nums).join('|') !== a.o.map(nums).join('|') || nums(q.xp || q.why || '') !== nums(a.xp || a.why || '')) diff++;
       }
     }
-    ok(arabic === 0, lang + ' ' + k + ': no Arabic letters (' + arabic + ' of ' + REPS * 3 + (sample ? '; e.g. ' + sample : '') + ')');
+    ok(arabic === 0, lang + ' ' + k + ': no Arabic letters (' + arabic + ' of ' + REPS * 4 + (sample ? '; e.g. ' + sample : '') + ')');
     ok(diff === 0, lang + ' ' + k + ': same right choice and same numbers as in Arabic (' + diff + ' differ)');
   });
 });

@@ -3,6 +3,7 @@
    {c, q, o[4], ok, vis, rev, why, pre, hide, readMs, dbg}  ·  why: شرح قصير يظهر عند كشف الجواب  ·  dbg: معطيات تعيد الاختبارات حساب الجواب منها */
 var FW = 960, FH = 320;
 var SHN = { tri: 'المثلث', sq: 'المربع', cir: 'الدائرة', star: 'النجمة', dia: 'المعيّن', hex: 'السداسي' };
+function shn(k) { return tr(SHN[k]); }      /* اسم الشكل باللغة المختارة؛ SHN نفسه يبقى عربياً لأنه مفتاح الجمل الكاملة */
 var DARK = ['#c8341c', '#2a58b0', '#1f7a57', '#8a5a00', '#0d1f24', '#7a3fb0'];
 var CREAM = '#fbf1d9';
 
@@ -44,7 +45,7 @@ function optS(right, wrong) {
 
 /* ===== فروق بين صورتين ===== */
 PZ.diff = function (d) {
-  var cols = 5, rows = 3, n = cols * rows, K = d >= 2 ? ri(4, 7) : ri(2, 5), A = [], B = [], idx = [], i, j, c, t, w, kinds = [0, 0, 0], kn = ['شكل تبدّل', 'لون تغيّر', 'مثلث انقلب'];
+  var cols = 5, rows = 3, n = cols * rows, K = d >= 2 ? ri(4, 7) : ri(2, 5), A = [], B = [], idx = [], i, j, c, t, w, kinds = [0, 0, 0], kn = [tr('شكل تبدّل'), tr('لون تغيّر'), tr('مثلث انقلب')];
   for (i = 0; i < n; i++) { A.push({ s: rnd(4), c: rnd(4), r: 0 }); idx.push(i); }
   idx = shuffle(idx).slice(0, K);
   for (i = 0; i < n; i++) B.push({ s: A[i].s, c: A[i].c, r: 0, hit: 0 });
@@ -65,8 +66,8 @@ PZ.diff = function (d) {
   }
   function draw(mark) { return fig(panel(A, 500, mark) + ln(480, 16, 480, 304, 6, INK, ' stroke-dasharray="2 14"') + panel(B, 20, mark)); }
   w = win4(K, 1);
-  return { c: 'دقة ملاحظة', q: 'كم فرقاً بين الصورتين؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), dbg: { A: A, B: B },
-    xp: 'عدد الفروق ' + K + '. أنواعها: ' + kn.map(function (x, i) { return kinds[i] ? x + ' (' + kinds[i] + ')' : ''; }).filter(function (x) { return x; }).join('، ') + '.' };
+  return { c: tr('دقة ملاحظة'), q: tr('كم فرقاً بين الصورتين؟'), o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), dbg: { A: A, B: B },
+    xp: TF('عدد الفروق {0}. أنواعها: {1}', K, kn.map(function (x, i) { return kinds[i] ? x + ' (' + kinds[i] + ')' : ''; }).filter(function (x) { return x; }).join((tr('،') + ' '))) + '.' };
 };
 
 /* ===== بناء من المكعبات: كل عمود لا يعلو ما خلفه، فالصورة تحدد الارتفاعات كلها ===== */
@@ -102,7 +103,7 @@ PZ.cubes = function (d) {
     return fig('<g stroke="' + INK + '" stroke-width="3" stroke-linejoin="round">' + s + '</g>' + t);
   }
   w = optN(S, [S - hid, S + 1, S - 1], 1);
-  return { c: 'ذكاء بصري', q: 'كم مكعباً في هذا البناء؟ عُدّ المخفيّ منها أيضاً.', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), why: 'الرقم على كل عمود ارتفاعه، والمجموع ' + S, dbg: { h: h } };
+  return { c: tr('ذكاء بصري'), q: tr('كم مكعباً في هذا البناء؟ عُدّ المخفيّ منها أيضاً.'), o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), why: TF('الرقم على كل عمود ارتفاعه، والمجموع {0}', S), dbg: { h: h } };
 };
 
 /* ===== عدّ المثلثات والمربعات والمستطيلات في شكل مقسَّم =====
@@ -114,12 +115,13 @@ PZ.tri = function (d) {
     if (s < 3 || rnd(3) === 0) { a = 0; b = s; } else { k = ri(1, s - 1); a = rnd(s - k + 1); b = a + k; }
     lines.push([a, b]); k = b - a; v += k * (k + 1) / 2; parts.push(k * (k + 1) / 2); cells += k;
   }
+  parts = [parts[0]].concat(parts.slice(1).reverse());      /* الخطوط تُرسم من الأعلى إلى الأسفل، والشرح يعدّها من الأسفل: القاعدة أولاً ثم ما فوقها */
   body = '<polygon points="' + ax + ',' + ay + ' ' + (ax + hw) + ',' + by + ' ' + (ax - hw) + ',' + by + '" fill="#ffe9a6" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round"/>';
   for (i = 1; i < s; i++) body += ln(ax, ay, ax - hw + i * 2 * hw / s, by, 5);
   for (i = 0; i < nl; i++) { t = (i + 1) / (nl + 1); body += ln(ax - hw * t + lines[i][0] * 2 * hw * t / s, ay + (by - ay) * t, ax - hw * t + lines[i][1] * 2 * hw * t / s, ay + (by - ay) * t, 5); }
   w = optN(v, [cells, v - 1, v + s], 1);
-  return { c: 'دقة ملاحظة', q: 'كم مثلثاً في هذا الشكل؟ عُدّ الصغير والكبير.', o: w.o, ok: w.ok, vis: fig(body),
-    why: 'كل مثلث يحدّه خطان مائلان وخط أفقي. نعدّ عند كل خط أفقي من الأسفل: ' + LT(parts.join(' + ') + ' = ' + v), dbg: { s: s, lines: lines } };
+  return { c: tr('دقة ملاحظة'), q: tr('كم مثلثاً في هذا الشكل؟ عُدّ الصغير والكبير.'), o: w.o, ok: w.ok, vis: fig(body),
+    why: TF('كل مثلث يحدّه خطان مائلان وخط أفقي. نعدّ عند كل خط أفقي من الأسفل: {0}', LT(parts.join(' + ') + ' = ' + v)), dbg: { s: s, lines: lines } };
 };
 /* الشبكة: حدودها كاملة، وبعض خطوطها الداخلية محذوف. المربع أو المستطيل يُحسب إذا كانت حدوده الأربعة مرسومة كاملة. */
 function gridMake(m, n, rm) {
@@ -151,15 +153,15 @@ function gridFig(g) {
 PZ.sq = function (d) {
   var p = pick([[[2, 2], [3, 2]], [[3, 3], [4, 2], [4, 3]], [[4, 3], [3, 3], [5, 3], [4, 4]], [[4, 4], [5, 3], [5, 4]]][d]), g, c, parts = [], k, w, guard = 0;
   do { g = gridMake(p[0], p[1], [ri(0, 1), ri(0, 2), ri(1, 3), ri(2, 4)][d]); c = gridCount(g, 1); } while (c.tot < 3 && ++guard < 20);
-  for (k = 1; k <= Math.min(g.m, g.n); k++) if (c.by[k]) parts.push(LT(k + '×' + k) + ': ' + c.by[k]);
+  for (k = 1; k <= Math.min(g.m, g.n); k++) if (c.by[k]) parts.push(TF('{0}: {1}', LT(k + '×' + k), c.by[k]));
   w = optN(c.tot, [g.m * g.n, c.tot - 1, c.tot + 2], 1);
-  return { c: 'دقة ملاحظة', q: 'كم مربعاً في هذا الشكل؟ عُدّ المربعات بكل الأحجام.', o: w.o, ok: w.ok, vis: gridFig(g), why: 'مربعات حدودها مرسومة كاملة: ' + parts.join('، ') + '، والمجموع ' + c.tot, dbg: { g: g } };
+  return { c: tr('دقة ملاحظة'), q: tr('كم مربعاً في هذا الشكل؟ عُدّ المربعات بكل الأحجام.'), o: w.o, ok: w.ok, vis: gridFig(g), why: TF('مربعات حدودها مرسومة كاملة: {0}، والمجموع {1}', parts.join((tr('،') + ' ')), c.tot), dbg: { g: g } };
 };
 PZ.rect = function (d) {
   var p = pick([[[2, 1]], [[3, 1], [2, 2], [4, 1], [3, 2]], [[3, 2], [4, 2], [5, 1], [3, 3]], [[3, 3], [4, 2], [4, 3]]][d]), g, c, w, guard = 0;
   do { g = gridMake(p[0], p[1], [0, ri(0, 1), ri(0, 2), ri(1, 3)][d]); c = gridCount(g, 0); } while (c.tot < 4 && ++guard < 20);
   w = optN(c.tot, [g.m * g.n, gridCount(g, 1).tot, c.tot + 2], 1);
-  return { c: 'دقة ملاحظة', q: 'كم مستطيلاً في هذا الشكل؟ المربع مستطيل أيضاً.', o: w.o, ok: w.ok, vis: gridFig(g), why: 'كل مستطيل حدوده الأربعة مرسومة كاملة يُحسب، صغيراً كان أو كبيراً: المجموع ' + c.tot, dbg: { g: g } };
+  return { c: tr('دقة ملاحظة'), q: tr('كم مستطيلاً في هذا الشكل؟ المربع مستطيل أيضاً.'), o: w.o, ok: w.ok, vis: gridFig(g), why: TF('كل مستطيل حدوده الأربعة مرسومة كاملة يُحسب، صغيراً كان أو كبيراً: المجموع {0}', c.tot), dbg: { g: g } };
 };
 
 /* ===== العدد الغائب والعدد المكرر ===== */
@@ -173,7 +175,7 @@ PZ.missnum = function (d) {
   }
   c = shuffle([x - 2, x - 1, x + 1, x + 2, x + 10, x - 10].filter(function (y) { return y >= 1 && y <= N; })).slice(0, 3);
   o = [x].concat(c); o.sort(function (p, q) { return p - q; });
-  return { c: 'دقة ملاحظة', q: 'عدد واحد من 1 إلى ' + N + ' غائب عن الصورة. ما هو؟', o: o.map(String), ok: o.indexOf(x), vis: fig(body), why: 'العدد الغائب هو ' + x, dbg: { list: list, N: N } };
+  return { c: tr('دقة ملاحظة'), q: TF('عدد واحد من 1 إلى {0} غائب عن الصورة. ما هو؟', N), o: o.map(String), ok: o.indexOf(x), vis: fig(body), why: TF('العدد الغائب هو {0}', x), dbg: { list: list, N: N } };
 };
 PZ.dupnum = function (d) {
   var n = d ? 29 : 23, cols = d ? 10 : 8, nums = [], x, i, list, jit = [], cw = 940 / cols, o;
@@ -190,8 +192,8 @@ PZ.dupnum = function (d) {
     return fig(s);
   }
   o = [x].concat(shuffle(nums.slice(1)).slice(0, 3)); o.sort(function (p, q) { return p - q; });
-  return { c: 'دقة ملاحظة', q: 'عدد واحد ظهر في الصورة مرتين. ما هو؟', o: o.map(String), ok: o.indexOf(x), vis: draw(0), rev: draw(1), dbg: { list: list },
-    xp: 'العدد ' + x + ' كُتب في الصورة مرتين، وكل عدد آخر كُتب مرة واحدة.' };
+  return { c: tr('دقة ملاحظة'), q: tr('عدد واحد ظهر في الصورة مرتين. ما هو؟'), o: o.map(String), ok: o.indexOf(x), vis: draw(0), rev: draw(1), dbg: { list: list },
+    xp: TF('العدد {0} كُتب في الصورة مرتين، وكل عدد آخر كُتب مرة واحدة.', x) };
 };
 
 /* ===== مجموع الأعداد بلون محدد ===== */
@@ -209,7 +211,7 @@ PZ.sumcol = function (d) {
     return fig(s);
   }
   w = optN(S, [], 1);
-  return { c: 'تركيز', q: 'ما مجموع الأعداد داخل الدوائر ال' + PCOL[C].f + '؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), why: LT(parts.join(' + ') + ' = ' + S), dbg: { items: items, C: C } };
+  return { c: tr('تركيز'), q: tr('ما مجموع الأعداد داخل الدوائر ال' + PCOL[C].f + '؟'), o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), why: LT(parts.join(' + ') + ' = ' + S), dbg: { items: items, C: C } };
 };
 
 /* ===== الأكثر عدداً: شكل أو لون ===== */
@@ -218,10 +220,10 @@ PZ.mode = function (d) {
   for (i = 0; i < 4; i++) { if (cnt[i] > cnt[best]) best = i; for (j = 0; j < cnt[i]; j++) raw.push(i); }
   raw = shuffle(raw);
   for (i = 0; i < 40; i++) cells.push({ body: shapeBody(PSHP[byShape ? raw[i] : rnd(4)].k, 31), fill: PCOL[byShape ? rnd(4) : raw[i]].hex, rot: rnd(12) * 30, dx: rnd(15) - 7, dy: rnd(13) - 6, hit: raw[i] === best ? 1 : 0 });
-  names = byShape ? ['المثلث', 'المربع', 'الدائرة', 'النجمة'] : ['الأحمر', 'الأزرق', 'الأصفر', 'الأخضر'];
+  names = byShape ? [tr('المثلث'), tr('المربع'), tr('الدائرة'), tr('النجمة')] : [tr('الأحمر'), tr('الأزرق'), tr('الأصفر'), tr('الأخضر')];
   for (i = 0; i < 4; i++) parts.push(names[i] + ' ' + cnt[i]);
-  return { kind: 'count', c: 'دقة ملاحظة', q: byShape ? 'أي شكل هو الأكثر عدداً في الصورة؟' : 'أي لون هو الأكثر ظهوراً في الصورة؟', o: names, ok: best,
-    vis: '<div class="pzbox">' + gridSvg(cells, 10, 4, 0) + '</div>', rev: '<div class="pzbox">' + gridSvg(cells, 10, 4, 1) + '</div>', why: parts.join('، '), dbg: { cnt: cnt } };
+  return { kind: 'count', c: tr('دقة ملاحظة'), q: byShape ? tr('أي شكل هو الأكثر عدداً في الصورة؟') : tr('أي لون هو الأكثر ظهوراً في الصورة؟'), o: names, ok: best,
+    vis: '<div class="pzbox">' + gridSvg(cells, 10, 4, 0) + '</div>', rev: '<div class="pzbox">' + gridSvg(cells, 10, 4, 1) + '</div>', why: parts.join((tr('،') + ' ')), dbg: { cnt: cnt } };
 };
 
 /* ===== تتبّع الخطوط والجسور ===== */
@@ -252,9 +254,9 @@ PZ.amida = function (d) {
   }
   for (i = 0; i < n; i++) labs.push(i + 1);
   if (n > 4) { do { drop = rnd(n); } while (drop === a); labs.splice(drop, 1); }
-  return { c: 'تركيز', q: 'كل رقم يسير على خطه من اليمين إلى اليسار، وكلما صادف جسراً عبره إلى الخط الآخر. أي رقم يصل إلى النجمة؟',
+  return { c: tr('تركيز'), q: tr('كل رقم يسير على خطه من اليمين إلى اليسار، وكلما صادف جسراً عبره إلى الخط الآخر. أي رقم يصل إلى النجمة؟'),
     o: labs.map(String), ok: labs.indexOf(a + 1), vis: draw(0), rev: draw(1), dbg: { n: n, g: g, a: a, e: cur },
-    xp: 'الأسهل أن تبدأ من النجمة وتتبع الخط رجوعاً نحو اليمين، فتصل إلى الرقم ' + (a + 1) + '. عدد الجسور في طريقه: ' + hops + '.' };
+    xp: TF('الأسهل أن تبدأ من النجمة وتتبع الخط رجوعاً نحو اليمين، فتصل إلى الرقم {0}. عدد الجسور في طريقه: {1}', (a + 1), hops) + '.' };
 };
 
 /* ===== الشكل المقلوب بين أشكال مدوَّرة ===== */
@@ -297,8 +299,8 @@ PZ.rotodd = function (d) {
     }
     return fig(s);
   }
-  return { c: 'ذكاء بصري', q: 'ثلاثة من هذه الأشكال شكلٌ واحد دُوِّر، والرابع صورته في المرآة. أيّها المختلف؟', o: ['الشكل 1', 'الشكل 2', 'الشكل 3', 'الشكل 4'], ok: odd,
-    vis: draw(0), rev: draw(1), why: 'الشكل ' + (odd + 1) + ' لا ينطبق على البقية مهما دوّرته', dbg: { shapes: shapes, odd: odd } };
+  return { c: tr('ذكاء بصري'), q: tr('ثلاثة من هذه الأشكال شكلٌ واحد دُوِّر، والرابع صورته في المرآة. أيّها المختلف؟'), o: [tr('الشكل 1'), tr('الشكل 2'), tr('الشكل 3'), tr('الشكل 4')], ok: odd,
+    vis: draw(0), rev: draw(1), why: TF('الشكل {0} لا ينطبق على البقية مهما دوّرته', (odd + 1)), dbg: { shapes: shapes, odd: odd } };
 };
 
 /* ===== الساعة: في المرآة، وبعد مدة ===== */
@@ -322,18 +324,18 @@ PZ.clockmir = function (d) {
   var t, mt, w, guard = 0;
   do { t = d >= 3 ? ri(1, 143) * 5 : ri(1, 47) * 15; mt = (720 - t) % 720; } while ((Math.abs(t - mt) < 45 || t % 360 === 0) && ++guard < 100);
   w = timeOpts(t, [mt, t + 60, mt + 60, t - 60, t + 30, mt - 60]);
-  return { c: 'ذكاء بصري', q: 'هذه ساعة كما تظهر في المرآة. كم الوقت الحقيقي؟', o: w.o, ok: w.ok,
+  return { c: tr('ذكاء بصري'), q: tr('هذه ساعة كما تظهر في المرآة. كم الوقت الحقيقي؟'), o: w.o, ok: w.ok,
     vis: fig('<rect x="290" y="6" width="380" height="308" rx="26" fill="#cfe8ee" stroke="' + INK + '" stroke-width="6"/>' + clockSvg(480, 160, 136, mt)),
     rev: fig('<rect x="110" y="6" width="340" height="308" rx="26" fill="#cfe8ee" stroke="' + INK + '" stroke-width="6"/>' + clockSvg(280, 160, 130, mt) + ln(480, 160, 520, 160, 8) + clockSvg(690, 160, 130, t)),
-    why: 'في المرآة تبدو ' + LT(hm(mt)) + '، والوقت الحقيقي ' + LT(hm(t)), dbg: { t: t, shown: mt } };
+    why: TF('في المرآة تبدو {0}، والوقت الحقيقي {1}', LT(hm(mt)), LT(hm(t))), dbg: { t: t, shown: mt } };
 };
 PZ.clockadd = function (d) {
   var t0, dh = ri(1, 3), dm, res, w, guard = 0;
   do { t0 = ri(0, 143) * 5; dm = d ? pick([35, 40, 45, 50, 55]) : pick([10, 15, 20, 25]); } while (((t0 % 60) + dm >= 60) !== !!d && ++guard < 200);
   res = t0 + dh * 60 + dm;
   w = timeOpts(res, [res - 60, res + 60, res + 10, res - 10, res + 30]);
-  return { c: 'تركيز', q: 'الساعة الآن كما في الصورة. كم تصير بعد ' + (dh === 1 ? 'ساعة' : dh === 2 ? 'ساعتين' : '3 ساعات') + ' و' + dm + (dm <= 10 ? ' دقائق؟' : ' دقيقة؟'), o: w.o, ok: w.ok,
-    vis: fig(clockSvg(480, 160, 140, t0)), why: 'الساعة الآن ' + LT(hm(t0)) + '، وتصير ' + LT(hm(res)), dbg: { t0: t0, add: dh * 60 + dm } };
+  return { c: tr('تركيز'), q: TF('الساعة الآن كما في الصورة. كم تصير بعد {0} و{1}؟', TN('hrs', dh), TN('mins', dm)), o: w.o, ok: w.ok,
+    vis: fig(clockSvg(480, 160, 140, t0)), why: TF('الساعة الآن {0}، وتصير {1}', LT(hm(t0)), LT(hm(res))), dbg: { t0: t0, add: dh * 60 + dm } };
 };
 
 /* ===== النرد: الأوجه التي لا نراها ===== */
@@ -348,8 +350,8 @@ PZ.dice = function (d) {
   for (i = 0; i < n; i++) { v.push(ri(1, 6)); s += v[i]; body += dieSvg(FW / 2 + (i - (n - 1) / 2) * 172, 160, z, v[i]); }
   ans = per * n - s;
   w = optN(ans, [s, per * n, ans + 7], 1);
-  return { c: 'ذكاء', q: all ? 'نرى من كل نرد وجهه العلوي فقط. ما مجموع نقاط الأوجه الخمسة الأخرى في النردات كلها؟ (مجموع أوجه النرد الواحد 21)'
-    : 'نرى الوجه العلوي لكل نرد. ما مجموع النقاط على الأوجه السفلية الملامسة للطاولة؟ (في النرد كل وجهين متقابلين مجموعهما 7)',
+  return { c: tr('ذكاء'), q: all ? tr('نرى من كل نرد وجهه العلوي فقط. ما مجموع نقاط الأوجه الخمسة الأخرى في النردات كلها؟ (مجموع أوجه النرد الواحد 21)')
+    : tr('نرى الوجه العلوي لكل نرد. ما مجموع النقاط على الأوجه السفلية الملامسة للطاولة؟ (في النرد كل وجهين متقابلين مجموعهما 7)'),
     o: w.o, ok: w.ok, vis: fig(body), why: LT(per + ' × ' + n + ' − ' + s + ' = ' + ans), dbg: { v: v, all: all } };
 };
 
@@ -361,7 +363,7 @@ function eqFig(rows, mark) {
     for (i = 0; i < row.length; i++) {
       t = row[i]; x = FW / 2 + (i - (row.length - 1) / 2) * 96;
       if (typeof t === 'function') s += t(x, y, mark);
-      else if (t === '؟') s += '<circle cx="' + x + '" cy="' + y + '" r="31" fill="#e8472b" stroke="' + INK + '" stroke-width="5"/>' + tx(x, y - 2, '؟', 44, CREAM);
+      else if (t === '؟') s += '<circle cx="' + x + '" cy="' + y + '" r="31" fill="#e8472b" stroke="' + INK + '" stroke-width="5"/>' + tx(x, y - 2, QM, 44, CREAM);
       else s += tx(x, y, t, typeof t === 'number' ? 54 : 48);
     }
   }
@@ -375,8 +377,8 @@ PZ.eq = function (d) {
   trap = d === 2 ? (c + a) * b : d === 1 ? a * (b - c) : a + b;
   rows = [[S[0], '+', S[0], '+', S[0], '=', 3 * a], [S[0], '+', S[1], '+', S[1], '=', a + 2 * b], [S[1], '+', S[2], '+', S[2], '=', b + 2 * c], last];
   w = optN(v, [trap, v + a, v - c], 1);
-  return { c: 'ذكاء', q: 'كل شكل يساوي عدداً. ما ناتج السطر الأخير؟', o: w.o, ok: w.ok, vis: eqFig(rows, 0),
-    why: SHN[sh[0].k] + ' ' + a + '، ' + SHN[sh[1].k] + ' ' + b + '، ' + SHN[sh[2].k] + ' ' + c + (d === 2 ? '، والضرب قبل الجمع' : '') + '، فالناتج ' + v, dbg: { a: a, b: b, c: c, d: d } };
+  return { c: tr('ذكاء'), q: tr('كل شكل يساوي عدداً. ما ناتج السطر الأخير؟'), o: w.o, ok: w.ok, vis: eqFig(rows, 0),
+    why: TF(d === 2 ? '{0} {1}، {2} {3}، {4} {5}، والضرب قبل الجمع، فالناتج {6}' : '{0} {1}، {2} {3}، {4} {5}، فالناتج {6}', shn(sh[0].k), a, shn(sh[1].k), b, shn(sh[2].k), c, v), dbg: { a: a, b: b, c: c, d: d } };
 };
 /* معادلات بخدعة في الرسم: قيمة الرمز تتبع عدد أجزائه، وفي السطر الأخير ينقص جزء من بعض الرموز */
 PZ.eqtrick = function (d) {
@@ -408,12 +410,12 @@ PZ.eqtrick = function (d) {
   }
   rows = [[flower(p0), '+', flower(p0), '+', flower(p0), '=', 3 * F], [flower(p0), '+', box(k0), '+', box(k0), '=', F + 2 * D], [box(k0), '+', bars(m0), '+', bars(m0), '=', D + 2 * B],
     [bars(m1, m1 !== m0), '+', flower(p1, p1 !== p0), '×', box(k1, k1 !== k0), '=', '؟']];
-  if (p1 !== p0) parts.push('الزهرة ' + p1 + ' بتلات لا ' + p0);
-  if (k1 !== k0) parts.push('نقاط المربع ' + k1 + ' لا ' + k0);
-  if (m1 !== m0) parts.push('الأعمدة ' + m1 + ' لا ' + m0);
+  if (p1 !== p0) parts.push(TF('الزهرة {0} بتلات لا {1}', p1, p0));
+  if (k1 !== k0) parts.push(TF('نقاط المربع {0} لا {1}', k1, k0));
+  if (m1 !== m0) parts.push(TF('الأعمدة {0} لا {1}', m1, m0));
   w = optN(v, [B + F * D, (wB * m1 + wF * p1) * wD * k1, (B + F) * D], 1);
-  return { c: 'دقة ملاحظة', q: 'كل رسم يساوي عدداً. ما ناتج السطر الأخير؟', o: w.o, ok: w.ok, vis: eqFig(rows, 0), rev: eqFig(rows, 1),
-    why: 'في السطر الأخير ' + parts.join('، و') + '؛ والضرب قبل الجمع: ' + LT((wB * m1) + ' + ' + (wF * p1) + ' × ' + (wD * k1) + ' = ' + v),
+  return { c: tr('دقة ملاحظة'), q: tr('كل رسم يساوي عدداً. ما ناتج السطر الأخير؟'), o: w.o, ok: w.ok, vis: eqFig(rows, 0), rev: eqFig(rows, 1),
+    why: TF('في السطر الأخير {0}؛ والضرب قبل الجمع: {1}', parts.join(tr('، و')), LT((wB * m1) + ' + ' + (wF * p1) + ' × ' + (wD * k1) + ' = ' + v)),
     dbg: { p0: p0, k0: k0, m0: m0, wF: wF, wD: wD, wB: wB, p1: p1, k1: k1, m1: m1 } };
 };
 
@@ -434,26 +436,26 @@ PZ.pyramid = function (d) {
       isQ = hide ? (rr === 0 && k === qi) : rr === n - 1;
       show = full || (hide ? (rr === n - 1 || rr === 0) : rr === 0);
       s += '<rect x="' + (x - bw / 2 + 4) + '" y="' + (y - bh / 2 + 4) + '" width="' + (bw - 8) + '" height="' + (bh - 8) + '" rx="10" fill="' + (isQ ? '#e8472b' : '#ffe9a6') + '" stroke="' + INK + '" stroke-width="5"/>';
-      if (isQ) s += tx(x, y - 2, full ? val : '؟', 46, CREAM); else if (show) s += tx(x, y, val, 46);
+      if (isQ) s += tx(x, y - 2, full ? val : QM, 46, CREAM); else if (show) s += tx(x, y, val, 46);
     }
     return fig(s);
   }
   w = optN(ans, [trap, ans + 2], 1);
-  return { c: 'ذكاء', q: 'كل حجر يساوي مجموع الحجرين اللذين تحته. ما العدد مكان علامة الاستفهام؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), dbg: { base: base, hide: hide, qi: qi },
-    xp: 'صفوف الهرم من الأسفل إلى الأعلى: ' + rows.map(function (r) { return LT(r.join(' , ')); }).join(' ثم ') + '. ' + (hide ? 'العدد المجهول في الصف الأسفل هو ' + ans + '.' : 'القمة ' + T + '.') };
+  return { c: tr('ذكاء'), q: tr('كل حجر يساوي مجموع الحجرين اللذين تحته. ما العدد مكان علامة الاستفهام؟'), o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), dbg: { base: base, hide: hide, qi: qi },
+    xp: TF('صفوف الهرم من الأسفل إلى الأعلى: {0}. {1}', rows.map(function (r) { return LT(r.join(RTL ? ' , ' : ', ')); }).join(RTL ? ' ثم ' : ' | '), (hide ? TF('العدد المجهول في الصف الأسفل هو {0}', ans) + '.' : TF('القمة {0}', T) + '.')) };
 };
 
 /* ===== عملية مجهولة: قاعدة واحدة تربط كل سطر ===== */
 var OPF = [
-  { t: 'الأول × 2 + الثاني', f: function (a, b) { return 2 * a + b; }, d: 1 }, { t: 'الأول + الثاني × 2', f: function (a, b) { return a + 2 * b; }, d: 1 },
-  { t: '(الأول + الثاني) × 2', f: function (a, b) { return (a + b) * 2; }, d: 1 }, { t: 'الأول × الثاني + 1', f: function (a, b) { return a * b + 1; }, d: 1 },
-  { t: 'الأول × الثاني − 1', f: function (a, b) { return a * b - 1; }, d: 1 }, { t: 'الأول × 3 − الثاني', f: function (a, b) { return 3 * a - b; }, d: 1 },
-  { t: 'الأول × الثاني + الأول', f: function (a, b) { return a * b + a; }, d: 2 }, { t: 'الأول × الثاني + الثاني', f: function (a, b) { return a * b + b; }, d: 2 },
-  { t: 'مربع الأول + الثاني', f: function (a, b) { return a * a + b; }, d: 2 }, { t: 'الأول + مربع الثاني', f: function (a, b) { return a + b * b; }, d: 2 },
-  { t: '(الأول + الثاني) × 3', f: function (a, b) { return (a + b) * 3; }, d: 2 }, { t: 'الأول × الثاني + الأول + الثاني', f: function (a, b) { return a * b + a + b; }, d: 2 },
-  { t: 'مربع الأول − الثاني', f: function (a, b) { return a * a - b; }, d: 3 }, { t: 'الأول × (الأول + الثاني)', f: function (a, b) { return a * (a + b); }, d: 3 },
-  { t: 'مربع الأول + مربع الثاني', f: function (a, b) { return a * a + b * b; }, d: 3 }, { t: '(الأول − الثاني) × (الأول + الثاني)', f: function (a, b) { return (a - b) * (a + b); }, d: 3, gt: 1 },
-  { t: 'الأول × الثاني × 2 − الأول', f: function (a, b) { return 2 * a * b - a; }, d: 3 }
+  { t: tr('الأول × 2 + الثاني'), f: function (a, b) { return 2 * a + b; }, d: 1 }, { t: tr('الأول + الثاني × 2'), f: function (a, b) { return a + 2 * b; }, d: 1 },
+  { t: tr('(الأول + الثاني) × 2'), f: function (a, b) { return (a + b) * 2; }, d: 1 }, { t: tr('الأول × الثاني + 1'), f: function (a, b) { return a * b + 1; }, d: 1 },
+  { t: tr('الأول × الثاني \u2212 1'), f: function (a, b) { return a * b - 1; }, d: 1 }, { t: tr('الأول × 3 \u2212 الثاني'), f: function (a, b) { return 3 * a - b; }, d: 1 },
+  { t: tr('الأول × الثاني + الأول'), f: function (a, b) { return a * b + a; }, d: 2 }, { t: tr('الأول × الثاني + الثاني'), f: function (a, b) { return a * b + b; }, d: 2 },
+  { t: tr('مربع الأول + الثاني'), f: function (a, b) { return a * a + b; }, d: 2 }, { t: tr('الأول + مربع الثاني'), f: function (a, b) { return a + b * b; }, d: 2 },
+  { t: tr('(الأول + الثاني) × 3'), f: function (a, b) { return (a + b) * 3; }, d: 2 }, { t: tr('الأول × الثاني + الأول + الثاني'), f: function (a, b) { return a * b + a + b; }, d: 2 },
+  { t: tr('مربع الأول \u2212 الثاني'), f: function (a, b) { return a * a - b; }, d: 3 }, { t: tr('الأول × (الأول + الثاني)'), f: function (a, b) { return a * (a + b); }, d: 3 },
+  { t: tr('مربع الأول + مربع الثاني'), f: function (a, b) { return a * a + b * b; }, d: 3 }, { t: tr('(الأول \u2212 الثاني) × (الأول + الثاني)'), f: function (a, b) { return (a - b) * (a + b); }, d: 3, gt: 1 },
+  { t: tr('الأول × الثاني × 2 \u2212 الأول'), f: function (a, b) { return 2 * a * b - a; }, d: 3 }
 ];
 /* كل قاعدة بسيطة توافق الأمثلة الثلاثة يجب أن تعطي الناتج نفسه في السطر الأخير، وإلا صار للسؤال جوابان */
 function operClash(ex, qa, qb, ans) {
@@ -490,11 +492,11 @@ PZ.oper = function (d) {
   function draw(full) {
     h = '<div class="pzbox ops">';
     for (i = 0; i < 3; i++) h += '<span dir="ltr">' + ex[i][0] + ' <i></i> ' + ex[i][1] + ' = ' + ex[i][2] + '</span>';
-    return h + '<span dir="ltr" class="q">' + qa + ' <i></i> ' + qb + ' = ' + (full ? ans : '؟') + '</span></div>';
+    return h + '<span dir="ltr" class="q">' + qa + ' <i></i> ' + qb + ' = ' + (full ? ans : QM) + '</span></div>';
   }
   w = optN(ans, [qa * qb, qa + qb, F.f(qb, qa)], 1);
-  return { c: 'ذكاء', q: 'المعيّن عملية حسابية مجهولة، وقاعدتها واحدة في كل الأسطر. ما ناتج السطر الأخير؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1),
-    why: 'القاعدة: ' + F.t, dbg: { ex: ex, qa: qa, qb: qb, t: F.t } };
+  return { c: tr('ذكاء'), q: tr('المعيّن عملية حسابية مجهولة، وقاعدتها واحدة في كل الأسطر. ما ناتج السطر الأخير؟'), o: w.o, ok: w.ok, vis: draw(0), rev: draw(1),
+    why: TF('القاعدة: {0}', F.t), dbg: { ex: ex, qa: qa, qb: qb, t: F.t } };
 };
 
 /* ===== المربع المتساوي المجاميع ===== */
@@ -506,13 +508,13 @@ PZ.magic = function (d) {
     for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) {
       x = FW / 2 + (j - 1) * z; y = FH / 2 + (i - 1) * z; q = i === qr && j === qc; hid = i === hr && j === qc;
       s += '<rect x="' + (x - z / 2) + '" y="' + (y - z / 2) + '" width="' + z + '" height="' + z + '" fill="' + (q ? '#e8472b' : '#ffe9a6') + '" stroke="' + INK + '" stroke-width="5"/>';
-      if (q) s += tx(x, y - 2, full ? g[i][j] : '؟', 48, CREAM); else if (!hid || full) s += tx(x, y, g[i][j], 48);
+      if (q) s += tx(x, y - 2, full ? g[i][j] : QM, 48, CREAM); else if (!hid || full) s += tx(x, y, g[i][j], 48);
     }
     return fig(s);
   }
   w = optN(g[qr][qc], [g[hr][qc]], 1);
-  return { c: 'ذكاء', q: 'في هذا المربع مجموع كل صف يساوي مجموع كل عمود. ما العدد مكان علامة الاستفهام؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1),
-    why: 'مجموع كل صف وكل عمود ' + S, dbg: { g: g, qr: qr, qc: qc, hr: hr } };
+  return { c: tr('ذكاء'), q: tr('في هذا المربع مجموع كل صف يساوي مجموع كل عمود. ما العدد مكان علامة الاستفهام؟'), o: w.o, ok: w.ok, vis: draw(0), rev: draw(1),
+    why: TF('مجموع كل صف وكل عمود {0}', S), dbg: { g: g, qr: qr, qc: qc, hr: hr } };
 };
 
 /* ===== المسنّنات: المتلاصقان يدوران في اتجاهين متعاكسين ===== */
@@ -549,8 +551,8 @@ PZ.gears = function (d) {
     return fig(s);
   }
   w = win4(same, 0);
-  return { c: 'ذكاء', q: 'المسنّن الأحمر يدور مع عقارب الساعة. كم مسنّناً آخر يدور في الاتجاه نفسه؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1),
-    why: 'كل مسنّنين متلاصقين يدوران في اتجاهين متعاكسين', dbg: { cells: cells } };
+  return { c: tr('ذكاء'), q: tr('المسنّن الأحمر يدور مع عقارب الساعة. كم مسنّناً آخر يدور في الاتجاه نفسه؟'), o: w.o, ok: w.ok, vis: draw(0), rev: draw(1),
+    why: tr('كل مسنّنين متلاصقين يدوران في اتجاهين متعاكسين'), dbg: { cells: cells } };
 };
 
 /* ===== ذاكرة: أشكال بألوانها ومواضعها ===== */
@@ -559,16 +561,16 @@ PZ.memShapes = function (d) {
   for (i = 0; i < n; i++) { cols.push(rnd(4)); cnt[cols[i]]++; }
   for (i = 0; i < n; i++) { if (cnt[cols[i]] === 1) uniq.push(i); body += grp(FW / 2 + ((n - 1) / 2 - i) * 176, 160, 0, PCOL[cols[i]].hex, shapeBody(shown[i], 64)); }
   t = rnd(uniq.length && n < 6 ? 4 : 3);
-  if (t === 0) { x = rnd(n); q = 'ما لون ' + SHN[shown[x]] + '؟'; w = { o: [PCOL[0].m, PCOL[1].m, PCOL[2].m, PCOL[3].m], ok: cols[x] }; }
-  else if (t === 1) { x = pick(n === 5 ? [0, 2, 4] : [0, n - 1]); q = 'أي شكل كان ' + (x === 0 ? 'في أقصى اليمين' : x === n - 1 ? 'في أقصى اليسار' : 'في الوسط تماماً') + '؟'; w = optS(SHN[shown[x]], shuffle(shown.filter(function (s, j) { return j !== x; })).slice(0, 3).map(function (s) { return SHN[s]; })); }
-  else if (t === 2) { q = 'أي شكل لم يكن في الصورة؟'; w = optS(SHN[kinds[n]], shuffle(shown).slice(0, 3).map(function (s) { return SHN[s]; })); }
-  else { x = pick(uniq); q = 'أي شكل كان لونه ' + PCOL[cols[x]].m + '؟'; w = optS(SHN[shown[x]], shuffle(shown.filter(function (s, j) { return j !== x; })).slice(0, 3).map(function (s) { return SHN[s]; })); }
-  return { c: 'ذاكرة', pre: 'احفظ الأشكال بألوانها ومواضعها!', q: q, o: w.o, ok: w.ok, vis: fig(body), rev: fig(body), hide: 1, readMs: d >= 2 ? 5000 : 6500, dbg: { shown: shown, cols: cols, absent: kinds[n] },
-    xp: 'الأشكال من اليمين إلى اليسار، ولون كل منها بين قوسين: ' + shown.map(function (s, j) { return SHN[s] + ' (' + PCOL[cols[j]].m + ')'; }).join('، ') + '.' + (t === 2 ? ' الشكل الغائب: ' + SHN[kinds[n]] + '.' : '') };
+  if (t === 0) { x = rnd(n); q = tr('ما لون ' + SHN[shown[x]] + '؟'); w = { o: [tr(PCOL[0].m), tr(PCOL[1].m), tr(PCOL[2].m), tr(PCOL[3].m)], ok: cols[x] }; }
+  else if (t === 1) { x = pick(n === 5 ? [0, 2, 4] : [0, n - 1]); q = x === 0 ? tr('أي شكل كان في أقصى اليمين؟') : x === n - 1 ? tr('أي شكل كان في أقصى اليسار؟') : tr('أي شكل كان في الوسط تماماً؟'); w = optS(shn(shown[x]), shuffle(shown.filter(function (s, j) { return j !== x; })).slice(0, 3).map(shn)); }
+  else if (t === 2) { q = tr('أي شكل لم يكن في الصورة؟'); w = optS(shn(kinds[n]), shuffle(shown).slice(0, 3).map(shn)); }
+  else { x = pick(uniq); q = tr('أي شكل كان لونه ' + PCOL[cols[x]].m + '؟'); w = optS(shn(shown[x]), shuffle(shown.filter(function (s, j) { return j !== x; })).slice(0, 3).map(shn)); }
+  return { c: tr('ذاكرة'), pre: tr('احفظ الأشكال بألوانها ومواضعها!'), q: q, o: w.o, ok: w.ok, vis: fig(body), rev: fig(body), hide: 1, readMs: d >= 2 ? 5000 : 6500, dbg: { shown: shown, cols: cols, absent: kinds[n] },
+    xp: TF('الأشكال من اليمين إلى اليسار، ولون كل منها بين قوسين: {0}.', (function (a) { return RTL ? a : a.reverse(); })(shown.map(function (s, j) { return shn(s) + ' (' + tr(PCOL[cols[j]].m).toLowerCase() + ')'; })).join(tr('، '))      /* في اللغات اللاتينية تُسرد من اليسار إلى اليمين، وترجمة الجملة تقول ذلك */) + (t === 2 ? ' ' + TF('الشكل الغائب: {0}.', shn(kinds[n])) : '') };
 };
 /* ذاكرة: أرقام متكررة */
 PZ.memDig = function (d) {
-  var n = d >= 2 ? 9 : 8, x = rnd(10), k = ri(1, 4), rest = [], seq = [], i, h = '<div class="pzbox digs" dir="ltr">', q, w, absent;
+  var n = d >= 2 ? 9 : 8, x = rnd(10), k = ri(1, 4), rest = [], seq = [], i, h = '<div class="pzbox digs" dir="ltr">', q, w, absent, cq;
   for (i = 0; i < 10; i++) if (i !== x) rest.push(i);
   rest = shuffle(rest); absent = rest[n - k];
   for (i = 0; i < k; i++) seq.push(x);
@@ -576,10 +578,11 @@ PZ.memDig = function (d) {
   seq = shuffle(seq);
   for (i = 0; i < n; i++) h += '<span>' + seq[i] + '</span>';
   h += '</div>';
-  if (rnd(2)) { q = 'كم مرة ظهر الرقم ' + x + '؟'; w = { o: ['1', '2', '3', '4'], ok: k - 1 }; }
-  else { q = 'أي رقم لم يظهر على الشاشة؟'; w = optS(String(absent), shuffle(seq.filter(function (v, j) { return seq.indexOf(v) === j; })).slice(0, 3).map(String)); }
-  return { c: 'ذاكرة', pre: 'احفظ هذه الأرقام جيداً!', q: q, o: w.o, ok: w.ok, vis: h, rev: h, hide: 1, readMs: 6500, dbg: { seq: seq, x: x, absent: absent },
-    xp: 'الأرقام التي ظهرت: ' + LT(seq.join(' ')) + '. ' + (/^كم مرة/.test(q) ? 'عدد مرات ظهور الرقم ' + x + ': ' + k + '.' : 'الرقم ' + absent + ' ليس بينها.') };
+  cq = rnd(2);      /* 1: كم مرة ظهر الرقم، 0: أي رقم غاب */
+  if (cq) { q = TF('كم مرة ظهر الرقم {0}؟', x); w = { o: ['1', '2', '3', '4'], ok: k - 1 }; }
+  else { q = tr('أي رقم لم يظهر على الشاشة؟'); w = optS(String(absent), shuffle(seq.filter(function (v, j) { return seq.indexOf(v) === j; })).slice(0, 3).map(String)); }
+  return { c: tr('ذاكرة'), pre: tr('احفظ هذه الأرقام جيداً!'), q: q, o: w.o, ok: w.ok, vis: h, rev: h, hide: 1, readMs: 6500, dbg: { seq: seq, x: x, absent: absent },
+    xp: TF('الأرقام التي ظهرت: {0}.', LT(seq.join(' '))) + ' ' + (cq ? TF('عدد مرات ظهور الرقم {0}: {1}.', x, k) : TF('الرقم {0} ليس بينها.', absent)) };
 };
 /* لمحة خاطفة: نقاط ملونة تظهر لحظات */
 PZ.flash = function (d) {
@@ -594,9 +597,9 @@ PZ.flash = function (d) {
     return fig(s);
   }
   w = win4(cnt[T], 1);
-  return { c: 'دقة ملاحظة', pre: 'لمحة خاطفة: نقاط ملوّنة تظهر لحظات ثم تختفي. انتبه لعدد كل لون!', q: 'كم نقطة ' + PCOL[cs[T]].f + ' ظهرت؟', o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), hide: 1, readMs: d ? 4200 : 3600,
+  return { c: tr('دقة ملاحظة'), pre: tr('لمحة خاطفة: نقاط ملوّنة تظهر لحظات ثم تختفي. انتبه لعدد كل لون!'), q: tr('كم نقطة ' + PCOL[cs[T]].f + ' ظهرت؟'), o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), hide: 1, readMs: d ? 4200 : 3600,
     dbg: { pts: pts, c: cs[T] },
-    xp: 'عدد النقاط من كل لون: ' + cs.map(function (c, j) { return PCOL[c].m + ' ' + cnt[j]; }).join('، ') + '.' };
+    xp: TF('عدد النقاط من كل لون: {0}.', cs.map(function (c, j) { return tr(PCOL[c].m) + ' ' + cnt[j]; }).join(tr('، '))) };
 };
 
 /* ===== صناديق وعبارات: واحدة فقط صادقة (أو واحدة فقط كاذبة) ===== */
@@ -610,27 +613,27 @@ PZ.truth = function (d) {
     for (p = 0; p < 4; p++) { cntT = 0; for (i = 0; i < 4; i++) if (val(st[i], i, p)) cntT++; if (oneTrue ? cntT === 1 : cntT === 3) sols.push(p); }
   } while ((sols.length !== 1 || (!kinds[2] && !kinds[3]) || (!kinds[0] && !kinds[1])) && ++guard < 2000);
   h = '<div class="pzbox lines">';
-  for (i = 0; i < 4; i++) h += '<p><b style="background:' + PCOL[i].hex + '"></b>الصندوق ' + names[i] + ': «' + (st[i].t === 0 ? 'الجائزة في داخلي' : st[i].t === 1 ? 'الجائزة ليست في داخلي' : st[i].t === 2 ? 'الجائزة في الصندوق ' + names[st[i].x] : 'الجائزة ليست في الصندوق ' + names[st[i].x]) + '»</p>';
+  for (i = 0; i < 4; i++) h += '<p><b style="background:' + PCOL[i].hex + '"></b>' + TF('{0}: «{1}»', tr('الصندوق ' + names[i]), st[i].t === 0 ? tr('الجائزة في داخلي') : st[i].t === 1 ? tr('الجائزة ليست في داخلي') : st[i].t === 2 ? tr('الجائزة في الصندوق ' + names[st[i].x]) : tr('الجائزة ليست في الصندوق ' + names[st[i].x])) + '</p>';
   h += '</div>';
-  return { c: 'منطق', q: 'في أحد الصناديق جائزة، وعلى كل صندوق عبارة. ' + (oneTrue ? 'عبارة واحدة فقط صادقة' : 'عبارة واحدة فقط كاذبة') + '. أين الجائزة؟', o: names, ok: sols[0], vis: h,
-    why: 'في أي صندوق آخر لا يصحّ شرط «' + (oneTrue ? 'واحدة فقط صادقة' : 'واحدة فقط كاذبة') + '»', dbg: { st: st, oneTrue: oneTrue } };
+  return { c: tr('منطق'), q: oneTrue ? tr('في أحد الصناديق جائزة، وعلى كل صندوق عبارة. عبارة واحدة فقط صادقة. أين الجائزة؟') : tr('في أحد الصناديق جائزة، وعلى كل صندوق عبارة. عبارة واحدة فقط كاذبة. أين الجائزة؟'), o: names.map(function (x) { return tr(x); }), ok: sols[0], vis: h,
+    why: oneTrue ? tr('في أي صندوق آخر لا يصحّ شرط «واحدة فقط صادقة»') : tr('في أي صندوق آخر لا يصحّ شرط «واحدة فقط كاذبة»'), dbg: { st: st, oneTrue: oneTrue } };
 };
 
 /* ===== ترتيب أشخاص من معلومات متفرقة ===== */
 PZ.order = function (d) {
-  var pool = shuffle(['سامي', 'رامي', 'هادي', 'كريم', 'ليلى', 'سلمى', 'نور', 'تالا', 'ماهر', 'زياد', 'يارا', 'جود']), n = d >= 2 ? 5 : 4, ppl = pool.slice(0, n),
+  var pool = shuffle([tr('سامي'), tr('رامي'), tr('هادي'), tr('كريم'), tr('ليلى'), tr('سلمى'), tr('نور'), tr('تالا'), tr('ماهر'), tr('زياد'), tr('يارا'), tr('جود')]), n = d >= 2 ? 5 : 4, ppl = pool.slice(0, n),
     A = pick([['أطول', 'أقصر', 'الأطول', 'الأقصر', 'طولاً'], ['أكبر', 'أصغر', 'الأكبر سناً', 'الأصغر سناً', 'سناً'], ['أسرع', 'أبطأ', 'الأسرع', 'الأبطأ', 'سرعةً']]),
     clues = [], i, h, t, target, q, opts;
   /* ppl مرتبون من الأكثر إلى الأقل؛ المعلومات المتتالية تحدد الترتيب كله */
-  for (i = 0; i < n - 1; i++) clues.push(rnd(2) ? ppl[i] + ' ' + A[0] + ' من ' + ppl[i + 1] : ppl[i + 1] + ' ' + A[1] + ' من ' + ppl[i]);
+  for (i = 0; i < n - 1; i++) clues.push(rnd(2) ? TF('{0} ' + A[0] + ' من {1}', ppl[i], ppl[i + 1]) : TF('{0} ' + A[1] + ' من {1}', ppl[i + 1], ppl[i]));
   clues = shuffle(clues);
   t = d <= 1 ? rnd(2) : d === 2 ? pick([0, 1, 2]) : 3;
-  if (t === 0) { target = 0; q = 'من ' + A[2] + '؟'; } else if (t === 1) { target = n - 1; q = 'من ' + A[3] + '؟'; }
-  else if (t === 2) { target = 1; q = 'من الثاني ' + A[4] + ' بعد ' + A[2] + '؟'; } else { target = 2; q = 'من يقع في الوسط تماماً بينهم؟'; }
+  if (t === 0) { target = 0; q = tr('من ' + A[2] + '؟'); } else if (t === 1) { target = n - 1; q = tr('من ' + A[3] + '؟'); }
+  else if (t === 2) { target = 1; q = tr('من الثاني ' + A[4] + ' بعد ' + A[2] + '؟'); } else { target = 2; q = tr('من يقع في الوسط تماماً بينهم؟'); }
   h = '<div class="pzbox lines">';
   for (i = 0; i < clues.length; i++) h += '<p>' + clues[i] + '</p>';
   h += '</div>';
   opts = shuffle(ppl.filter(function (x, j) { return j !== target; })).slice(0, 3).concat([ppl[target]]); opts = shuffle(opts);
-  return { c: 'منطق', q: 'اقرأ المعلومات كلها ثم أجب: ' + q, o: opts, ok: opts.indexOf(ppl[target]), vis: h,
-    why: 'الترتيب: ' + ppl.join('، ثم '), dbg: { ppl: ppl, clues: clues, target: target, more: A[0], less: A[1] } };
+  return { c: tr('منطق'), q: TF('اقرأ المعلومات كلها ثم أجب: {0}', q), o: opts, ok: opts.indexOf(ppl[target]), vis: h,
+    why: TF('الترتيب من ' + A[2] + ' إلى ' + A[3] + ': {0}', ppl.join(tr('، ثم '))), dbg: { ppl: ppl, clues: clues, target: target, more: A[0], less: A[1] } };
 };

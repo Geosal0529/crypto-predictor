@@ -18,7 +18,8 @@ module.exports = { keysOf };
 if (require.main === module) {
   // --not <lang file> ...: leave out the keys that already have a row in those tables
   const args = process.argv.slice(2), ni = args.indexOf('--not'), files = ni < 0 ? args : args.slice(0, ni), have = {};
-  (ni < 0 ? [] : args.slice(ni + 1)).forEach(f => { const ast = acorn.parse(fs.readFileSync(f, 'utf8'), { ecmaVersion: 5 }); ast.body.forEach(st => { const c = st.expression; if (c && c.type === 'CallExpression' && c.callee.name === 'X') have[c.arguments[0].value] = 1; }); });
+  // the tables are run, not read: many rows are made by loops (one sentence per colour, shape or direction)
+  (ni < 0 ? [] : args.slice(ni + 1)).forEach(f => { require('vm').runInNewContext(fs.readFileSync(f, 'utf8'), { X: function (a) { have[a] = 1; }, XN: function () {} }); });
   const seen = {}, order = [];
   files.forEach(f => keysOf(f).forEach(([k, l]) => { if (have[k]) return; if (!seen[k]) { seen[k] = []; order.push(k); } seen[k].push(f.replace(/^.*\//, '').replace('.js', '') + ':' + l); }));
   order.forEach((k, i) => console.log((i + 1) + '\t' + k));

@@ -47,3 +47,6 @@ function ordR(r) {
   if (LG === 'fr') return r === 1 ? '1re' : r + 'e';
   return String(r);
 }
+var QM = RTL ? '؟' : '?';      /* علامة الاستفهام المرسومة داخل صور الأسئلة */
+NAR.hrs = function (n) { return n === 1 ? 'ساعة' : n === 2 ? 'ساعتين' : n + ' ساعات'; };
+NAR.mins = function (n) { return n + (n <= 10 ? ' دقائق' : ' دقيقة'); };
