@@ -9,7 +9,7 @@ XN('others', ['+ {0} more player', '+ {0} more players'], ['+ {0} spelare till',
 XN('games', ['{0} game', '{0} games'], ['{0} omgång', '{0} omgångar'], ['{0} Spiel', '{0} Spiele'], ['{0} partie', '{0} parties'], ['{0} partida', '{0} partidas']);
 XN('abil', ['{0} power', '{0} powers'], ['{0} kraft', '{0} krafter'], ['{0} Kraft', '{0} Kräfte'], ['{0} pouvoir', '{0} pouvoirs'], ['{0} poder', '{0} poderes']);
 /* أسماء من جداول المحرك: المراحل، ترتيبها، أطوال المباراة، من يلعب */
-X('تركيز', 'Focus', 'Fokus', 'Fokus', 'Focus', 'Enfoque');
+X('تركيز', 'Focus', 'Fokus', 'Fokus', 'Concentration', 'Concentración');
 X('تحدّي', 'Challenge', 'Utmaning', 'Challenge', 'Défi', 'Reto');
 X('نار', 'Fire', 'Eld', 'Feuer', 'Feu', 'Fuego');
 X('الأولى', '1', '1', '1', '1', '1');

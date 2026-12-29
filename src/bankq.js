@@ -38,28 +38,31 @@ var MY = (function () {
     a = shuffle(d.it.slice()); a.sort(function (x, y) { return x.u - y.u; });
     for (j = 0; j < a.length && j < n; j++) {
       e = a[j]; e.u = d.g; o = shuffle(e.o.slice());
-      out.push({ id: 'my' + e.i, c: 'أسئلتنا', q: e.q, o: o, ok: o.indexOf(e.o[0]), xp: e.x || '', st: 'my', my: 1, dl: 1, openMs: Math.min(32000, Math.max(20000, 9000 + e.q.length * 170)) });
+      out.push({ id: 'my' + e.i, c: tr('أسئلتنا'), q: e.q, o: o, ok: o.indexOf(e.o[0]), xp: e.x || '', st: 'my', my: 1, dl: 1, openMs: Math.min(32000, Math.max(20000, 9000 + e.q.length * 170)) });
       if (e.x) { out[out.length - 1].why = e.x; out[out.length - 1].revMs = 9000; }      /* شرح الأهل يظهر على الشاشة عند كشف الجواب، ويبقى الكشف تسع ثوانٍ ليُقرأ */
     }
     st();
     return out;
   }
-  /* نص يُحفظ خارج اللعبة: «س:» السؤال، «ص:» الجواب الصحيح، ثلاثة أسطر «خ:» للأجوبة الخاطئة، «ش:» الشرح إن وُجد، وسطر فارغ بين سؤال وآخر */
+  /* نص يُحفظ خارج اللعبة: «س:» السؤال، «ص:» الجواب الصحيح، ثلاثة أسطر «خ:» للأجوبة الخاطئة، «ش:» الشرح إن وُجد، وسطر فارغ بين سؤال وآخر.
+     في غير العربية الحروف Q و A و W و E (سؤال، جواب، خطأ، شرح)؛ والقراءة تقبل النوعين بأي لغة كانت الصفحة */
+  var TL = RTL ? ['س', 'ص', 'خ', 'ش'] : ['Q', 'A', 'W', 'E'];
   function toText(list) {
     var out = [], j, e;
-    for (j = 0; j < list.length; j++) { e = list[j]; out.push('س: ' + e.q + '\nص: ' + e.o[0] + '\nخ: ' + e.o[1] + '\nخ: ' + e.o[2] + '\nخ: ' + e.o[3] + (e.x ? '\nش: ' + e.x : '')); }
+    for (j = 0; j < list.length; j++) { e = list[j]; out.push(TL[0] + ': ' + e.q + '\n' + TL[1] + ': ' + e.o[0] + '\n' + TL[2] + ': ' + e.o[1] + '\n' + TL[2] + ': ' + e.o[2] + '\n' + TL[2] + ': ' + e.o[3] + (e.x ? '\n' + TL[3] + ': ' + e.x : '')); }
     return out.join('\n\n');
   }
   function fromText(text) {
-    var lines = String(text || '').split(/\r?\n/), out = [], cur = null, j, m, c;
+    var lines = String(text || '').split(/\r?\n/), out = [], cur = null, j, m, c, k;
     function flush() { if (cur) { c = check(cur.q, [cur.r].concat(cur.w.slice(0, 3)), cur.x); out.push(typeof c === 'string' || cur.w.length < 3 || !cur.r ? { bad: typeof c === 'string' ? c : 'o', q: clean(cur.q, LQ) } : c); } cur = null; }      /* جواب خاطئ رابع فما فوق يُهمل */
     for (j = 0; j < lines.length; j++) {
-      m = /^\s*([سصخش])\s*[:：]\s*(.*)$/.exec(lines[j]);
+      m = /^\s*([سصخشQAWEqawe])\s*[:：]\s*(.*)$/.exec(lines[j]);
       if (!m) continue;
-      if (m[1] === 'س') { flush(); cur = { q: m[2], r: '', w: [], x: '' }; }
+      k = 'سصخش'.indexOf(m[1]); if (k < 0) k = 'QAWE'.indexOf(m[1].toUpperCase());
+      if (k === 0) { flush(); cur = { q: m[2], r: '', w: [], x: '' }; }
       else if (!cur) continue;
-      else if (m[1] === 'ص') cur.r = m[2];
-      else if (m[1] === 'خ') cur.w.push(m[2]);
+      else if (k === 1) cur.r = m[2];
+      else if (k === 2) cur.w.push(m[2]);
       else cur.x = m[2];
     }
     flush();
@@ -82,6 +85,7 @@ var QB = (function () {
 
   function norm(s) { return String(s).replace(/[\u202A\u202C\u0640\s،؟?!.«»"':,-]/g, ''); }
   function ltr(s) { return LRE + s + PDF; }
+  var SEP = RTL ? ' ، ' : ', ';      /* فاصل قائمة الأعداد */
   function add(it) {
     var n;
     if (it.text) { n = norm(it.text); if (seenText[n]) return; seenText[n] = 1; }
@@ -136,6 +140,11 @@ var QB = (function () {
     function base(r, dir, text, lv) { return { id: hid(t.k + dir + r[0]), lv: lv, g: t.g || 'gen', k: t.k, f: t.k + '|' + r[0], st: 'gen', c: t.c, text: text }; }
     rows.forEach(function (r) {
       var it, ex;
+      if (type === 'q4' && LI >= 0) {      /* بلغة أخرى: السؤال واختياراته من جدول اللغة (صفوف «kid:» في lang-q.js)، والمعرّف هو نفسه؛ ما لا ترجمة له لا يدخل */
+        ex = tr('kid:' + r[0]).split('|');
+        if (ex.length !== 5) { issues.push('no translation: ' + r[0]); return; }
+        it = base(r, '|', ex[0], +r[5] - 1); it.c = tr(t.c); it.mk = (function (e) { return function () { return mc(e[0], e[1], [e[2], e[3], e[4]]); }; })(ex); add(it); return;
+      }
       if (type === 'q4') { it = base(r, '|', r[0], +r[5] - 1); it.mk = function () { return mc(r[0], r[1], [r[2], r[3], r[4]]); }; add(it); return; }
       if (type === 'qa') { B.push(r[1]); return; }
       A.push(r[0]); B.push(r[1]); cA[r[0]] = (cA[r[0]] || 0) + 1; cB[r[1]] = (cB[r[1]] || 0) + 1;
@@ -173,22 +182,28 @@ var QB = (function () {
     });
   }
   function addCountries() {
-    var rows = [], caps = [], names = [], i, tc = { k: 'cap', near: 1 };
+    var rows = [], caps = [], names = [], i, tc = { k: 'cap', near: 1 }, capOf = {};
+    /* بلغة أخرى: اسم البلد وعاصمته من GEOX (geo-i18n.js)، والاختيار والمناطق تبقى بالأسماء العربية ثم تُترجم */
+    function CN(ar) { return LI < 0 ? ar : ctryX(ar); }
+    function CP(arCap) { return LI < 0 ? arCap : capX(capOf[arCap]); }
+    function plain(x) { return x.toLowerCase().replace(/[^a-z]/g, ''); }
+    /* لا سؤال عاصمة بهذه اللغة: لا اسم معتمداً لها فيها، أو اسمها يحوي اسم البلد (Mexico City، Kongo-Kinshasa) */
+    function noCap(r) { var a, b; if (LI < 0) return false; if (!capX(r[0])) return true; a = plain(ctryX(r[0])); b = plain(capX(r[0])); return a.length > 2 && b.length > 2 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0); }
     for (i = 0; i < COUNTRIES.length; i++) rows.push(COUNTRIES[i].split('|'));
-    rows.forEach(function (r) { var star = /\*$/.test(r[3]); r[4] = star; r[3] = r[3].replace('*', ''); REG[r[0]] = r[3]; names.push(r[0]); if (r[1]) { caps.push(r[1]); REG[r[1]] = r[3]; } });
+    rows.forEach(function (r) { var star = /\*$/.test(r[3]); r[4] = star; r[3] = r[3].replace('*', ''); REG[r[0]] = r[3]; names.push(r[0]); if (r[1] && noCap(r)) r[1] = ''; if (r[1]) { caps.push(r[1]); REG[r[1]] = r[3]; capOf[r[1]] = r[0]; } });
     for (i = 0; i < ARAB.length; i++) { REG[ARAB[i]] = 'arab'; }
     rows.forEach(function (r) { if (r[1] && REG[r[0]] === 'arab') REG[r[1]] = 'arab'; });
     rows.forEach(function (r) {
-      var lv = +r[2] - 1, q, q2, q3, others;
-      function xcap() { return 'عاصمة ' + r[0] + ' هي ' + r[1] + '.'; }
+      var lv = +r[2] - 1, q, q2, q3, others, cn = CN(r[0]), cp = r[1] ? CP(r[1]) : '';
+      function xcap() { return TF('عاصمة {0} هي {1}', cn, cp) + '.'; }
       if (r[1]) {
-        q = 'ما عاصمة ' + r[0] + '؟'; q2 = r[1] + ' عاصمة أي بلد؟';
-        add({ id: hid('cap>' + r[0]), lv: lv, g: 'geo', k: 'cap', f: 'cap|' + r[0], st: 'gen', c: 'عواصم', text: q, mk: function () { return mc(q, r[1], choose(tc, caps, r[1], null)); }, x: xcap });
-        add({ id: hid('cap<' + r[0]), lv: lv, g: 'geo', k: 'capr', f: 'cap|' + r[0], st: 'gen', c: 'عواصم', text: q2, mk: function () { return mc(q2, r[0], choose(tc, names, r[0], null)); }, x: xcap });
+        q = TF('ما عاصمة {0}؟', cn); q2 = TF('{0} عاصمة أي بلد؟', cp);
+        add({ id: hid('cap>' + r[0]), lv: lv, g: 'geo', k: 'cap', f: 'cap|' + r[0], st: 'gen', c: tr('عواصم'), text: q, mk: function () { return mc(q, cp, choose(tc, caps, r[1], null).map(CP)); }, x: xcap });
+        add({ id: hid('cap<' + r[0]), lv: lv, g: 'geo', k: 'capr', f: 'cap|' + r[0], st: 'gen', c: tr('عواصم'), text: q2, mk: function () { return mc(q2, cn, choose(tc, names, r[0], null).map(CN)); }, x: xcap });
       }
       if (!r[4]) {
-        q3 = 'في أي قارة تقع ' + r[0] + '؟'; others = CONTS.filter(function (c) { return c !== r[3]; });
-        add({ id: hid('cont>' + r[0]), lv: Math.max(0, lv - 1), g: 'geo', k: 'cont', f: 'cont|' + r[0], st: 'gen', c: 'جغرافيا', text: q3, mk: function () { return mc(q3, r[3], sample(others, 3)); }, x: function () { return r[0] + ' في قارة ' + r[3] + '.'; } });
+        q3 = TF('في أي قارة تقع {0}؟', cn); others = CONTS.filter(function (c) { return c !== r[3]; });
+        add({ id: hid('cont>' + r[0]), lv: Math.max(0, lv - 1), g: 'geo', k: 'cont', f: 'cont|' + r[0], st: 'gen', c: tr('جغرافيا'), text: q3, mk: function () { return mc(q3, tr(r[3]), sample(others, 3).map(tr)); }, x: function () { return TF('{0} في قارة {1}', cn, tr(r[3])) + '.'; } });
       }
     });
   }
@@ -229,7 +244,7 @@ var QB = (function () {
 
   /* ----- المولِّدات: أجوبتها محسوبة ----- */
   function G(kind, params, lv, g, c, text, mk) {
-    add({ id: hid('g|' + kind + '|' + params), lv: lv, g: g, k: kind, f: 'g|' + kind + '|' + params, st: 'calc', c: c, text: text, mk: mk,
+    add({ id: hid('g|' + kind + '|' + params), lv: lv, g: g, k: kind, f: 'g|' + kind + '|' + params, st: 'calc', c: tr(c), text: text, mk: mk,
       x: XG[kind] ? function () { return XG[kind](String(params).split(',')); } : null });
   }
   /* ----- شروح الأسئلة المحسوبة: تُحسب من معطيات السؤال وحدها، مستقلة عن حساب الجواب (الاختبار يقارن الاثنين) ----- */
@@ -238,59 +253,62 @@ var QB = (function () {
     add: function (p) { var a = +p[0], b = +p[1]; return E(a + ' + ' + b + ' = ' + (a + b)) + '.'; },
     k1a: function (p) { var a = +p[0], b = +p[1]; return E(a + ' + ' + b + ' = ' + (a + b)) + '.'; },
     k1s: function (p) { var a = +p[0], b = +p[1]; return E(a + ' − ' + b + ' = ' + (a - b)) + '.'; },
-    k1n: function (p) { var n = +p[0]; return 'نعدّ: ' + E(n + ' ، ' + (n + 1)) + '. بعد ' + n + ' يأتي ' + (n + 1) + '.'; },
-    k1p: function (p) { var n = +p[0]; return 'نعدّ: ' + E((n - 1) + ' ، ' + n) + '. قبل ' + n + ' يأتي ' + (n - 1) + '.'; },
-    k1b: function (p) { var a = p.map(Number).sort(function (x, y) { return x - y; }); return 'بالترتيب من الأصغر إلى الأكبر: ' + E(a.join(' ، ')) + '. الأكبر ' + a[3] + '.'; },
-    k1m: function (p) { var a = p.map(Number).sort(function (x, y) { return x - y; }); return 'بالترتيب من الأصغر إلى الأكبر: ' + E(a.join(' ، ')) + '. الأصغر ' + a[0] + '.'; },
-    k1c: function (p) { var s0 = +p[0]; return 'العدّ كاملاً: ' + E(s0 + ' ، ' + (s0 + 1) + ' ، ' + (s0 + 2) + ' ، ' + (s0 + 3)) + '.'; },
+    k1n: function (p) { var n = +p[0]; return TF('نعدّ: {0}. بعد {1} يأتي {2}', E(n + SEP + (n + 1)), n, n + 1) + '.'; },
+    k1p: function (p) { var n = +p[0]; return TF('نعدّ: {0}. قبل {1} يأتي {2}', E((n - 1) + SEP + n), n, n - 1) + '.'; },
+    k1b: function (p) { var a = p.map(Number).sort(function (x, y) { return x - y; }); return TF('بالترتيب من الأصغر إلى الأكبر: {0}. الأكبر {1}', E(a.join(SEP)), a[3]) + '.'; },
+    k1m: function (p) { var a = p.map(Number).sort(function (x, y) { return x - y; }); return TF('بالترتيب من الأصغر إلى الأكبر: {0}. الأصغر {1}', E(a.join(SEP)), a[0]) + '.'; },
+    k1c: function (p) { var s0 = +p[0]; return TF('العدّ كاملاً: {0}', E(s0 + SEP + (s0 + 1) + SEP + (s0 + 2) + SEP + (s0 + 3))) + '.'; },
     sub: function (p) { var a = +p[0], b = +p[1]; return E(a + ' − ' + b + ' = ' + (a - b)) + '.'; },
     mul: function (p) { var a = +p[0], b = +p[1]; return E(a + ' × ' + b + ' = ' + (a * b)) + '.'; },
-    div: function (p) { var a = +p[0], b = +p[1]; return E((a * b) + ' ÷ ' + a + ' = ' + b) + ' لأن ' + E(a + ' × ' + b + ' = ' + (a * b)) + '.'; },
-    half: function (p) { var n = +p[0]; return 'نصف العدد: ' + E(n + ' ÷ 2 = ' + (n / 2)) + '.'; },
-    dbl: function (p) { var n = +p[0]; return 'ضعف العدد: ' + E(n + ' × 2 = ' + (n * 2)) + '.'; },
-    mul2: function (p) { var a = +p[0], b = +p[1], t = Math.floor(a / 10) * 10, o = a % 10; return 'نضرب العشرات ثم الآحاد ونجمع: ' + E(t + ' × ' + b + ' = ' + (t * b)) + ' و' + E(o + ' × ' + b + ' = ' + (o * b)) + '، والمجموع ' + (t * b + o * b) + '.'; },
-    asb: function (p) { var a = +p[0], b = +p[1], c = +p[2]; return E(a + ' + ' + b + ' = ' + (a + b)) + ' ثم ' + E((a + b) + ' − ' + c + ' = ' + (a + b - c)) + '.'; },
+    div: function (p) { var a = +p[0], b = +p[1]; return TF('{0} لأن {1}', E((a * b) + ' ÷ ' + a + ' = ' + b), E(a + ' × ' + b + ' = ' + (a * b))) + '.'; },
+    half: function (p) { var n = +p[0]; return TF('نصف العدد: {0}', E(n + ' ÷ 2 = ' + (n / 2))) + '.'; },
+    dbl: function (p) { var n = +p[0]; return TF('ضعف العدد: {0}', E(n + ' × 2 = ' + (n * 2))) + '.'; },
+    mul2: function (p) { var a = +p[0], b = +p[1], t = Math.floor(a / 10) * 10, o = a % 10; return TF('نضرب العشرات ثم الآحاد ونجمع: {0} و{1}، والمجموع {2}', E(t + ' × ' + b + ' = ' + (t * b)), E(o + ' × ' + b + ' = ' + (o * b)), t * b + o * b) + '.'; },
+    asb: function (p) { var a = +p[0], b = +p[1], c = +p[2]; return TF('{0} ثم {1}', E(a + ' + ' + b + ' = ' + (a + b)), E((a + b) + ' − ' + c + ' = ' + (a + b - c))) + '.'; },
     pct: function (p) {
       var k = +p[0], n = +p[1], d = { 10: ['عُشر العدد', 10], 20: ['خُمس العدد', 5], 25: ['ربع العدد', 4], 50: ['نصف العدد', 2] }[k];
-      if (d) return E(k + '%') + ' تعني ' + d[0] + ': ' + E(n + ' ÷ ' + d[1] + ' = ' + (n / d[1])) + '.';
-      return E('75%') + ' تعني ثلاثة أرباع العدد: ' + E(n + ' ÷ 4 = ' + (n / 4)) + ' ثم ' + E((n / 4) + ' × 3 = ' + (n / 4 * 3)) + '.';
+      if (d) return TF('{0} تعني {1}: {2}', E(PCT(k)), tr(d[0]), E(n + ' ÷ ' + d[1] + ' = ' + (n / d[1]))) + '.';
+      return TF('{0} تعني ثلاثة أرباع العدد: {1} ثم {2}', E(PCT(75)), E(n + ' ÷ 4 = ' + (n / 4)), E((n / 4) + ' × 3 = ' + (n / 4 * 3))) + '.';
     },
-    sq: function (p) { var n = +p[0]; return 'مربع العدد هو العدد مضروباً في نفسه: ' + E(n + ' × ' + n + ' = ' + (n * n)) + '.'; },
-    rt: function (p) { var n = +p[0]; return 'الجذر ' + n + ' لأن ' + E(n + ' × ' + n + ' = ' + (n * n)) + '.'; },
-    min: function (p) { var h = +p[0], m = +p[1]; return 'في الساعة 60 دقيقة: ' + E(h + ' × 60 = ' + (h * 60)) + ' ثم ' + E((h * 60) + ' + ' + m + ' = ' + (h * 60 + m)) + '.'; },
-    sec: function (p) { var m = +p[0]; return 'في الدقيقة 60 ثانية: ' + E(m + ' × 60 = ' + (m * 60)) + '.'; },
-    chg: function (p) { var n = +p[0], b = +p[1], cost = n * b, paid = cost <= 100 ? 100 : cost <= 200 ? 200 : 500; return 'ثمن الأقلام ' + E(n + ' × ' + b + ' = ' + cost) + '، والباقي ' + E(paid + ' − ' + cost + ' = ' + (paid - cost)) + '.'; },
-    dvc: function (p) { var N = +p[0], k = +p[1], f = Math.floor(N / k); return 'هي مضاعفات ' + k + ' من ' + k + ' إلى ' + (f * k) + '، وعددها ' + f + '.'; },
-    clk: function (p) { var h = +p[0], g = Math.min(h, 12 - h); return 'عقرب الدقائق عند 12، وبين كل رقمين متجاورين على الساعة 30 درجة: ' + E(g + ' × 30 = ' + (g * 30)) + '.'; },
-    ord: function (p) { var a = +p[0], b = +p[1], c = +p[2]; return 'الضرب قبل الجمع: ' + E(b + ' × ' + c + ' = ' + (b * c)) + ' ثم ' + E(a + ' + ' + (b * c) + ' = ' + (a + b * c)) + '.'; },
-    ord2: function (p) { var a = +p[0], b = +p[1], c = +p[2], d = +p[3]; return 'الضرب قبل الطرح: ' + E(a + ' × ' + b + ' = ' + (a * b)) + ' و' + E(c + ' × ' + d + ' = ' + (c * d)) + ' ثم ' + E((a * b) + ' − ' + (c * d) + ' = ' + (a * b - c * d)) + '.'; },
-    mm: function (p) { var a = +p[0], b = +p[1], c = +p[2], d = +p[3]; return E(a + ' × ' + b + ' = ' + (a * b)) + ' و' + E(c + ' × ' + d + ' = ' + (c * d)) + ' ثم ' + E((a * b) + ' + ' + (c * d) + ' = ' + (a * b + c * d)) + '.'; },
-    rem: function (p) { var N = +p[0], k = +p[1], q = Math.floor(N / k); return 'أكبر مضاعف للعدد ' + k + ' لا يتجاوز ' + N + ' هو ' + E(k + ' × ' + q + ' = ' + (k * q)) + '، والباقي ' + E(N + ' − ' + (k * q) + ' = ' + (N - k * q)) + '.'; },
-    age: function (p) { var k = +p[0], s = +p[1]; return 'عمر الابن جزء واحد وعمر الأب ' + k + ' أجزاء، فالمجموع ' + (k + 1) + ' أجزاء: ' + E((s * (k + 1)) + ' ÷ ' + (k + 1) + ' = ' + s) + '.'; },
-    spd: function (p) { var sp = +p[0], m = +p[1]; return 'المسافة = السرعة × الزمن بالساعات: ' + E(sp + ' × ' + m + ' ÷ 60 = ' + (sp * m / 60)) + '.'; },
+    sq: function (p) { var n = +p[0]; return TF('مربع العدد هو العدد مضروباً في نفسه: {0}', E(n + ' × ' + n + ' = ' + (n * n))) + '.'; },
+    rt: function (p) { var n = +p[0]; return TF('الجذر {0} لأن {1}', n, E(n + ' × ' + n + ' = ' + (n * n))) + '.'; },
+    min: function (p) { var h = +p[0], m = +p[1]; return TF('في الساعة 60 دقيقة: {0} ثم {1}', E(h + ' × 60 = ' + (h * 60)), E((h * 60) + ' + ' + m + ' = ' + (h * 60 + m))) + '.'; },
+    sec: function (p) { var m = +p[0]; return TF('في الدقيقة 60 ثانية: {0}', E(m + ' × 60 = ' + (m * 60))) + '.'; },
+    chg: function (p) { var n = +p[0], b = +p[1], cost = n * b, paid = cost <= 100 ? 100 : cost <= 200 ? 200 : 500; return TF('ثمن الأقلام {0}، والباقي {1}', E(n + ' × ' + b + ' = ' + cost), E(paid + ' − ' + cost + ' = ' + (paid - cost))) + '.'; },
+    dvc: function (p) { var N = +p[0], k = +p[1], f = Math.floor(N / k); return TF('هي مضاعفات {0} من {1} إلى {2}، وعددها {3}', k, k, f * k, f) + '.'; },
+    clk: function (p) { var h = +p[0], g = Math.min(h, 12 - h); return TF('عقرب الدقائق عند 12، وبين كل رقمين متجاورين على الساعة 30 درجة: {0}', E(g + ' × 30 = ' + (g * 30))) + '.'; },
+    ord: function (p) { var a = +p[0], b = +p[1], c = +p[2]; return TF('الضرب قبل الجمع: {0} ثم {1}', E(b + ' × ' + c + ' = ' + (b * c)), E(a + ' + ' + (b * c) + ' = ' + (a + b * c))) + '.'; },
+    ord2: function (p) { var a = +p[0], b = +p[1], c = +p[2], d = +p[3]; return TF('الضرب قبل الطرح: {0} و{1} ثم {2}', E(a + ' × ' + b + ' = ' + (a * b)), E(c + ' × ' + d + ' = ' + (c * d)), E((a * b) + ' − ' + (c * d) + ' = ' + (a * b - c * d))) + '.'; },
+    mm: function (p) { var a = +p[0], b = +p[1], c = +p[2], d = +p[3]; return TF('{0} و{1} ثم {2}', E(a + ' × ' + b + ' = ' + (a * b)), E(c + ' × ' + d + ' = ' + (c * d)), E((a * b) + ' + ' + (c * d) + ' = ' + (a * b + c * d))) + '.'; },
+    rem: function (p) { var N = +p[0], k = +p[1], q = Math.floor(N / k); return TF('أكبر مضاعف للعدد {0} لا يتجاوز {1} هو {2}، والباقي {3}', k, N, E(k + ' × ' + q + ' = ' + (k * q)), E(N + ' − ' + (k * q) + ' = ' + (N - k * q))) + '.'; },
+    age: function (p) { var k = +p[0], s = +p[1]; return TF('عمر الابن جزء واحد وعمر الأب {0} أجزاء، فالمجموع {1} أجزاء: {2}', k, k + 1, E((s * (k + 1)) + ' ÷ ' + (k + 1) + ' = ' + s)) + '.'; },
+    spd: function (p) { var sp = +p[0], m = +p[1]; return TF('المسافة = السرعة × الزمن بالساعات: {0}', E(sp + ' × ' + m + ' ÷ 60 = ' + (sp * m / 60))) + '.'; },
     dig: function (p) {
       var d = +p[0], N = +p[1], o = 0, t = 0, h = 0, i;
       for (i = 1; i <= N; i++) { if (i % 10 === d) o++; if (i >= 10 && Math.floor(i / 10) % 10 === d) t++; if (i >= 100 && Math.floor(i / 100) === d) h++; }
-      return 'نعدّه في كل خانة: الآحاد ' + o + '، العشرات ' + t + (h ? '، المئات ' + h : '') + '. المجموع ' + (o + t + h) + '.';
+      return (h ? TF('نعدّه في كل خانة: الآحاد {0}، العشرات {1}، المئات {2}. المجموع {3}', o, t, h, o + t + h) : TF('نعدّه في كل خانة: الآحاد {0}، العشرات {1}. المجموع {2}', o, t, o + t)) + '.';
     },
-    sqa: function (p) { var a = +p[0], d = +p[1]; return 'كل عدد يزيد ' + d + ' عن سابقه: ' + E((a + 3 * d) + ' + ' + d + ' = ' + (a + 4 * d)) + '.'; },
-    sqd: function (p) { var a = +p[0], d = +p[1]; return 'كل عدد ينقص ' + d + ' عن سابقه: ' + E((a - 3 * d) + ' − ' + d + ' = ' + (a - 4 * d)) + '.'; },
-    sqg: function (p) { var a = +p[0], r = +p[1], l = a * r * r * r; return 'كل عدد يساوي سابقه مضروباً في ' + r + ': ' + E(l + ' × ' + r + ' = ' + (l * r)) + '.'; },
-    sqq: function (p) { var k = +p[0]; return 'الحدود مربعات الأعداد 1 و2 و3 و4 و5 مضافاً إليها ' + k + '، والتالي: ' + E('6 × 6 + ' + k + ' = ' + (36 + k)) + '.'; },
-    sqt: function (p) { var a = +p[0]; return 'الزيادة تكبر واحداً كل مرة: +1، +2، +3، +4، ثم +5: ' + E((a + 10) + ' + 5 = ' + (a + 15)) + '.'; },
-    sqm: function (p) { var a = +p[0], t = a, i; for (i = 0; i < 4; i++) t = t * 2 + 1; return 'كل عدد يساوي ضعف سابقه زائد 1: ' + E(t + ' × 2 + 1 = ' + (t * 2 + 1)) + '.'; },
-    sqf: function (p) { var a = +p[0], d = +p[1]; return 'كل عدد يساوي مجموع العددين قبله: ' + E((a + 2 * d) + ' + ' + (2 * a + 3 * d) + ' = ' + (3 * a + 5 * d)) + '.'; },
+    sqa: function (p) { var a = +p[0], d = +p[1]; return TF('كل عدد يزيد {0} عن سابقه: {1}', d, E((a + 3 * d) + ' + ' + d + ' = ' + (a + 4 * d))) + '.'; },
+    sqd: function (p) { var a = +p[0], d = +p[1]; return TF('كل عدد ينقص {0} عن سابقه: {1}', d, E((a - 3 * d) + ' − ' + d + ' = ' + (a - 4 * d))) + '.'; },
+    sqg: function (p) { var a = +p[0], r = +p[1], l = a * r * r * r; return TF('كل عدد يساوي سابقه مضروباً في {0}: {1}', r, E(l + ' × ' + r + ' = ' + (l * r))) + '.'; },
+    sqq: function (p) { var k = +p[0]; return TF('الحدود مربعات الأعداد 1 و2 و3 و4 و5 مضافاً إليها {0}، والتالي: {1}', k, E('6 × 6 + ' + k + ' = ' + (36 + k))) + '.'; },
+    sqt: function (p) { var a = +p[0]; return TF('الزيادة تكبر واحداً كل مرة: +1، +2، +3، +4، ثم +5: {0}', E((a + 10) + ' + 5 = ' + (a + 15))) + '.'; },
+    sqm: function (p) { var a = +p[0], t = a, i; for (i = 0; i < 4; i++) t = t * 2 + 1; return TF('كل عدد يساوي ضعف سابقه زائد 1: {0}', E(t + ' × 2 + 1 = ' + (t * 2 + 1))) + '.'; },
+    sqf: function (p) { var a = +p[0], d = +p[1]; return TF('كل عدد يساوي مجموع العددين قبله: {0}', E((a + 2 * d) + ' + ' + (2 * a + 3 * d) + ' = ' + (3 * a + 5 * d))) + '.'; },
     wscr: function (p) { return 'الحروف المبعثرة هي حروف كلمة «' + p[0] + '».'; },
-    mna: function (p) { var n = MONTHS.map(function (m) { return m[+p[0]]; }), i = +p[1]; return 'بعد ' + n[i] + ' يأتي ' + n[(i + 1) % 12] + '.'; },
-    mnb: function (p) { var n = MONTHS.map(function (m) { return m[+p[0]]; }), i = +p[1]; return 'قبل ' + n[i] + ' يأتي ' + n[(i + 11) % 12] + '.'; },
-    mnd: function (p) { var i = +p[1]; return 'شهر ' + MONTHS[i][+p[0]] + ' فيه ' + MONTHS[i][2] + ' يوماً.'; },
+    mna: function (p) { var s0 = +p[0], i = +p[1]; return TF('بعد {0} يأتي {1}', mIn(s0, i), mIn(s0, (i + 1) % 12)) + '.'; },
+    mnb: function (p) { var s0 = +p[0], i = +p[1]; return TF('قبل {0} يأتي {1}', mIn(s0, i), mIn(s0, (i + 11) % 12)) + '.'; },
+    mnd: function (p) { var i = +p[1]; return TF('شهر {0} فيه {1} يوماً.', mLab(+p[0], i), MONTHS[i][2]); },
     mnx: function (p) { var i = +p[1], s = +p[0]; return MONTHS[i][s] + ' و' + MONTHS[i][1 - s] + ' اسمان للشهر نفسه، وهو الشهر ' + (i + 1) + ' من السنة.'; },
-    dya: function (p) { var i = +p[0]; return 'بعد ' + DAYS[i] + ' يأتي ' + DAYS[(i + 1) % 7] + '.'; },
-    dyb: function (p) { var i = +p[0]; return 'قبل ' + DAYS[i] + ' يأتي ' + DAYS[(i + 6) % 7] + '.'; },
-    dy2: function (p) { var i = +p[0]; return 'غداً ' + DAYS[(i + 1) % 7] + '، وبعد غد ' + DAYS[(i + 2) % 7] + '.'; },
-    dyn: function (p) { var i = +p[0], n = +p[1], w = Math.floor(n / 7), r = n % 7; return 'كل 7 أيام يعود اليوم نفسه. ' + E(n + ' = ' + w + ' × 7 + ' + r) + '، فنتقدم بمقدار الباقي ' + r + ' بعد ' + DAYS[i] + ': ' + DAYS[(i + r) % 7] + '.'; }
+    dya: function (p) { var i = +p[0]; return tr('بعد ' + DAYS[i] + ' يأتي ' + DAYS[(i + 1) % 7]) + '.'; },      /* جملة كاملة لكل يوم: أداة التعريف تختلف بين اللغات */
+    dyb: function (p) { var i = +p[0]; return tr('قبل ' + DAYS[i] + ' يأتي ' + DAYS[(i + 6) % 7]) + '.'; },
+    dy2: function (p) { var i = +p[0]; return TF('غداً {0}، وبعد غد {1}', dayIn((i + 1) % 7), dayIn((i + 2) % 7)) + '.'; },
+    dyn: function (p) { var i = +p[0], n = +p[1], w = Math.floor(n / 7), r = n % 7; return TF('كل 7 أيام يعود اليوم نفسه. {0}، فنتقدم بمقدار الباقي {1} بعد {2}: {3}', E(n + ' = ' + w + ' × 7 + ' + r), r, dayIn(i), dayIn((i + r) % 7)) + '.'; }
   };
-  function expr(e) { return 'كم يساوي ' + ltr(e) + '؟'; }
+  /* اسم الشهر اختياراً أو أول الجملة (March، Mars)، واسمه وسط الجملة (mars). بغير العربية تسمية واحدة للأشهر */
+  function mLab(sys, i) { return LI < 0 ? MONTHS[i][sys] : tr(MONTHS[i][0]); }
+  function mIn(sys, i) { return LI < 0 ? MONTHS[i][sys] : tr('شهر ' + MONTHS[i][0]); }
+  function expr(e) { return TF('كم يساوي {0}؟', ltr(e)); }
   function addMath() {
     var a, b, c, d, n, q, v;
     for (a = 11; a <= 58; a++) for (b = 6; b <= 37; b++) if ((a * 7 + b * 13) % 17 === 0 && a + b <= 99) (function (a, b) { var q = expr(a + ' + ' + b); G('add', a + ',' + b, 0, 'math', 'حساب سريع', q, function () { return numQ(q, a + b, pick([1, 2, 10]), 1); }); })(a, b);
@@ -300,44 +318,44 @@ var QB = (function () {
       G('mul', a + ',' + b, 0, 'math', 'حساب سريع', q, function () { return numQ(q, a * b, pick([1, 2, a]), 1); });
       if (a !== b) G('div', a + ',' + b, 0, 'math', 'حساب سريع', q2, function () { return numQ(q2, b, 1, 1); });
     })(a, b);
-    for (n = 34; n <= 198; n += 6) (function (n) { var q = 'ما نصف العدد ' + n + '؟'; G('half', n, 0, 'math', 'حساب سريع', q, function () { return numQ(q, n / 2, pick([1, 2, 5]), 1); }); })(n);
-    for (n = 13; n <= 79; n += 3) (function (n) { var q = 'ما ضعف العدد ' + n + '؟'; G('dbl', n, 0, 'math', 'حساب سريع', q, function () { return numQ(q, n * 2, pick([2, 4, 10]), 2); }); })(n);
+    for (n = 34; n <= 198; n += 6) (function (n) { var q = TF('ما نصف العدد {0}؟', n); G('half', n, 0, 'math', 'حساب سريع', q, function () { return numQ(q, n / 2, pick([1, 2, 5]), 1); }); })(n);
+    for (n = 13; n <= 79; n += 3) (function (n) { var q = TF('ما ضعف العدد {0}؟', n); G('dbl', n, 0, 'math', 'حساب سريع', q, function () { return numQ(q, n * 2, pick([2, 4, 10]), 2); }); })(n);
     for (a = 13; a <= 49; a++) for (b = 3; b <= 9; b++) if ((a * 3 + b * 7) % 5 === 0 && a % 10 !== 0) (function (a, b) { var q = expr(a + ' × ' + b); G('mul2', a + ',' + b, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, a * b, pick([b, 10, 2]), 1); }); })(a, b);
     for (a = 25; a <= 95; a += 5) for (b = 17; b <= 49; b += 8) for (c = 9; c <= 33; c += 12) if ((a + b + c) % 3 === 0) (function (a, b, c) { var q = expr(a + ' + ' + b + ' − ' + c); G('asb', a + ',' + b + ',' + c, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, a + b - c, pick([1, 2, 10]), 1); }); })(a, b, c);
-    [10, 20, 25, 50, 75].forEach(function (p) { [40, 60, 80, 120, 160, 200, 240, 360, 480].forEach(function (n) { var q = 'كم يساوي ' + ltr(p + '%') + ' من ' + n + '؟', v = p * n / 100; G('pct', p + ',' + n, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, v, v % 10 === 0 ? 10 : 5, 1); }); }); });
-    for (n = 11; n <= 25; n++) (function (n) { var q = 'ما مربع العدد ' + n + '؟'; G('sq', n, 1, 'math', 'حساب ذهني', q, function () { return trapQ(q, n * n, n * 2); }); })(n);
-    for (n = 5; n <= 20; n++) if (n !== 12) (function (n) { var q = 'كم يساوي الجذر التربيعي للعدد ' + (n * n) + '؟'; G('rt', n, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, n, 1, 2); }); })(n);
-    for (a = 2; a <= 5; a++) [10, 15, 20, 25, 40, 45].forEach(function (m) { var h = a, q = 'كم دقيقة في ' + (h === 2 ? 'ساعتين' : h + ' ساعات') + ' و' + m + (m <= 10 ? ' دقائق؟' : ' دقيقة؟'); G('min', h + ',' + m, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, h * 60 + m, pick([5, 10, 60]), 10); }); });
-    for (a = 3; a <= 10; a++) (function (m) { var q = 'كم ثانية في ' + m + ' دقائق؟'; G('sec', m, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, m * 60, 60, 60); }); })(a);
-    for (a = 3; a <= 9; a++) [15, 25, 35, 45].forEach(function (b) { var n = a, cost = n * b, paid = cost <= 100 ? 100 : cost <= 200 ? 200 : 500, q = 'اشترى سامي ' + n + ' أقلام بسعر ' + b + ' ليرة للقلم ودفع ' + paid + ' ليرة. كم ليرة يُعاد إليه؟'; if (paid - cost > 0) G('chg', n + ',' + b, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, paid - cost, pick([5, 10]), 5); }); });
-    [30, 40, 50, 60, 100].forEach(function (N) { [3, 4, 6, 7, 8, 9].forEach(function (k) { var q = 'كم عدداً من 1 إلى ' + N + ' يقبل القسمة على ' + k + '؟'; G('dvc', N + ',' + k, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, Math.floor(N / k), 1, 1); }); }); });
-    for (a = 1; a <= 11; a++) (function (h) { var q = 'كم درجة الزاوية الصغرى بين عقربي الساعة عند الساعة ' + h + ' تماماً؟', v = Math.min(30 * h, 360 - 30 * h); G('clk', h, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, v, 30, 30); }); })(a);
+    [10, 20, 25, 50, 75].forEach(function (p) { [40, 60, 80, 120, 160, 200, 240, 360, 480].forEach(function (n) { var q = TF('كم يساوي {0} من {1}؟', ltr(PCT(p)), n), v = p * n / 100; G('pct', p + ',' + n, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, v, v % 10 === 0 ? 10 : 5, 1); }); }); });
+    for (n = 11; n <= 25; n++) (function (n) { var q = TF('ما مربع العدد {0}؟', n); G('sq', n, 1, 'math', 'حساب ذهني', q, function () { return trapQ(q, n * n, n * 2); }); })(n);
+    for (n = 5; n <= 20; n++) if (n !== 12) (function (n) { var q = TF('كم يساوي الجذر التربيعي للعدد {0}؟', n * n); G('rt', n, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, n, 1, 2); }); })(n);
+    for (a = 2; a <= 5; a++) [10, 15, 20, 25, 40, 45].forEach(function (m) { var h = a, q = TF('كم دقيقة في {0} و{1}؟', TN('hrs', h), TN('mins', m)); G('min', h + ',' + m, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, h * 60 + m, pick([5, 10, 60]), 10); }); });
+    for (a = 3; a <= 10; a++) (function (m) { var q = TF('كم ثانية في {0} دقائق؟', m); G('sec', m, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, m * 60, 60, 60); }); })(a);
+    for (a = 3; a <= 9; a++) [15, 25, 35, 45].forEach(function (b) { var n = a, cost = n * b, paid = cost <= 100 ? 100 : cost <= 200 ? 200 : 500, q = TF('اشترى سامي {0} أقلام بسعر {1} ليرة للقلم ودفع {2} ليرة. كم ليرة يُعاد إليه؟', n, b, paid); if (paid - cost > 0) G('chg', n + ',' + b, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, paid - cost, pick([5, 10]), 5); }); });
+    [30, 40, 50, 60, 100].forEach(function (N) { [3, 4, 6, 7, 8, 9].forEach(function (k) { var q = TF('كم عدداً من 1 إلى {0} يقبل القسمة على {1}؟', N, k); G('dvc', N + ',' + k, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, Math.floor(N / k), 1, 1); }); }); });
+    for (a = 1; a <= 11; a++) (function (h) { var q = tr('كم درجة الزاوية الصغرى بين عقربي الساعة عند الساعة ' + h + ' تماماً؟'), v = Math.min(30 * h, 360 - 30 * h); G('clk', h, 1, 'math', 'حساب ذهني', q, function () { return numQ(q, v, 30, 30); }); })(a);
     /* صعب: ترتيب العمليات وحساب بخطوتين */
-    for (a = 2; a <= 9; a++) for (b = 2; b <= 6; b++) for (c = 2; c <= 6; c++) if ((a + b * 3 + c * 5) % 4 === 0 && b !== c) (function (a, b, c) { var q = 'ما ناتج ' + ltr(a + ' + ' + b + ' × ' + c) + ' ؟'; G('ord', a + ',' + b + ',' + c, 2, 'math', 'تركيز', q, function () { return trapQ(q, a + b * c, (a + b) * c); }); })(a, b, c);
-    for (a = 3; a <= 9; a += 2) for (b = 4; b <= 8; b += 2) for (c = 2; c <= 5; c++) for (d = 3; d <= 5; d += 2) if (a * b - c * d > 3 && (a + b + c + d) % 2 === 0) (function (a, b, c, d) { var q = 'ما ناتج ' + ltr(a + ' × ' + b + ' − ' + c + ' × ' + d) + ' ؟'; G('ord2', [a, b, c, d].join(','), 2, 'math', 'تركيز', q, function () { return trapQ(q, a * b - c * d, (a * b - c) * d); }); })(a, b, c, d);
+    for (a = 2; a <= 9; a++) for (b = 2; b <= 6; b++) for (c = 2; c <= 6; c++) if ((a + b * 3 + c * 5) % 4 === 0 && b !== c) (function (a, b, c) { var q = TF('ما ناتج {0} ؟', ltr(a + ' + ' + b + ' × ' + c)); G('ord', a + ',' + b + ',' + c, 2, 'math', 'تركيز', q, function () { return trapQ(q, a + b * c, (a + b) * c); }); })(a, b, c);
+    for (a = 3; a <= 9; a += 2) for (b = 4; b <= 8; b += 2) for (c = 2; c <= 5; c++) for (d = 3; d <= 5; d += 2) if (a * b - c * d > 3 && (a + b + c + d) % 2 === 0) (function (a, b, c, d) { var q = TF('ما ناتج {0} ؟', ltr(a + ' × ' + b + ' − ' + c + ' × ' + d)); G('ord2', [a, b, c, d].join(','), 2, 'math', 'تركيز', q, function () { return trapQ(q, a * b - c * d, (a * b - c) * d); }); })(a, b, c, d);
     for (a = 6; a <= 9; a++) for (b = 6; b <= 9; b++) for (c = 3; c <= 5; c++) for (d = 7; d <= 9; d += 2) if ((a * 3 + b + c + d) % 5 === 0) (function (a, b, c, d) { var q = expr(a + ' × ' + b + ' + ' + c + ' × ' + d); G('mm', [a, b, c, d].join(','), 2, 'math', 'حساب ذهني', q, function () { return numQ(q, a * b + c * d, pick([1, 2, 10]), 1); }); })(a, b, c, d);
-    for (n = 47; n <= 99; n += 4) [6, 7, 8, 9].forEach(function (k) { var N = n; if (N % k) { var q = 'ما باقي قسمة ' + N + ' على ' + k + '؟'; G('rem', N + ',' + k, 2, 'math', 'حساب ذهني', q, function () { return numQ(q, N % k, 1, 0); }); } });
-    [3, 4, 5].forEach(function (k) { for (var s = 6; s <= 12; s++) (function (k, s) { var q = 'عمر الأب ' + k + ' أضعاف عمر ابنه، ومجموع عمريهما ' + (s * (k + 1)) + ' سنة. كم عمر الابن؟'; G('age', k + ',' + s, 2, 'logic', 'منطق', q, function () { return numQ(q, s, 1, 3); }); })(k, s); });
-    [60, 80, 90, 120].forEach(function (sp) { [15, 20, 30, 45, 90].forEach(function (m) { var v = sp * m / 60, q = 'سيارة تسير بسرعة ثابتة ' + sp + ' كيلومتراً في الساعة. كم كيلومتراً تقطع في ' + m + ' دقيقة؟'; if (v === Math.floor(v)) G('spd', sp + ',' + m, 2, 'logic', 'منطق', q, function () { return numQ(q, v, v >= 60 ? 10 : 5, 5); }); }); });
-    for (d = 1; d <= 9; d++) [50, 80, 100].forEach(function (N) { var dd = d, cnt = 0, i, s, j; for (i = 1; i <= N; i++) { s = String(i); for (j = 0; j < s.length; j++) if (s.charAt(j) === String(dd)) cnt++; } var q = 'كم مرة نكتب الرقم ' + dd + ' عند كتابة الأعداد من 1 إلى ' + N + '؟'; G('dig', dd + ',' + N, 2, 'logic', 'تركيز', q, function () { return numQ(q, cnt, 1, 1); }); });
+    for (n = 47; n <= 99; n += 4) [6, 7, 8, 9].forEach(function (k) { var N = n; if (N % k) { var q = TF('ما باقي قسمة {0} على {1}؟', N, k); G('rem', N + ',' + k, 2, 'math', 'حساب ذهني', q, function () { return numQ(q, N % k, 1, 0); }); } });
+    [3, 4, 5].forEach(function (k) { for (var s = 6; s <= 12; s++) (function (k, s) { var q = TF('عمر الأب {0} أضعاف عمر ابنه، ومجموع عمريهما {1} سنة. كم عمر الابن؟', k, s * (k + 1)); G('age', k + ',' + s, 2, 'logic', 'منطق', q, function () { return numQ(q, s, 1, 3); }); })(k, s); });
+    [60, 80, 90, 120].forEach(function (sp) { [15, 20, 30, 45, 90].forEach(function (m) { var v = sp * m / 60, q = TF('سيارة تسير بسرعة ثابتة {0} كيلومتراً في الساعة. كم كيلومتراً تقطع في {1} دقيقة؟', sp, m); if (v === Math.floor(v)) G('spd', sp + ',' + m, 2, 'logic', 'منطق', q, function () { return numQ(q, v, v >= 60 ? 10 : 5, 5); }); }); });
+    for (d = 1; d <= 9; d++) [50, 80, 100].forEach(function (N) { var dd = d, cnt = 0, i, s, j; for (i = 1; i <= N; i++) { s = String(i); for (j = 0; j < s.length; j++) if (s.charAt(j) === String(dd)) cnt++; } var q = TF('كم مرة نكتب الرقم {0} عند كتابة الأعداد من 1 إلى {1}؟', dd, N); G('dig', dd + ',' + N, 2, 'logic', 'تركيز', q, function () { return numQ(q, cnt, 1, 1); }); });
     /* للصغار (5 إلى 7 سنوات): جمع وطرح حتى 10، العدد التالي والسابق، الأكبر والأصغر، العدد الناقص من العدّ */
     for (a = 1; a <= 9; a++) for (b = 1; a + b <= 10; b++) (function (a, b) { var q = expr(a + ' + ' + b); G('k1a', a + ',' + b, 0, 'math', 'حساب', q, function () { return numQ(q, a + b, 1, 1); }); })(a, b);
     for (a = 2; a <= 10; a++) for (b = 1; b < a; b++) (function (a, b) { var q = expr(a + ' − ' + b); G('k1s', a + ',' + b, 0, 'math', 'حساب', q, function () { return numQ(q, a - b, 1, 0); }); })(a, b);
-    for (n = 1; n <= 19; n++) (function (n) { var q = 'أي عدد يأتي بعد العدد ' + n + ' مباشرة؟'; G('k1n', n, 0, 'math', 'أعداد', q, function () { return numQ(q, n + 1, 1, 1); }); })(n);
-    for (n = 2; n <= 20; n++) (function (n) { var q = 'أي عدد يأتي قبل العدد ' + n + ' مباشرة؟'; G('k1p', n, 0, 'math', 'أعداد', q, function () { return numQ(q, n - 1, 1, 0); }); })(n);
+    for (n = 1; n <= 19; n++) (function (n) { var q = TF('أي عدد يأتي بعد العدد {0} مباشرة؟', n); G('k1n', n, 0, 'math', 'أعداد', q, function () { return numQ(q, n + 1, 1, 1); }); })(n);
+    for (n = 2; n <= 20; n++) (function (n) { var q = TF('أي عدد يأتي قبل العدد {0} مباشرة؟', n); G('k1p', n, 0, 'math', 'أعداد', q, function () { return numQ(q, n - 1, 1, 0); }); })(n);
     for (n = 0; n < 40; n++) (function (i) {
       var set = [1 + (i * 7) % 20, 1 + (i * 7 + 3 + i % 4) % 20, 1 + (i * 7 + 9 + i % 3) % 20, 1 + (i * 7 + 14 + i % 2) % 20], big = i % 2 === 0, v, v2, j, ok = true;
       for (j = 0; j < 4; j++) if (set.indexOf(set[j]) !== j) ok = false;
       if (!ok) return;
       v = big ? Math.max.apply(null, set) : Math.min.apply(null, set);
-      v2 = (big ? 'أي عدد هو الأكبر؟  ' : 'أي عدد هو الأصغر؟  ') + ltr(set.join(' ، '));      /* الأعداد في نص السؤال، فلا سؤالان بنص واحد */
+      v2 = TF(big ? 'أي عدد هو الأكبر؟  {0}' : 'أي عدد هو الأصغر؟  {0}', ltr(set.join(SEP)));      /* الأعداد في نص السؤال، فلا سؤالان بنص واحد */
       G(big ? 'k1b' : 'k1m', set.join(','), 0, 'math', 'أعداد', v2, (function (text) { return function () { var o = shuffle(set.slice()).map(String); return { q: text, o: o, ok: o.indexOf(String(v)) }; }; })(v2));
     })(n);
-    for (n = 1; n <= 16; n++) (function (s0) { var q = 'ما العدد الناقص في هذا العدّ؟  ' + ltr(s0 + ' ، ' + (s0 + 1) + ' ، … ، ' + (s0 + 3)); G('k1c', s0, 0, 'math', 'أعداد', q, function () { var o = [s0 - 1, s0 + 2, s0 + 4, s0 + 5].map(String); return { q: q, o: o, ok: 1 }; }); })(n);      /* الاختيارات ليست من الأعداد الظاهرة في السؤال */
+    for (n = 1; n <= 16; n++) (function (s0) { var q = TF('ما العدد الناقص في هذا العدّ؟  {0}', ltr(s0 + SEP + (s0 + 1) + SEP + '…' + SEP + (s0 + 3))); G('k1c', s0, 0, 'math', 'أعداد', q, function () { var o = [s0 - 1, s0 + 2, s0 + 4, s0 + 5].map(String); return { q: q, o: o, ok: 1 }; }); })(n);      /* الاختيارات ليست من الأعداد الظاهرة في السؤال */
     void q; void v;
   }
   function seqQ(kind, key, lv, terms, next, step) {
-    var q = 'ما العدد التالي؟  ' + terms.join(' ، ') + ' ، …';
+    var q = TF('ما العدد التالي؟  {0}', terms.join(SEP) + SEP + '…');
     G(kind, key, lv, lv === 2 ? 'logic' : 'math', 'متتاليات', q, function () { return numQ(q, next, step, 1); });
   }
   function addSeq() {
@@ -367,24 +385,27 @@ var QB = (function () {
     });
   }
   function addCal() {
-    [0, 1].forEach(function (sys) {
-      var names = MONTHS.map(function (m) { return m[sys]; });
+    (LI < 0 ? [0, 1] : [0]).forEach(function (sys) {      /* بالعربية تسميتان للأشهر (كانون الثاني، يناير)؛ بغيرها تسمية واحدة، ولا سؤال «الاسم الآخر» */
+      var names = MONTHS.map(function (m, i) { return mLab(sys, i); });
       names.forEach(function (m, i) {
-        var q = 'أي شهر يأتي بعد ' + m + '؟', q2 = 'أي شهر يأتي قبل ' + m + '؟', q3 = 'كم يوماً في شهر ' + m + '؟', nx = names[(i + 1) % 12], pv = names[(i + 11) % 12], q4, other;
+        var ms = mIn(sys, i), q = TF('أي شهر يأتي بعد {0}؟', ms), q2 = TF('أي شهر يأتي قبل {0}؟', ms), q3 = TF('كم يوماً في شهر {0}؟', ms), nx = names[(i + 1) % 12], pv = names[(i + 11) % 12], q4, other;
         G('mna', sys + ',' + i, 0, 'cal', 'تقويم', q, function () { return mc(q, nx, sample(names.filter(function (x) { return x !== nx && x !== m; }), 3)); });
         G('mnb', sys + ',' + i, 0, 'cal', 'تقويم', q2, function () { return mc(q2, pv, sample(names.filter(function (x) { return x !== pv && x !== m; }), 3)); });
         if (i !== 1) G('mnd', sys + ',' + i, 1, 'cal', 'تقويم', q3, function () { var o = ['28', '29', '30', '31']; return { q: q3, o: o, ok: o.indexOf(String(MONTHS[i][2])) }; });
+        if (LI >= 0) return;
         other = MONTHS[i][1 - sys]; q4 = 'ما الاسم الآخر لشهر «' + m + '»؟';
         G('mnx', sys + ',' + i, sys ? 1 : 0, 'cal', 'تقويم', q4, function () { return mc(q4, other, sample(MONTHS.map(function (x) { return x[1 - sys]; }).filter(function (x) { return x !== other; }), 3)); });
       });
     });
     DAYS.forEach(function (dn, i) {
-      function ask(kind, lv, text, off) { var ans = DAYS[((i + off) % 7 + 7) % 7]; G(kind, i + ',' + off, lv, lv === 2 ? 'logic' : 'cal', lv === 2 ? 'منطق' : 'تقويم', text, function () { return mc(text, ans, sample(DAYS.filter(function (x) { return x !== ans; }), 3)); }); }
-      ask('dya', 0, 'أي يوم يأتي بعد ' + dn + '؟', 1);
-      ask('dyb', 0, 'أي يوم يأتي قبل ' + dn + '؟', -1);
-      ask('dy2', 0, 'اليوم هو ' + dn + '. أي يوم يكون بعد غد؟', 2);
-      [8, 10, 12, 15, 20].forEach(function (n) { ask('dyn', 1, 'اليوم هو ' + dn + '. أي يوم يكون بعد ' + n + ' ' + (n <= 10 ? 'أيام' : 'يوماً') + '؟', n); });
-      [30, 45, 60, 90, 100].forEach(function (n) { ask('dyn', 2, 'اليوم هو ' + dn + '. أي يوم يكون بعد ' + n + (n === 100 ? ' يوم' : ' يوماً') + '؟', n); });
+      var di = dayIn(i);      /* اسم اليوم وسط الجملة؛ والاختيارات بصيغة الاسم وحده */
+      function ask(kind, lv, text, off) { var ans = tr(DAYS[((i + off) % 7 + 7) % 7]); G(kind, i + ',' + off, lv, lv === 2 ? 'logic' : 'cal', lv === 2 ? 'منطق' : 'تقويم', text, function () { return mc(text, ans, sample(DAYS.map(function (x) { return tr(x); }).filter(function (x) { return x !== ans; }), 3)); }); }
+      ask('dya', 0, TF('أي يوم يأتي بعد {0}؟', di), 1);
+      ask('dyb', 0, TF('أي يوم يأتي قبل {0}؟', di), -1);
+      ask('dy2', 0, TF('اليوم هو {0}. أي يوم يكون بعد غد؟', di), 2);
+      [8, 10, 12, 15, 20].forEach(function (n) { ask('dyn', 1, TF('اليوم هو {0}. أي يوم يكون بعد {1}؟', di, TN('dys', n)), n); });
+      [30, 45, 60, 90, 100].forEach(function (n) { ask('dyn', 2, TF('اليوم هو {0}. أي يوم يكون بعد {1}؟', di, TN('dys', n)), n); });
+      void dn;
     });
   }
 
@@ -392,9 +413,15 @@ var QB = (function () {
     var i;
     if (POOL) return;
     POOL = []; ID = {}; seenText = {}; REG = {}; BYLV = [[], [], []];
-    addBank(); addCountries();
-    for (i = 0; i < TABLES.length; i++) addTable(TABLES[i]);
-    addCats(); addMath(); addSeq(); addWords(); addCal();
+    if (LI < 0) {
+      addBank(); addCountries();
+      for (i = 0; i < TABLES.length; i++) addTable(TABLES[i]);
+      addCats(); addMath(); addSeq(); addWords(); addCal();
+    } else {      /* بلغة أخرى: البلدان، ومعلومات الصغار، والأسئلة المحسوبة. أسئلة العربية وثقافتها (الجداول، التصنيف، الكلمات، الرصيد المكتوب) للعربية وحدها */
+      addCountries();
+      for (i = 0; i < TABLES.length; i++) if (TABLES[i].k === 'kid') addTable(TABLES[i]);
+      addMath(); addSeq(); addCal();
+    }
     for (i = 0; i < POOL.length; i++) if (!(POOL[i].lv === 0 && SKIP0[POOL[i].k])) BYLV[POOL[i].lv].push(POOL[i]);
   }
 
