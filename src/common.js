@@ -48,7 +48,7 @@ var LETTERS = RTL ? ['أ', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
 var CODE_ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   /* بلا 0 و O و 1 و I حتى لا تلتبس */
 var CODE_RE = /^[A-HJ-NP-Z2-9]{5}$/;
 function newCode() { var s = '', i; for (i = 0; i < 5; i++) s += CODE_ALPHA.charAt(rnd(CODE_ALPHA.length)); return s; }
-function points(n) { return N('pts', n); }
+function points(n) { return TN('pts', n); }
 function sc(n) { return n < 0 ? '\u202A\u2212' + (-n) + '\u202C' : String(n); }   /* الناقص يبقى على يسار الرقم داخل النص العربي */
 function avHTML(c, name) { return '<span class="av' + (c >= COLORS.length ? ' sq' : '') + '" style="background:' + COLORS[c % COLORS.length] + '">' + esc(initial(name)) + '</span>'; }
 /* شريط الوقت: حركة واحدة متصلة ينفذها المتصفح نفسه من النسبة الحالية إلى نهايتها، بدل تحديث العرض عشر مرات في الثانية */

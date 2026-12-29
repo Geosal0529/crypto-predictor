@@ -17,8 +17,8 @@ var RTL = LG === 'ar';
 var LX = {};                       /* النص العربي ← ترجمته باللغة الفعّالة */
 function X(ar, en, sv, de, fr, es) { if (LI >= 0) LX[ar] = arguments[LI + 1]; }
 function tr(s) { var d; if (LI < 0) return s; d = LX[s]; return d === undefined ? s : d; }
-/* قالب: F('السؤال {0} من {1}', 3, 20). القيم لا تُفحص ثانية، فاسم لاعب فيه {1} يبقى كما هو */
-function F(s) { var a = arguments; return tr(s).replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; }); }
+/* قالب: TF('السؤال {0} من {1}', 3, 20). القيم لا تُفحص ثانية، فاسم لاعب فيه {1} يبقى كما هو */
+function TF(s) { var a = arguments; return tr(s).replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; }); }
 /* عبارات العدد: العربية بقواعدها (مفرد، مثنى، جمع، تمييز) في NAR، وغيرها مفرد وجمع في جداول XN */
 var NAR = {
   pts: function (n) { return n + (n >= 3 && n <= 10 ? ' نقاط' : ' نقطة'); },
@@ -30,7 +30,7 @@ var NAR = {
 var NXT = {};
 function XN(key, en, sv, de, fr, es) { if (LI >= 0) NXT[key] = arguments[LI + 1]; }
 function one(n) { n = Math.abs(n); return LG === 'fr' ? n < 2 : n === 1; }      /* الفرنسية: 0 و1 مفرد */
-function N(key, n) { var f; if (LI < 0) return NAR[key](n); f = NXT[key]; return f ? (one(n) ? f[0] : f[1]).replace('{0}', n) : String(n); }
+function TN(key, n) { var f; if (LI < 0) return NAR[key](n); f = NXT[key]; return f ? (one(n) ? f[0] : f[1]).replace('{0}', n) : String(n); }
 /* حفظ اللغة وإعادة تحميل الصفحة بها: تُكتب في الرابط أيضاً، فتعمل ولو رفض المتصفح الحفظ */
 function setLang(code) {
   var q = window.location.search.replace(/([?&])(l=[a-z]{2}|lang=ask)(?=&|$)/g, '$1').replace(/&&+/g, '&').replace(/[?&]+$/, '').replace(/^\?&/, '?');

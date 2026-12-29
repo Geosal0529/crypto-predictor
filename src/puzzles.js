@@ -66,9 +66,9 @@ PZ.count = function (d) {
     cells.push({ body: shapeBody(raw[i][0].k, 30 + rnd(7)), fill: raw[i][1].hex, rot: rnd(12) * 30, dx: rnd(17) - 8, dy: rnd(15) - 7, hit: raw[i][2] });
   }
   w = win4(k, 1);
-  return { kind: 'count', c: 'دقة ملاحظة', q: 'كم ' + S.n + ' ' + (S.f ? C.f : C.m) + ' في الصورة؟', o: w.o, ok: w.ok,
+  return { kind: 'count', c: tr('دقة ملاحظة'), q: tr('كم ' + S.n + ' ' + (S.f ? C.f : C.m) + ' في الصورة؟'), o: w.o, ok: w.ok,
     vis: '<div class="pzbox">' + gridSvg(cells, cols, rows, 0) + '</div>', rev: '<div class="pzbox">' + gridSvg(cells, cols, rows, 1) + '</div>',
-    xp: 'الجواب ' + k + '. في الصورة أشكال تشبه المطلوب ولا تُحسب: الشكل نفسه بلون آخر، واللون نفسه على شكل آخر.',
+    xp: TF('الجواب {0}. في الصورة أشكال تشبه المطلوب ولا تُحسب: الشكل نفسه بلون آخر، واللون نفسه على شكل آخر.', k),
     readMs: 3500, openMs: 40000 };
 };
 
@@ -84,18 +84,19 @@ PZ.arrows = function () {
     cells.push({ body: ARROW, fill: pick(PCOL).hex, rot: d.a, dx: rnd(13) - 6, dy: rnd(13) - 6, hit: d === T ? 1 : 0 });
   }
   w = win4(k, 1);
-  return { kind: 'arrows', c: 'دقة ملاحظة', q: 'كم سهماً يشير إلى ' + T.n + '؟', o: w.o, ok: w.ok,
+  return { kind: 'arrows', c: tr('دقة ملاحظة'), q: tr('كم سهماً يشير إلى ' + T.n + '؟'), o: w.o, ok: w.ok,
     vis: '<div class="pzbox">' + gridSvg(cells, cols, rows, 0) + '</div>', rev: '<div class="pzbox">' + gridSvg(cells, cols, rows, 1) + '</div>',
-    xp: 'الجواب ' + k + ': عدد الأسهم المتجهة إلى ' + T.n + ' من بين ' + n + ' سهماً.',
+    xp: TF('الجواب {0}: عدد الأسهم المتجهة إلى ' + T.n + ' من بين {1} سهماً.', k, n),
     readMs: 3500, openMs: 40000 };
 };
 
 /* 3) الحرف المختلف */
 PZ.odd = function () {
-  var pairs = [['ح', 'خ'], ['ج', 'ح'], ['د', 'ذ'], ['ر', 'ز'], ['س', 'ش'], ['ص', 'ض'], ['ط', 'ظ'], ['ع', 'غ'], ['ف', 'ق'], ['ب', 'ت'], ['ت', 'ث'], ['6', '9'], ['O', 'Q'], ['8', '3']];
+  var pairs = RTL ? [['ح', 'خ'], ['ج', 'ح'], ['د', 'ذ'], ['ر', 'ز'], ['س', 'ش'], ['ص', 'ض'], ['ط', 'ظ'], ['ع', 'غ'], ['ف', 'ق'], ['ب', 'ت'], ['ت', 'ث'], ['6', '9'], ['O', 'Q'], ['8', '3']]
+    : [['b', 'd'], ['p', 'q'], ['m', 'n'], ['u', 'v'], ['E', 'F'], ['C', 'G'], ['M', 'N'], ['V', 'W'], ['P', 'R'], ['c', 'e'], ['h', 'n'], ['6', '9'], ['O', 'Q'], ['8', '3']];      /* حروف لاتينية متشابهة لغير العربية */
   var rows = 6, cols = 14, p = pick(pairs), base, odd, r0 = rnd(rows), c0 = rnd(cols), r, c, others = [], o, i, latin;
   if (rnd(2)) { base = p[0]; odd = p[1]; } else { base = p[1]; odd = p[0]; }
-  latin = /[0-9A-Z]/.test(base);
+  latin = !RTL || /[0-9A-Z]/.test(base);
   function grid(mark) {
     var h = '<div class="pzbox oddg' + (latin ? ' lat' : '') + '">';
     for (r = 0; r < rows; r++) {
@@ -108,26 +109,28 @@ PZ.odd = function () {
   for (i = 0; i < rows; i++) if (i !== r0) others.push(i);
   o = shuffle(others).slice(0, 3); o.push(r0);
   o.sort(function (x, y) { return x - y; });
-  return { kind: 'odd', c: 'دقة ملاحظة', q: (latin ? 'بين هذه الرموز رمز واحد مختلف.' : 'بين هذه الحروف حرف واحد مختلف.') + ' في أي صف يختبئ؟',
-    o: [o[0], o[1], o[2], o[3]].map(function (x) { return 'الصف ' + (x + 1); }), ok: o.indexOf(r0),
+  return { kind: 'odd', c: tr('دقة ملاحظة'), q: latin ? tr('بين هذه الرموز رمز واحد مختلف. في أي صف يختبئ؟') : tr('بين هذه الحروف حرف واحد مختلف. في أي صف يختبئ؟'),
+    o: [o[0], o[1], o[2], o[3]].map(function (x) { return TF('الصف {0}', (x + 1)); }), ok: o.indexOf(r0),
     vis: grid(0), rev: grid(1), readMs: 3500, openMs: 40000,
-    xp: (latin ? 'الرمز المختلف «' + odd + '» بين رموز «' : 'الحرف المختلف «' + odd + '» بين حروف «') + base + '»، وهو في الصف ' + (r0 + 1) + '.' };
+    xp: TF(latin ? 'الرمز المختلف «{0}» بين رموز «{1}»، وهو في الصف {2}.' : 'الحرف المختلف «{0}» بين حروف «{1}»، وهو في الصف {2}.', odd, base, r0 + 1) };
 };
 
 /* 4) ذاكرة: كلمات */
 PZ.memWords = function () {
   var sets = [
-    ['تفاح', 'موز', 'عنب', 'تين', 'رمان', 'خوخ', 'مشمش', 'كرز', 'برتقال', 'ليمون', 'بطيخ', 'فراولة', 'توت', 'تمر', 'إجاص', 'مانجو'],
-    ['أسد', 'نمر', 'فيل', 'زرافة', 'حصان', 'جمل', 'ذئب', 'ثعلب', 'أرنب', 'غزال', 'دب', 'قرد', 'نسر', 'بومة', 'سلحفاة', 'تمساح'],
+    [tr('تفاح'), tr('موز'), tr('عنب'), tr('تين'), tr('رمان'), tr('خوخ'), tr('مشمش'), tr('كرز'), tr('برتقال'), tr('ليمون'), tr('بطيخ'), tr('فراولة'), tr('توت'), tr('تمر'), tr('إجاص'), tr('مانجو')],
+    [tr('أسد'), tr('نمر'), tr('فيل'), tr('زرافة'), tr('حصان'), tr('جمل'), tr('ذئب'), tr('ثعلب'), tr('أرنب'), tr('غزال'), tr('دب'), tr('قرد'), tr('نسر'), tr('بومة'), tr('سلحفاة'), tr('تمساح')],
     ['دمشق', 'بيروت', 'بغداد', 'القاهرة', 'عمّان', 'تونس', 'الرباط', 'الدوحة', 'مسقط', 'الرياض', 'حلب', 'القدس', 'الخرطوم', 'طرابلس', 'الجزائر', 'صنعاء']
   ];
-  var all = shuffle(pick(sets)), shown = all.slice(0, 8), absent = all[8], o, h = '<div class="pzbox tiles">', i;
+  var all, shown, absent, o, h = '<div class="pzbox tiles">', i;
+  if (!RTL) sets[2] = ['فرنسا', 'بريطانيا', 'إيطاليا', 'إسبانيا', 'ألمانيا', 'النمسا', 'اليونان', 'مصر', 'اليابان', 'النرويج', 'بيرو', 'أيرلندا', 'التشيك', 'بولندا', 'البرتغال', 'بلجيكا'].map(capX);      /* عواصم معروفة باللغة المختارة */
+  all = shuffle(pick(sets)); shown = all.slice(0, 8); absent = all[8];
   for (i = 0; i < shown.length; i++) h += '<span>' + shown[i] + '</span>';
   h += '</div>';
   o = shuffle(shuffle(shown).slice(0, 3).concat([absent]));
-  return { kind: 'memWords', c: 'ذاكرة', pre: 'احفظ هذه الكلمات جيداً!', q: 'أي كلمة لم تكن على الشاشة؟', o: o, ok: o.indexOf(absent),
+  return { kind: 'memWords', c: tr('ذاكرة'), pre: tr('احفظ هذه الكلمات جيداً!'), q: tr('أي كلمة لم تكن على الشاشة؟'), o: o, ok: o.indexOf(absent),
     vis: h, rev: h, hide: 1, readMs: 9000, openMs: 15000,
-    xp: 'الكلمة «' + absent + '» لم تظهر. الكلمات التي ظهرت: ' + shown.join('، ') + '.' };
+    xp: TF('الكلمة «{0}» لم تظهر. الكلمات التي ظهرت: {1}.', absent, shown.join(tr('، '))) };
 };
 
 /* 5) ذاكرة: أعداد (العدد الغائب يشبه عدداً ظهر) */
@@ -148,9 +151,9 @@ PZ.memNums = function () {
   h += '</div>';
   o = shuffle(shown).slice(0, 3).concat([absent]);
   o.sort(function (x, y) { return x - y; });
-  return { kind: 'memNums', c: 'ذاكرة', pre: 'احفظ هذه الأعداد جيداً!', q: 'أي عدد لم يكن على الشاشة؟', o: o.map(String), ok: o.indexOf(absent),
+  return { kind: 'memNums', c: tr('ذاكرة'), pre: tr('احفظ هذه الأعداد جيداً!'), q: tr('أي عدد لم يكن على الشاشة؟'), o: o.map(String), ok: o.indexOf(absent),
     vis: h, rev: h, hide: 1, readMs: 9000, openMs: 15000,
-    xp: 'العدد ' + absent + ' لم يظهر. الأعداد التي ظهرت: ' + shown.join('، ') + '.' };
+    xp: TF('العدد {0} لم يظهر. الأعداد التي ظهرت: {1}.', absent, shown.join(tr('، '))) };
 };
 
 /* 6) ذاكرة: ألوان بمواضعها */
@@ -163,9 +166,9 @@ PZ.memColors = function () {
   for (i = 0; i < 6; i++) h += '<span style="background:' + PCOL[seq[i]].hex + '"><b>' + (i + 1) + '</b></span>';
   h += '</div>';
   j = rnd(6);
-  return { kind: 'memColors', c: 'ذاكرة', pre: 'احفظ لون كل مربع مع رقمه!', q: 'ما لون المربع رقم ' + (j + 1) + '؟',
-    o: [PCOL[0].m, PCOL[1].m, PCOL[2].m, PCOL[3].m], ok: seq[j], vis: h, rev: h, hide: 1, readMs: 8000, openMs: 15000,
-    xp: 'ألوان المربعات بالترتيب من 1 إلى 6: ' + seq.map(function (x) { return PCOL[x].m; }).join('، ') + '.' };
+  return { kind: 'memColors', c: tr('ذاكرة'), pre: tr('احفظ لون كل مربع مع رقمه!'), q: TF('ما لون المربع رقم {0}؟', (j + 1)),
+    o: [tr(PCOL[0].m), tr(PCOL[1].m), tr(PCOL[2].m), tr(PCOL[3].m)], ok: seq[j], vis: h, rev: h, hide: 1, readMs: 8000, openMs: 15000,
+    xp: TF('ألوان المربعات بالترتيب من 1 إلى 6: {0}.', seq.map(function (x) { return tr(PCOL[x].m); }).join(tr('، '))) };
 };
 
 /* 7) الكلمة ولونها */
@@ -179,19 +182,19 @@ PZ.stroop = function () {
   }
   function draw(mark) {
     var h = '<div class="pzbox stroop">';
-    for (i = 0; i < n; i++) h += '<span class="dsp' + (mark && items[i][2] ? ' hit' : '') + '" style="color:' + PCOL[items[i][1]].lite + '">' + PCOL[items[i][0]].m + '</span>';
+    for (i = 0; i < n; i++) h += '<span class="dsp' + (mark && items[i][2] ? ' hit' : '') + '" style="color:' + PCOL[items[i][1]].lite + '">' + tr(PCOL[items[i][0]].m) + '</span>';
     return h + '</div>';
   }
   w4 = win4(k, 0);
-  return { kind: 'stroop', c: 'تركيز', q: 'كم كلمة مكتوبة بلونٍ يطابق معناها؟', o: w4.o, ok: w4.ok, vis: draw(0), rev: draw(1), readMs: 3500, openMs: 35000,
-    xp: 'الجواب ' + k + ' من ' + n + '. تُحسب الكلمة حين يكون لون حروفها هو اللون الذي تسميه، ولا تُحسب إن كُتبت بلون آخر.' };
+  return { kind: 'stroop', c: tr('تركيز'), q: tr('كم كلمة مكتوبة بلونٍ يطابق معناها؟'), o: w4.o, ok: w4.ok, vis: draw(0), rev: draw(1), readMs: 3500, openMs: 35000,
+    xp: TF('الجواب {0} من {1}. تُحسب الكلمة حين يكون لون حروفها هو اللون الذي تسميه، ولا تُحسب إن كُتبت بلون آخر.', k, n) };
 };
 
 /* 8) سلسلة حسابية تظهر خطوة خطوة ثم تختفي */
 PZ.chain = function (deg) {
   var v, steps, exprs, last, i, types, t, n, divs, d, nv, hasMul, cand, o, guard = 0, ops = deg >= 2 ? 5 : 4;
   do {
-    v = 3 + rnd(10); steps = ['ابدأ بالعدد ' + v]; exprs = []; last = ''; hasMul = false;
+    v = 3 + rnd(10); steps = [TF('ابدأ بالعدد {0}', v)]; exprs = []; last = ''; hasMul = false;
     for (i = 0; i < ops; i++) {
       divs = [];
       for (d = 2; d <= 5; d++) if (v % d === 0 && v / d >= 2) divs.push(d);
@@ -201,20 +204,20 @@ PZ.chain = function (deg) {
       if (last !== 'a') types.push('a');
       if (last !== 's' && v >= 5) types.push('s');
       t = pick(types);
-      if (t === 'x') { n = 2 + rnd(4); while (v * n > 120) n--; nv = v * n; steps.push('اضرب في ' + n); exprs.push(v + ' × ' + n + ' = ' + nv); hasMul = true; }
-      else if (t === 'd') { n = pick(divs); nv = v / n; steps.push('اقسم على ' + n); exprs.push(v + ' ÷ ' + n + ' = ' + nv); hasMul = true; }
-      else if (t === 'a') { n = 3 + rnd(17); nv = v + n; steps.push('أضف ' + n); exprs.push(v + ' + ' + n + ' = ' + nv); }
-      else { n = 2 + rnd(Math.min(14, v - 2)); nv = v - n; steps.push('اطرح ' + n); exprs.push(v + ' − ' + n + ' = ' + nv); }
+      if (t === 'x') { n = 2 + rnd(4); while (v * n > 120) n--; nv = v * n; steps.push(TF('اضرب في {0}', n)); exprs.push(v + ' × ' + n + ' = ' + nv); hasMul = true; }
+      else if (t === 'd') { n = pick(divs); nv = v / n; steps.push(TF('اقسم على {0}', n)); exprs.push(v + ' ÷ ' + n + ' = ' + nv); hasMul = true; }
+      else if (t === 'a') { n = 3 + rnd(17); nv = v + n; steps.push(TF('أضف {0}', n)); exprs.push(v + ' + ' + n + ' = ' + nv); }
+      else { n = 2 + rnd(Math.min(14, v - 2)); nv = v - n; steps.push(TF('اطرح {0}', n)); exprs.push(v + ' − ' + n + ' = ' + nv); }
       v = nv; last = t;
     }
   } while ((!hasMul || v < 2) && ++guard < 50);
   cand = shuffle([v - 10, v - 2, v - 1, v + 1, v + 2, v + 10].filter(function (x) { return x > 0; })).slice(0, 3);
   o = cand.concat([v]);
   o.sort(function (x, y) { return x - y; });
-  return { kind: 'chain', c: 'تركيز', pre: 'سلسلة حسابية: تابع العمليات بتركيز!', q: 'ما الناتج النهائي؟', o: o.map(String), ok: o.indexOf(v),
+  return { kind: 'chain', c: tr('تركيز'), pre: tr('سلسلة حسابية: تابع العمليات بتركيز!'), q: tr('ما الناتج النهائي؟'), o: o.map(String), ok: o.indexOf(v),
     steps: steps, stepMs: 2800, hide: 1, vis: '',
     rev: '<div class="pzbox chain">' + exprs.map(function (e) { return '<span dir="ltr">' + e + '</span>'; }).join('') + '</div>',
     readMs: steps.length * 2800 + 300, openMs: 14000,
-    xp: 'الخطوات بالترتيب: ' + exprs.map(function (e) { return '\u202A' + e + '\u202C'; }).join(' ثم ') + '.' };
+    xp: TF('الخطوات بالترتيب: {0}.', exprs.map(function (e) { return '\u202A' + e + '\u202C'; }).join(tr(' ثم '))) };
 };
 

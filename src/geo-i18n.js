@@ -156,3 +156,6 @@ var GEOX = {
 'فيجي': ['FJ', 'Fiji|Fiji|Fidschi|Fidji|Fiyi', 'Suva|Suva|Suva|Suva|Suva'],
 'بابوا غينيا الجديدة': ['PG', 'Papua New Guinea|Papua Nya Guinea|Papua-Neuguinea|Papouasie-Nouvelle-Guinée|Papúa Nueva Guinea', 'Port Moresby|Port Moresby|Port Moresby|Port Moresby|Port Moresby']
 };
+/* اسم البلد وعاصمته باللغة الفعّالة (LI من i18n.js: ‎-1 للعربية). capX يعيد '' إن لم تكن للبلد عاصمة تُسأل في هذه اللغة */
+function ctryX(ar) { var g = GEOX[ar]; return LI < 0 || !g ? ar : g[1].split('|')[LI]; }
+function capX(ar) { var g = GEOX[ar]; return g && g[2] ? g[2].split('|')[LI] : ''; }

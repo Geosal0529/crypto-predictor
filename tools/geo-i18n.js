@@ -42,5 +42,8 @@ if (unused.length) throw new Error('capitals for countries the game does not hav
 const head = "/* أسماء بلدان اللعبة وعواصمها بالإنجليزية والسويدية والألمانية والفرنسية والإسبانية (بهذا الترتيب)، والمفتاح الاسم العربي كما في COUNTRIES.\n" +
   "   هذا الملف يولّده tools/geo-i18n.js ولا يُعدَّل باليد: أسماء البلدان من Unicode CLDR " + process.versions.cldr + "، والعواصم من tools/geo-caps.txt.\n" +
   "   بلد بلا عواصم هنا: لا يُسأل عن عاصمته في هذه اللغات. */\n";
-fs.writeFileSync(path.join(root, 'src/geo-i18n.js'), head + 'var GEOX = {\n' + out.join(',\n') + '\n};\n');
+const foot = "/* اسم البلد وعاصمته باللغة الفعّالة (LI من i18n.js: ‎-1 للعربية). capX يعيد '' إن لم تكن للبلد عاصمة تُسأل في هذه اللغة */\n" +
+  "function ctryX(ar) { var g = GEOX[ar]; return LI < 0 || !g ? ar : g[1].split('|')[LI]; }\n" +
+  "function capX(ar) { var g = GEOX[ar]; return g && g[2] ? g[2].split('|')[LI] : ''; }\n";
+fs.writeFileSync(path.join(root, 'src/geo-i18n.js'), head + 'var GEOX = {\n' + out.join(',\n') + '\n};\n' + foot);
 console.log('countries', out.length, 'with capitals', out.filter(x => x.split("', '").length > 2).length, 'CLDR', process.versions.cldr);

@@ -34,7 +34,7 @@ let css = R('src/style.css');
   if (/var\(/.test(css)) throw new Error('var() left in css');
 }
 const qr = R('node_modules/qrcode-generator/dist/qrcode.js');
-const parts = ['i18n.js', 'lang-ui.js', 'common.js', 'engine.js', 'mq.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'bankq.js', 'music.js', 'host.js', 'player.js'].map(f => '/* ===== ' + f + ' ===== */\n' + R('src/' + f));
+const parts = ['i18n.js', 'lang-ui.js', 'lang-q.js', 'geo-i18n.js', 'common.js', 'engine.js', 'mq.js', 'data-geo.js', 'data-lang.js', 'data-know.js', 'data-art.js', 'bank.js', 'data-why.js', 'puzzles.js', 'iq-fig.js', 'iq-txt.js', 'bankq.js', 'music.js', 'host.js', 'player.js'].map(f => '/* ===== ' + f + ' ===== */\n' + R('src/' + f));
 const js = '(function () {\n"use strict";\nvar BUILD = ' + JSON.stringify(BUILD) + ';\n' + parts.join('\n') + '\nboot();\n})();';
 
 // The game code must stay plain ES5 so that older smart-TV browsers can parse it.

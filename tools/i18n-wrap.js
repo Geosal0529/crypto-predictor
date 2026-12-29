@@ -1,8 +1,8 @@
 // One-time helper of the language work (docs/I18N_PLAN.md): makes the Arabic text of a source file translatable.
 //   a string with markup          '<b class="x">نص</b>'              ->  ('<b class="x">' + tr('نص') + '</b>')
-//   a sentence built with '+'     'السؤال ' + n + ' من ' + total     ->  F('السؤال {0} من {1}', n, total)
-// The Arabic output does not change: tr() and F() return the Arabic text itself when the language is Arabic.
-// Left alone: property keys, text already inside tr()/F()/X()/N(), text compared with === or used as a search pattern
+//   a sentence built with '+'     'السؤال ' + n + ' من ' + total     ->  TF('السؤال {0} من {1}', n, total)
+// The Arabic output does not change: tr() and TF() return the Arabic text itself when the language is Arabic.
+// Left alone: property keys, text already inside tr()/TF()/X()/TN(), text compared with === or used as a search pattern
 // (those are printed, to be looked at by hand), and the lines named in --skip.
 //   node tools/i18n-wrap.js <file> --list            the text pieces it would produce, with their line numbers
 //   node tools/i18n-wrap.js <file> --write [--skip 12,40-55]
@@ -41,7 +41,7 @@ function parts(v) {
 const list = [], warn = [];
 const isStr = n => n.type === 'Literal' && typeof n.value === 'string';
 const isChain = n => n.type === 'BinaryExpression' && n.operator === '+';
-const done = n => n.type === 'CallExpression' && n.callee.type === 'Identifier' && /^(tr|F|X|XN|N|tc)$/.test(n.callee.name);
+const done = n => n.type === 'CallExpression' && n.callee.type === 'Identifier' && /^(tr|TF|X|XN|TN)$/.test(n.callee.name);
 function hasAr(n) { let f = false; (function w(x) { if (!x || typeof x.type !== 'string' || f) return; if (done(x)) return; if (isStr(x) && AR.test(x.value)) { f = true; return; } for (const k in x) { const v = x[k]; if (Array.isArray(v)) v.forEach(w); else if (v && typeof v.type === 'string') w(v); } })(n); return f; }
 // the new source text of a node: its own text with the changed text of its children put in
 function emit(n, parent, key) {
@@ -101,7 +101,7 @@ function chain(root) {
     let tpl = '';
     run.forEach(r => { if (r.t !== undefined) tpl += r.t; else if (r.m !== undefined) tpl += r.m; else { tpl += '{' + args.length + '}'; args.push(r.e); } });
     list.push([it.line, tpl]);
-    out.push('F(' + q(tpl) + ', ' + args.join(', ') + ')');
+    out.push('TF(' + q(tpl) + ', ' + args.join(', ') + ')');
     i = b + 1;
   }
   return out.join(' + ');
