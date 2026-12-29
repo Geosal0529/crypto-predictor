@@ -291,7 +291,7 @@ PZ.rotodd = function (d) {
   function draw(mark) {
     var s = '', k, t, cx, w, h, cells;
     for (k = 0; k < 4; k++) {
-      cells = shapes[k]; cx = 840 - k * 240; w = 0; h = 0;
+      cells = shapes[k]; cx = RTL ? 840 - k * 240 : 120 + k * 240; w = 0; h = 0;      /* الشكل 1 أول ما يُقرأ: على اليمين في العربية، وعلى اليسار في غيرها */
       for (t = 0; t < cells.length; t++) { if (cells[t][0] + 1 > w) w = cells[t][0] + 1; if (cells[t][1] + 1 > h) h = cells[t][1] + 1; }
       s += '<g' + (mark && k !== odd ? ' opacity="0.25"' : '') + ' fill="' + col + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round">';
       for (t = 0; t < cells.length; t++) s += '<rect x="' + f1(cx - w * z / 2 + cells[t][0] * z) + '" y="' + f1(186 - h * z / 2 + cells[t][1] * z) + '" width="' + z + '" height="' + z + '"/>';

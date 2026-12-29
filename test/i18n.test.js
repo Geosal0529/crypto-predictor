@@ -90,6 +90,27 @@ LANGS.forEach(lang => {
   });
 });
 
+// 3b) figures that carry numbers 1 to 4 side by side read in the page's direction: number 1 on the right in Arabic, on the left elsewhere
+//     (found on the published trial page: the German display showed 4 3 2 1 from the left)
+console.log('3b) numbered figures follow the reading direction');
+['ar'].concat(LANGS).forEach(lang => {
+  const W = lang === 'ar' ? A : world(lang);
+  let bad = 0, seen = 0;
+  for (let r = 0; r < REPS; r++) {
+    for (let d = 0; d < 4; d++) {
+      W.seed(5000 + r * 7 + d);
+      const q = W.PZ.rotodd(d);
+      [q.vis, q.rev].forEach(svg => {
+        const xs = []; String(svg).replace(/<circle cx="([0-9.]+)" cy="[0-9.]+" r="24"/g, (m, x) => { xs.push(+x); return m; });
+        seen++;
+        if (xs.length !== 4) { bad++; return; }
+        for (let i = 1; i < 4; i++) if (lang === 'ar' ? xs[i] >= xs[i - 1] : xs[i] <= xs[i - 1]) { bad++; break; }
+      });
+    }
+  }
+  ok(bad === 0 && seen === REPS * 8, lang + ' PZ.rotodd: figure 1 comes first in the reading direction (' + bad + ' of ' + seen + ' pictures do not)');
+});
+
 // 4) the question bank (bankq.js) in each language: countries, capitals, continents, computed questions, calendar, kid facts.
 //    Each item is the same item as in Arabic (same id, level, kind); with the same random numbers a computed question has the same
 //    numbers, the same choices and the same right choice; a geography question has the name that the language table gives the same
