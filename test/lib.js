@@ -2,11 +2,13 @@ const path = require('path');
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const { start } = require('./broker');
 const { serve } = require('./serve');
-const BROKER = 'ws://127.0.0.1:1884', BROKER2 = 'ws://127.0.0.1:1886', BASE = 'http://127.0.0.1:8080/index.html';
+// PORT_SHIFT=n moves the three local ports, so that one more test can run beside a long one (the usual ports: 1884, 1886, 8080)
+const PS = +process.env.PORT_SHIFT || 0, P1 = 1884 + PS, P2 = 1886 + PS, P3 = 8080 + PS;
+const BROKER = 'ws://127.0.0.1:' + P1, BROKER2 = 'ws://127.0.0.1:' + P2, BASE = 'http://127.0.0.1:' + P3 + '/index.html';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function setup(opts = {}) {
-  let broker = await start(1884), broker2 = await start(1886);
-  const srv = await serve(8080, process.env.DIST || path.join(__dirname, '../dist/index.html'));      // DIST=<file> checks another build, e.g. the published one
+  let broker = await start(P1), broker2 = await start(P2);
+  const srv = await serve(P3, process.env.DIST || path.join(__dirname, '../dist/index.html'));      // DIST=<file> checks another build, e.g. the published one
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--enable-precise-memory-info', '--js-flags=--expose-gc', '--autoplay-policy=no-user-gesture-required', '--disable-background-networking', '--disable-sync', '--no-first-run', '--disable-component-update', '--disable-features=OptimizationHints,MediaRouter'] });
   const fast = opts.fast || 1;
   // GAME_LANG=sv (or opts.lang) runs the pages in another language: for the checks that measure places and sizes, not words
@@ -34,9 +36,9 @@ async function setup(opts = {}) {
   const st = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__host.state())));
   const waitPh = (page, ph, timeout = 60000) => page.waitForFunction(p => [].concat(p).includes(window.__host.state().ph), ph, { timeout, polling: 30 });
   const stop = async () => { await browser.close(); srv.close(); await broker.stop(); if (broker2) await broker2.stop(); };
-  const restartBroker = async (downMs = 1500) => { await broker.stop(); if (broker2) await broker2.stop(); await sleep(downMs); broker = await start(1884); broker2 = await start(1886); };
+  const restartBroker = async (downMs = 1500) => { await broker.stop(); if (broker2) await broker2.stop(); await sleep(downMs); broker = await start(P1); broker2 = await start(P2); };
   const killSecond = async () => { await broker2.stop(); broker2 = null; };
-  const startSecond = async () => { broker2 = await start(1886); };
+  const startSecond = async () => { broker2 = await start(P2); };
   /* رسالة خام تُنشر مباشرة في خادم الترحيل: لمحاكاة عميل معدَّل أو رسائل مزوَّرة */
   const raw = (topic, payload) => new Promise(r => broker.aedes.publish({ cmd: 'publish', topic, payload: Buffer.from(typeof payload === 'string' ? payload : JSON.stringify(payload)), qos: 0, retain: false }, r));
   /* A memory question shows what must be memorised first and its options only when the buzzers open. Checks that look at the question

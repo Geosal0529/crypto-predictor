@@ -268,6 +268,11 @@ const { CHECK, STILL } = require('./screen-check');
       // the end: final screen, explanations on the display and on the phone, back to the waiting room
       await host.evaluate(() => window.__host.control('end')); await T.waitPh(host, 'end'); await T.sleep(1200);
       await tv(host, 'final'); await phones(P, 'final');
+      // the same end with the scores of a whole game: the small phone wins with four digits, the last player is far below zero.
+      // With three players the whole end screen must fit on each phone, the smallest one too.
+      await host.evaluate(n => { const h = window.__host, G = h.state(), by = x => G.players.find(p => p.n === x); by(n.K).s = 5100; by(n.L).s = 4000; by(n.A).s = -2300; h.control('mu', 0); }, N);
+      await T.sleep(900);
+      await tv(host, 'final-big-scores'); await phones(P, 'final-big-scores', { fit: true });
       if (await P.L.locator('[data-act=rv][data-v=open]').count()) {
         await P.L.click('[data-act=rv][data-v=open]'); await host.waitForFunction(() => window.__host.state().rv >= 0); await settle();
         await tv(host, 'explanations'); await one(P.L, 'L-explanations-nav');

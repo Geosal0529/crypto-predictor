@@ -41,7 +41,8 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  FAIL: ' + m)
     };
     const hold = () => D.js('var G = window.__host.state(); G.dur = 600000; G.until = Date.now() + 600000; window.__host.control("mu", 0); return 1;');
     const due = () => D.js('window.__host.state().until = Date.now(); return 1;');
-    const ph = p => D.until('return [].concat(arguments[0]).indexOf(window.__host.state().ph) >= 0', [p], 40000);
+    const ph = p => D.until('return [].concat(arguments[0]).indexOf(window.__host.state().ph) >= 0', [p], 40000)
+      .catch(async () => { throw new Error('the display did not reach ' + p + ' in 40 seconds; it shows ' + await D.js('var G = window.__host.state(); return G.ph + ", question " + (G.qi + 1) + ", length " + G.len').catch(() => '?')); });
     const bare = T.q.replace(/&l=[a-z]{2}/, '');
 
     for (const lang of LANGS) {
@@ -82,7 +83,9 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  FAIL: ' + m)
       await measure(P, 'phone-who-parents', lang, {}); await measure(D, 'tv-lobby-parents', lang, { kind: 'tv' });
       await P.click('[data-act=whoclose]'); await sleep(300);
       // a short game
-      await P.click('[data-act=len][data-v=s]'); await P.click('[data-act=start]');
+      // the length buttons redraw the leader's page once the display has taken the choice: the start button is clicked after that, not while it moves
+      await P.click('[data-act=len][data-v=s]'); await D.until('return window.__host.state().len === "s"'); await sleep(500);
+      await P.click('[data-act=start]');
       await ph('level'); await hold(); await sleep(500);
       await measure(D, 'tv-level', lang, { kind: 'tv' }); await measure(P, 'phone-level', lang, {});
       await D.js('var h = window.__host, G = h.state(), d = h.dev, fl = d.QB.items().filter(function (x) { return x.k === "flag"; }), names = fl.map(function (it) { var q = d.QB.realize(it); return q.o[q.ok]; }).sort(function (a, b) { return b.length - a.length; }), q = d.QB.realize(fl[0]); q.o = names.slice(0, 4); q.ok = 0; q.lv = 0; q.ag = G.qs[0].ag; G.qs[0] = q; return 1;');

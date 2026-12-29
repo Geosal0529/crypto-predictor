@@ -304,6 +304,7 @@ html.ph button{touch-action:manipulation}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px 2px}
 .mid h1{font-size:34px;line-height:1.3;color:var(--mustard);text-shadow:3px 3px 0 var(--ink)}
 .mid h1.big{font-size:54px;line-height:1.2}
+[dir=ltr] .mid h1.one{white-space:nowrap}
 .mid h1.ok,.mid h1.lvc0{color:var(--mint)}
 .mid h1.bad,.mid h1.lvc2{color:var(--tomato)}
 .mid p{font-size:17px;line-height:1.75;margin-top:10px;max-width:22em}

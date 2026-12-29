@@ -338,7 +338,7 @@ function startPlayer(room) {
     if (ph === 'board') return '<p class="dim">' + tr('استراحة قصيرة') + '</p><h1 class="dsp">' + TF('أنت في المركز {0}', ordR(rankOf(S.ps, pid))) + '</h1><p>' + TF(PL1(m[2]) ? 'رصيدك {0} نقطة (مفرد). قيمة الأسئلة القادمة أعلى!' : 'رصيدك {0} نقطة. قيمة الأسئلة القادمة أعلى!', sc(m[2])) + '</p>' + rankList();
     if (ph === 'end') {
       n = rankOf(S.ps, pid);
-      h = n === 1 && m[2] > 0 ? ('<h1 class="dsp big ok">' + tr('مبروك الفوز!') + '</h1>') : ('<h1 class="dsp">' + tr('انتهت اللعبة') + '</h1>');
+      h = n === 1 && m[2] > 0 ? ('<h1 class="dsp big ok one">' + tr('مبروك الفوز!') + '</h1>') : ('<h1 class="dsp">' + tr('انتهت اللعبة') + '</h1>');
       h += '<p>' + TF(PL1(m[2]) ? 'أنهيت اللعبة في المركز {0} برصيد {1} نقطة (مفرد).' : 'أنهيت اللعبة في المركز {0} برصيد {1} نقطة.', ordR(n), sc(m[2])) + '</p>';
       /* عرض الشروح على الشاشة الكبيرة بصور الأسئلة: يفتحه القائد ويتنقل فيه من هاتفه */
       if (S.rv) {
@@ -411,10 +411,16 @@ function startPlayer(room) {
   function vhFix() { var ph = $('bd') && $('bd').parentNode; if (ph && NODVH && W.innerHeight) ph.style.minHeight = W.innerHeight + 'px'; }
   /* حجم الزر يُحسب من الارتفاع المرئي فعلاً ناقص كل ما عداه، فتبقى المنطقتان كاملتين بلا تمرير على أي هاتف، ولا تدخل الخيارات مكان الزر */
   function fit() {
-    var bd = $('bd'), ph, bz, zo, zb, cs, row, room, size, max, sp, hd = $('hd'), ops, i;
+    var bd = $('bd'), ph, bz, zo, zb, cs, row, room, size, max, sp, hd = $('hd'), ops, i, tip;
     vhFix();
     if (hd) fitLine(hd.querySelector('.me .nm small'), 0.78);      /* سطر المركز والإنذار تحت الاسم */
     fitAll($('app'));
+    /* شاشة النهاية على هاتف قصير بلغة أطول جملاً: إن نزل آخر الترتيب عن الشاشة وكان إخفاء سطر التلميح يكفي لتتسع، أُخفي؛ وإن لم يكفِ (لاعبون كثر) بقي وتُمرَّر الصفحة كما كانت */
+    tip = bd ? bd.querySelector('.xtip') : null;
+    if (tip) {
+      tip.style.display = '';
+      if (D.documentElement.scrollHeight > W.innerHeight + 1) { tip.style.display = 'none'; if (D.documentElement.scrollHeight > W.innerHeight + 1) tip.style.display = ''; }
+    }
     if (!bd || bd.className.indexOf(' qz') < 0 || !W.getComputedStyle) return;
     ph = bd.parentNode; bz = bd.querySelector('.buzz'); zo = bd.querySelector('.zo'); zb = bd.querySelector('.zb');
     if (!bz || !zo || !zb) return;
