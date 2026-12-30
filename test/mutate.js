@@ -51,7 +51,10 @@ const M = [
   ['an unanswered question counts (never replaced)', 'if (!swapQ(t)) next(t);', 'next(t);'],
   ['a question answered wrongly is replaced too', "if (kind === 'time') { G.idle++;", "if (kind === 'time' || kind === 'bad') { G.idle++;"],
   ['a question skipped by the leader is replaced', "if (kind === 'time') { G.idle++;", "if (kind === 'time' || kind === 'skip') { G.idle++;"],
-  ['the replacement rule cannot be switched off', 'if (R.swap && o.extra) G.nx = o.extra(q, G.qs) || null;', 'if (o.extra) G.nx = o.extra(q, G.qs) || null;'],
+  ['the replacement rule cannot be switched off', 'if (R.swap && o.extra) G.nx = o.extra(q, G.qs.concat(G.old)) || null;', 'if (o.extra) G.nx = o.extra(q, G.qs.concat(G.old)) || null;'],
+  // the bank chooses a replacement that repeats no form of the game: it must be told the questions already replaced as well (2026-12-30)
+  ['the bank is not told about the questions already replaced', 'o.extra(q, G.qs.concat(G.old))', 'o.extra(q, G.qs)'],
+  ['a replaced question is forgotten', 'G.old.push(q.pk ? { pk: q.pk } : { id: q.id });', ''],
   ['the replacement loses the golden or double flag', 'if (q.gold) nq.gold = 1; if (q.x2) nq.x2 = 1;', ''],
   ['the replacement takes the next number', 'G.qs[G.qi] = nq; G.rp++; G.sw++;\n    startQ(G.qi, t);', 'G.qs[G.qi + 1] = nq; G.rp++; G.sw++;\n    startQ(G.qi + 1, t);'],
   ['replacement counter never restarts', 'if (n !== G.qi) G.rp = 0;', ''],
