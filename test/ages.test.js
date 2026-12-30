@@ -18,7 +18,7 @@ const ok = (c, name, key) => { if (c) pass++; else { fail++; const k = key || na
 const strip = s => String(s).replace(/[\u202A\u202C]/g, '');
 const A = boot(), Q = A.QB, items = Q.items(), byId = {};
 items.forEach(it => { byId[it.id] = it; });
-const MIN = Q.ages.min, ADU = Q.ages.adult;
+const MIN = Q.ages.min, ADU = Q.ages.adult, YOUTH = Q.ages.youth, FULL = Q.ages.full, level = Q.level;      // levels: an age up to 13 is its own level; 14 to 20 one level (YOUTH); 21 and over one level (FULL)
 
 console.log('1) ages on every kind and every pattern');
 {
@@ -39,7 +39,7 @@ console.log('1) ages on every kind and every pattern');
 }
 
 console.log('2) enough for every age');
-for (let a = MIN; a <= 15; a++) {
+for (let a = MIN; a < YOUTH; a++) {
   const it = Q.ageItems(a), ps = Q.agePats(a), kinds = {}, pk = {};
   it.forEach(x => { kinds[x.k] = 1; }); ps.forEach(x => { pk[x[0].pk] = 1; });
   const np = Object.keys(pk).length;
@@ -49,12 +49,26 @@ for (let a = MIN; a <= 15; a++) {
   ok(it.every(x => { const f = Q.fitB(x); return f && f[0] <= a && a <= f[1]; }) && ps.every(x => { const f = Q.fitP(x[0].pk, x[1]); return f && f[0] <= a && a <= f[1]; }), 'age ' + a + ': everything offered fits it');
 }
 
+{
+  // 14 to 20: the two lighter degrees of every pattern that has them, and the medium bank without the adults' songs, drama and art
+  const it = Q.ageItems(YOUTH), ps = Q.agePats(YOUTH), pk = {}, hardest = ['seq.fact', 'seq.cube', 'seq.dig', 'seq.trib', 'truth', 'chick', 'weights', 'book', 'clockmir', 'eqtrick'];
+  ps.forEach(x => { pk[x[0].pk] = 1; });
+  console.log('   level 14 to 20: ' + it.length + ' bank questions, ' + Object.keys(pk).length + ' patterns; level 21 and over inside an age game: ' + Q.ageItems(FULL).length + ' bank questions, ' + Q.agePats(FULL).length + ' pattern degrees');
+  ok(it.length >= 1000 && it.every(x => x.lv === 1 && !Q.adultOnly[x.k]), '14 to 20: the medium bank, and nothing of the adults\' songs, drama and art');
+  ok(ps.length >= 80 && ps.every(x => x[1] <= 1) && hardest.every(k => !pk[k]) && Object.keys(pk).length >= 55, '14 to 20: patterns in their two lighter degrees only; the patterns that start at degree 2 stay out (' + Object.keys(pk).length + ' patterns)');
+  ok(Q.ageItems(FULL).every(x => x.lv >= 1) && Q.agePats(FULL).every(x => x[1] <= 2), '21 and over inside an age game: medium and hard bank, pattern degrees 0 to 2');
+  ok([14, 15, 17, 20].every(a => level(a) === YOUTH) && [21, 30, 66, 99].every(a => level(a) === FULL) && [5, 9, 13].every(a => level(a) === a), 'the levels: an age up to 13 is its own level, 14 to 20 one level, 21 and over one level');
+  ok(Q.young(15, 20) && Q.young(8, 10) && Q.young(13, 40) && Q.young(16, 30) && !Q.young(20, 50) && !Q.young(21, 30) && !Q.young(30, 66) && !Q.young(18, 60), 'a range is played age by age when at least 15% of its ages are under 21; else it is the adults\' game (20 to 50, 30 to 66)');
+  ['truth', 'chick', 'weights', 'book', 'seq.fact', 'seq.cube', 'seq.dig', 'seq.trib'].forEach(k => ok([5, 8, 11, 13].every(a => !Q.agePats(a).some(x => x[0].pk === k)), k + ': one of the hardest patterns, open to no one under 21'));
+}
+
 console.log('3) games (' + GAMES + ' per setting)');
-const SETS = [[5, 5], [6, 6], [7, 7], [8, 8], [9, 9], [10, 10], [11, 11], [12, 12], [13, 13], [14, 14], [15, 15], [5, 7], [6, 12], [8, 10], [12, 15], [14, 17], [10, 40], [5, 15]];
-const fits = (q, a) => { if (a >= ADU) return q.pk ? (q.tr === 1 || q.tr === 2 || q.gold) : byId[q.id] && byId[q.id].lv === 1; const f = q.pk ? Q.fitP(q.pk, q.tr) : byId[q.id] && Q.fitB(byId[q.id]); return !!f && f[0] <= a && a <= f[1]; };
+const SETS = [[5, 5], [6, 6], [7, 7], [8, 8], [9, 9], [10, 10], [11, 11], [12, 12], [13, 13], [14, 14], [15, 15], [5, 7], [6, 12], [8, 10], [12, 15], [14, 17], [10, 40], [5, 15], [15, 20], [16, 30], [13, 50]];
+const fits = (q, a) => { if (a >= FULL) return q.pk ? q.tr <= 2 : !!byId[q.id] && byId[q.id].lv >= 1; if (a >= YOUTH) return q.pk ? q.tr <= 1 : !!byId[q.id] && byId[q.id].lv === 1 && !Q.adultOnly[byId[q.id].k]; const f = q.pk ? Q.fitP(q.pk, q.tr) : byId[q.id] && Q.fitB(byId[q.id]); return !!f && f[0] <= a && a <= f[1]; };
 let worstRep = 0, famAdj = 0, totalQ = 0, perAgeDl = {};
 for (const [a0, a1] of SETS) for (const len of ['s', 'm', 'l']) for (const mix of ['mix', 'iq']) {
-  const B = boot(), L = B.LENS[len], N = L.e + L.m + L.h, tag = a0 + '-' + a1 + '/' + len + '/' + mix, lo = Math.max(MIN, Math.min(a0, ADU)), hi = Math.max(lo, Math.min(a1, ADU));
+  const B = boot(), L = B.LENS[len], N = L.e + L.m + L.h, tag = a0 + '-' + a1 + '/' + len + '/' + mix, lo0 = Math.max(MIN, a0), hi0 = Math.max(lo0, a1), span = hi0 - lo0 + 1, lo = level(lo0), hi = level(hi0);
+  const expect = {}; for (let i = 0; i < N; i++) { const a = level(span <= N ? lo0 + (i % span) : lo0 + Math.floor((i + 0.5) * span / N)); expect[a] = (expect[a] || 0) + 1; }      // every age of the range has its share; the age then counts as its level
   const g = len === 'l' ? Math.max(4, Math.round(GAMES / 4)) : len === 'm' ? Math.max(6, Math.round(GAMES / 2)) : GAMES;
   let iqN = 0, bankN = 0, seenIds = {}, crossRep = 0;
   for (let k = 0; k < g; k++) {
@@ -67,33 +81,32 @@ for (const [a0, a1] of SETS) for (const len of ['s', 'm', 'l']) for (const mix o
       cnt[q.ag] = (cnt[q.ag] || 0) + 1;
       ok(q.ag >= lo && q.ag <= hi, tag + ': the question is aimed at an age of the range (' + q.ag + ')', 'ag' + tag);
       ok(fits(q, q.ag), tag + ': the question fits the age it is aimed at: age ' + q.ag + ' | ' + (q.pk ? q.pk + '@' + q.tr : byId[q.id] ? byId[q.id].k + ' level ' + byId[q.id].lv : '?') + ' | ' + strip(q.q).slice(0, 50), 'fit' + tag);
-      if (q.ag < ADU && !q.pk) ok(!Q.adultOnly[byId[q.id].k], tag + ': nothing for adults only is aimed at a child: ' + q.q, 'adult' + tag);
+      if (q.ag < FULL && !q.pk) ok(!Q.adultOnly[byId[q.id].k], tag + ': nothing for adults only is aimed at a child: ' + q.q, 'adult' + tag);
       ok(q.o.length === 4 && new Set(q.o.map(String)).size === 4 && q.ok >= 0 && q.ok < 4 && !!q.q && typeof q.xp !== 'undefined' || !!q.pk, tag + ': four different answers, one marked: ' + q.q, 'four' + tag);
       ok([0, 1, 2, 3].indexOf(q.dl) >= 0 && (q.dl === 3) === !!q.gold, tag + ': a difficulty label for the ordering', 'dl' + tag);
       if (q.pk) { pats[q.pk] = (pats[q.pk] || 0) + 1; iqN++; } else { bankN++; ok(!ids[q.id], tag + ': no bank question twice in a game: ' + q.q, 'twice' + tag); ids[q.id] = 1; if (seenIds[q.id] && k < 3) crossRep++; seenIds[q.id] = 1; }
       if (i && q.lv === qs[i - 1].lv && q.pk && qs[i - 1].pk && q.fam === qs[i - 1].fam) famAdj++;
       const key = q.ag + '/' + (q.gold ? 'g' : q.dl); perAgeDl[key] = (perAgeDl[key] || 0) + 1;
     });
-    const c = []; for (let a = lo; a <= hi; a++) c.push(cnt[a] || 0);
-    ok(Math.max(...c) - Math.min(...c) <= 1, tag + ': the ages share the questions evenly (' + c.join('/') + ')', 'even' + tag);
+    ok(qs.length === N && Object.keys(expect).every(a => (cnt[a] || 0) === expect[a]) && Object.keys(cnt).every(a => expect[a]), tag + ': every age of the range has its share of the questions (' + Object.keys(cnt).map(a => a + ':' + cnt[a]).join(' ') + ')', 'even' + tag);
     const mp = Math.max(0, ...Object.keys(pats).map(p => pats[p])); if (mp > worstRep) worstRep = mp;
     ok(mp <= 3, tag + ': no pattern more than three times in a game (' + mp + ')', 'rep' + tag);
     if (lo >= 10 && !(mix === 'iq' && len === 'l')) ok(mp <= 2, tag + ': from 10 years on a pattern comes at most twice, but for a long game of patterns only (' + mp + ')', 'rep2' + tag);
   }
   ok(crossRep === 0, tag + ': no bank question of the first game comes back in the next two', 'cross' + tag);
-  // patterns: half of the game («ذكاء فقط»: all of it), as far as the patterns of the age go with each at most three times; the rest comes from the bank
-  const share = iqN / (iqN + bankN), want = mix === 'iq' ? 1 : 0.5, np = a => { const c = {}; Q.agePats(a).forEach(x => { c[x[0].pk] = 1; }); return Object.keys(c).length; };
-  let can = 0; for (let a = lo; a <= hi; a++) can += Math.min(Math.ceil(N * want / (hi - lo + 1)), 3 * np(a));
-  const least = Math.min(want, lo === hi ? can / N : 3 * np(lo) / N) - 0.04;
-  ok(share <= want + 0.04 && share >= least, tag + ': patterns are ' + Math.round(100 * share) + '% of the questions (wanted ' + Math.round(100 * want) + '%, the patterns of these ages allow at least ' + Math.round(100 * Math.max(0, least + 0.04)) + '%)', 'share' + tag);
-  if (lo >= 10 || (lo >= 8 && len === 's')) ok(share >= want - 0.04, tag + ': the full share of patterns (' + Math.round(100 * share) + '%)', 'full' + tag);
+  // patterns: half of a child's questions and two thirds from 14 on («ذكاء فقط»: all, as far as the patterns of the age go with each at most three times).
+  // The share then follows the forms: a slot goes to the other sort when its own sort has no form left that the game has not shown.
+  const share = iqN / (iqN + bankN), np = a => { const c = {}; Q.agePats(a).forEach(x => { c[x[0].pk] = 1; }); return Object.keys(c).length; };
+  let want = 0; Object.keys(expect).forEach(a => { want += expect[a] * (mix === 'iq' ? 1 : +a >= YOUTH ? 0.68 : 0.5); }); want /= N;
+  if (mix === 'iq') { const least = Math.min(1, 3 * np(lo) / N) - 0.04; ok(share <= 1 && share >= least, tag + ': patterns are ' + Math.round(100 * share) + '% of the questions (as far as the patterns of these ages go: at least ' + Math.round(100 * Math.max(0, least + 0.04)) + '%)', 'share' + tag); }
+  else ok(share >= 0.2 && share <= 0.85 && (lo < 8 || Math.abs(share - want) <= 0.2), tag + ': patterns are ' + Math.round(100 * share) + '% of the questions (planned ' + Math.round(100 * want) + '%; the share follows the forms that are left)', 'share' + tag);
 }
 console.log('   questions checked: ' + totalQ + '; most times one pattern came in one game: ' + worstRep + '; two patterns of one family back to back: ' + famAdj + ' places (' + (100 * famAdj / totalQ).toFixed(2) + '% of questions)');
 {
   const row = a => ['0', '1', '2', 'g'].map(d => perAgeDl[a + '/' + d] || 0);
-  console.log('   comfortable / medium / at the limit of the age / golden, per age aimed at: ' + [5, 8, 11, 14, 16].map(a => a + ': ' + row(a).join('/')).join('  '));
+  console.log('   comfortable / medium / at the limit of the age / golden, per age aimed at: ' + [5, 8, 11, 13, YOUTH, FULL].map(a => a + ': ' + row(a).join('/')).join('  '));
   // from 8 years on a game mixes questions that are comfortable for the age with others at its limit (the youngest ages have nothing below them)
-  for (let a = 8; a <= 15; a++) { const r = row(a), t = r[0] + r[1] + r[2]; if (t > 200) ok(r[2] / t <= 0.75 && r[0] + r[1] > 0, 'age ' + a + ': not everything is at the limit of the age (' + Math.round(100 * r[2] / t) + '% at the limit)'); }
+  for (let a = 8; a < YOUTH; a++) { const r = row(a), t = r[0] + r[1] + r[2]; if (t > 200) ok(r[2] / t <= 0.75 && r[0] + r[1] > 0, 'age ' + a + ': not everything is at the limit of the age (' + Math.round(100 * r[2] / t) + '% at the limit)'); }
 }
 
 console.log('4) replacements');
@@ -104,7 +117,7 @@ console.log('4) replacements');
     qs.forEach(q => {
       const r = B.QB.more(q, qs); n++;
       if (!r) { ok(false, 'a replacement exists for ' + (q.pk || q.id) + ' at age ' + q.ag, 'none'); return; }
-      ok(r.ag === q.ag && fits(r, r.ag) && !!r.pk === !!q.pk && r.lv === q.lv, 'the replacement is aimed at the same age (' + q.ag + '), fits it, is of the same sort and stage: ' + (r.pk || byId[r.id].k), 'rfit');
+      ok(r.ag === q.ag && fits(r, r.ag) && r.lv === q.lv, 'the replacement is aimed at the same age (' + q.ag + '), fits it and takes the same stage: ' + (r.pk || byId[r.id].k), 'rfit');
       ok(q.pk ? r.pk !== q.pk : r.id !== q.id && !qs.some(x => x.id === r.id), 'the replacement is another question, not one of this game', 'rother');
       if (q.pk && r.fam === q.fam) same++;
     });
@@ -136,12 +149,28 @@ console.log('5) the questions for the youngest, recomputed from their text');
   ok(items.filter(it => /^k1/.test(it.k) || it.k === 'kid').every(it => it.lv === 0), 'all of them in the easy level, which the usual game never draws from');
 }
 
-console.log('6) players of 16 and over: the usual game');
+console.log('6) players of 21 and over: the usual game');
 {
-  for (const opt of [{ mix: 'mix' }, { mix: 'mix', a0: 20, a1: 50 }, { mix: 'iq', a0: 16, a1: 99 }]) {
+  for (const opt of [{ mix: 'mix' }, { mix: 'mix', a0: 20, a1: 50 }, { mix: 'iq', a0: 21, a1: 99 }, { mix: 'mix', a0: 30, a1: 66 }, { mix: 'mix', a0: 18, a1: 60 }]) {
     const B = boot(), qs = B.QB.build('m', opt);
     ok(qs.every(q => q.ag === undefined) && qs.filter(q => q.gold).length === 1 && qs.every(q => q.pk || byId[q.id].lv >= 1), 'ages ' + (opt.a0 || 'not given') + '-' + (opt.a1 || '') + ': built by the usual rules, no easy-level question');
   }
 }
+
+console.log('7) ages 15 to 20 play an easier game than ages 30 to 66 (the owner tried the two ranges and found no difference)');
+{
+  const stat = (opt, len) => { const B = boot(), r = { n: 0, p: 0, tr: 0, hardP: 0, b: 0, hardB: 0, cult: 0, t0: 0 };
+    for (let g = 0; g < 12; g++) B.QB.build(len, opt).forEach(q => { r.n++; if (q.pk) { r.p++; r.tr += q.tr; if (q.tr >= 2) r.hardP++; if (q.tr === 0) r.t0++; } else { r.b++; const it = byId[q.id]; if (it.lv >= 2) r.hardB++; if (Q.adultOnly[it.k]) r.cult++; } });
+    return r; };
+  for (const len of ['s', 'm', 'l']) for (const mix of ['mix', 'iq']) {
+    const y = stat({ mix, md: 'grp', a0: 15, a1: 20 }, len), a = stat({ mix, md: 'grp', a0: 30, a1: 66 }, len), tag = len + '/' + mix;
+    console.log('   ' + tag + ': 15-20 average pattern degree ' + (y.tr / y.p).toFixed(2) + ' (lightest degree ' + Math.round(100 * y.t0 / y.p) + '%, degree 2 or 3: ' + y.hardP + '), hard bank ' + y.hardB + ', songs/drama/art ' + y.cult +
+      ' | 30-66 average degree ' + (a.tr / a.p).toFixed(2) + ' (lightest ' + Math.round(100 * a.t0 / a.p) + '%, degree 2 or 3: ' + Math.round(100 * a.hardP / a.p) + '%), hard bank ' + Math.round(100 * a.hardB / Math.max(1, a.b)) + '%');
+    ok(y.hardP === 0 && y.hardB === 0 && y.cult === 0, tag + ': 15 to 20 get no pattern of degree 2 or 3, no hard-level bank question and no songs, drama or art of the adults');
+    ok(a.hardP / a.p >= 0.25 && (mix === 'iq' || a.hardB / a.b >= 0.3), tag + ': 30 to 66 get them (a quarter of the patterns or more at degree 2 or 3)');
+    ok(y.tr / y.p <= a.tr / a.p - 0.25 && y.t0 / y.p >= 0.4, tag + ': the average pattern degree of 15 to 20 is clearly lower, and the lightest degree is at least 40% of their patterns');
+  }
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

@@ -181,7 +181,7 @@ ok(gold.length >= 12 && t0.length >= 25, 'enough patterns for the golden questio
 console.log('2) whole games: composition, the golden question, no pattern twice, order');
 const LENS = A.LENS, fams = {};
 for (const mix of ['mix', 'iq']) for (const len of ['s', 'm', 'l']) {
-  let okc = true, repeats = 0, adj = 0, goldBad = 0, kb = 0, games = 40, know3 = 0, oneDeg = 0;
+  let okc = true, repeats = 0, adj = 0, goldBad = 0, kb = 0, games = 40, know3 = 0, oneDeg = 0, formMax = 0, formTwice = 0, seqMax = 0, cntMax = 0;
   for (let g = 0; g < games; g++) {
     const qs = QB.build(len, { mix }), L = LENS[len], C = QB.counts(len, mix);
     const st = [0, 1, 2].map(lv => qs.filter(q => q.lv === lv)), pz = st.map(s => s.filter(q => q.pk).length);
@@ -190,6 +190,7 @@ for (const mix of ['mix', 'iq']) for (const len of ['s', 'm', 'l']) {
     const golds = qs.filter(q => q.gold);
     if (golds.length !== 1 || golds[0].lv !== 2 || golds[0].tr !== 3 || !golds[0].pk || qs.indexOf(golds[0]) < L.e + L.m + Math.floor((L.h - 1) / 2)) goldBad++;
     const pks = qs.filter(q => q.pk).map(q => q.pk); repeats += pks.length - new Set(pks).size;
+    { const fc = {}; qs.forEach(q => { const f = QB.form(q); fc[f] = (fc[f] || 0) + 1; }); Object.keys(fc).forEach(f => { if (fc[f] > formMax) formMax = fc[f]; if (fc[f] > 1) formTwice++; }); seqMax = Math.max(seqMax, fc.seq || 0); cntMax = Math.max(cntMax, fc.count || 0, fc.cntfig || 0); }
     qs.forEach((q, i) => { if (i && q.lv === qs[i - 1].lv && q.pk && qs[i - 1].pk && q.fam === qs[i - 1].fam) adj++; if (i > 1 && !q.pk && !qs[i - 1].pk && !qs[i - 2].pk && q.lv === qs[i - 2].lv) know3++; if (q.pk) fams[q.fam] = (fams[q.fam] || 0) + 1; });
     if (!qs.every(q => q.o.length === 4 && q.ok >= 0 && q.ok < 4 && (q.pk ? q.tr <= 3 : q.id))) okc = false;
     if (mix === 'iq' && !qs.every(q => q.pk || q.lg)) okc = false;
@@ -209,7 +210,13 @@ for (const mix of ['mix', 'iq']) for (const len of ['s', 'm', 'l']) {
   const need = [iqN.e, iqN.mp, iqN.hp - 1, 1], pool = IQ.list.map(e => ({ lo: e.lo, hi: e.hi, u: 0 })); let most = 0;
   for (let t = 0; t <= 3; t++) { const c = pool.filter(e => !e.u && e.lo <= t && e.hi >= t).sort((a, b) => a.hi - b.hi); for (let i = 0; i < need[t] && i < c.length; i++) { c[i].u = 1; most++; } }
   ok(most === need[0] + need[1] + need[2] + need[3], mix + '/' + len + ': the patterns are enough for a game with no pattern twice (' + most + ' of ' + (need[0] + need[1] + need[2] + need[3]) + ' slots can differ)');
-  ok(repeats === 0, mix + '/' + len + ': no pattern twice in any of ' + games + ' games (' + repeats + ' repeats)');
+  // The owner's rule of 2026-12-30: no form of question comes again in a game while a form that fits has not been shown (bankq.js).
+  // A game with more questions than there are forms starts a second round; only then can a pattern come twice.
+  const FORMS = new Set(IQ.list.map(e => e.fm)).size, slots = need[0] + need[1] + need[2] + need[3], over = Math.max(0, slots - FORMS);
+  console.log('   ' + mix + ' / ' + len + ': ' + slots + ' generated questions for ' + FORMS + ' forms of pattern; most times one form came in a game: ' + formMax + '; forms that came twice, per game: ' + (formTwice / games).toFixed(1) + '; sequences at most ' + seqMax + ', counting forms at most ' + cntMax);
+  ok(repeats <= over * games, mix + '/' + len + ': a pattern comes twice only when the game has more generated questions than there are forms (' + repeats + ' repeats in ' + games + ' games, room for ' + over + ' a game)');
+  // On a display that has played many games the bank has fewer forms left to give; patterns of the same degree then take those places, and now and then a form comes twice (the forms of one degree are fewer than all forms).
+  ok(formMax <= 2 && formTwice / games <= (over ? over + 2 : 0.5) && seqMax <= (over ? 2 : 1) && cntMax <= (over ? 2 : 1), mix + '/' + len + ': no form more than ' + (over ? 'twice' : 'once') + ' in a game (most ' + formMax + ', forms twice per game ' + (formTwice / games).toFixed(1) + '); sequences ' + seqMax + ', a counting form ' + cntMax);
   ok(adj / games <= 0.2, mix + '/' + len + ': two of one family are practically never back to back (' + adj + ' places in ' + games + ' games)');      // measured: at most 0.02 a game (bank.test.js section 8)
   ok(kb < 900, mix + '/' + len + ': a game fits comfortably in the display storage (' + kb.toFixed(0) + ' KB)');
 }
@@ -230,20 +237,25 @@ console.log('3) patterns rotate from game to game');
   // Measured on 2026-12-29 over 1100 fresh displays: after three games 0 to 5 patterns were still unseen, after four games at most 3, after five at most 1.
   // The limit used to be 'all but 3 after three games', which the code misses in about one run in eight; the limits below leave room around what was measured.
   const after5 = Object.values(seenAt).filter(g => g < 5).length;
-  ok(after3 >= all - 8, 'nearly every pattern has appeared within three normal games (' + after3 + ' of ' + all + ')');
-  ok(after5 >= all - 3, 'and all but a few within five (' + after5 + ' of ' + all + ')');
+  // With one question per form in a game, forms rotate fast and the patterns inside a form (ten kinds of sequence, three of counting) take their turns over more games.
+  // Measured on 2026-12-30 over 150 fresh displays: after two games at least 48 of the 52 forms had come, after three all 52; patterns: at least 60 of 71 after three games, 63 after five.
+  const formAt = {}; { const B2 = boot({}); for (let g = 0; g < 3; g++) B2.QB.build('m', { mix: 'mix' }).filter(q => q.pk).forEach(q => { const f = B2.QB.form(q); if (formAt[f] === undefined) formAt[f] = g; }); }
+  const FORMS = new Set(B.IQ.list.map(e => e.fm)).size, f2 = Object.values(formAt).filter(g => g < 2).length, f3 = Object.keys(formAt).length;
+  ok(f2 >= FORMS - 7 && f3 >= FORMS - 1, 'nearly every form of pattern has come within two normal games, and all within three (' + f2 + ' and ' + f3 + ' of ' + FORMS + ')');
+  ok(after3 >= all - 14 && after5 >= all - 11, 'most patterns have come within three normal games and more within five (' + after3 + ' and ' + after5 + ' of ' + all + ')');
   ok(overlap / (games - 1) < 0.6, 'consecutive games share fewer than 60% of their patterns');
 }
 
 console.log('4) replacement of a question nobody buzzed on');
 {
   const qs = QB.build('m', { mix: 'mix' });
-  let good = true, sameFam = 0, used = 0, goldOk = true, n = 0;
+  let good = true, sameFam = 0, used = 0, goldOk = true, n = 0, seenForm = 0; const gameForms = {}; qs.forEach(q => { gameForms[QB.form(q)] = 1; });
   qs.filter(q => q.pk).forEach(q => {
     for (let k = 0; k < 6; k++) {
       const r = QB.more(q, qs); n++;
       if (!r || !r.pk || r.lv !== q.lv || r.o.length !== 4 || r.pk === q.pk || r.tr !== (q.gold ? 3 : q.tr)) good = false;
       if (r.fam === q.fam) sameFam++;
+      if (gameForms[QB.form(r)]) seenForm++;
       if (qs.some(x => x.pk === r.pk)) used++;
       if (q.gold && (r.tr !== 3 || r.pk === q.pk)) goldOk = false;
     }
@@ -251,7 +263,8 @@ console.log('4) replacement of a question nobody buzzed on');
   const bank = qs.filter(q => !q.pk), rb = bank.map(q => QB.more(q, qs));
   ok(good, 'a generated question is replaced by another pattern of the same difficulty and stage');
   ok(goldOk, 'the golden question is replaced by another hardest-degree puzzle');
-  ok(sameFam === 0, 'the replacement comes from another family (' + sameFam + ' of ' + n + ' from the same)');
+  ok(seenForm / n <= 0.05, 'the replacement is of a form the game has not shown (' + seenForm + ' of ' + n + ' of a form already in it)');
+  ok(sameFam / n < 0.35, 'and mostly from another family than the question it replaces (' + sameFam + ' of ' + n + ' from the same)');
   ok(used / n < 0.25, 'the replacement is usually a pattern not in the game (' + used + ' of ' + n + ' already in it)');
   ok(rb.every((r, i) => r && !r.pk && r.lv === bank[i].lv && !qs.some(x => x.id === r.id)), 'a bank question is replaced by an unseen bank question of the same stage');
 }

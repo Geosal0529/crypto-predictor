@@ -294,7 +294,18 @@ TQ.oddnum = function (d) {
 /* ---------- سجل الأنماط ---------- */
 var IQ = (function () {
   var P = [], BY = {}, n = 0, k;
-  function reg(pk, fam, lo, hi, fn, kind) { var e = { pk: pk, f: fam, lo: lo, hi: hi, fn: fn, kind: kind || pk }; P.push(e); BY[pk] = e; }
+  /* fm شكل السؤال كما يراه اللاعب: أنماط متشابهة المظهر شكل واحد (كل المتتاليات، عدّ الأشكال المتفرقة، عدّ المثلثات والمربعات...).
+     لا يتكرر شكل في المباراة ما دام شكل آخر لم يظهر (bankq.js). sg مجموعة أوسع لها حصة لينة من المباراة: calc ما طابعه حساب وأعداد،
+     txt الألغاز المكتوبة، cnt أسئلة العدّ. (طلب المالك 2026-12-30: «ممنوع يتكرر السؤال أو شكل السؤال بأي لعبة».) */
+  var FM = { count: 'count', arrows: 'count', mode: 'count', missnum: 'numscan', dupnum: 'numscan', memColors: 'memv', memShapes: 'memv', flash: 'memv', memWords: 'meml', memNums: 'meml', memDig: 'meml',
+    tri: 'cntfig', sq: 'cntfig', rect: 'cntfig', eq: 'eq', eqtrick: 'eq' };
+  var SGP = { count: 'cnt', cntfig: 'cnt', cubes: 'cnt', seq: 'calc', chain: 'calc', sumcol: 'calc', pyramid: 'calc', magic: 'calc', oper: 'calc', eq: 'calc', oddnum: 'calc', sumdiff: 'calc', revop: 'calc', digsum: 'calc', pct: 'calc', half: 'calc' };
+  function reg(pk, fam, lo, hi, fn, kind) {
+    var e = { pk: pk, f: fam, lo: lo, hi: hi, fn: fn, kind: kind || pk };
+    e.fm = fam === 'seq' ? 'seq' : FM[pk] || pk;
+    e.sg = SGP[e.fm] || (fam === 'txt' ? 'txt' : '');
+    P.push(e); BY[pk] = e;
+  }
   reg('count', 'scan', 0, 1, PZ.count); reg('arrows', 'scan', 0, 1, PZ.arrows); reg('odd', 'scan', 0, 1, PZ.odd); reg('mode', 'scan', 0, 1, PZ.mode, 'count');
   reg('missnum', 'scan', 0, 1, PZ.missnum); reg('dupnum', 'scan', 0, 1, PZ.dupnum); reg('sumcol', 'scan', 0, 1, PZ.sumcol); reg('diff', 'scan', 1, 2, PZ.diff);
   reg('stroop', 'stroop', 0, 1, PZ.stroop); reg('chain', 'chain', 1, 2, PZ.chain);
@@ -313,7 +324,7 @@ var IQ = (function () {
   /* توليد سؤال من نمط بدرجة t؛ الدرجة تُقصر على ما يصلح له النمط */
   function gen(pk, t, keep) {
     var e = BY[pk], q = e.fn(Math.max(e.lo, Math.min(e.hi, t)));
-    q.kind = q.kind || e.kind; q.pk = pk; q.fam = e.f; q.tr = t; q.st = 'calc'; q.id = 'iq' + (++n) + rnd(1679616).toString(36);
+    q.kind = q.kind || e.kind; q.pk = pk; q.fam = e.f; q.fm = e.fm; q.tr = t; q.st = 'calc'; q.id = 'iq' + (++n) + rnd(1679616).toString(36);
     q.revMs = t >= 3 ? 12000 : (q.rev || q.why) ? 8000 : 6000;
     if (!keep) delete q.dbg;
     return q;

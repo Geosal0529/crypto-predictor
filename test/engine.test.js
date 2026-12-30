@@ -22,9 +22,10 @@ function world(opts = {}) {
   const rules = Object.assign({}, RULES, { goldN: 0, x2N: 0, qt: 0, at: 0 }, opts.rules || {});
   // opts.extra: the bank's hook for a replacement question (true = an endless supply, a number = that many, then none)
   const extras = []; let left = opts.extra === true ? Infinity : +opts.extra || 0;
-  const extra = !opts.extra ? undefined : q => { if (left-- <= 0) return null; n++; const x = { id: 'x' + n, lv: q.lv, c: 'cat', q: 'X' + n, o: ['a', 'b', 'c', 'd'], ok: n % 4 }; extras.push(x.id); return x; };
+  const extraSeen = [];      // what the engine hands to the bank with each request: the game's questions and the ones already replaced
+  const extra = !opts.extra ? undefined : (q, qs) => { extraSeen.push((qs || []).map(x => x.id)); if (left-- <= 0) return null; n++; const x = { id: 'x' + n, lv: q.lv, c: 'cat', q: 'X' + n, o: ['a', 'b', 'c', 'd'], ok: n % 4 }; extras.push(x.id); return x; };
   const E = makeEngine({ room: 'ABCDE', rules, build, release: qs => released.push(...qs.map(q => q.id)), extra, state: opts.state });
-  const w = { E, R: rules, released, extras, t: opts.t0 || 1000000 };
+  const w = { E, R: rules, released, extras, extraSeen, t: opts.t0 || 1000000 };
   w.G = () => E.state(); w.buildOpt = () => lastOpt;
   w.adv = ms => { const end = w.t + ms; while (w.t < end) { w.t = Math.min(end, w.t + 50); E.tick(w.t); } };
   w.to = (ph, max = 200000) => { const end = w.t + max; while (E.state().ph !== ph && w.t < end) { w.t += 50; E.tick(w.t); } return E.state().ph === ph; };
@@ -381,6 +382,8 @@ console.log('15) a question nobody buzzed on does not count: another one takes i
   ok(ledgerOK(w), 'ledger equals scores');
   // two replacements in a row keep the number; a wrong answer makes the question count
   w.nextOpen(); silent(w); w.to('show'); silent(w); w.to('show'); eq(w.G().qi, 2, 'still question 3 after two replacements'); eq(w.G().rp, 2, 'second replacement'); eq(w.extras.length, 3, 'three drawn so far');
+  { const a = w.extraSeen, lastReq = a[a.length - 1];      // the owner's rule of 2026-12-30: a later replacement must not bring back the form of a question that was replaced
+    ok(a.length === 3 && a[0].length === N && a[1].length === N + 1 && a[2].length === N + 2 && lastReq.indexOf(q0) >= 0 && lastReq.indexOf(w.extras[0]) >= 0 && w.G().old.length === 3 && w.G().old[0].id === q0 && w.G().old[2].id === w.extras[1], 'the bank is told about every question the game has shown, the replaced ones included (' + a.map(x => x.length).join(', ') + ')'); }
   w.to('open'); take(w, 'p2', false); eq(w.G().ph, 'open', 'wrong answer reopens'); w.adv(w.R.reopen + 200); eq(w.G().end, 'bad', 'nobody else tried');
   eq(w.E.view(w.t).sw, undefined, 'no replacement when someone answered'); w.nextOpen(); eq(w.G().qi, 3, 'a question that was answered wrongly counts');
   // the leader's skip counts the question; during the reveal it only shortens the wait

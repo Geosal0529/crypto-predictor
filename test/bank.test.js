@@ -106,24 +106,27 @@ ok(amb === 0, 'no near-synonym or arguably-correct distractor is ever offered');
 
 console.log('5) games of normal length without a single repeated bank question, for as long as the bank says it can');
 {
-  const seen = {}; let rep = 0, factDup = 0, capBreak = 0, shown = 0, firstBreak = -1, shape = 0, lvBad = 0, gen = 0; const mix = {};
+  const seen = {}; let rep = 0, factDup = 0, formTwice = 0, shown = 0, firstThin = -1, shape = 0, lvBad = 0, gen = 0, late = 0, full = 0; const mix = {}, FULL = 60;      // FULL: the games in which the bank must still give its whole share
   const L = A.LENS.m, C = QB.counts('m', 'mix'), before = QB.left('m', 'mix'), N = before - 4;      // four games are kept for the checks in section 6
   const caps = [0, Math.max(1, Math.ceil(C.mb / 4)), Math.max(1, Math.ceil(C.hb / 4))];
   for (let g = 0; g < N; g++) {
     const all = QB.build('m', { mix: 'mix' }), qs = all.filter(q => !q.pk), facts = {}, cnt = {}, st = [0, 1, 2].map(l => all.filter(q => q.lv === l));
     gen += all.length - qs.length;
     const byD = d => all.filter(q => !q.gold && QB.dif(q) === d);
-    if (all.length !== L.e + L.m + L.h || st[0].length !== L.e || st[1].length !== L.m || st[2].length !== L.h || byD(0).length !== L.e || byD(0).some(q => !q.pk) || byD(1).filter(q => !q.pk).length !== C.mb || byD(1).length !== L.m || byD(2).filter(q => !q.pk).length !== C.hb || byD(2).length !== L.h - 1) shape++;
+    const mbN = byD(1).filter(q => !q.pk).length, hbN = byD(2).filter(q => !q.pk).length;
+    if (all.length !== L.e + L.m + L.h || st[0].length !== L.e || st[1].length !== L.m || st[2].length !== L.h || byD(0).length !== L.e || byD(0).some(q => !q.pk) || byD(1).length !== L.m || byD(2).length !== L.h - 1 || mbN > C.mb || hbN > C.hb) shape++;
+    if (mbN === C.mb && hbN === C.hb) full++; else { if (firstThin < 0) firstThin = g + 1; if (g < FULL) late++; }
+    { const fc = {}; qs.forEach(q => { const f = QB.form(q); fc[f] = (fc[f] || 0) + 1; }); Object.keys(fc).forEach(f => { if (fc[f] > 1) formTwice++; }); }
     qs.forEach(q => { shown++; if (seen[q.id]) rep++; seen[q.id] = 1; const it = items.find(i => i.id === q.id); if (facts[it.f]) factDup++; facts[it.f] = 1; if (it.lv !== QB.dif(q) || it.lv === 0) lvBad++; const k = it.lv + it.g; cnt[k] = (cnt[k] || 0) + 1; if (g < 40) mix[it.lv + ' ' + it.g] = (mix[it.lv + ' ' + it.g] || 0) + 1; });
-    Object.keys(cnt).forEach(k => { if (cnt[k] > caps[+k[0]]) { if (firstBreak < 0) firstBreak = g + 1; if (g < N / 2) capBreak++; } });
   }
   console.log('   ' + shown + ' bank questions shown in ' + N + ' games (plus ' + gen + ' generated intelligence and observation questions); games left before: ' + before + ', after: ' + QB.left('m', 'mix'));
-  ok(shape === 0, 'every game has the stage sizes of its length (' + L.e + ' / ' + L.m + ' / ' + L.h + ') and as many questions of each difficulty: the lightest all generated, ' + C.mb + ' medium and ' + C.hb + ' hard from the bank');
+  ok(shape === 0, 'every game has the stage sizes of its length (' + L.e + ' / ' + L.m + ' / ' + L.h + ') and as many questions of each difficulty: the lightest all generated, and at most ' + C.mb + ' medium and ' + C.hb + ' hard from the bank');
+  ok(late === 0, 'in the first ' + FULL + ' games the bank gives its whole share, ' + C.mb + ' medium and ' + C.hb + ' hard questions (short of it in ' + late + ')');
   ok(lvBad === 0, 'no question from the easy pool: bank questions come from the medium and the hard pool, and each carries its pool as its difficulty');
   ok(rep === 0, 'no bank question shown twice in ' + N + ' normal games (' + rep + ' repeats)');
   ok(factDup === 0, 'no fact asked twice inside one game');
-  ok(capBreak === 0, 'in the first half of those games no topic group goes over its share of its pool (' + caps.slice(1).join(' / ') + ')');
-  console.log('   variety narrows late: first game where one group goes over its share: ' + (firstBreak < 0 ? 'never' : 'game ' + firstBreak));
+  ok(formTwice === 0, 'no form of bank question twice inside one game, in any of the ' + N + ' games (the owner\'s rule of 2026-12-30)');
+  console.log('   the bank gave its whole share in ' + full + ' of ' + N + ' games; first game with fewer bank questions (patterns take their places): ' + (firstThin < 0 ? 'never' : 'game ' + firstThin));
   ok(QB.stats().wraps.every(w => w === 0), 'no level ran out');
   ok(before >= 100, 'bank reports at least 100 normal games available: ' + before);
   const lvN = ['easy', 'medium', 'hard'];
@@ -141,9 +144,9 @@ console.log('6) persistence, release and running out');
   const used = JSON.parse(store['mq2.seen']).l.join(',').split(',').filter(Boolean);
   const qs = B.QB.build('m', { mix: 'mix' }).filter(q => !q.pk);
   ok(qs.length > 0 && qs.every(q => !used.includes(q.id)), 'history survives a page reload: the next game is still new');
-  const Ll = A.LENS.l, Cl = B.QB.counts('l', 'mix');
-  const f0 = B.QB.stats().free.slice(); const g = B.QB.build('l', { mix: 'mix' }); const f1 = B.QB.stats().free.slice(); B.QB.release(g);
-  const f2 = B.QB.stats().free.slice();
+  const Ll = A.LENS.l, Fr = boot({}), Cl = Fr.QB.counts('l', 'mix');      // on a display that has shown nothing: the bank still gives its whole share
+  const f0 = Fr.QB.stats().free.slice(); const g = Fr.QB.build('l', { mix: 'mix' }); const f1 = Fr.QB.stats().free.slice(); Fr.QB.release(g);
+  const f2 = Fr.QB.stats().free.slice();
   ok(g.length === Ll.e + Ll.m + Ll.h && g.filter(q => q.pk).length === Cl.e + Cl.mp + Cl.hp, 'a long game has ' + (Ll.e + Ll.m + Ll.h) + ' questions, ' + (Cl.e + Cl.mp + Cl.hp) + ' of them generated');
   ok(f1[0] === f0[0] && f1[1] === f0[1] - Cl.mb && f1[2] === f0[2] - Cl.hb && f2[0] === f0[0] && f2[1] === f0[1] && f2[2] === f0[2], 'questions of an abandoned game return to the pool, and the easy pool is not touched');
   { const F = boot({}).QB, m0 = F.stats().free.slice(), gi = F.build('m', { mix: 'iq' }), fi = F.stats().free.slice();
@@ -179,8 +182,9 @@ console.log('7) a replacement for a bank question that nobody buzzed on (generat
   ok(again.stats().free.join() === Q.stats().free.join(), 'what was drawn as a replacement stays marked as used after the page is reloaded');
   // even a level that ran dry still yields a replacement (the level starts again, as in build)
   let n = 0, last = null; const w0 = Q.stats().wraps[2];
-  while (Q.stats().wraps[2] === w0 && n++ < 3000) last = Q.more(kinds.hard, g);
-  ok(last && n < 3000, 'when the hard pool runs dry a replacement still comes (after ' + n + ' draws) and the restart is recorded');
+  // a replacement never restarts a level: when the bank has no form left that the game has not shown, a pattern of the same degree takes the place
+  let nb = 0, np = 0; while (n++ < 3000 && np < 50) { last = Q.more(kinds.hard, g); if (last && last.pk) np++; else nb++; }
+  ok(last && np === 50 && Q.stats().wraps[2] === w0 && last.tr === 2 && last.lv === kinds.hard.lv, 'when the hard pool has nothing new for this game a replacement still comes: a pattern of the same degree (after ' + nb + ' bank replacements), and the level is not restarted for it');
 }
 console.log('8) the order of a game: where a question stands says nothing about how hard it is');
 {

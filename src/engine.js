@@ -103,7 +103,7 @@ function makeEngine(o) {
     if (G.puOn === undefined) G.puOn = R.pu ? 1 : 0;
     if (G.mu === undefined) G.mu = 1;
     if (G.qt === undefined) G.qt = R.qt || 0; if (G.ta === undefined) G.ta = R.at || 0; if (!G.mix) G.mix = 'mix'; if (!G.gi) G.gi = 0;
-    if (!G.u) G.u = 0; if (!G.rp) G.rp = 0; if (!G.sw) G.sw = 0; if (!G.idle) G.idle = 0; if (G.nx === undefined) G.nx = null;
+    if (!G.u) G.u = 0; if (!G.rp) G.rp = 0; if (!G.sw) G.sw = 0; if (!G.idle) G.idle = 0; if (G.nx === undefined) G.nx = null; if (!G.old) G.old = [];
     if (!G.puMode) G.puMode = 'all';
     if (!G.xq) G.xq = []; if (G.rv === undefined || G.rv >= G.xq.length) G.rv = -1;
     if (!MODES[G.md]) { G.md = 'grp'; G.a0 = MODES.grp.a[0]; G.a1 = MODES.grp.a[1]; } if (G.hsOn === undefined) G.hsOn = 1; if (G.my === undefined) G.my = 1;      /* md: من يلعب، a0 و a1: مدى العمر، hsOn: مهلة الصغار */      /* xq: الأسئلة المطلوب شرحها بعد المباراة، rv: المعروض منها الآن على الشاشة (‎-1: لا شيء) */
@@ -168,7 +168,7 @@ function makeEngine(o) {
     var q = curQ();
     G.end = kind; G.who = null; G.nx = null;
     /* سؤال لم يكبس عليه أحد: يُطلب بديله الآن لتعلنه الشاشات مع الجواب، ويحل مكانه عند نهاية الكشف */
-    if (kind === 'time') { G.idle++; if (R.swap && o.extra) G.nx = o.extra(q, G.qs) || null; if (G.nx) fx.push({ t: 'noans' }); }
+    if (kind === 'time') { G.idle++; if (R.swap && o.extra) G.nx = o.extra(q, G.qs.concat(G.old)) || null; if (G.nx) fx.push({ t: 'noans' }); }
     go('reveal', q.revMs || R.reveal[q.lv], t);
   }
   /* البديل يأخذ رقم السؤال ومفاجأته (ذهبي أو مضاعف)، وهو سؤال جديد في كل ما عدا ذلك: الحرمان والتجميد يُحتسبان سؤالاً بسؤال */
@@ -176,6 +176,7 @@ function makeEngine(o) {
     var q = curQ(), nq = G.nx;
     if (!nq) return false;
     if (q.gold) nq.gold = 1; if (q.x2) nq.x2 = 1;
+    G.old.push(q.pk ? { pk: q.pk } : { id: q.id });      /* ما استُبدل يبقى محسوباً من أشكال المباراة: بديل لاحق لا يعيد شكله ولا نمطه */
     G.qs[G.qi] = nq; G.rp++; G.sw++;
     startQ(G.qi, t);
     fx.push({ t: 'swap' });
@@ -274,7 +275,7 @@ function makeEngine(o) {
   function newGame(t) {
     var j, p;
     G.gid++; G.qs = o.build(G.len, { mix: G.mix, md: G.md, a0: G.a0, a1: G.a1, my: G.my });      /* my: أسئلة الأهل تدخل المباراة */ G.qi = -1; G.gi = 0; G.led = []; G.att = 0; G.who = null; G.x = []; G.ev = []; G.end = '';
-    G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0; G.u = 0; G.rp = 0; G.sw = 0; G.idle = 0; G.nx = null; G.xq = []; G.rv = -1;
+    G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0; G.u = 0; G.rp = 0; G.sw = 0; G.idle = 0; G.nx = null; G.old = []; G.xq = []; G.rv = -1;
     G.puMode = PICKS && G.players.length > R.puPickAbove ? 'pick' : 'all';
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j]; p.s = 0; p.lk = 0; p.bq = 0; p.pen = 0; p.fs = 0; p.cs = 0; p.ok = 0; p.bad = 0; p.bz = 0; p.rt = 0;
