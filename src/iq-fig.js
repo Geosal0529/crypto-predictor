@@ -919,3 +919,519 @@ PZ.big = function (d) {
   }
   return { c: tr('دقة ملاحظة'), q: small ? tr('أي شكل هو الأصغر؟') : tr('أي شكل هو الأكبر؟'), o: figOpts(), ok: best, vis: draw(0), rev: draw(1), why: small ? TF('الشكل {0} أصغر من البقية', best + 1) : TF('الشكل {0} أكبر من البقية', best + 1), dbg: { sizes: sizes, small: small } };
 };
+
+/* سهم مستقيم برأس */
+function arrowLn(x1, y1, x2, y2, col, w) {
+  var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L, hw = (w || 7) * 1.75, hl = (w || 7) * 2.9;
+  return ln(x1, y1, x2 - ux * hl * 0.6, y2 - uy * hl * 0.6, w || 7, col || INK) + '<polygon points="' + f1(x2) + ',' + f1(y2) + ' ' + f1(x2 - ux * hl - uy * hw) + ',' + f1(y2 - uy * hl + ux * hw) + ' ' + f1(x2 - ux * hl + uy * hw) + ',' + f1(y2 - uy * hl - ux * hw) + '" fill="' + (col || INK) + '"/>';
+}
+
+/* ---------- أدوات الأشكال المربعة: خانات [x, y, علامة] ---------- */
+/* تدوير ربع دورة مع عقارب الساعة على الشاشة r مرات (بعد قلب أفقي إن طُلب)، ثم إزاحة إلى الركن وترتيب */
+function cellsTf(c, r, flip) {
+  var o = [], i, x, y, k, t, mnx = 99, mny = 99;
+  for (i = 0; i < c.length; i++) { x = flip ? -c[i][0] : c[i][0]; y = c[i][1]; for (k = 0; k < r; k++) { t = x; x = -y; y = t; } o.push([x, y, c[i][2] || 0]); if (x < mnx) mnx = x; if (y < mny) mny = y; }
+  for (i = 0; i < o.length; i++) { o[i][0] -= mnx; o[i][1] -= mny; }
+  o.sort(function (p, q) { return p[1] - q[1] || p[0] - q[0]; });
+  return o;
+}
+function cellsKey(c) { var s = [], i; for (i = 0; i < c.length; i++) s.push(c[i].join(',')); return s.join(';'); }
+function cellsRand(n, lim) {
+  var base = [[0, 0, 0]], p, q, c, j, has, w = 0, h = 0;
+  while (base.length < n) {
+    p = pick(base); q = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); c = [p[0] + q[0], p[1] + q[1], 0]; has = false;
+    for (j = 0; j < base.length; j++) if (base[j][0] === c[0] && base[j][1] === c[1]) has = true;
+    if (!has) base.push(c);
+  }
+  base = cellsTf(base, 0, 0);
+  for (j = 0; j < n; j++) { if (base[j][0] + 1 > w) w = base[j][0] + 1; if (base[j][1] + 1 > h) h = base[j][1] + 1; }
+  return w <= lim && h <= lim ? base : cellsRand(n, lim);
+}
+function cellsDraw(c, cx, cy, z, fill, mark) {
+  var s = '', i, w = 0, h = 0;
+  for (i = 0; i < c.length; i++) { if (c[i][0] + 1 > w) w = c[i][0] + 1; if (c[i][1] + 1 > h) h = c[i][1] + 1; }
+  for (i = 0; i < c.length; i++) s += '<rect x="' + f1(cx - w * z / 2 + c[i][0] * z) + '" y="' + f1(cy - h * z / 2 + c[i][1] * z) + '" width="' + z + '" height="' + z + '" fill="' + (c[i][2] ? mark : fill) + '" stroke="' + INK + '" stroke-width="3"/>';
+  return s;
+}
+
+/* ---------- تدوير شكل: كيف يصير بعد ربع دورة أو نصف دورة؟ ---------- */
+PZ.turn = function (d) {
+  var n = d <= 0 ? 4 : d === 1 ? 5 : 6, turn = d <= 0 ? 1 : pick([1, 3, 2]), base, keys, r, f, k, good, guard = 0, ans, opts, others, okI;
+  do {
+    base = cellsRand(n, 4); base[rnd(n)][2] = 1;      /* خانة بلون آخر: تكسر كل تماثل */
+    keys = {}; good = true;
+    for (f = 0; f < 2; f++) for (r = 0; r < 4; r++) { k = cellsKey(cellsTf(base, r, f)); if (keys[k]) good = false; keys[k] = 1; }
+  } while (!good && ++guard < 500);
+  ans = cellsTf(base, turn, 0);
+  others = []; for (r = 0; r < 4; r++) if (r !== turn) others.push(cellsTf(base, r, 0));
+  if (d >= 2) { others = shuffle(others).slice(0, 2); others.push(cellsTf(base, turn, 1)); }      /* أصعب درجة: صورة المرآة بين الاختيارات */
+  opts = shuffle(others.concat([ans])); okI = opts.indexOf(ans);
+  function arc(cx, cy, R) {
+    var cw = turn !== 3, a0 = cw ? -200 : 20, a1 = a0 + (cw ? 250 : -250), ra = Math.PI / 180, x0 = cx + R * Math.cos(a0 * ra), y0 = cy + R * Math.sin(a0 * ra), x1 = cx + R * Math.cos(a1 * ra), y1 = cy + R * Math.sin(a1 * ra),
+      tx1 = (cw ? -1 : 1) * Math.sin(a1 * ra), ty1 = (cw ? 1 : -1) * Math.cos(a1 * ra), nx = Math.cos(a1 * ra), ny = Math.sin(a1 * ra);
+    return '<path d="M' + f1(x0) + ' ' + f1(y0) + ' A' + R + ' ' + R + ' 0 1 ' + (cw ? 1 : 0) + ' ' + f1(x1) + ' ' + f1(y1) + '" fill="none" stroke="' + INK + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<polygon points="' + f1(x1 + tx1 * 16) + ',' + f1(y1 + ty1 * 16) + ' ' + f1(x1 + nx * 11) + ',' + f1(y1 + ny * 11) + ' ' + f1(x1 - nx * 11) + ',' + f1(y1 - ny * 11) + '" fill="' + INK + '"/>' + tx(cx, cy, turn === 2 ? '180°' : '90°', 26);
+  }
+  function draw(mark) {
+    var s = '', i, x = mx(100);
+    s += '<rect x="' + f1(x - 82) + '" y="88" width="164" height="164" rx="12" fill="#fff" stroke="' + INK + '" stroke-width="5"/>' + cellsDraw(base, x, 170, 34, '#3f7ef0', '#e8472b') + arc(mx(250), 170, 40);
+    for (i = 0; i < 4; i++) { x = mx(398 + i * 150); s += optBox(x, 196, 126, 126, i + 1, mark && i !== okI, mark && i === okI) + '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + cellsDraw(opts[i], x, 196, 26, '#3f7ef0', '#e8472b') + '</g>'; }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: turn === 1 ? tr('كيف يصير الشكل الذي في الإطار إذا دار ربع دورة باتجاه عقارب الساعة؟') : turn === 3 ? tr('كيف يصير الشكل الذي في الإطار إذا دار ربع دورة عكس عقارب الساعة؟') : tr('كيف يصير الشكل الذي في الإطار إذا دار نصف دورة؟'),
+    o: figOpts(), ok: okI, vis: draw(0), rev: draw(1), why: TF('الشكل {0} هو شكل الإطار بعد هذا الدوران بالضبط', okI + 1), dbg: { base: base, turn: turn, opts: opts } };
+};
+
+/* ---------- القطعة الناقصة: مربع 4×4 فيه فراغ، وأربع قطع ---------- */
+function cellsRotKey(c) { var best = null, r, k; for (r = 0; r < 4; r++) { k = cellsKey(cellsTf(c, r, 0)); if (best === null || k < best) best = k; } return best; }
+PZ.jig = function (d) {
+  var n = d <= 0 ? 4 : 5, rot = d >= 2 ? 1 : 0, hole, ox, oy, w, h, i, j, keys, opts, guard = 0, c, v, k, kk, good, piece, mir, okI, tries, at;
+  function conn(c) { var seen = [0], q = [0], a, b; while (q.length) { a = q.pop(); for (b = 0; b < c.length; b++) if (seen.indexOf(b) < 0 && Math.abs(c[a][0] - c[b][0]) + Math.abs(c[a][1] - c[b][1]) === 1) { seen.push(b); q.push(b); } } return seen.length === c.length; }
+  function all8(c) { var s = {}, f, r; for (f = 0; f < 2; f++) for (r = 0; r < 4; r++) s[cellsKey(cellsTf(c, r, f))] = 1; return s; }
+  do {
+    hole = cellsRand(n, 3); w = 0; h = 0;
+    for (i = 0; i < n; i++) { if (hole[i][0] + 1 > w) w = hole[i][0] + 1; if (hole[i][1] + 1 > h) h = hole[i][1] + 1; }
+    ox = rnd(4 - w + 1); oy = rnd(4 - h + 1);
+    keys = all8(hole); opts = []; tries = 0;
+    mir = cellsTf(hole, 0, 1);
+    if (rot && cellsRotKey(mir) !== cellsRotKey(hole)) opts.push(cellsTf(mir, rnd(4), 0));      /* صورة المرآة: تبدو مطابقة ولا تدخل بلا قلب */
+    while (opts.length < 3 && tries++ < 300) {
+      /* قطعة تشبه الفراغ: خانة منه نُقلت إلى مكان آخر */
+      v = []; for (i = 0; i < n; i++) v.push([hole[i][0], hole[i][1], 0]);
+      v.splice(rnd(n), 1); at = pick(v); c = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); v.push([at[0] + c[0], at[1] + c[1], 0]);
+      good = conn(v); for (i = 0; i < v.length - 1; i++) if (v[i][0] === v[n - 1][0] && v[i][1] === v[n - 1][1]) good = false;
+      if (!good) continue;
+      v = cellsTf(v, rot ? rnd(4) : 0, 0); kk = all8(v); good = true;
+      for (k in kk) if (kk.hasOwnProperty(k) && keys[k]) good = false;      /* لا تطابق الفراغ ولا قطعة سبقت، بأي دوران أو قلب */
+      if (!good) continue;
+      for (k in kk) if (kk.hasOwnProperty(k)) keys[k] = 1;
+      opts.push(v);
+    }
+  } while (opts.length < 3 && ++guard < 200);
+  piece = cellsTf(hole, rot ? 1 + rnd(3) : 0, 0);
+  if (rot && cellsKey(piece) === cellsKey(hole)) piece = cellsTf(hole, 1, 0);
+  opts.push(piece); opts = shuffle(opts); okI = opts.indexOf(piece);
+  function draw(mark) {
+    var s = '', z = 46, x, y, i, cx = mx(120), x0 = cx - 2 * z, y0 = 180 - 2 * z, isH;
+    for (y = 0; y < 4; y++) for (x = 0; x < 4; x++) {
+      isH = false; for (i = 0; i < n; i++) if (hole[i][0] + ox === x && hole[i][1] + oy === y) isH = true;
+      s += '<rect x="' + f1(x0 + x * z) + '" y="' + f1(y0 + y * z) + '" width="' + z + '" height="' + z + '" fill="' + (isH ? (mark ? '#d7f5e5' : '#fff') : '#f4b62b') + '" stroke="' + INK + '" stroke-width="' + (isH ? 1 : 3) + '"' + (isH ? ' stroke-dasharray="5 5"' : '') + '/>';
+    }
+    for (i = 0; i < 4; i++) { x = mx(398 + i * 150); s += optBox(x, 196, 126, 126, i + 1, mark && i !== okI, mark && i === okI) + '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + cellsDraw(opts[i], x, 196, 28, '#f4b62b', '#f4b62b') + '</g>'; }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: rot ? tr('أي شكل يملأ الفراغ في المربع تماماً؟ يجوز تدويره ولا يجوز قلبه.') : tr('أي شكل يملأ الفراغ في المربع تماماً كما هو، بلا تدوير؟'), o: figOpts(), ok: okI, vis: draw(0), rev: draw(1),
+    why: rot ? TF('الشكل {0} يطابق الفراغ بعد تدويره', okI + 1) : TF('الشكل {0} له شكل الفراغ نفسه', okI + 1), dbg: { hole: hole, opts: opts, rot: rot } };
+};
+
+/* ---------- أعواد الثقاب: معادلة خاطئة تصح بنقل عود واحد ---------- */
+var SEG7 = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F];      /* الأعواد السبعة لكل رقم: a أعلى 1، b يمين أعلى 2، c يمين أسفل 4، d أسفل 8، e يسار أسفل 16، f يسار أعلى 32، g وسط 64 */
+var SEGX = (function () { var m = {}, i; for (i = 0; i < 10; i++) m[SEG7[i]] = i; m[0x7C] = 6; m[0x67] = 9; m[0x27] = 7; m[0x30] = 1; return m; })();      /* ومعها الطرق الشائعة الأخرى لكتابة 6 و9 و7 و1 */
+/* المعادلة [أ، إشارة (1 جمع، 0 طرح)، ب، ج]. كل ما تصير إليه بنقل عود واحد من مكانه إلى مكان فارغ: في الأرقام الثلاثة أو العود القائم في إشارة الجمع.
+   strict: النتيجة بالكتابة المعتمدة وحدها (لما يُعرض)؛ وبدونها تُقبل أيضاً الكتابات الشائعة الأخرى (لفحص أن الحل وحيد كيفما قرأه اللاعب) */
+function matchMoves(E, strict) {
+  var st = [SEG7[E[0]], E[1], SEG7[E[2]], SEG7[E[3]]], out = [], seen = {}, src = [], dst = [], i, k, a, b, t, d, v, key, good;
+  for (i = 0; i < 4; i++) {
+    if (i === 1) { if (st[1]) src.push([1, 0]); else dst.push([1, 0]); continue; }
+    for (k = 0; k < 7; k++) if (st[i] & (1 << k)) src.push([i, k]); else dst.push([i, k]);
+  }
+  for (a = 0; a < src.length; a++) for (b = 0; b < dst.length; b++) {
+    t = st.slice();
+    if (src[a][0] === 1) t[1] = 0; else t[src[a][0]] &= ~(1 << src[a][1]);
+    if (dst[b][0] === 1) t[1] = 1; else t[dst[b][0]] |= (1 << dst[b][1]);
+    d = [0, t[1], 0, 0]; good = true;
+    for (i = 0; i < 4; i++) if (i !== 1) { v = strict ? SEG7.indexOf(t[i]) : SEGX[t[i]]; if (v === undefined || v < 0) good = false; else d[i] = v; }
+    if (!good) continue;
+    key = d.join(); if (!seen[key]) { seen[key] = 1; out.push(d); }
+  }
+  return out;
+}
+function matchTrue(E) { return (E[1] ? E[0] + E[2] : E[0] - E[2]) === E[3]; }
+function matchTxt(E) { return LT(E[0] + (E[1] ? ' + ' : ' − ') + E[2] + ' = ' + E[3]); }
+var MATCHALL = null, MATCHPOOL = null;
+/* كل الألغاز الصالحة: معادلة خاطئة لها حل واحد لا غير بنقل عود واحد (حتى بالكتابات الأخرى للأرقام)، ولا تصح بنقل عود من علامة «يساوي» إلى علامة الطرح.
+   النوع 1: العود ينتقل داخل رقم واحد، 2: من رقم إلى رقم، 3: بين رقم والإشارة */
+function matchPool() {
+  var a, b, i, j, T, M, F, S, n, kind;
+  if (MATCHPOOL) return MATCHPOOL;
+  MATCHALL = []; MATCHPOOL = { 1: [], 2: [], 3: [] };
+  for (a = 0; a < 10; a++) for (b = 0; b < 10; b++) { if (a + b < 10) MATCHALL.push([a, 1, b, a + b]); if (a - b >= 0) MATCHALL.push([a, 0, b, a - b]); }
+  for (i = 0; i < MATCHALL.length; i++) {
+    T = MATCHALL[i]; M = (T[0] === 0 ? 1 : 0) + (T[2] === 0 ? 1 : 0) + (T[3] === 0 ? 1 : 0) >= 2 ? [] : matchMoves(T, 1);      /* لا معادلات فيها صفران */
+    for (j = 0; j < M.length; j++) {
+      F = M[j];
+      if (matchTrue(F) || (F[1] === 0 && F[0] === F[2] - F[3])) continue;
+      S = matchMoves(F, 0).filter(matchTrue);
+      if (S.length !== 1 || S[0].join() !== T.join()) continue;
+      n = (F[0] !== T[0] ? 1 : 0) + (F[2] !== T[2] ? 1 : 0) + (F[3] !== T[3] ? 1 : 0);
+      kind = F[1] !== T[1] ? 3 : n === 2 ? 2 : 1;
+      MATCHPOOL[kind].push([T, F]);
+    }
+  }
+  return MATCHPOOL;
+}
+PZ.match = function (d) {
+  var kind = d <= 1 ? 1 : d === 2 ? 2 : 3, P = pick(matchPool()[kind]), T = P[0], F = P[1], i, n, cand = [], opts, okI;
+  /* الاختيارات: الحل، وثلاث معادلات صحيحة أخرى قريبة من المعادلة المعروضة لا يوصل إليها نقل عود واحد */
+  for (i = 0; i < MATCHALL.length; i++) if (MATCHALL[i].join() !== T.join()) { n = (MATCHALL[i][0] === F[0] ? 1 : 0) + (MATCHALL[i][1] === F[1] ? 1 : 0) + (MATCHALL[i][2] === F[2] ? 1 : 0) + (MATCHALL[i][3] === F[3] ? 1 : 0); cand.push([n + Math.random() * 0.9, MATCHALL[i]]); }
+  cand.sort(function (p, q) { return q[0] - p[0]; });
+  opts = shuffle([T, cand[0][1], cand[1][1], cand[2][1]]); okI = opts.indexOf(T);
+  function sticks(E) {      /* قائمة الأعواد: [معرّف، x1، y1، x2، y2]، ورأس العود عند النقطة الأولى */
+    var L = [], w = 70, h = 140, y0 = 90, g = 11, cy = y0 + h / 2, cx;
+    function dig(id, x, m) {
+      var seg = [[x + g, y0, x + w - g, y0], [x + w, y0 + g, x + w, cy - g], [x + w, cy + g, x + w, y0 + h - g], [x + g, y0 + h, x + w - g, y0 + h], [x, cy + g, x, y0 + h - g], [x, y0 + g, x, cy - g], [x + g, cy, x + w - g, cy]], k;
+      for (k = 0; k < 7; k++) if (m & (1 << k)) L.push([id + k].concat(seg[k]));
+    }
+    dig('A', 235, SEG7[E[0]]); dig('B', 445, SEG7[E[2]]); dig('C', 655, SEG7[E[3]]);
+    cx = 375; L.push(['OPh', cx - 28, cy, cx + 28, cy]); if (E[1]) L.push(['OPv', cx, cy - 28, cx, cy + 28]);
+    cx = 585; L.push(['EQ1', cx - 28, cy - 16, cx + 28, cy - 16]); L.push(['EQ2', cx - 28, cy + 16, cx + 28, cy + 16]);
+    return L;
+  }
+  function stick(p, col, ghost) {
+    if (ghost) return '<line x1="' + f1(p[1]) + '" y1="' + f1(p[2]) + '" x2="' + f1(p[3]) + '" y2="' + f1(p[4]) + '" stroke="' + INK + '" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.6"/>';
+    return ln(p[1], p[2], p[3], p[4], 14, INK) + ln(p[1], p[2], p[3], p[4], 8, col) + '<circle cx="' + f1(p[1]) + '" cy="' + f1(p[2]) + '" r="6.5" fill="#e8472b" stroke="' + INK + '" stroke-width="2.5"/>';
+  }
+  function draw(mark) {
+    var A = sticks(mark ? T : F), B = sticks(mark ? F : T), ids = {}, s = '', i;
+    for (i = 0; i < B.length; i++) ids[B[i][0]] = B[i];
+    for (i = 0; i < A.length; i++) { s += stick(A[i], mark && !ids[A[i][0]] ? '#2fae7d' : '#e9b65a'); delete ids[A[i][0]]; }
+    if (mark) for (i in ids) if (ids.hasOwnProperty(i)) s += stick(ids[i], '', 1);      /* مكان العود قبل نقله */
+    return fig(s);
+  }
+  return { c: tr('ذكاء'), q: tr('انقل عود ثقاب واحداً فقط لتصح المعادلة. كيف تصير؟'), o: [matchTxt(opts[0]), matchTxt(opts[1]), matchTxt(opts[2]), matchTxt(opts[3])], ok: okI, vis: draw(0), rev: draw(1),
+    why: TF('بنقل عود واحد تصير {0}، ولا يوصل نقل عود واحد إلى أي اختيار آخر', matchTxt(T)), dbg: { F: F, T: T, opts: opts, kind: kind } };
+};
+
+/* ---------- ورقة مطوية مثقوبة: كيف تبدو بعد فتحها؟ ---------- */
+PZ.fold = function (d) {
+  var two = d >= 2 ? 1 : 0, vert = two || rnd(2) ? pick(['L', 'R']) : '', horz = two || !vert ? pick(['T', 'B']) : '', nH = d >= 3 ? 2 : 1, holes = [], x, y, i, k, guard = 0, key, ans, opts, cand, keys, okI, c0 = vert === 'L' ? 2 : 0, c1 = vert === 'R' ? 1 : 3, r0 = horz === 'T' ? 2 : 0, r1 = horz === 'B' ? 1 : 3;
+  /* الورقة 4×4 خانات. L: النصف الأيسر يُطوى على الأيمن فيبقى الأيمن، R بالعكس؛ T: الأعلى يُطوى على الأسفل، B بالعكس. الثقب في الجزء الباقي. */
+  if (!vert) { c0 = 0; c1 = 3; } if (!horz) { r0 = 0; r1 = 3; }
+  if (d >= 3) {
+    /* أصعب درجة: ثقبان على قطر الربع الباقي، أو ثلاثة ثقوب فيه. (ثقبان في صف واحد أو عمود واحد يجعلان المرآة والإزاحة سواء، فلا يصلحان.) */
+    holes = [[c0, r0], [c1, r1], [c1, r0], [c0, r1]];
+    if (rnd(2)) holes = rnd(2) ? holes.slice(0, 2) : holes.slice(2); else holes.splice(rnd(4), 1);
+  } else holes.push([ri(c0, c1), ri(r0, r1)]);
+  /* الثقوب بعد الفتح. لكل اتجاه: 0 لا شيء، 1 صورة مرآة حول خط الطي (الصحيح)، 2 نسخة مزاحة نصف ورقة (خطأ شائع)؛ pt: صورة حول مركز الورقة وحدها */
+  function open(ax, ay, pt) {
+    var s = {}, i, h, out = [], k, X, Y, a, b;
+    for (i = 0; i < holes.length; i++) {
+      h = holes[i];
+      if (pt) { s[h.join()] = 1; s[(3 - h[0]) + ',' + (3 - h[1])] = 1; continue; }
+      X = [h[0]]; if (ax === 1) X.push(3 - h[0]); if (ax === 2) X.push((h[0] + 2) % 4);
+      Y = [h[1]]; if (ay === 1) Y.push(3 - h[1]); if (ay === 2) Y.push((h[1] + 2) % 4);
+      for (a = 0; a < X.length; a++) for (b = 0; b < Y.length; b++) s[X[a] + ',' + Y[b]] = 1;
+    }
+    for (k in s) if (s.hasOwnProperty(k)) out.push(k);
+    return out.sort();
+  }
+  ans = open(vert ? 1 : 0, horz ? 1 : 0, 0);
+  /* أولاً ما له عدد ثقوب الجواب نفسه، حتى لا يُعرف الجواب من عدد الثقوب؛ ثم غيره إن لزم */
+  cand = two ? shuffle([open(2, 2, 0), open(1, 2, 0), open(2, 1, 0)]).concat(shuffle([open(0, 0, 1), open(1, 0, 0), open(0, 1, 0)])) :
+    vert ? shuffle([open(2, 0, 0), open(0, 1, 0), open(0, 2, 0), open(0, 0, 1)]).concat([open(1, 1, 0), open(0, 0, 0)]) :
+      shuffle([open(0, 2, 0), open(1, 0, 0), open(2, 0, 0), open(0, 0, 1)]).concat([open(1, 1, 0), open(0, 0, 0)]);
+  keys = {}; keys[ans.join(';')] = 1; opts = [ans];
+  for (i = 0; i < cand.length && opts.length < 4; i++) if (!keys[cand[i].join(';')]) { keys[cand[i].join(';')] = 1; opts.push(cand[i]); }
+  opts = shuffle(opts); okI = opts.indexOf(ans);
+  function paper(cx, cy, z, hs, lines) {
+    var s = '<rect x="' + f1(cx - 2 * z) + '" y="' + f1(cy - 2 * z) + '" width="' + 4 * z + '" height="' + 4 * z + '" fill="' + (lines ? '#d7f5e5' : '#fff') + '" stroke="' + INK + '" stroke-width="4"/>', i, p;
+    if (lines) { if (vert) s += ln(cx, cy - 2 * z, cx, cy + 2 * z, 2, INK, ' stroke-dasharray="7 7"'); if (horz) s += ln(cx - 2 * z, cy, cx + 2 * z, cy, 2, INK, ' stroke-dasharray="7 7"'); }
+    for (i = 0; i < hs.length; i++) { p = hs[i].split(','); s += '<circle cx="' + f1(cx - 2 * z + (+p[0] + 0.5) * z) + '" cy="' + f1(cy - 2 * z + (+p[1] + 0.5) * z) + '" r="' + f1(z * 0.28) + '" fill="' + INK + '"/>'; }
+    return s;
+  }
+  function draw(mark) {
+    var s = '', cx = mx(142), cy = 172, z = 46, i, x, hs = [], kx0 = cx - 2 * z + c0 * z, ky0 = cy - 2 * z + r0 * z, kw = (c1 - c0 + 1) * z, kh = (r1 - r0 + 1) * z;
+    for (i = 0; i < holes.length; i++) hs.push(holes[i].join());
+    /* الورقة كلها بخط متقطع، والجزء الباقي بعد الطي مظلَّلاً وفيه الثقب، وسهم لكل طيّة من الجزء المطوي إلى الباقي */
+    s += '<rect x="' + f1(cx - 2 * z) + '" y="' + f1(cy - 2 * z) + '" width="' + 4 * z + '" height="' + 4 * z + '" fill="#fff" stroke="' + INK + '" stroke-width="3" stroke-dasharray="9 7"/>';
+    s += '<rect x="' + f1(kx0) + '" y="' + f1(ky0) + '" width="' + kw + '" height="' + kh + '" fill="#cfe0ff" stroke="' + INK + '" stroke-width="4"/>';
+    for (i = 0; i < hs.length; i++) s += '<circle cx="' + f1(cx - 2 * z + (holes[i][0] + 0.5) * z) + '" cy="' + f1(cy - 2 * z + (holes[i][1] + 0.5) * z) + '" r="' + f1(z * 0.28) + '" fill="' + INK + '"/>';
+    if (vert) s += arrowLn(cx + (vert === 'L' ? -1.5 : 1.5) * z, cy - 2 * z - 20, cx + (vert === 'L' ? 0.9 : -0.9) * z, cy - 2 * z - 20, '#e8472b');
+    if (horz) s += arrowLn(cx + (RTL ? 2 * z + 22 : -2 * z - 22), cy + (horz === 'T' ? -1.5 : 1.5) * z, cx + (RTL ? 2 * z + 22 : -2 * z - 22), cy + (horz === 'T' ? 0.9 : -0.9) * z, '#e8472b');
+    for (i = 0; i < 4; i++) { x = mx(418 + i * 148); s += '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + paper(x, 204, 28, opts[i], mark && i === okI) + '</g>' + badge(x, 110, i + 1); }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: two ? tr('طُويت الورقة مرتين كما يدل السهمان، ثم ثُقبت وهي مطوية. كيف تبدو بعد فتحها؟') : tr('طُويت الورقة كما يدل السهم، ثم ثُقبت وهي مطوية. كيف تبدو بعد فتحها؟'), o: figOpts(), ok: okI, vis: draw(0), rev: draw(1),
+    why: two ? TF('كل ثقب يمر في أربع طبقات، فيظهر في الأرباع الأربعة متقابلاً حول خطَّي الطي: الشكل {0}', okI + 1) : TF('كل ثقب يمر في طبقتين، فيظهر مرتين متقابلتين حول خط الطي: الشكل {0}', okI + 1), dbg: { vert: vert, horz: horz, holes: holes, opts: opts } };
+};
+
+/* ---------- للصغار: أين أكثر؟ ---------- */
+PZ.more = function (d) {
+  var counts = shuffle(d <= 0 ? pick([[2, 4, 6, 9], [1, 3, 5, 8], [3, 5, 7, 9]]) : pick([[4, 5, 6, 7], [5, 6, 7, 8], [6, 7, 8, 9], [3, 4, 5, 6]])), less = rnd(2), best = 0, k, col = pick(PCOL).hex;
+  for (k = 1; k < 4; k++) if (less ? counts[k] < counts[best] : counts[k] > counts[best]) best = k;
+  var SL = [shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]), shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]), shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]), shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8])];
+  function draw(mark) {
+    var s = '', k, i, cx, slots, z = 44;
+    for (k = 0; k < 4; k++) {
+      cx = mx(120 + k * 240); slots = SL[k];
+      s += '<g' + (mark && k !== best ? ' opacity="0.3"' : '') + '><rect x="' + f1(cx - 76) + '" y="112" width="152" height="152" rx="12" fill="' + (mark && k === best ? '#d7f5e5' : '#fff') + '" stroke="' + INK + '" stroke-width="4"/>';
+      for (i = 0; i < counts[k]; i++) s += grp(cx + (slots[i] % 3 - 1) * z, 188 + (Math.floor(slots[i] / 3) - 1) * z, 0, col, shapeBody('star', 17));
+      s += '</g>' + badge(cx, 62, k + 1);
+    }
+    return fig(s);
+  }
+  return { c: tr('دقة ملاحظة'), q: less ? tr('أي شكل فيه أقل عدد من النجوم؟') : tr('أي شكل فيه أكبر عدد من النجوم؟'), o: figOpts(), ok: best, vis: draw(0), rev: draw(1), why: less ? TF('في الشكل {0} أقل عدد من النجوم', best + 1) : TF('في الشكل {0} أكبر عدد من النجوم', best + 1),
+    dbg: { counts: counts, less: less } };
+};
+
+/* ---------- للصغار: أيها يطابق؟ ---------- */
+PZ.same = function (d) {
+  var SH = ['cir', 'sq', 'tri', 'star', 'dia'], m = [rnd(5), rnd(4), rnd(5), rnd(4)], opts = [], keys = {}, v, k, guard = 0, okI, two = d >= 1;
+  if (two) while (m[3] === m[1]) m[3] = rnd(4);
+  keys[m.join()] = 1;
+  /* الاختيارات: المطابق، وثلاثة تخالفه في صفة واحدة (الشكل أو اللون؛ وفي الدرجة الثانية الشكل الصغير الذي بداخله أو لونه) */
+  while (opts.length < 3 && guard++ < 200) {
+    v = m.slice(); k = two ? rnd(4) : rnd(2);
+    v[k] = (v[k] + 1 + rnd(k % 2 ? 3 : 4)) % (k % 2 ? 4 : 5);
+    if (two && v[3] === v[1]) continue;
+    if (!keys[v.join()]) { keys[v.join()] = 1; opts.push(v); }
+  }
+  opts.push(m); opts = shuffle(opts); okI = opts.indexOf(m);
+  function one(x, y, v, r) { return grp(x, y, 0, PCOL[v[1]].hex, shapeBody(SH[v[0]], r)) + (two ? grp(x, y, 0, PCOL[v[3]].hex, shapeBody(SH[v[2]], r * 0.4)) : ''); }
+  function draw(mark) {
+    var s = '', i, x = mx(110);
+    s += '<rect x="' + f1(x - 78) + '" y="92" width="156" height="156" rx="12" fill="#ffe9a6" stroke="' + INK + '" stroke-width="5"/>' + one(x, 170, m, 52);
+    for (i = 0; i < 4; i++) { x = mx(376 + i * 158); s += optBox(x, 196, 126, 126, i + 1, mark && i !== okI, mark && i === okI) + '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + one(x, 196, opts[i], 42) + '</g>'; }
+    return fig(s);
+  }
+  return { c: tr('دقة ملاحظة'), q: tr('أي شكل يطابق تماماً الشكل الذي في الإطار الأصفر؟'), o: figOpts(), ok: okI, vis: draw(0), rev: draw(1), why: TF('الشكل {0} هو نفسه شكلاً ولوناً', okI + 1), dbg: { m: m, opts: opts, two: two ? 1 : 0 } };
+};
+
+/* ---------- تشابه الأشكال: الأول إلى الثاني كالثالث إلى ماذا؟ ---------- */
+/* الشكل [النوع، اللون، الحجم (0 صغير، 1 كبير)، نقطة في وسطه (0 لا، 1 نعم)] */
+var ANAN = ['نوع الشكل', 'اللون', 'الحجم', 'النقطة التي في الوسط'];
+PZ.ana = function (d) {
+  var SH = ['cir', 'sq', 'tri', 'star', 'dia'], NV = [5, 4, 2, 2], nS = d <= 1 ? 1 : d === 2 ? 2 : 3, ord = shuffle([0, 1, 2, 3]), S = ord.slice(0, nS).sort(), U = shuffle(ord.slice(nS)), A, B, C, D, k, i, pool = [], seen = {}, opts, okI, v, nU, guard = 0;
+  function other(k, x) { var y; do { y = rnd(NV[k]); } while (y === x); return y; }
+  function add(x) { var key = x.join(); if (!seen[key]) { seen[key] = 1; pool.push(x); } }
+  A = [rnd(5), rnd(4), rnd(2), rnd(2)];
+  B = A.slice(); for (i = 0; i < S.length; i++) B[S[i]] = other(S[i], A[S[i]]);
+  nU = U.length === 1 ? 1 : 1 + rnd(2);
+  C = A.slice(); for (i = 0; i < nU; i++) C[U[i]] = other(U[i], A[U[i]]);      /* الثالث يخالف الأول في ما لا يتغير */
+  D = C.slice(); for (i = 0; i < S.length; i++) D[S[i]] = B[S[i]];
+  seen[D.join()] = 1;
+  add(C.slice()); add(B.slice());      /* بلا تغيير، ونسخة من الثاني */
+  for (i = 0; i < S.length; i++) { v = D.slice(); v[S[i]] = C[S[i]]; add(v); }      /* تغيير ناقص */
+  for (i = 0; i < nU; i++) { v = D.slice(); v[U[i]] = A[U[i]]; add(v); }      /* أخذ من الثاني ما يجب أن يبقى */
+  pool = shuffle(pool);
+  while (pool.length < 3 && guard++ < 100) { v = D.slice(); k = rnd(4); v[k] = other(k, D[k]); add(v); }
+  opts = shuffle(pool.slice(0, 3).concat([D])); okI = opts.indexOf(D);
+  function one(x, y, f, R) {
+    var r = f[2] ? R : R * 0.56, dy = SH[f[0]] === 'tri' ? r * 0.16 : 0;
+    return grp(x, y, 0, PCOL[f[1]].hex, shapeBody(SH[f[0]], r)) + (f[3] ? '<circle cx="' + f1(x) + '" cy="' + f1(y + dy) + '" r="' + f1(r * 0.2) + '" fill="' + INK + '"/>' : '');
+  }
+  function draw(mark) {
+    var s = '', xs = [82, 252], ys = [86, 234], F = [[A, B], [C, null]], r, c, x, y, i;
+    for (r = 0; r < 2; r++) {
+      for (c = 0; c < 2; c++) {
+        x = mx(xs[c]); y = ys[r];
+        s += '<rect x="' + f1(x - 55) + '" y="' + f1(y - 55) + '" width="110" height="110" rx="10" fill="' + (r && c ? (mark ? '#d7f5e5' : '#ffe9a6') : '#fff') + '" stroke="' + INK + '" stroke-width="4"/>';
+        s += r && c ? (mark ? one(x, y, D, 38) : tx(x, y, '?', 54)) : one(x, y, F[r][c], 38);
+      }
+      s += arrowLn(mx(146), ys[r], mx(188), ys[r]);
+    }
+    for (i = 0; i < 4; i++) { x = mx(446 + i * 138); s += optBox(x, 196, 112, 112, i + 1, mark && i !== okI, mark && i === okI) + '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + one(x, 196, opts[i], 38) + '</g>'; }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: tr('في الصف الأول تغيّر الشكل كما يدل السهم. أي شكل يأتي مكان علامة الاستفهام إذا تغيّر شكل الصف الثاني بالطريقة نفسها؟'), o: figOpts(), ok: okI, vis: draw(0), rev: draw(1),
+    why: nS === 1 ? TF('في الصف الأول تغيّر شيء واحد: {0}. يتغير في الصف الثاني الشيء نفسه ويبقى غيره: الشكل {1}', tr(ANAN[S[0]]), okI + 1) :
+      nS === 2 ? TF('في الصف الأول تغيّر شيئان: {0} و{1}. يتغيران في الصف الثاني بالطريقة نفسها ويبقى غيرهما: الشكل {2}', tr(ANAN[S[0]]), tr(ANAN[S[1]]), okI + 1) :
+        TF('في الصف الأول تغيّرت ثلاثة أشياء: {0} و{1} و{2}. تتغير في الصف الثاني بالطريقة نفسها ويبقى الباقي: الشكل {3}', tr(ANAN[S[0]]), tr(ANAN[S[1]]), tr(ANAN[S[2]]), okI + 1),
+    dbg: { A: A, B: B, C: C, opts: opts, S: S } };
+};
+
+/* ---------- سلسلة أسهم: سهم يدور (وقد يتغير لونه) خطوة بعد خطوة، فما التالي؟ ---------- */
+/* الاتجاه من 0 إلى 7: كل واحد 45 درجة باتجاه عقارب الساعة */
+PZ.vseq = function (d) {
+  var n = 5, grow = d >= 3 ? 1 : 0, step = d <= 1 ? pick([1, 2, -1, -2]) : grow ? pick([1, -1]) : pick([1, 2, 3, -1, -2, -3]), per = d <= 1 ? 1 : pick([2, 3]), pal = shuffle([0, 1, 2, 3]), ang = [], col = [], a = rnd(8), i, ans, opts, seen = {}, cand, okI, last;
+  function m8(x) { return ((x % 8) + 8) % 8; }
+  for (i = 0; i <= n; i++) { ang.push(m8(a)); col.push(pal[i % per]); a += grow ? step * (i + 1) : step; }
+  ans = [ang[n], col[n]]; last = grow ? step * (n - 1) : step;
+  /* الاختيارات: الجواب، ثم ما يشبهه: لم يدر، دار كما دار في آخر مرة (حين يزيد الدوران)، دار أكثر أو أقل، انعكس، أو لونه لون غيره */
+  cand = [[ang[n - 1], col[n]], [m8(ang[n - 1] + last), col[n]], [m8(ang[n] + 4), col[n]], [m8(ang[n] + (step > 0 ? 1 : -1)), col[n]], [m8(ang[n] - (step > 0 ? 1 : -1)), col[n]], [m8(ang[n] + 2), col[n]]];
+  if (per > 1) cand = shuffle([[ang[n], col[n - 1]], [ang[n], pal[3]], [ang[n - 1], col[n - 1]]]).slice(0, 2).concat(shuffle(cand));
+  else cand = shuffle(cand);
+  seen[ans.join()] = 1; opts = [];
+  for (i = 0; i < cand.length && opts.length < 3; i++) if (!seen[cand[i].join()]) { seen[cand[i].join()] = 1; opts.push(cand[i]); }
+  opts.push(ans); opts = shuffle(opts); okI = opts.indexOf(ans);
+  function one(x, y, e, k) { return grp(x, y, e[0] * 45, PCOL[e[1]].hex, k === 1 ? ARROW : '<g transform="scale(' + k + ')">' + ARROW + '</g>'); }
+  function draw(mark) {
+    var s = '', i, x, w = 104, x0 = (FW - (n + 1) * w) / 2 + w / 2;
+    for (i = 0; i <= n; i++) {
+      x = mx(x0 + i * w);
+      if (i < n) s += one(x, 60, [ang[i], col[i]], 1);
+      else s += '<rect x="' + f1(x - 46) + '" y="14" width="92" height="92" rx="10" fill="' + (mark ? '#d7f5e5' : '#ffe9a6') + '" stroke="' + INK + '" stroke-width="4"/>' + (mark ? one(x, 60, ans, 0.95) : tx(x, 60, '?', 54));
+    }
+    for (i = 0; i < 4; i++) { x = mx(210 + i * 180); s += optBox(x, 244, 100, 100, i + 1, mark && i !== okI, mark && i === okI) + '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + one(x, 244, opts[i], 1) + '</g>'; }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: tr('السهم يتغير من شكل إلى الذي بعده بقاعدة ثابتة. أي شكل يأتي مكان علامة الاستفهام؟'), o: figOpts(), ok: okI, vis: draw(0), rev: draw(1),
+    why: (grow ? TF(step > 0 ? 'الدوران باتجاه عقارب الساعة يزيد في كل خطوة: {0} ثم {1} ثم {2} ثم {3}، فالتالي {4}' : 'الدوران عكس عقارب الساعة يزيد في كل خطوة: {0} ثم {1} ثم {2} ثم {3}، فالتالي {4}', LT('45°'), LT('90°'), LT('135°'), LT('180°'), LT('225°')) :
+      TF(step > 0 ? 'السهم يدور {0} باتجاه عقارب الساعة في كل خطوة' : 'السهم يدور {0} عكس عقارب الساعة في كل خطوة', LT(Math.abs(step) * 45 + '°'))) + (per === 2 ? '. ' + tr('اللونان يتبادلان') : per === 3 ? '. ' + tr('الألوان الثلاثة تتكرر بالترتيب نفسه') : ''),
+    dbg: { ang: ang, col: col, opts: opts, step: step, grow: grow, per: per } };
+};
+
+/* ---------- المكعب المدهون: كم مكعباً صغيراً له كذا وجهاً مدهوناً؟ ---------- */
+PZ.paint = function (d) {
+  var n = d >= 3 ? 4 : 3, k = d <= 1 ? pick([3, 0]) : d === 2 ? pick([2, 1]) : pick([2, 1, 0]), m = n - 2, v = k === 3 ? 8 : k === 2 ? 12 * m : k === 1 ? 6 * m * m : m * m * m,
+    pal = pick([['#a9cdff', '#3f7ef0', '#2a58b0'], ['#ffb9ad', '#e8472b', '#a83220'], ['#a8ebd0', '#2fae7d', '#1f7a57'], ['#fff0a8', '#f4b62b', '#b9851a']]),
+    traps = k === 3 ? [6, 4, 12] : k === 2 ? (n === 3 ? [8, 6, 24] : [12, 16, 32]) : k === 1 ? (n === 3 ? [9, 8, 12] : [16, 12, 36]) : (n === 3 ? [0, 3, 9] : [4, 16, 27]),
+    w = optN(v, traps, 0), A = n === 3 ? 40 : 30, B = A / 2, ox = FW / 2, oy = 160, q, why;
+  function P(x, y, z) { return f1(ox + (x - y) * A) + ',' + f1(oy + (x + y - n) * B - (z - n / 2) * A); }
+  function draw(mark) {
+    var s = '', i, j, hit;
+    for (i = 0; i < n; i++) for (j = 0; j < n; j++) {
+      /* مربع على وجه ظاهر: مكعبه الصغير له وجه مدهون، ووجه آخر لكل حافة يقع عليها */
+      hit = !mark || k === 0 || 1 + (i === 0 || i === n - 1 ? 1 : 0) + (j === 0 || j === n - 1 ? 1 : 0) === k;
+      s += '<polygon points="' + P(i, j, n) + ' ' + P(i + 1, j, n) + ' ' + P(i + 1, j + 1, n) + ' ' + P(i, j + 1, n) + '" fill="' + (hit ? pal[0] : '#eef1f2') + '"/>';
+      s += '<polygon points="' + P(i, n, j + 1) + ' ' + P(i + 1, n, j + 1) + ' ' + P(i + 1, n, j) + ' ' + P(i, n, j) + '" fill="' + (hit ? pal[1] : '#dfe4e6') + '"/>';
+      s += '<polygon points="' + P(n, i, j + 1) + ' ' + P(n, i + 1, j + 1) + ' ' + P(n, i + 1, j) + ' ' + P(n, i, j) + '" fill="' + (hit ? pal[2] : '#cdd4d7') + '"/>';
+    }
+    return fig('<g stroke="' + INK + '" stroke-width="3" stroke-linejoin="round">' + s + '</g>');
+  }
+  q = TF('مكعب كبير مكوَّن من {0} مكعباً صغيراً ({1}). دُهنت أوجهه الستة من الخارج، ثم فُكّ إلى مكعباته الصغيرة.', n * n * n, LT(n + ' × ' + n + ' × ' + n)) + ' ' +
+    (k === 3 ? tr('كم مكعباً صغيراً دُهنت ثلاثة من أوجهه؟') : k === 2 ? tr('كم مكعباً صغيراً دُهن وجهان فقط من أوجهه؟') : k === 1 ? tr('كم مكعباً صغيراً دُهن وجه واحد فقط من أوجهه؟') : tr('كم مكعباً صغيراً لم يُدهن أي وجه من أوجهه؟'));
+  why = k === 3 ? tr('هي مكعبات الزوايا الثماني، وعدد الزوايا 8 في أي مكعب') :
+    k === 2 ? TF('هي المكعبات التي على الأحرف بين الزوايا: 12 حرفاً، فالعدد {0}', LT('12 × ' + m + ' = ' + v)) :
+      k === 1 ? TF('هي المكعبات التي في وسط الأوجه: 6 أوجه، فالعدد {0}', LT('6 × ' + m * m + ' = ' + v)) :
+        TF('هي المكعبات الداخلية التي لا يظهر منها شيء: {0}', LT(m + ' × ' + m + ' × ' + m + ' = ' + v));
+  return { c: tr('ذكاء'), q: q, o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), why: why, dbg: { n: n, k: k, v: v } };
+};
+
+/* ---------- إكس أو: الدور على O، أين يلعب؟ ---------- */
+var XOL = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]], XOPOOL = null;
+function xoWin(b, p) { var i, l; for (i = 0; i < 8; i++) { l = XOL[i]; if (b[l[0]] === p && b[l[1]] === p && b[l[2]] === p) return true; } return false; }
+/* قيمة الوضع عند O بأفضل لعب من الطرفين: 1 يفوز O، 0 تعادل، -1 يفوز X؛ turn من عليه الدور */
+function xoVal(b, turn) {
+  var i, c, v, best = turn === 'O' ? -2 : 2, any = false;
+  if (xoWin(b, 'O')) return 1;
+  if (xoWin(b, 'X')) return -1;
+  for (i = 0; i < 9; i++) if (!b[i]) { any = true; c = b.slice(); c[i] = turn; v = xoVal(c, turn === 'O' ? 'X' : 'O'); if (turn === 'O' ? v > best : v < best) best = v; }
+  return any ? best : 0;
+}
+/* كل الأوضاع: ثلاث X واثنتان O بلا خط مكتمل، والدور على O وأمامه أربع خانات.
+   0: خانة واحدة تفوز فوراً. 1: لا فوز فوري، و X يهدد خطاً واحداً، وسدّه لا يخسر. 2: لا فوز فوري، وخانة واحدة تضمن الفوز لأنها تصنع تهديدين ولا تترك لـ X فوزاً. */
+function xoPool() {
+  var m, n, i, b, e, wn, xt, vals, c, d, e2, ot, xn, k, j;
+  if (XOPOOL) return XOPOOL;
+  XOPOOL = [[], [], []];
+  function cnt(x) { var s = 0; while (x) { s += x & 1; x >>= 1; } return s; }
+  for (m = 0; m < 512; m++) if (cnt(m) === 3) for (n = 0; n < 512; n++) if (!(n & m) && cnt(n) === 2) {
+    b = []; e = [];
+    for (i = 0; i < 9; i++) { b.push(m >> i & 1 ? 'X' : n >> i & 1 ? 'O' : ''); if (!b[i]) e.push(i); }
+    if (xoWin(b, 'X') || xoWin(b, 'O')) continue;
+    wn = []; xt = []; vals = [];
+    for (j = 0; j < 4; j++) { c = b.slice(); c[e[j]] = 'O'; if (xoWin(c, 'O')) wn.push(e[j]); vals.push(xoVal(c, 'X')); c = b.slice(); c[e[j]] = 'X'; if (xoWin(c, 'X')) xt.push(e[j]); }
+    if (wn.length === 1) XOPOOL[0].push([b, wn[0]]);
+    if (wn.length === 0 && xt.length === 1 && vals[e.indexOf(xt[0])] >= 0) XOPOOL[1].push([b, xt[0]]);
+    if (wn.length === 0) {
+      k = -1; for (j = 0; j < 4; j++) if (vals[j] === 1) k = k === -1 ? j : -2;
+      if (k >= 0) {
+        c = b.slice(); c[e[k]] = 'O'; ot = 0; xn = 0;
+        for (j = 0; j < 4; j++) if (j !== k) { d = c.slice(); d[e[j]] = 'O'; if (xoWin(d, 'O')) ot++; d = c.slice(); d[e[j]] = 'X'; if (xoWin(d, 'X')) xn++; }
+        if (ot >= 2 && xn === 0) XOPOOL[2].push([b, e[k]]);
+      }
+    }
+  }
+  return XOPOOL;
+}
+PZ.xo = function (d) {
+  var kind = d <= 0 ? 0 : d === 1 ? 1 : 2, P = pick(xoPool()[kind]), b = P[0], ans = P[1], e = [], i, num = {}, ord, okI;
+  for (i = 0; i < 9; i++) if (!b[i]) e.push(i);
+  ord = shuffle(e); for (i = 0; i < 4; i++) num[ord[i]] = i + 1;      /* أرقام الخانات الفارغة بترتيب عشوائي: موضع الجواب بين الاختيارات عشوائي */
+  okI = num[ans] - 1;
+  function draw(mark) {
+    var s = '', z = 88, x0 = FW / 2 - 1.5 * z, y0 = FH / 2 - 1.5 * z, i, cx, cy, r = 27;
+    if (mark) s += '<rect x="' + f1(x0 + (ans % 3) * z + 5) + '" y="' + f1(y0 + Math.floor(ans / 3) * z + 5) + '" width="' + (z - 10) + '" height="' + (z - 10) + '" rx="8" fill="#d7f5e5"/>';
+    for (i = 1; i < 3; i++) s += ln(x0 + i * z, y0 + 4, x0 + i * z, y0 + 3 * z - 4, 7, INK) + ln(x0 + 4, y0 + i * z, x0 + 3 * z - 4, y0 + i * z, 7, INK);
+    for (i = 0; i < 9; i++) {
+      cx = x0 + (i % 3 + 0.5) * z; cy = y0 + (Math.floor(i / 3) + 0.5) * z;
+      if (b[i] === 'X') s += ln(cx - r, cy - r, cx + r, cy + r, 13, '#e8472b') + ln(cx + r, cy - r, cx - r, cy + r, 13, '#e8472b');
+      else if (b[i] === 'O' || (mark && i === ans)) s += '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="' + r + '" fill="none" stroke="#3f7ef0" stroke-width="13"/>';
+      else s += '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="21" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3"' + (mark ? ' opacity="0.35"' : '') + '/>' + tx(cx, cy, num[i], 28, INK, mark ? ' opacity="0.35"' : '');
+    }
+    return fig(s);
+  }
+  return { c: tr('ذكاء'), q: kind === 0 ? tr('في لعبة إكس أو، الدور على O. في أي خانة يلعب ليفوز فوراً؟') : kind === 1 ? tr('في لعبة إكس أو، الدور على O. في أي خانة يجب أن يلعب حتى لا يخسر؟') : tr('في لعبة إكس أو، الدور على O. في أي خانة يلعب ليضمن الفوز مهما لعب X بعده؟'),
+    o: ['1', '2', '3', '4'], ok: okI, vis: draw(0), rev: draw(1),
+    why: kind === 0 ? TF('الخانة {0} تكمل ثلاث O في خط واحد', okI + 1) : kind === 1 ? TF('X يهدد بإكمال خط، والخانة {0} وحدها تمنعه', okI + 1) : TF('اللعب في الخانة {0} يصنع تهديدين في خطين معاً، و X لا يسدّ إلا واحداً', okI + 1),
+    dbg: { b: b, ans: ans, num: num, kind: kind } };
+};
+
+/* ---------- المصابيح: كل مصباح تضغطه ينقلب هو وجيرانه؛ أيها تضغط لتضيء كلها؟ ---------- */
+/* شبكة 3×3 مرقمة من 1 إلى 9 صفاً صفاً. الضغطات فيها مستقلة: كل مجموعة ضغطات تعطي حالاً مختلفة، فالحل وحيد. */
+function lampT(k) { var x = k % 3, y = Math.floor(k / 3), t = [k]; if (x > 0) t.push(k - 1); if (x < 2) t.push(k + 1); if (y > 0) t.push(k - 3); if (y < 2) t.push(k + 3); return t; }
+PZ.lamps = function (d) {
+  var two = d >= 1 ? 1 : 0, a, b, st = [1, 1, 1, 1, 1, 1, 1, 1, 1], i, t, guard = 0, share, opts = [], seen = {}, ans, o, okI, key;
+  function hit(k) { var t = lampT(k), i; for (i = 0; i < t.length; i++) st[t[i]] = 1 - st[t[i]]; }
+  function ov(a, b) { var ta = lampT(a), tb = lampT(b), i, n = 0; for (i = 0; i < ta.length; i++) if (tb.indexOf(ta[i]) >= 0) n++; return n; }
+  if (two) {      /* الدرجة 1: الضغطتان لا تمسّان مصباحاً مشتركاً؛ الأعلى: تتداخلان */
+    o = []; for (a = 0; a < 9; a++) for (b = a + 1; b < 9; b++) { share = ov(a, b); if (d === 1 ? share === 0 : share > 0) o.push([a, b]); }
+    o = pick(o); a = o[0]; b = o[1];
+  } else a = rnd(9);
+  hit(a); if (two) hit(b);
+  ans = two ? [Math.min(a, b), Math.max(a, b)] : [a]; seen[ans.join()] = 1; opts.push(ans);
+  /* الاختيارات الأخرى: مصابيح أخرى (أو أزواج تشارك الجواب مصباحاً أولاً) */
+  guard = 0;
+  while (opts.length < 4 && guard++ < 400) {
+    if (two) { o = guard < 150 && rnd(3) ? [pick(ans), rnd(9)] : [rnd(9), rnd(9)]; if (o[0] === o[1]) continue; o = [Math.min(o[0], o[1]), Math.max(o[0], o[1])]; } else o = [rnd(9)];
+    key = o.join(); if (!seen[key]) { seen[key] = 1; opts.push(o); }
+  }
+  opts = shuffle(opts); okI = opts.indexOf(ans);
+  function draw(mark) {
+    var s = '', g = 92, x0 = FW / 2 - g, y0 = FH / 2 - g, i, cx, cy, on, pressed;
+    for (i = 0; i < 9; i++) {
+      cx = x0 + (i % 3) * g; cy = y0 + Math.floor(i / 3) * g; on = mark ? 1 : st[i]; pressed = mark && ans.indexOf(i) >= 0;
+      if (pressed) s += '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="41" fill="none" stroke="#2fae7d" stroke-width="7"/>';
+      s += '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="32" fill="' + (on ? '#ffd84d' : '#56666b') + '" stroke="' + INK + '" stroke-width="4"/>' + tx(cx, cy, i + 1, 32, on ? INK : CREAM);
+    }
+    return fig(s);
+  }
+  function lab(o) { return two ? LT((o[0] + 1) + ' + ' + (o[1] + 1)) : String(o[0] + 1); }
+  return { c: tr('ذكاء'), q: tr('كل مصباح تضغطه ينقلب حاله هو والمصابيح الملاصقة له فوقه وتحته وعن جانبيه: المضيء ينطفئ والمطفأ يضيء.') + ' ' + (two ? tr('أي مصباحين تضغطهما لتضيء المصابيح كلها؟') : tr('أي مصباح تضغطه لتضيء المصابيح كلها؟')),
+    o: [lab(opts[0]), lab(opts[1]), lab(opts[2]), lab(opts[3])], ok: okI, vis: draw(0), rev: draw(1),
+    why: two ? TF('ضغط {0} ثم {1} يقلب كل مصباح مطفأ مرة واحدة، ولا يمسّ المضيء أو يقلبه مرتين، فتضيء كلها', ans[0] + 1, ans[1] + 1) : TF('المصابيح المطفأة هي المصباح {0} وما يلاصقه بالضبط، فضغطه يضيئها كلها', ans[0] + 1),
+    dbg: { st: st.slice(), opts: opts, two: two } };
+};
+
+/* ---------- الروبوت: يتبع الأسهم خانة خانة، فأين يقف؟ ---------- */
+PZ.robot = function (d) {
+  var W = 6, H = 4, n = d <= 0 ? 4 : d === 1 ? 6 : 9, DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], prog, x, y, sx, sy, i, k, seen, good, guard = 0, path, end, cand, opts, keys, c, okI, m;
+  function run(p, upto) { var x = sx, y = sy, i, out = [[x, y]]; for (i = 0; i < (upto === undefined ? p.length : upto); i++) { x += DX[p[i]]; y += DY[p[i]]; if (x < 0 || y < 0 || x >= W || y >= H) return null; out.push([x, y]); } return out; }
+  do {      /* مسار لا يمر بخانة مرتين */
+    sx = rnd(W); sy = rnd(H); prog = []; x = sx; y = sy; seen = {}; seen[x + ',' + y] = 1; good = true;
+    for (i = 0; i < n && good; i++) {
+      c = shuffle([0, 1, 2, 3]); good = false;
+      for (k = 0; k < 4 && !good; k++) { m = c[k]; if (x + DX[m] >= 0 && x + DX[m] < W && y + DY[m] >= 0 && y + DY[m] < H && !seen[(x + DX[m]) + ',' + (y + DY[m])]) { x += DX[m]; y += DY[m]; seen[x + ',' + y] = 1; prog.push(m); good = true; } }
+    }
+    if (good) {
+      path = run(prog); end = path[n]; keys = {}; keys[end.join()] = 1; keys[sx + ',' + sy] = 1; opts = [];
+      /* الخانات المرقمة الأخرى: نهايات برامج قريبة (خطوة ناقصة، خطوة معكوسة، خطوتان متبادلتان)، ثم خانات مجاورة للنهاية */
+      cand = [path[n - 1]];
+      for (i = 0; i < n; i++) { c = prog.slice(); c[i] = (c[i] + 2) % 4; c = run(c); if (c) cand.push(c[n]); c = prog.slice(); c[i] = (c[i] + 1) % 4; c = run(c); if (c) cand.push(c[n]); }
+      cand = shuffle(cand);
+      for (i = 0; i < 4; i++) cand.push([end[0] + DX[i], end[1] + DY[i]]);
+      for (i = 0; i < cand.length && opts.length < 3; i++) { c = cand[i]; if (c[0] >= 0 && c[1] >= 0 && c[0] < W && c[1] < H && !keys[c.join()]) { keys[c.join()] = 1; opts.push(c); } }
+      good = opts.length === 3;
+    }
+  } while (!good && ++guard < 300);
+  opts.push(end); opts = shuffle(opts); okI = opts.indexOf(end);
+  function draw(mark) {
+    var s = '', z = 62, gx = mx(215) - W * z / 2, gy = (FH - H * z) / 2, i, cx, cy, per = n <= 6 ? n : 5, rows = Math.ceil(n / per), aw = 62, px, py, pts = [];
+    for (i = 0; i <= W; i++) s += ln(gx + i * z, gy, gx + i * z, gy + H * z, 3, INK);
+    for (i = 0; i <= H; i++) s += ln(gx, gy + i * z, gx + W * z, gy + i * z, 3, INK);
+    if (mark) { for (i = 0; i <= n; i++) pts.push(f1(gx + (path[i][0] + 0.5) * z) + ',' + f1(gy + (path[i][1] + 0.5) * z)); s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#2fae7d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'; }
+    for (i = 0; i < 4; i++) { cx = gx + (opts[i][0] + 0.5) * z; cy = gy + (opts[i][1] + 0.5) * z; s += '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="22" fill="' + (mark && i === okI ? '#d7f5e5' : CREAM) + '" stroke="' + INK + '" stroke-width="3"' + (mark && i !== okI ? ' opacity="0.35"' : '') + '/>' + tx(cx, cy, i + 1, 30, INK, mark && i !== okI ? ' opacity="0.35"' : ''); }
+    /* الروبوت في خانة البداية */
+    cx = gx + (sx + 0.5) * z; cy = gy + (sy + 0.5) * z;
+    s += '<rect x="' + f1(cx - 21) + '" y="' + f1(cy - 19) + '" width="42" height="38" rx="9" fill="#3f7ef0" stroke="' + INK + '" stroke-width="4"/><circle cx="' + f1(cx - 8) + '" cy="' + f1(cy - 3) + '" r="5" fill="#fff" stroke="' + INK + '" stroke-width="2"/><circle cx="' + f1(cx + 8) + '" cy="' + f1(cy - 3) + '" r="5" fill="#fff" stroke="' + INK + '" stroke-width="2"/>' + ln(cx - 7, cy + 9, cx + 7, cy + 9, 3, INK) + ln(cx, cy - 19, cx, cy - 28, 3, INK) + '<circle cx="' + f1(cx) + '" cy="' + f1(cy - 30) + '" r="4" fill="#e8472b" stroke="' + INK + '" stroke-width="2"/>';
+    /* البرنامج: الأسهم بالترتيب، وفوق كل سهم رقم خطوته */
+    for (i = 0; i < n; i++) {
+      px = mx(FW - 480 + (i % per - (per - 1) / 2) * aw + 215); py = FH / 2 + (Math.floor(i / per) - (rows - 1) / 2) * 96 + 12;
+      s += tx(px, py - 40, i + 1, 22, INK, ' opacity="0.7"') + '<g transform="translate(' + f1(px) + ' ' + f1(py) + ') rotate(' + prog[i] * 90 + ') scale(0.62)" fill="#f4b62b" stroke="' + INK + '" stroke-width="7" stroke-linejoin="round">' + ARROW + '</g>';
+    }
+    return fig(s);
+  }
+  return { c: tr('ذكاء'), q: tr('الروبوت يتحرك خانة واحدة مع كل سهم، سهماً بعد سهم بترتيب أرقامها. في أي خانة مرقّمة يقف في النهاية؟'), o: ['1', '2', '3', '4'], ok: okI, vis: draw(0), rev: draw(1),
+    why: TF('نتبع الأسهم خطوة خطوة من خانة الروبوت، فننتهي عند الخانة {0}', okI + 1), dbg: { W: W, H: H, sx: sx, sy: sy, prog: prog, opts: opts } };
+};

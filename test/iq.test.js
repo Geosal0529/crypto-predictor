@@ -169,8 +169,82 @@ const CHECK = {
   // repeating pattern: the row repeats its unit, and the answer is the next figure of the repetition
   pat: (q, d) => { const L = d.unit.length, key = e => e.join(), want = key(d.seq[d.n - L]);
     return d.seq.length === d.n && d.n >= 2 * L - 1 && d.seq.every((e, i) => i < L || key(e) === key(d.seq[i - L])) && new Set(d.opts.map(key)).size === 4 && key(d.opts[q.ok]) === want && new Set(d.seq.slice(0, L).map(key)).size >= 2; },
-  big: (q, d) => { const want = d.small ? Math.min(...d.sizes) : Math.max(...d.sizes); return new Set(d.sizes).size === 4 && d.sizes[q.ok] === want && d.sizes.slice().sort((a, b) => a - b).every((v, i, a) => !i || v / a[i - 1] >= 1.15); }
+  big: (q, d) => { const want = d.small ? Math.min(...d.sizes) : Math.max(...d.sizes); return new Set(d.sizes).size === 4 && d.sizes[q.ok] === want && d.sizes.slice().sort((a, b) => a - b).every((v, i, a) => !i || v / a[i - 1] >= 1.15); },
+  // turn a figure: the framed figure is put on a grid and the grid is turned as a table of rows (clockwise: the top row becomes the right column); one option alone is the result
+  turn: (q, d) => { const want = gridKey(gridTurn(cellsGrid(d.base), d.turn)), keys = d.opts.map(o => gridKey(cellsGrid(o)));
+    return [1, 2, 3].includes(d.turn) && d.base.filter(c => c[2]).length === 1 && new Set(keys).size === 4 && keys.filter(k => k === want).length === 1 && keys[q.ok] === want && d.opts.every(o => o.length === d.base.length && o.filter(c => c[2]).length === 1) &&
+      new Set([0, 1, 2, 3].map(r => gridKey(gridTurn(cellsGrid(d.base), r)))).size === 4; },
+  // the missing piece: the right option has the shape of the gap (as it is, or after turning when turning is allowed); no other option has, and without turning no option is the gap turned or flipped
+  jig: (q, d) => { const asIs = c => gridKey(cellsGrid(c)), rot = c => [0, 1, 2, 3].map(r => gridKey(gridTurn(cellsGrid(c), r))), all8 = c => rot(c).concat(rot(c.map(p => [-p[0], p[1], 0]))), hole = asIs(d.hole);
+    const fits = o => d.rot ? rot(o).includes(hole) : asIs(o) === hole;
+    return d.opts.length === 4 && d.opts.every(o => o.length === d.hole.length && polyConnected(o.map(c => [c[0], c[1]]))) && d.opts.filter(fits).length === 1 && fits(d.opts[q.ok]) && new Set(d.opts.map(o => all8(o).sort()[0])).size >= (d.rot ? 3 : 4) &&
+      d.opts.every((o, i) => i === q.ok || (d.rot ? !rot(o).includes(hole) : !all8(o).includes(hole))) && (!d.rot || asIs(d.opts[q.ok]) !== hole || rot(d.hole).every(k => k === hole)); },
+  // matchsticks: every way of moving one stick of the shown equation (digits read in the usual way or in the other common ways) is tried; the true results are the answer alone
+  match: (q, d) => { const res = stickMoves(d.F), tru = res.filter(eqTrue), key = e => e.join();
+    return !eqTrue(d.F) && eqTrue(d.T) && new Set(tru.map(key)).size === 1 && key(tru[0]) === key(d.T) && !(d.F[1] === 0 && d.F[0] === d.F[2] - d.F[3]) && d.opts.length === 4 && new Set(d.opts.map(key)).size === 4 && d.opts.every(eqTrue) &&
+      key(d.opts[q.ok]) === key(d.T) && d.opts.every(o => o.every(v => v >= 0 && v <= 9)) && q.o.every((t, i) => t.replace(/[\u202a\u202c]/g, '') === d.opts[i][0] + (d.opts[i][1] ? ' + ' : ' \u2212 ') + d.opts[i][2] + ' = ' + d.opts[i][3]) &&
+      d.kind === (d.F[1] !== d.T[1] ? 3 : [0, 2, 3].filter(i => d.F[i] !== d.T[i]).length === 2 ? 2 : 1); },
+  // folded paper: each cell of the sheet is followed through the folds to where it lies in the folded stack; the cells that lie under a hole are the holes of the open sheet
+  fold: (q, d) => { const at = (x, y) => { if (d.vert === 'L' && x < 2) x = 3 - x; if (d.vert === 'R' && x > 1) x = 3 - x; if (d.horz === 'T' && y < 2) y = 3 - y; if (d.horz === 'B' && y > 1) y = 3 - y; return x + ',' + y; };
+    const H = new Set(d.holes.map(h => h.join())), want = []; for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) if (H.has(at(x, y))) want.push(x + ',' + y);
+    const keys = d.opts.map(o => o.slice().sort().join(';')), w = want.sort().join(';'), folds = (d.vert ? 1 : 0) + (d.horz ? 1 : 0);
+    return folds >= 1 && d.holes.every(h => at(h[0], h[1]) === h.join()) && H.size === d.holes.length && want.length === d.holes.length * (folds === 2 ? 4 : 2) && new Set(keys).size === 4 && keys[q.ok] === w && keys.filter(k => k === w).length === 1 &&
+      d.opts.filter(o => o.length === want.length).length >= 3; },      // the right option cannot be told from the number of holes
+  // analogy: what differs between the first and the second figure is set in the third, everything else of the third stays
+  ana: (q, d) => { const ch = [0, 1, 2, 3].filter(i => d.A[i] !== d.B[i]), want = d.C.map((v, i) => ch.includes(i) ? d.B[i] : v), key = e => e.join();
+    return ch.length >= 1 && ch.length <= 3 && key(ch) === key(d.S) && ch.every(i => d.C[i] === d.A[i]) && key(d.C) !== key(d.A) && new Set(d.opts.map(key)).size === 4 && key(d.opts[q.ok]) === key(want) && key(want) !== key(d.B) && key(want) !== key(d.C) &&
+      d.opts.every(o => o[0] >= 0 && o[0] < 5 && o[1] >= 0 && o[1] < 4 && o[2] >= 0 && o[2] < 2 && o[3] >= 0 && o[3] < 2); },
+  // arrow series: the turns between neighbours are equal (or grow by one eighth each time) and the colours repeat; the next figure is worked out here
+  vseq: (q, d) => { const n = d.ang.length - 1, df = d.ang.slice(1).map((a, i) => ((a - d.ang[i]) % 8 + 8) % 8), key = e => e.join();
+    const same = df.every(x => x === df[0]), growUp = df.every((x, i) => x === (i + 1) % 8), growDn = df.every((x, i) => x === (8 - (i + 1) % 8) % 8), colOk = d.col.every((c, i) => i < d.per || c === d.col[i - d.per]);
+    return n === 5 && (d.grow ? (growUp || growDn) && !same : same && df[0] !== 0 && df[0] !== 4) && colOk && new Set(d.col.slice(0, d.per)).size === d.per && new Set(d.opts.map(key)).size === 4 && key(d.opts[q.ok]) === key([d.ang[n], d.col[n]]) &&
+      d.opts.filter(o => key(o) === key([d.ang[n], d.col[n]])).length === 1; },
+  // painted cube: every small cube is looked at and its outer faces counted
+  paint: (q, d) => { let c = 0; for (let x = 0; x < d.n; x++) for (let y = 0; y < d.n; y++) for (let z = 0; z < d.n; z++) if ([x, y, z].reduce((s, v) => s + (v === 0 ? 1 : 0) + (v === d.n - 1 ? 1 : 0), 0) === d.k) c++;
+    return (d.n === 3 || d.n === 4) && d.k >= 0 && d.k <= 3 && c === d.v && num(q) === c && c > 0; },
+  // which way are you facing: north, east, south, west in order to the right; a quarter turn to the left is three to the right
+  face: (q, d) => { let c = d.s0; d.t.forEach(k => { if (k === 1) c = (c + 1) % 4; else if (k === 3) c = (c + 3) % 4; else c = (c + 2) % 4; }); return d.t.length >= 2 && d.t.every(k => [1, 2, 3].includes(k)) && q.ok === c && new Set(q.o).size === 4; },
+  more: (q, d) => { const want = d.less ? Math.min(...d.counts) : Math.max(...d.counts); return new Set(d.counts).size === 4 && d.counts[q.ok] === want && d.counts.every(c => c >= 1 && c <= 9); },
+  // tic-tac-toe: the test's own search of the game from the shown position
+  xo: (q, d) => { const b = d.b, e = [...b.keys()].filter(i => !b[i]), put = (i, p) => { const c = b.slice(); c[i] = p; return c; };
+    const oWin = e.filter(i => tttWin(put(i, 'O'), 'O')), xThreat = e.filter(i => tttWin(put(i, 'X'), 'X')), vals = e.map(i => tttVal(put(i, 'O'), 'X'));
+    const shape = b.filter(v => v === 'X').length === 3 && b.filter(v => v === 'O').length === 2 && !tttWin(b, 'X') && !tttWin(b, 'O') && e.length === 4 && e.map(i => d.num[i]).sort().join() === '1,2,3,4' && q.ok === d.num[d.ans] - 1 && q.o.join() === '1,2,3,4';
+    if (!shape) return false;
+    if (d.kind === 0) return oWin.length === 1 && oWin[0] === d.ans;
+    if (d.kind === 1) return oWin.length === 0 && xThreat.length === 1 && xThreat[0] === d.ans && vals[e.indexOf(d.ans)] >= 0 && e.every((i, j) => i === d.ans || vals[j] === -1);
+    const after = put(d.ans, 'O'), rest = e.filter(i => i !== d.ans), put2 = (i, p) => { const c = after.slice(); c[i] = p; return c; };
+    return oWin.length === 0 && vals.filter(v => v === 1).length === 1 && vals[e.indexOf(d.ans)] === 1 && rest.filter(i => tttWin(put2(i, 'O'), 'O')).length >= 2 && rest.every(i => !tttWin(put2(i, 'X'), 'X')); },
+  // lamps: the presses of each option are applied to the shown state; the right option alone leaves every lamp lit
+  lamps: (q, d) => { const press = (st, k) => { const x = k % 3, y = (k - x) / 3; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const X = x + dx, Y = y + dy; if (X >= 0 && X < 3 && Y >= 0 && Y < 3) st[Y * 3 + X] ^= 1; }); };
+    const solves = d.opts.map(o => { const st = d.st.slice(); o.forEach(k => press(st, k)); return st.every(v => v === 1); }), labels = q.o.map(t => t.replace(/[\u202a\u202c]/g, ''));
+    return d.st.length === 9 && d.st.some(v => v === 0) && new Set(d.opts.map(o => o.join())).size === 4 && solves.filter(Boolean).length === 1 && solves[q.ok] && d.opts.every(o => o.length === (d.two ? 2 : 1) && new Set(o).size === o.length) &&
+      labels.every((t, i) => t === d.opts[i].map(k => k + 1).join(' + ')); },
+  // robot: the arrows are followed one by one on the grid
+  robot: (q, d) => { let x = d.sx, y = d.sy, inside = true; const seen = new Set([x + ',' + y]); let again = false;
+    d.prog.forEach(m => { if (m === 0) x++; else if (m === 1) y++; else if (m === 2) x--; else y--; if (x < 0 || y < 0 || x >= d.W || y >= d.H) inside = false; if (seen.has(x + ',' + y)) again = true; seen.add(x + ',' + y); });
+    const keys = d.opts.map(o => o.join());
+    return inside && !again && d.prog.length >= 4 && new Set(keys).size === 4 && keys.filter(k => k === x + ',' + y).length === 1 && keys[q.ok] === x + ',' + y && !keys.includes(d.sx + ',' + d.sy) && d.opts.every(o => o[0] >= 0 && o[1] >= 0 && o[0] < d.W && o[1] < d.H) && q.o.join() === '1,2,3,4'; },
+  same: (q, d) => { const key = e => (d.two ? e : e.slice(0, 2)).join(); return new Set(d.opts.map(key)).size === 4 && key(d.opts[q.ok]) === key(d.m) && d.opts.filter(o => key(o) === key(d.m)).length === 1 && (!d.two || d.opts.every(o => o[3] !== o[1])); }
 };
+// figures made of square cells [x, y, mark]: put on a grid of rows, turned as a table, and written as text
+const cellsGrid = c => { const mx = Math.min(...c.map(p => p[0])), my = Math.min(...c.map(p => p[1])), W = Math.max(...c.map(p => p[0])) - mx + 1, H = Math.max(...c.map(p => p[1])) - my + 1, g = [];
+  for (let r = 0; r < H; r++) g.push(new Array(W).fill('.')); c.forEach(p => { g[p[1] - my][p[0] - mx] = p[2] ? 'X' : 'o'; }); return g; };
+const gridTurn = (g, times) => { for (let t = 0; t < times; t++) { const H = g.length, W = g[0].length, n = []; for (let r = 0; r < W; r++) { n.push([]); for (let c = 0; c < H; c++) n[r].push(g[H - 1 - c][r]); } g = n; } return g; };
+const gridKey = g => g.map(r => r.join('')).join('/');
+// matchstick digits as sets of named sticks, with the other common ways of writing 6, 9, 7 and 1; all single moves of a stick of [a, plus?, b, c]
+const STICKS = { abcdef: 0, bc: 1, abdeg: 2, abcdg: 3, bcfg: 4, acdfg: 5, acdefg: 6, abc: 7, abcdefg: 8, abcdfg: 9, cdefg: 6, abcfg: 9, abcf: 7, ef: 1 }, STD = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
+const stickMoves = E => { const out = [], st = [new Set(STD[E[0]]), new Set(E[1] ? 'v' : ''), new Set(STD[E[2]]), new Set(STD[E[3]])], slots = [[...'abcdefg'], ['v'], [...'abcdefg'], [...'abcdefg']];
+  for (let i = 0; i < 4; i++) for (const a of st[i]) for (let j = 0; j < 4; j++) for (const b of slots[j]) { if (st[j].has(b)) continue;
+    const t = st.map(x => new Set(x)); t[i].delete(a); t[j].add(b);
+    const rd = x => STICKS[[...x].sort().join('')], v = [rd(t[0]), t[1].has('v') ? 1 : 0, rd(t[2]), rd(t[3])];
+    if (v[0] !== undefined && v[2] !== undefined && v[3] !== undefined) out.push(v); }
+  return out; };
+const eqTrue = E => (E[1] ? E[0] + E[2] : E[0] - E[2]) === E[3];
+// tic-tac-toe: three in a line, and the value of a position for O with best play by both (1 O wins, 0 draw, -1 X wins)
+const TTT = ['012', '345', '678', '036', '147', '258', '048', '246'].map(l => [...l].map(Number));
+const tttWin = (b, p) => TTT.some(l => l.every(i => b[i] === p));
+const tttVal = (b, turn) => { if (tttWin(b, 'O')) return 1; if (tttWin(b, 'X')) return -1; const e = [...b.keys()].filter(i => !b[i]); if (!e.length) return 0;
+  const v = e.map(i => { const c = b.slice(); c[i] = turn; return tttVal(c, turn === 'O' ? 'X' : 'O'); }); return turn === 'O' ? Math.max(...v) : Math.min(...v); };
 // helpers of the new checks, written apart from the game's code
 const SUDOKU4 = (() => { const out = [], perms = []; const P = (a, k) => { if (k === a.length) { perms.push(a.slice()); return; } for (let i = k; i < a.length; i++) { [a[k], a[i]] = [a[i], a[k]]; P(a, k + 1); [a[k], a[i]] = [a[i], a[k]]; } }; P([1, 2, 3, 4], 0);
   for (const r0 of perms) for (const r1 of perms) for (const r2 of perms) for (const r3 of perms) { const g = [r0, r1, r2, r3]; let good = true;
@@ -261,8 +335,12 @@ for (const mix of ['mix', 'iq']) for (const len of ['s', 'm', 'l']) {
   ok(most === need[0] + need[1] + need[2] + need[3], mix + '/' + len + ': the patterns are enough for a game with no pattern twice (' + most + ' of ' + (need[0] + need[1] + need[2] + need[3]) + ' slots can differ)');
   // The owner's rule of 2026-12-30: no form of question comes again in a game while a form that fits has not been shown (bankq.js).
   // A game with more questions than there are forms starts a second round; only then can a pattern come twice.
-  const FORMS = new Set(IQ.list.filter(e => !e.kid).map(e => e.fm)).size, slots = need[0] + need[1] + need[2] + need[3], over = Math.max(0, slots - FORMS);      // the forms of an adults' game (two more are for small children only)
-  console.log('   ' + mix + ' / ' + len + ': ' + slots + ' generated questions for ' + FORMS + ' forms of pattern; most times one form came in a game: ' + formMax + '; forms that came twice, per game: ' + (formTwice / games).toFixed(1) + '; sequences at most ' + seqMax + ', counting forms at most ' + cntMax);
+  // The forms of an adults' game (some more are for small children only). Each form serves a range of degrees, so 'mostF' = the largest number of slots that can get different forms (as 'most' above).
+  const FORMS = new Set(IQ.list.filter(e => !e.kid).map(e => e.fm)).size, slots = need[0] + need[1] + need[2] + need[3], fr = {}; let mostF = 0;
+  IQ.list.filter(e => !e.kid).forEach(e => { const f = fr[e.fm] = fr[e.fm] || { lo: 9, hi: 0, u: 0 }; f.lo = Math.min(f.lo, e.lo); f.hi = Math.max(f.hi, e.hi); });
+  for (let t = 0; t <= 3; t++) { const c = Object.values(fr).filter(e => !e.u && e.lo <= t && e.hi >= t).sort((a, b) => a.hi - b.hi); for (let i = 0; i < need[t] && i < c.length; i++) { c[i].u = 1; mostF++; } }
+  const over = slots - mostF;
+  console.log('   ' + mix + ' / ' + len + ': ' + slots + ' generated questions for ' + FORMS + ' forms of pattern (' + mostF + ' slots can get different forms); most times one form came in a game: ' + formMax + '; forms that came twice, per game: ' + (formTwice / games).toFixed(1) + '; sequences at most ' + seqMax + ', counting forms at most ' + cntMax);
   ok(repeats <= over * games, mix + '/' + len + ': a pattern comes twice only when the game has more generated questions than there are forms (' + repeats + ' repeats in ' + games + ' games, room for ' + over + ' a game)');
   // On a display that has played many games the bank has fewer forms left to give; patterns of the same degree then take those places, and now and then a form comes twice (the forms of one degree are fewer than all forms).
   ok(formMax <= 2 && formTwice / games <= (over ? over + 2 : 0.5) && seqMax <= (over ? 2 : 1) && cntMax <= (over ? 2 : 1), mix + '/' + len + ': no form more than ' + (over ? 'twice' : 'once') + ' in a game (most ' + formMax + ', forms twice per game ' + (formTwice / games).toFixed(1) + '); sequences ' + seqMax + ', a counting form ' + cntMax);

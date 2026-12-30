@@ -205,6 +205,18 @@ function seqOut(terms, next, why, trap) {
   function box(full) { var s = '<div class="pzbox seqb">', i; for (i = 0; i < n; i++) s += '<span>' + terms[i] + '</span>'; return s + '<span class="q">' + (full ? next : QM) + '</span></div>'; }
   return { c: tr('متتاليات'), q: tr('ما العدد الذي يكمل هذه المتتالية؟'), o: w.o, ok: w.ok, vis: box(0), rev: box(1), why: why, dbg: { terms: terms, next: next } };
 }
+/* ---------- إلى أين وجهك؟ استدارات متتابعة ---------- */
+var FACED = ['الشمال', 'الشرق', 'الجنوب', 'الغرب'], FACES = ['تقف ووجهك إلى الشمال.', 'تقف ووجهك إلى الشرق.', 'تقف ووجهك إلى الجنوب.', 'تقف ووجهك إلى الغرب.'],
+  FACET = ['', 'ربع دورة إلى اليمين', 'نصف دورة', 'ربع دورة إلى اليسار'];
+TQ.face = function (d) {
+  var n = d <= 0 ? 2 : d === 1 ? 3 : 4, s0 = rnd(4), t = [], cur = s0, path = [tr(FACED[s0])], i, k, q;
+  for (i = 0; i < n; i++) { k = d <= 0 ? pick([1, 3]) : pick([1, 3, 1, 3, 2]); t.push(k); cur = (cur + k) % 4; path.push(tr(FACED[cur])); }
+  q = n === 2 ? TF('استدرت {0}، ثم {1}.', tr(FACET[t[0]]), tr(FACET[t[1]])) : n === 3 ? TF('استدرت {0}، ثم {1}، ثم {2}.', tr(FACET[t[0]]), tr(FACET[t[1]]), tr(FACET[t[2]])) :
+    TF('استدرت {0}، ثم {1}، ثم {2}، ثم {3}.', tr(FACET[t[0]]), tr(FACET[t[1]]), tr(FACET[t[2]]), tr(FACET[t[3]]));
+  return { c: tr('ذكاء'), q: tr(FACES[s0]) + ' ' + q + ' ' + tr('إلى أين صار وجهك؟'), o: [tr(FACED[0]), tr(FACED[1]), tr(FACED[2]), tr(FACED[3])], ok: cur,
+    why: TF('نتابع الوجه بعد كل استدارة: {0}', path.join(RTL ? ' ← ' : ' → ')), dbg: { s0: s0, t: t } };
+};
+
 var SQ = {};
 SQ.alt = function () {
   var a, m, k, t, i, shown, guard = 0, next;
@@ -316,12 +328,16 @@ var IQ = (function () {
   reg('pyramid', 'grid', 0, 3, PZ.pyramid); reg('magic', 'grid', 0, 1, PZ.magic); reg('oper', 'oper', 1, 3, PZ.oper);
   reg('gears', 'gears', 0, 2, PZ.gears); reg('truth', 'logic', 2, 3, PZ.truth); reg('order', 'logic', 1, 3, PZ.order);
   var T = { bat: [1, 2], mach: [1, 2], lily: [1, 2], race: [0, 1], queue: [0, 1], snail: [1, 2], posts: [0, 1], cuts: [0, 1], floors: [1, 2], strikes: [1, 2], socks: [1, 2], shake: [0, 1], knock: [1, 2], pills: [0, 1],
-    pct: [1, 2], half: [0, 1], chick: [2, 3], sis: [1, 2], sibs: [1, 2], day2: [0, 2], cal: [1, 1], weights: [2, 2], book: [2, 3], fson: [1, 2], sumdiff: [0, 1], revop: [0, 1], digsum: [0, 1] };
+    pct: [1, 2], half: [0, 1], chick: [2, 3], sis: [1, 2], sibs: [1, 2], day2: [0, 2], cal: [1, 1], weights: [2, 2], book: [2, 3], fson: [1, 2], sumdiff: [0, 1], revop: [0, 1], digsum: [0, 1], face: [0, 2] };
   for (k in T) if (T.hasOwnProperty(k)) reg(k, 'txt', T[k][0], T[k][1], TQ[k]);
   reg('oddnum', 'oddnum', 1, 2, TQ.oddnum);
   /* أشكال جديدة (2026-12-30)، لكل منها أسرته وشكله. pat و big للصغار وحدهم (kid): لا تدخل مباراة الكبار ولا مستوى 14 إلى 20 */
   reg('matrix', 'matrix', 1, 3, PZ.matrix); reg('sudo', 'sudo', 0, 2, PZ.sudo); reg('sym', 'sym', 0, 2, PZ.sym); reg('net', 'net', 1, 3, PZ.net); reg('stroke', 'stroke', 1, 3, PZ.stroke); reg('lock', 'lock', 1, 3, PZ.lock);
   reg('pat', 'pat', 0, 1, PZ.pat); reg('big', 'big', 0, 1, PZ.big); BY.pat.kid = 1; BY.big.kid = 1;
+  reg('turn', 'turn', 0, 2, PZ.turn); reg('jig', 'jig', 0, 2, PZ.jig); reg('match', 'match', 1, 3, PZ.match); reg('fold', 'fold', 1, 3, PZ.fold);
+  reg('ana', 'ana', 1, 3, PZ.ana); reg('vseq', 'vseq', 1, 3, PZ.vseq); reg('paint', 'paint', 1, 3, PZ.paint);
+  reg('more', 'more', 0, 1, PZ.more); reg('same', 'same', 0, 1, PZ.same); BY.more.kid = 1; BY.same.kid = 1;
+  reg('xo', 'xo', 0, 2, PZ.xo); reg('lamps', 'lamps', 0, 2, PZ.lamps); reg('robot', 'robot', 0, 2, PZ.robot);
   var S = { alt: [1, 2], two: [1, 2], inc: [0, 1], dec: [0, 1], fact: [2, 2], cube: [2, 2], dig: [2, 3], trib: [2, 3], prim: [1, 2], mul: [1, 2] };
   for (k in S) if (S.hasOwnProperty(k)) reg('seq.' + k, 'seq', S[k][0], S[k][1], SQ[k], 'seq');
   /* توليد سؤال من نمط بدرجة t؛ الدرجة تُقصر على ما يصلح له النمط */

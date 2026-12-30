@@ -98,7 +98,7 @@ var QB = (function () {
   var FMAX = 1;      /* شكل من الرصيد لا يتكرر في مباراة الكبار: إن لم يبقَ في الرصيد شكل جديد أخذت الخانةَ أنماطُ الذكاء (أشكالها لا تنفد) */
   function bform(k) { var f = BF[k] || k; return f === 'seq' ? f : 'b.' + f; }
   function fsg(f) { return BSG[f === 'seq' ? f : f.slice(2)] || ''; }
-  function newV(N) { return { f: {}, sg: {}, pk: {}, cap: { calc: Math.max(2, Math.round(N * 0.12)), txt: Math.max(3, Math.round(N * 0.2)), cnt: N >= 60 ? 3 : 2 } }; }
+  function newV(N) { return { f: {}, sg: {}, pk: {}, cap: { calc: Math.max(2, Math.round(N * 0.1)), txt: Math.max(3, Math.round(N * 0.2)), cnt: N >= 60 ? 2 : 1 } }; }
   function vAdd(V, fm, sg, pk) { V.f[fm] = (V.f[fm] || 0) + 1; if (sg) V.sg[sg] = (V.sg[sg] || 0) + 1; if (pk) V.pk[pk] = (V.pk[pk] || 0) + 1; }
   function vQ(V, q) {
     var e, it;
@@ -550,7 +550,9 @@ var QB = (function () {
      كل نمط يصلح لدرجات متجاورة (lo إلى hi)، فأخذُ نمط لدرجة عليا قد يحرم درجة دنيا من آخر أنماطها؛ لذلك لا يؤخذ نمط إلا إذا بقي
      بعده توزيع كامل بلا تكرار لما تبقّى من الخانات (fits). في أنواع المباريات الستة يوجد مثل هذا التوزيع دائماً (test/iq.test.js). */
   function planIQ(nT, used, avoid, sameGame, V) {
-    var H = hist(), out = [[], [], [], []], left = [nT[0] || 0, nT[1] || 0, nT[2] || 0, nT[3] || 0], t, i;
+    var H = hist(), out = [[], [], [], []], left = [nT[0] || 0, nT[1] || 0, nT[2] || 0, nT[3] || 0], t, i, FR = {}, FL = [], fr;
+    for (i = 0; i < IQ.list.length; i++) if (!IQ.list[i].kid) { fr = FR[IQ.list[i].fm]; if (!fr) { fr = FR[IQ.list[i].fm] = { fm: IQ.list[i].fm, lo: 9, hi: 0 }; FL.push(fr); } if (IQ.list[i].lo < fr.lo) fr.lo = IQ.list[i].lo; if (IQ.list[i].hi > fr.hi) fr.hi = IQ.list[i].hi; }
+    FL.sort(function (a, b) { return a.hi - b.hi; });      /* أشكال الأنماط ومدى درجات كل شكل، مرتبة بنهاية المدى (الأقرب أجلاً أولاً) */
     if (!sameGame) H.n++;
     used = used || {};
     V = V || newV(left[0] + left[1] + left[2] + left[3]);
@@ -568,14 +570,28 @@ var QB = (function () {
       }
       return true;
     }
+    /* كم خانة من الباقية (ناقصاً خانة من الدرجة t يأخذها x) لا تجد شكلاً لم يظهر في المباراة؟ الأشكال أقل من الأنماط، ولكل شكل مدى درجات أنماطه؛
+       فحين تقارب خانات المباراة عدد الأشكال (مباراة الذكاء الطويلة) يُفسد اختيارٌ غير محسوب توزيعاً بلا تكرار. الطريقة نفسها: الدرجات صعوداً والأقرب أجلاً أولاً. */
+    function lack(x, t) {
+      var j, k, tt, f, got, miss = 0, taken = {};
+      for (tt = 0; tt <= 3; tt++) {
+        k = left[tt] - (tt === t ? 1 : 0); if (k <= 0) continue;
+        got = 0;
+        for (j = 0; j < FL.length && got < k; j++) { f = FL[j]; if (taken[f.fm] || V.f[f.fm] || f.fm === x.fm || f.lo > tt || f.hi < tt) continue; taken[f.fm] = 1; got++; }
+        miss += k - got;
+      }
+      return miss;
+    }
     function take(t) {
       var j, e, best = null, bs = 0, s;
       /* كل نمط يصلح للدرجة مرشح. الأقل درجةً يؤخذ (pScore): شكل لم يظهر في المباراة أولاً، ونمط ظهر يتأخر عن كل نمط لم يظهر من شكله،
          ونمط يُفسد أخذُه توزيعاً بلا تكرار لباقي الخانات (fits) يتأخر عن مثيله، ثم الأقدم ظهوراً على هذه الشاشة. */
+      var lk = {}, key;
       for (j = 0; j < IQ.list.length; j++) {
         e = IQ.list[j];
         if (e.lo > t || e.hi < t || e.kid) continue;
-        s = pScore(V, H, e, avoid) + (used[e.pk] ? 0 : fits(e, t) ? 0 : 200);
+        key = V.f[e.fm] ? '*' : e.fm; if (lk[key] === undefined) lk[key] = lack(e, t);      /* شكل ظهر لا يأخذ من الأشكال الباقية شيئاً: قيمة واحدة لها كلها */
+        s = pScore(V, H, e, avoid) + (used[e.pk] ? 0 : fits(e, t) ? 0 : 200) + 400 * lk[key];      /* 400: أثقل من حصة المجموعة (300) ومن حداثة الظهور، فلا يُكرَّر شكل لتُحفظ حصة */
         if (!best || s < bs) { best = e; bs = s; }
       }
       used[best.pk] = 1; pMark(V, H, best); left[t]--;
@@ -736,8 +752,9 @@ var QB = (function () {
     bat: 12, mach: 12, lily: 12, race: 10, queue: 9, snail: 11, posts: 10, cuts: 10, floors: 12, strikes: 12, socks: 12, shake: 11, knock: 12, pills: 10, pct: 13, half: 11, chick: 15, sis: 11, sibs: 11,
     day2: 9, cal: 12, weights: 15, book: 15, fson: 12, sumdiff: 10, revop: 10, digsum: 10, oddnum: 11,
     matrix: 9, sudo: 8, sym: 6, net: 11, stroke: 11, lock: 11, pat: 5, big: 5,
+    turn: 8, jig: 6, match: 10, fold: 9, ana: 8, vseq: 8, paint: 11, face: 9, more: 5, same: 5, xo: 7, lamps: 9, robot: 6,
     'seq.alt': 11, 'seq.two': 11, 'seq.inc': 8, 'seq.dec': 8, 'seq.fact': 15, 'seq.cube': 15, 'seq.dig': 15, 'seq.trib': 15, 'seq.prim': 12, 'seq.mul': 11 };
-  var PMAX = { pat: 9, big: 8 };      /* أنماط للصغار: آخر عمر تُعرض له */
+  var PMAX = { pat: 9, big: 8, more: 8, same: 9 };      /* أنماط للصغار: آخر عمر تُعرض له */
   var AMIN = 5, ADU = 16;      /* أصغر عمر يُختار، وأول عمر فوق سلّم الصغار (السلّم ينتهي عند 15) */
   /* مستويات العمر (طلب المالك 2026-12-30: مدى 15 إلى 20 يجب أن يكون أسهل من مدى الكبار):
      حتى 13: سلّم الصغار بعمر اللاعب. من 14 إلى 20 (YOUTH): أنماط الذكاء بدرجتيها الأخفّ 0 و1، فلا تدخل الأنماط التي تبدأ من الدرجة 2

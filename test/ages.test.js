@@ -99,7 +99,9 @@ for (const [a0, a1] of SETS) for (const len of ['s', 'm', 'l']) for (const mix o
   const share = iqN / (iqN + bankN), np = a => { const c = {}; Q.agePats(a).forEach(x => { c[x[0].pk] = 1; }); return Object.keys(c).length; };
   let want = 0; Object.keys(expect).forEach(a => { want += expect[a] * (mix === 'iq' ? 1 : +a >= YOUTH ? 0.68 : 0.5); }); want /= N;
   if (mix === 'iq') { const least = Math.min(1, 3 * np(lo) / N) - 0.04; ok(share <= 1 && share >= least, tag + ': patterns are ' + Math.round(100 * share) + '% of the questions (as far as the patterns of these ages go: at least ' + Math.round(100 * Math.max(0, least + 0.04)) + '%)', 'share' + tag); }
-  else ok(share >= 0.2 && share <= 0.85 && (lo < 8 || Math.abs(share - want) <= 0.2), tag + ': patterns are ' + Math.round(100 * share) + '% of the questions (planned ' + Math.round(100 * want) + '%; the share follows the forms that are left)', 'share' + tag);
+  // Up to 9 years the forms of an age are fewer than the questions of a game (13 forms at 5 years, 35 at 8, 50 at 9), so every form comes round and the share is that of the forms: measured 39% to 73% (tools: /docs TEST_REPORT).
+  // From 10 on a normal game shows every question in a different form and the planned share holds.
+  else ok(share >= 0.2 && share <= 0.85 && (lo < 10 || Math.abs(share - want) <= 0.2), tag + ': patterns are ' + Math.round(100 * share) + '% of the questions (planned ' + Math.round(100 * want) + '%; the share follows the forms that are left)', 'share' + tag);
 }
 console.log('   questions checked: ' + totalQ + '; most times one pattern came in one game: ' + worstRep + '; two patterns of one family back to back: ' + famAdj + ' places (' + (100 * famAdj / totalQ).toFixed(2) + '% of questions)');
 {

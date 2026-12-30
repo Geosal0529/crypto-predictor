@@ -83,7 +83,7 @@ console.log('4) every pattern and every kind of bank question has a form, and lo
   ok(['add', 'sub', 'mul', 'div', 'mul2', 'asb', 'k1a'].every(k => { const it = W.QB.items().find(i => i.k === k); return it && W.QB.form({ id: it.id }) === 'b.calc'; }), 'plain arithmetic from the bank is one form whatever the operation');
   const forms = new Set(W.IQ.list.map(e => e.fm));
   console.log('   ' + W.IQ.list.length + ' patterns in ' + forms.size + ' forms; bank kinds in ' + new Set(W.QB.items().map(it => W.QB.form({ id: it.id }))).size + ' forms');
-  ok(forms.size >= 52, 'at least 52 forms of generated question (' + forms.size + ')');
+  ok(forms.size >= 72, 'at least 72 forms of generated question (' + forms.size + ')');
 }
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
