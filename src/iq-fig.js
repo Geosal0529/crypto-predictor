@@ -1096,7 +1096,7 @@ PZ.match = function (d) {
     for (i = 0; i < B.length; i++) ids[B[i][0]] = B[i];
     for (i = 0; i < A.length; i++) { s += stick(A[i], mark && !ids[A[i][0]] ? '#2fae7d' : '#e9b65a'); delete ids[A[i][0]]; }
     if (mark) for (i in ids) if (ids.hasOwnProperty(i)) s += stick(ids[i], '', 1);      /* مكان العود قبل نقله */
-    return fig(s);
+    return fig('<g transform="translate(480 160) scale(1.7) translate(-480 -160)">' + s + '</g>');      /* المعادلة بعرض الصورة كله */
   }
   return { c: tr('ذكاء'), q: tr('انقل عود ثقاب واحداً فقط لتصح المعادلة. كيف تصير؟'), o: [matchTxt(opts[0]), matchTxt(opts[1]), matchTxt(opts[2]), matchTxt(opts[3])], ok: okI, vis: draw(0), rev: draw(1),
     why: TF('بنقل عود واحد تصير {0}، ولا يوصل نقل عود واحد إلى أي اختيار آخر', matchTxt(T)), dbg: { F: F, T: T, opts: opts, kind: kind } };
@@ -1417,7 +1417,7 @@ PZ.robot = function (d) {
   } while (!good && ++guard < 300);
   opts.push(end); opts = shuffle(opts); okI = opts.indexOf(end);
   function draw(mark) {
-    var s = '', z = 62, gx = mx(215) - W * z / 2, gy = (FH - H * z) / 2, i, cx, cy, per = n <= 6 ? n : 5, rows = Math.ceil(n / per), aw = 62, px, py, pts = [];
+    var s = '', z = 62, gx = mx(215) - W * z / 2, gy = (FH - H * z) / 2, i, cx, cy, per = n <= 6 ? n : 5, rows = Math.ceil(n / per), aw = 78, px, py, pts = [];
     for (i = 0; i <= W; i++) s += ln(gx + i * z, gy, gx + i * z, gy + H * z, 3, INK);
     for (i = 0; i <= H; i++) s += ln(gx, gy + i * z, gx + W * z, gy + i * z, 3, INK);
     if (mark) { for (i = 0; i <= n; i++) pts.push(f1(gx + (path[i][0] + 0.5) * z) + ',' + f1(gy + (path[i][1] + 0.5) * z)); s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#2fae7d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'; }
@@ -1427,8 +1427,8 @@ PZ.robot = function (d) {
     s += '<rect x="' + f1(cx - 21) + '" y="' + f1(cy - 19) + '" width="42" height="38" rx="9" fill="#3f7ef0" stroke="' + INK + '" stroke-width="4"/><circle cx="' + f1(cx - 8) + '" cy="' + f1(cy - 3) + '" r="5" fill="#fff" stroke="' + INK + '" stroke-width="2"/><circle cx="' + f1(cx + 8) + '" cy="' + f1(cy - 3) + '" r="5" fill="#fff" stroke="' + INK + '" stroke-width="2"/>' + ln(cx - 7, cy + 9, cx + 7, cy + 9, 3, INK) + ln(cx, cy - 19, cx, cy - 28, 3, INK) + '<circle cx="' + f1(cx) + '" cy="' + f1(cy - 30) + '" r="4" fill="#e8472b" stroke="' + INK + '" stroke-width="2"/>';
     /* البرنامج: الأسهم بالترتيب، وفوق كل سهم رقم خطوته */
     for (i = 0; i < n; i++) {
-      px = mx(FW - 480 + (i % per - (per - 1) / 2) * aw + 215); py = FH / 2 + (Math.floor(i / per) - (rows - 1) / 2) * 96 + 12;
-      s += tx(px, py - 40, i + 1, 22, INK, ' opacity="0.7"') + '<g transform="translate(' + f1(px) + ' ' + f1(py) + ') rotate(' + prog[i] * 90 + ') scale(0.62)" fill="#f4b62b" stroke="' + INK + '" stroke-width="7" stroke-linejoin="round">' + ARROW + '</g>';
+      px = mx(FW - 480 + (i % per - (per - 1) / 2) * aw + 215); py = FH / 2 + (Math.floor(i / per) - (rows - 1) / 2) * 116 + 16;
+      s += tx(px, py - 50, i + 1, 30, INK, ' opacity="0.75"') + '<g transform="translate(' + f1(px) + ' ' + f1(py) + ') rotate(' + prog[i] * 90 + ') scale(0.8)" fill="#f4b62b" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round">' + ARROW + '</g>';
     }
     return fig(s);
   }
