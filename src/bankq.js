@@ -558,7 +558,7 @@ var QB = (function () {
        نملأ الدرجات صعوداً، ولكل درجة الأنماط التي تنتهي صلاحيتها أبكر (الأقرب أجلاً أولاً): إن أمكن توزيع وجدته هذه الطريقة. */
     function fits(x, t) {
       var free = [], c, j, k, tt, e;
-      for (j = 0; j < IQ.list.length; j++) { e = IQ.list[j]; if (!used[e.pk] && e !== x) free.push(e); }
+      for (j = 0; j < IQ.list.length; j++) { e = IQ.list[j]; if (!used[e.pk] && e !== x && !e.kid) free.push(e); }
       for (tt = 0; tt <= 3; tt++) {
         k = left[tt] - (tt === t ? 1 : 0); if (k <= 0) continue;
         c = []; for (j = 0; j < free.length; j++) if (free[j] && free[j].lo <= tt && free[j].hi >= tt) c.push(j);
@@ -574,7 +574,7 @@ var QB = (function () {
          ونمط يُفسد أخذُه توزيعاً بلا تكرار لباقي الخانات (fits) يتأخر عن مثيله، ثم الأقدم ظهوراً على هذه الشاشة. */
       for (j = 0; j < IQ.list.length; j++) {
         e = IQ.list[j];
-        if (e.lo > t || e.hi < t) continue;
+        if (e.lo > t || e.hi < t || e.kid) continue;
         s = pScore(V, H, e, avoid) + (used[e.pk] ? 0 : fits(e, t) ? 0 : 200);
         if (!best || s < bs) { best = e; bs = s; }
       }
@@ -735,7 +735,9 @@ var QB = (function () {
     cubes: 9, tri: 8, sq: 8, rect: 10, amida: 8, rotodd: 10, clockmir: 12, clockadd: 9, dice: 9, eq: 8, eqtrick: 12, pyramid: 8, magic: 9, oper: 11, gears: 9, truth: 15, order: 10,
     bat: 12, mach: 12, lily: 12, race: 10, queue: 9, snail: 11, posts: 10, cuts: 10, floors: 12, strikes: 12, socks: 12, shake: 11, knock: 12, pills: 10, pct: 13, half: 11, chick: 15, sis: 11, sibs: 11,
     day2: 9, cal: 12, weights: 15, book: 15, fson: 12, sumdiff: 10, revop: 10, digsum: 10, oddnum: 11,
+    matrix: 9, sudo: 8, sym: 6, net: 11, stroke: 11, lock: 11, pat: 5, big: 5,
     'seq.alt': 11, 'seq.two': 11, 'seq.inc': 8, 'seq.dec': 8, 'seq.fact': 15, 'seq.cube': 15, 'seq.dig': 15, 'seq.trib': 15, 'seq.prim': 12, 'seq.mul': 11 };
+  var PMAX = { pat: 9, big: 8 };      /* أنماط للصغار: آخر عمر تُعرض له */
   var AMIN = 5, ADU = 16;      /* أصغر عمر يُختار، وأول عمر فوق سلّم الصغار (السلّم ينتهي عند 15) */
   /* مستويات العمر (طلب المالك 2026-12-30: مدى 15 إلى 20 يجب أن يكون أسهل من مدى الكبار):
      حتى 13: سلّم الصغار بعمر اللاعب. من 14 إلى 20 (YOUTH): أنماط الذكاء بدرجتيها الأخفّ 0 و1، فلا تدخل الأنماط التي تبدأ من الدرجة 2
@@ -747,11 +749,11 @@ var QB = (function () {
   /* مدى الأعمار [من، إلى] لسؤال رصيد أو لنمط بدرجة t؛ null: ليس للصغار */
   function fitB(it) { var a = KA[it.k], lo = a ? a[it.lv] : 0; return lo ? [lo, it.lv === 0 ? Math.min(15, KX[it.k] || lo + 5) : 15] : null; }
   function fitP(e, t) {
-    var b = PA[e.pk], lo;
+    var b = PA[e.pk], lo, top = PMAX[e.pk] || 15;
     if (!b || t < e.lo || t > e.hi) return null;
     lo = b + 2 * (t - e.lo);
-    if (lo > 15) return null;
-    return [lo, t < e.hi && lo + 2 <= 15 ? Math.min(15, lo + 4) : 15];
+    if (lo > top) return null;
+    return [lo, t < e.hi && lo + 2 <= top ? Math.min(top, lo + 4) : top];
   }
   var AGEB = {}, AGEP = {};
   /* ما يناسب المستوى A: أسئلة الرصيد، وأزواج (نمط، درجة، أصغر عمر). الكبير (21 فما فوق) في مباراة أعمار: الرصيدان المتوسط والصعب، وكل نمط بدرجاته 0 إلى 2 */
@@ -773,8 +775,8 @@ var QB = (function () {
     for (j = 0; j < IQ.list.length; j++) {
       e = IQ.list[j];
       for (t = e.lo; t <= e.hi; t++) {
-        if (A >= YA) { if (t <= 2) out.push([e, t, YA]); continue; }
-        if (A >= YOUTH) { if (t <= 1) out.push([e, t, YOUTH]); continue; }
+        if (A >= YA) { if (t <= 2 && !e.kid) out.push([e, t, YA]); continue; }
+        if (A >= YOUTH) { if (t <= 1 && !e.kid) out.push([e, t, YOUTH]); continue; }
         f = fitP(e, t);
         if (f && f[0] <= A && A <= f[1]) out.push([e, t, f[0]]);
       }
@@ -789,7 +791,7 @@ var QB = (function () {
     var c = agePats(A), best = null, bs = 0, j, s;
     for (j = 0; j < c.length; j++) {
       if ((V.pk[c[j][0].pk] || 0) >= 3) continue;
-      s = pScore(V, H, c[j][0], avoidFam) + (A === YOUTH && c[j][1] === 1 && c[j][0].lo === 0 ? 0.3 : 0);      /* من 14 إلى 20: الدرجة الأخف في نحو ثلثي المرات */
+      s = pScore(V, H, c[j][0], avoidFam) + (A === YOUTH && c[j][1] === 1 && c[j][0].lo === 0 ? 0.6 : 0);      /* من 14 إلى 20: الدرجة الأخف في نحو أربع مرات من خمس حيث للنمط درجتان */
       if (!best || s < bs) { best = c[j]; bs = s; }
     }
     return best;

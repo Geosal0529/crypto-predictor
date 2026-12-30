@@ -319,6 +319,9 @@ var IQ = (function () {
     pct: [1, 2], half: [0, 1], chick: [2, 3], sis: [1, 2], sibs: [1, 2], day2: [0, 2], cal: [1, 1], weights: [2, 2], book: [2, 3], fson: [1, 2], sumdiff: [0, 1], revop: [0, 1], digsum: [0, 1] };
   for (k in T) if (T.hasOwnProperty(k)) reg(k, 'txt', T[k][0], T[k][1], TQ[k]);
   reg('oddnum', 'oddnum', 1, 2, TQ.oddnum);
+  /* أشكال جديدة (2026-12-30)، لكل منها أسرته وشكله. pat و big للصغار وحدهم (kid): لا تدخل مباراة الكبار ولا مستوى 14 إلى 20 */
+  reg('matrix', 'matrix', 1, 3, PZ.matrix); reg('sudo', 'sudo', 0, 2, PZ.sudo); reg('sym', 'sym', 0, 2, PZ.sym); reg('net', 'net', 1, 3, PZ.net); reg('stroke', 'stroke', 1, 3, PZ.stroke); reg('lock', 'lock', 1, 3, PZ.lock);
+  reg('pat', 'pat', 0, 1, PZ.pat); reg('big', 'big', 0, 1, PZ.big); BY.pat.kid = 1; BY.big.kid = 1;
   var S = { alt: [1, 2], two: [1, 2], inc: [0, 1], dec: [0, 1], fact: [2, 2], cube: [2, 2], dig: [2, 3], trib: [2, 3], prim: [1, 2], mul: [1, 2] };
   for (k in S) if (S.hasOwnProperty(k)) reg('seq.' + k, 'seq', S[k][0], S[k][1], SQ[k], 'seq');
   /* توليد سؤال من نمط بدرجة t؛ الدرجة تُقصر على ما يصلح له النمط */

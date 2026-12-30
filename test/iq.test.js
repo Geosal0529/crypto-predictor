@@ -140,8 +140,57 @@ const CHECK = {
   'seq.dig': (q, d) => { const t = d.terms.concat([d.next]); return t.every((v, i) => i === 0 || v === t[i - 1] + digits(t[i - 1])); },
   'seq.trib': (q, d) => { const t = d.terms.concat([d.next]); return t.every((v, i) => i < 3 || v === t[i - 1] + t[i - 2] + t[i - 3]); },
   'seq.prim': (q, d) => { const t = d.terms.concat([d.next]), f = t[0] % 2 === 0 && t[0] > 2 ? 2 : 1, p = t.map(v => v / f); return p.every((v, i) => isPrime(v) && (i === 0 || (v > p[i - 1] && !Array.from({ length: v - p[i - 1] - 1 }, (_, k) => p[i - 1] + 1 + k).some(isPrime)))); },
-  'seq.mul': (q, d) => { const t = d.terms.concat([d.next]); for (const m of [2, 3]) { const k = t[1] - t[0] * m; if (t.every((v, i) => i === 0 || v === t[i - 1] * m + k)) return true; } return false; }
+  'seq.mul': (q, d) => { const t = d.terms.concat([d.next]); for (const m of [2, 3]) { const k = t[1] - t[0] * m; if (t.every((v, i) => i === 0 || v === t[i - 1] * m + k)) return true; } return false; },
+  // ---- the forms added on 2026-12-30 ----
+  // grid of figures: each attribute that varies takes every value once in every row and every column, the others stay the same; one option only is the missing cell
+  matrix: (q, d) => { const lat = g => [0, 1, 2].every(i => new Set(g[i]).size === 3 && new Set([g[0][i], g[1][i], g[2][i]]).size === 3), flat = g => g.every(r => r.every(v => v === g[0][0])), want = d.A.map(g => g[2][2]).join();
+    return d.A.length === 3 && d.A.every((g, k) => (k < d.nv ? lat(g) : flat(g))) && new Set(d.opts.map(o => o.join())).size === 4 && d.opts.filter(o => o.join() === want).length === 1 && d.opts[q.ok].join() === want; },
+  // small sudoku: every valid 4x4 grid that agrees with the shown cells puts the same digit in the asked cell
+  sudo: (q, d) => { const sols = SUDOKU4.filter(s => d.show.every((on, i) => !on || s[i] === d.sol[i])), n = d.show.reduce((a, b) => a + b, 0), r = d.t >> 2, c = d.t & 3;
+    const seen = new Set(); let full = false;
+    [i => (i >> 2) === r, i => (i & 3) === c, i => (i >> 3) === (r >> 1) && ((i & 3) >> 1) === (c >> 1)].forEach(inU => { let u = 0; for (let i = 0; i < 16; i++) if (i !== d.t && inU(i) && d.show[i]) { u++; seen.add(d.sol[i]); } if (u === 3) full = true; });
+    const degree = full ? 0 : seen.size === 3 ? 1 : 2;      // 0: a row, column or square with three digits; 1: the three together leave one digit; 2: other cells first
+    return SUDOKU4.some(s => s.join() === d.sol.join()) && sols.length >= 1 && new Set(sols.map(s => s[d.t])).size === 1 && !d.show[d.t] && q.o.join() === '1,2,3,4' && q.ok === d.sol[d.t] - 1 && n >= 5 && n <= 10 && degree === d.d; },
+  // symmetry: exactly one figure whose halves mirror each other (or exactly one whose halves do not)
+  sym: (q, d) => { const sym = g => g.every(row => row.every((v, c) => v === row[d.N - 1 - c])), s = d.G.map(sym);
+    return d.G.length === 4 && d.G.every(g => g.length === d.N && g.every(r => r.length === d.N)) && new Set(d.G.map(g => g.join(';'))).size === 4 && s.filter(x => x === !d.inv).length === 1 && s[q.ok] === !d.inv; },
+  // cube nets: checked against the list of the eleven nets, not against the folding used by the game
+  net: (q, d) => { const isN = d.figs.map(f => NETS11.has(canonPoly(f)));
+    return d.figs.length === 4 && d.figs.every(f => f.length === 6 && new Set(f.map(c => c.join())).size === 6 && polyConnected(f)) && new Set(d.figs.map(canonPoly)).size === 4 && isN.filter(x => x === !d.inv).length === 1 && isN[q.ok] === !d.inv; },
+  // one stroke: a connected figure can be drawn in one stroke exactly when it has no or two points of odd degree
+  stroke: (q, d) => { const info = d.figs.map(strokeInfo);
+    return d.figs.length === 4 && info.every(x => x.valid && x.connected) && new Set(d.figs.map(E => E.map(e => Math.min(e[0], e[1]) + '-' + Math.max(e[0], e[1])).sort().join())).size === 4 && info.filter(x => (x.odd <= 2) === !d.inv).length === 1 && (info[q.ok].odd <= 2) === !d.inv; },
+  // code lock: of the 504 codes of three different digits 1 to 9, the secret alone fits the four clues; the other options do not
+  lock: (q, d) => { const fb = (g, s) => { let e = 0, m = 0; g.forEach((x, i) => { if (s[i] === x) e++; else if (s.includes(x)) m++; }); return e + ',' + m; }, all = [];
+    for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) for (let c = 1; c <= 9; c++) if (a !== b && a !== c && b !== c) all.push([a, b, c]);
+    const fit = all.filter(s => d.clues.every(cl => fb(cl.g, s) === cl.f));
+    return d.clues.length === 4 && d.clues.every(cl => ['1,0', '0,1', '0,2', '0,0'].includes(cl.f) && new Set(cl.g).size === 3) && fit.length === 1 && fit[0].join() === d.secret.join() && d.opts[q.ok].join() === d.secret.join() &&
+      new Set(d.opts.map(o => o.join())).size === 4 && d.opts.every(o => new Set(o).size === 3) && q.o.every((t, i) => t.replace(/[^0-9]/g, '') === d.opts[i].join('')); },
+  // repeating pattern: the row repeats its unit, and the answer is the next figure of the repetition
+  pat: (q, d) => { const L = d.unit.length, key = e => e.join(), want = key(d.seq[d.n - L]);
+    return d.seq.length === d.n && d.n >= 2 * L - 1 && d.seq.every((e, i) => i < L || key(e) === key(d.seq[i - L])) && new Set(d.opts.map(key)).size === 4 && key(d.opts[q.ok]) === want && new Set(d.seq.slice(0, L).map(key)).size >= 2; },
+  big: (q, d) => { const want = d.small ? Math.min(...d.sizes) : Math.max(...d.sizes); return new Set(d.sizes).size === 4 && d.sizes[q.ok] === want && d.sizes.slice().sort((a, b) => a - b).every((v, i, a) => !i || v / a[i - 1] >= 1.15); }
 };
+// helpers of the new checks, written apart from the game's code
+const SUDOKU4 = (() => { const out = [], perms = []; const P = (a, k) => { if (k === a.length) { perms.push(a.slice()); return; } for (let i = k; i < a.length; i++) { [a[k], a[i]] = [a[i], a[k]]; P(a, k + 1); [a[k], a[i]] = [a[i], a[k]]; } }; P([1, 2, 3, 4], 0);
+  for (const r0 of perms) for (const r1 of perms) for (const r2 of perms) for (const r3 of perms) { const g = [r0, r1, r2, r3]; let good = true;
+    for (let c = 0; c < 4 && good; c++) if (new Set(g.map(r => r[c])).size !== 4) good = false;
+    for (let b = 0; b < 4 && good; b++) { const br = b >> 1 << 1, bc = (b & 1) << 1; if (new Set([g[br][bc], g[br][bc + 1], g[br + 1][bc], g[br + 1][bc + 1]]).size !== 4) good = false; }
+    if (good) out.push([].concat(...g)); }
+  return out; })();
+const canonPoly = cells => { let best = null, a = cells.map(c => c.slice()); const norm = x => { const mx = Math.min(...x.map(c => c[0])), my = Math.min(...x.map(c => c[1])); return x.map(c => [c[0] - mx, c[1] - my]).sort((p, q) => p[0] - q[0] || p[1] - q[1]); };
+  for (let i = 0; i < 8; i++) { const k = norm(a).join(';'); if (best === null || k < best) best = k; a = a.map(c => [-c[1], c[0]]); if (i === 3) a = a.map(c => [-c[0], c[1]]); } return best; };
+const polyConnected = cells => { const set = new Set(cells.map(c => c.join())), seen = new Set([cells[0].join()]), q = [cells[0]]; while (q.length) { const [x, y] = q.pop(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const k = (x + dx) + ',' + (y + dy); if (set.has(k) && !seen.has(k)) { seen.add(k); q.push([x + dx, y + dy]); } }); } return seen.size === cells.length; };
+// the eleven nets of the cube: six with a row of four and one square on each side, three 2-3-1, the staircase 2-2-2, and 3-3
+const NETS11 = new Set([[0, 0], [0, 1], [0, 2], [0, 3], [1, 1], [1, 2]].map(([a, b]) => [[a, 0], [0, 1], [1, 1], [2, 1], [3, 1], [b, 2]])
+  .concat([1, 2, 3].map(b => [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [b, 2]]), [[[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2]]], [[[0, 0], [1, 0], [2, 0], [2, 1], [3, 1], [4, 1]]]).map(canonPoly));
+const strokeInfo = E => { const deg = {}, adj = {}, keys = new Set(), diag = {}; let valid = true;
+  E.forEach(([a, b]) => { const ax = a % 3, ay = Math.floor(a / 3), bx = b % 3, by = Math.floor(b / 3), dx = Math.abs(ax - bx), dy = Math.abs(ay - by), k = Math.min(a, b) + '-' + Math.max(a, b);
+    if (a < 0 || a > 8 || b < 0 || b > 8 || a === b || dx > 1 || dy > 1 || keys.has(k)) valid = false; keys.add(k);
+    if (dx === 1 && dy === 1) { const cell = Math.min(ax, bx) + ',' + Math.min(ay, by); if (diag[cell]) valid = false; diag[cell] = 1; }      // two diagonals of one cell would cross away from a point
+    deg[a] = (deg[a] || 0) + 1; deg[b] = (deg[b] || 0) + 1; (adj[a] = adj[a] || []).push(b); (adj[b] = adj[b] || []).push(a); });
+  const nodes = Object.keys(deg).map(Number), seen = new Set([nodes[0]]), q = [nodes[0]]; while (q.length) { const x = q.pop(); adj[x].forEach(y => { if (!seen.has(y)) { seen.add(y); q.push(y); } }); }
+  return { valid, connected: seen.size === nodes.length, odd: nodes.filter(n => deg[n] % 2).length }; };
 
 console.log('1) every pattern, every difficulty it supports: ' + RUNS + ' questions each, answers recomputed');
 const sizes = {}; let total = 0, posAll = [0, 0, 0, 0];
@@ -212,7 +261,7 @@ for (const mix of ['mix', 'iq']) for (const len of ['s', 'm', 'l']) {
   ok(most === need[0] + need[1] + need[2] + need[3], mix + '/' + len + ': the patterns are enough for a game with no pattern twice (' + most + ' of ' + (need[0] + need[1] + need[2] + need[3]) + ' slots can differ)');
   // The owner's rule of 2026-12-30: no form of question comes again in a game while a form that fits has not been shown (bankq.js).
   // A game with more questions than there are forms starts a second round; only then can a pattern come twice.
-  const FORMS = new Set(IQ.list.map(e => e.fm)).size, slots = need[0] + need[1] + need[2] + need[3], over = Math.max(0, slots - FORMS);
+  const FORMS = new Set(IQ.list.filter(e => !e.kid).map(e => e.fm)).size, slots = need[0] + need[1] + need[2] + need[3], over = Math.max(0, slots - FORMS);      // the forms of an adults' game (two more are for small children only)
   console.log('   ' + mix + ' / ' + len + ': ' + slots + ' generated questions for ' + FORMS + ' forms of pattern; most times one form came in a game: ' + formMax + '; forms that came twice, per game: ' + (formTwice / games).toFixed(1) + '; sequences at most ' + seqMax + ', counting forms at most ' + cntMax);
   ok(repeats <= over * games, mix + '/' + len + ': a pattern comes twice only when the game has more generated questions than there are forms (' + repeats + ' repeats in ' + games + ' games, room for ' + over + ' a game)');
   // On a display that has played many games the bank has fewer forms left to give; patterns of the same degree then take those places, and now and then a form comes twice (the forms of one degree are fewer than all forms).
@@ -240,9 +289,12 @@ console.log('3) patterns rotate from game to game');
   // With one question per form in a game, forms rotate fast and the patterns inside a form (ten kinds of sequence, three of counting) take their turns over more games.
   // Measured on 2026-12-30 over 150 fresh displays: after two games at least 48 of the 52 forms had come, after three all 52; patterns: at least 60 of 71 after three games, 63 after five.
   const formAt = {}; { const B2 = boot({}); for (let g = 0; g < 3; g++) B2.QB.build('m', { mix: 'mix' }).filter(q => q.pk).forEach(q => { const f = B2.QB.form(q); if (formAt[f] === undefined) formAt[f] = g; }); }
-  const FORMS = new Set(B.IQ.list.map(e => e.fm)).size, f2 = Object.values(formAt).filter(g => g < 2).length, f3 = Object.keys(formAt).length;
-  ok(f2 >= FORMS - 7 && f3 >= FORMS - 1, 'nearly every form of pattern has come within two normal games, and all within three (' + f2 + ' and ' + f3 + ' of ' + FORMS + ')');
-  ok(after3 >= all - 14 && after5 >= all - 11, 'most patterns have come within three normal games and more within five (' + after3 + ' and ' + after5 + ' of ' + all + ')');
+  const FORMS = new Set(B.IQ.list.filter(e => !e.kid).map(e => e.fm)).size, f2 = Object.values(formAt).filter(g => g < 2).length, f3 = Object.keys(formAt).length;
+  // With the eight forms added later on 2026-12-30 (58 forms and 77 patterns for adults), measured over 150 fresh displays: at least 49 forms after two games and 53 after three
+  // (a form that starts at degree 1 cannot take one of the fourteen lightest places); patterns: at least 62 after three games, 66 after five, 70 after eight.
+  const adultN = B.IQ.list.filter(e => !e.kid).length;
+  ok(f2 >= FORMS - 12 && f3 >= FORMS - 8, 'most forms of pattern have come within two normal games, and nearly all within three (' + f2 + ' and ' + f3 + ' of ' + FORMS + ')');
+  ok(after3 >= adultN - 19 && after5 >= adultN - 15, 'most patterns have come within three normal games and more within five (' + after3 + ' and ' + after5 + ' of ' + adultN + ')');
   ok(overlap / (games - 1) < 0.6, 'consecutive games share fewer than 60% of their patterns');
 }
 
