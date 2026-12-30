@@ -5,9 +5,9 @@
 | البيئة | الرابط | المصدر |
 |---|---|---|
 | المستقرة | https://geosal0529.github.io/crypto-predictor/ | `gh-pages` الجذر `index.html` |
-| المعاينة | https://geosal0529.github.io/crypto-predictor/preview/ | `gh-pages` المجلد `preview/` = **2.0.0-preview.12 (7878824)** منذ 2026-12-29 (`gh-pages@9ea1314`). الملف نفسه على مساره المرقّم `preview-12/` (`gh-pages@f1682af`): جُرّب هناك على الرابط الحي ثم نُسخ إلى `preview/`. (قبله على `preview-12/` وحده، في `0dd1b3c`، بناء `f042d8c` الذي ظهر فيه ترتيب الأشكال المقلوب؛ لم يصل إلى `preview/`.) مصدره الفرع `quiz/preview-12` |
-| المعاينات السابقة (احتياط) | https://geosal0529.github.io/crypto-predictor/preview-11/ | `gh-pages` المجلدات `preview-11/` (2.0.0-preview.11، db0b430: آخر نسخة عربية فقط) و`preview-10/` (2.0.0-preview.10، 7c56b56) و`preview-9/` إلى `preview-5/` باقية كما نُشرت. تُحذف حين يُقبل الإصدار الحالي |
-| التطوير | — | الفرع `quiz/dev`. فرع مصدر المنشور: `quiz/preview-12` (يشير إلى إيداع من `quiz/dev`)؛ `quiz/preview-11` باقٍ مصدراً للنسخة السابقة |
+| المعاينة | https://geosal0529.github.io/crypto-predictor/preview/ | `gh-pages` المجلد `preview/` = **2.0.0-preview.13 (f8fbe32)** منذ 2026-12-30 (`gh-pages@cebb463`). الملف نفسه على مساره المرقّم `preview-13/` (`gh-pages@c1b915c`): جُرّب هناك على الرابط الحي ثم نُسخ إلى `preview/`. مصدره الفرع `quiz/preview-13` |
+| المعاينات السابقة (احتياط) | https://geosal0529.github.io/crypto-predictor/preview-12/ | `gh-pages` المجلدات `preview-12/` (2.0.0-preview.12، 7878824: اللغات الست، قبل قاعدة عدم تكرار الشكل) و`preview-11/` (2.0.0-preview.11، db0b430: آخر نسخة عربية فقط) و`preview-10/` (2.0.0-preview.10، 7c56b56) و`preview-9/` إلى `preview-5/` باقية كما نُشرت. تُحذف حين يُقبل الإصدار الحالي |
+| التطوير | — | الفرع `quiz/dev`. فرع مصدر المنشور: `quiz/preview-13` (يشير إلى إيداع من `quiz/dev`)؛ `quiz/preview-12` و`quiz/preview-11` باقيان مصدرين للنسختين السابقتين |
 
 المستقرة والمعاينة لا تتقاطعان: مواضيع رسائل وتخزين محلي مختلفة (`ma26` للإصدار الأول و`mq2` للثاني).
 
@@ -20,6 +20,8 @@ node test/engine.test.js     # محرك اللعبة
 node test/power.test.js      # القدرات والمفاجآت: الخمس كلها بالقواعد القديمة (A إلى I)، ثم اللعبة كما تُنشر (J)
 node test/mutate.js          # يكسر 129 قاعدة ليتحقق أن الاختبارين السابقين يلاحظان (نحو ست دقائق)
 node test/bank.test.js       # بنك الأسئلة، وترتيب المباراة: موضع السؤال لا يدل على صعوبته (نحو نصف دقيقة)
+node test/variety.test.js    # شكل السؤال لا يتكرر: مباريات كاملة يُستبدل 30% من أسئلتها، وعدّ الأشكال في كل إعداد (نحو ربع دقيقة)
+node tools/variety.js         # القياس نفسه مطبوعاً لكل إعداد على 60 مباراة متتالية (للتقرير، ليس اختباراً)
 node test/content.test.js    # الأسئلة المكتوبة والألغاز البصرية
 node test/audit.test.js 12   # يعيد حساب كل سؤال محسوب من نصه، ويبقي تصحيحات فحص 2026-12-28
 node test/explain.test.js 8  # «اشرح لاحقاً»: شرح لكل سؤال ولكل نمط، لا يغادر الشاشة قبل الكشف، وقواعد الطلب والعرض في المحرك
