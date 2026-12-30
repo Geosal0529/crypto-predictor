@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e3b43">
-<meta name="build" content="2.0.0-preview.12 (7878824)">
+<meta name="build" content="2.0.0-preview.13 (f8fbe32)">
 <title>مين الأسرع؟ مسابقة جماعية على التلفزيون</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%238e2513'/%3E%3Ccircle cx='32' cy='29' r='26' fill='%23e8472b' stroke='%230d1f24' stroke-width='4'/%3E%3C/svg%3E">
 <style>
@@ -3449,7 +3449,7 @@ var qrcode = function() {
 <script>
 (function () {
 "use strict";
-var BUILD = "2.0.0-preview.12 (7878824)";
+var BUILD = "2.0.0-preview.13 (f8fbe32)";
 /* ===== i18n.js ===== */
 /* ---------- اللغات ----------
    لغة واحدة لكل تحميل صفحة: من ‎?l=‎ في الرابط (رابط QR يحملها)، ثم مما حُفظ على هذا الجهاز. تغيير اللغة يحفظها ويعيد تحميل الصفحة.
@@ -3756,7 +3756,8 @@ X('من {0} إلى {1}', 'ages {0} to {1}', '{0}–{1} år', '{0} bis {1} Jahre'
 X('العمر من', 'Age from', 'Ålder från', 'Alter von', 'Âge de', 'Edad de');
 X('عمر الأولاد من', 'Children’s age from', 'Barnens ålder från', 'Alter der Kinder von', 'Âge des enfants de', 'Edad de los niños de');
 X('الأسئلة تُختار لهذه الأعمار، ولكل عمر نصيبه منها.', 'Questions are chosen for these ages, a share for each age.', 'Frågorna väljs för de här åldrarna, med en del för varje ålder.', 'Die Fragen werden für diese Altersstufen gewählt, mit einem Anteil für jedes Alter.', 'Les questions sont choisies pour ces âges, avec une part pour chacun.', 'Las preguntas se eligen para estas edades, con una parte para cada edad.');
-X('من 16 سنة فما فوق: أسئلة المباراة العادية.', 'From 16 years up: the usual game questions.', 'Från 16 år och uppåt: spelets vanliga frågor.', 'Ab 16 Jahren: die normalen Spielfragen.', 'À partir de 16 ans : les questions habituelles de la partie.', 'A partir de 16 años: las preguntas habituales de la partida.');
+X('من 21 سنة فما فوق: مباراة الكبار.', 'Ages 21 and up: the adults’ game.', 'Från 21 år: vuxenspelet.', 'Ab 21 Jahren: das Spiel für Erwachsene.', 'À partir de 21 ans : le jeu des adultes.', 'A partir de 21 años: el juego de adultos.');
+X('الأعمار من 14 إلى 20: أسئلة أخف من مباراة الكبار.', 'Ages 14 to 20: lighter questions than the adults’ game.', 'Åldrarna 14 till 20: lättare frågor än i vuxenspelet.', 'Alter 14 bis 20: leichtere Fragen als im Spiel für Erwachsene.', 'De 14 à 20 ans : des questions plus légères que dans le jeu des adultes.', 'De 14 a 20 años: preguntas más ligeras que en el juego de adultos.');
 X('مهلة الصغار: {0}', 'Head start for kids: {0}', 'Försprång för de yngre: {0}', 'Vorsprung für die Jüngeren: {0}', 'Avance des plus jeunes : {0}', 'Ventaja de los pequeños: {0}');
 X('مفعّلة (اضغط للتعطيل)', 'on (tap to turn off)', 'på (tryck för att stänga av)', 'an (tippen zum Ausschalten)', 'oui (touche pour désactiver)', 'sí (toca para desactivar)');
 X('معطلة (اضغط للتفعيل)', 'off (tap to turn on)', 'av (tryck för att slå på)', 'aus (tippen zum Einschalten)', 'non (touche pour activer)', 'no (toca para activar)');
@@ -5028,7 +5029,7 @@ function makeEngine(o) {
     if (G.puOn === undefined) G.puOn = R.pu ? 1 : 0;
     if (G.mu === undefined) G.mu = 1;
     if (G.qt === undefined) G.qt = R.qt || 0; if (G.ta === undefined) G.ta = R.at || 0; if (!G.mix) G.mix = 'mix'; if (!G.gi) G.gi = 0;
-    if (!G.u) G.u = 0; if (!G.rp) G.rp = 0; if (!G.sw) G.sw = 0; if (!G.idle) G.idle = 0; if (G.nx === undefined) G.nx = null;
+    if (!G.u) G.u = 0; if (!G.rp) G.rp = 0; if (!G.sw) G.sw = 0; if (!G.idle) G.idle = 0; if (G.nx === undefined) G.nx = null; if (!G.old) G.old = [];
     if (!G.puMode) G.puMode = 'all';
     if (!G.xq) G.xq = []; if (G.rv === undefined || G.rv >= G.xq.length) G.rv = -1;
     if (!MODES[G.md]) { G.md = 'grp'; G.a0 = MODES.grp.a[0]; G.a1 = MODES.grp.a[1]; } if (G.hsOn === undefined) G.hsOn = 1; if (G.my === undefined) G.my = 1;      /* md: من يلعب، a0 و a1: مدى العمر، hsOn: مهلة الصغار */      /* xq: الأسئلة المطلوب شرحها بعد المباراة، rv: المعروض منها الآن على الشاشة (‎-1: لا شيء) */
@@ -5093,7 +5094,7 @@ function makeEngine(o) {
     var q = curQ();
     G.end = kind; G.who = null; G.nx = null;
     /* سؤال لم يكبس عليه أحد: يُطلب بديله الآن لتعلنه الشاشات مع الجواب، ويحل مكانه عند نهاية الكشف */
-    if (kind === 'time') { G.idle++; if (R.swap && o.extra) G.nx = o.extra(q, G.qs) || null; if (G.nx) fx.push({ t: 'noans' }); }
+    if (kind === 'time') { G.idle++; if (R.swap && o.extra) G.nx = o.extra(q, G.qs.concat(G.old)) || null; if (G.nx) fx.push({ t: 'noans' }); }
     go('reveal', q.revMs || R.reveal[q.lv], t);
   }
   /* البديل يأخذ رقم السؤال ومفاجأته (ذهبي أو مضاعف)، وهو سؤال جديد في كل ما عدا ذلك: الحرمان والتجميد يُحتسبان سؤالاً بسؤال */
@@ -5101,6 +5102,7 @@ function makeEngine(o) {
     var q = curQ(), nq = G.nx;
     if (!nq) return false;
     if (q.gold) nq.gold = 1; if (q.x2) nq.x2 = 1;
+    G.old.push(q.pk ? { pk: q.pk } : { id: q.id });      /* ما استُبدل يبقى محسوباً من أشكال المباراة: بديل لاحق لا يعيد شكله ولا نمطه */
     G.qs[G.qi] = nq; G.rp++; G.sw++;
     startQ(G.qi, t);
     fx.push({ t: 'swap' });
@@ -5199,7 +5201,7 @@ function makeEngine(o) {
   function newGame(t) {
     var j, p;
     G.gid++; G.qs = o.build(G.len, { mix: G.mix, md: G.md, a0: G.a0, a1: G.a1, my: G.my });      /* my: أسئلة الأهل تدخل المباراة */ G.qi = -1; G.gi = 0; G.led = []; G.att = 0; G.who = null; G.x = []; G.ev = []; G.end = '';
-    G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0; G.u = 0; G.rp = 0; G.sw = 0; G.idle = 0; G.nx = null; G.xq = []; G.rv = -1;
+    G.fzq = []; G.pe = []; G.pur = {}; G.sn = 0; G.dbl = 0; G.u = 0; G.rp = 0; G.sw = 0; G.idle = 0; G.nx = null; G.old = []; G.xq = []; G.rv = -1;
     G.puMode = PICKS && G.players.length > R.puPickAbove ? 'pick' : 'all';
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j]; p.s = 0; p.lk = 0; p.bq = 0; p.pen = 0; p.fs = 0; p.cs = 0; p.ok = 0; p.bad = 0; p.bz = 0; p.rt = 0;
@@ -8085,7 +8087,18 @@ TQ.oddnum = function (d) {
 /* ---------- سجل الأنماط ---------- */
 var IQ = (function () {
   var P = [], BY = {}, n = 0, k;
-  function reg(pk, fam, lo, hi, fn, kind) { var e = { pk: pk, f: fam, lo: lo, hi: hi, fn: fn, kind: kind || pk }; P.push(e); BY[pk] = e; }
+  /* fm شكل السؤال كما يراه اللاعب: أنماط متشابهة المظهر شكل واحد (كل المتتاليات، عدّ الأشكال المتفرقة، عدّ المثلثات والمربعات...).
+     لا يتكرر شكل في المباراة ما دام شكل آخر لم يظهر (bankq.js). sg مجموعة أوسع لها حصة لينة من المباراة: calc ما طابعه حساب وأعداد،
+     txt الألغاز المكتوبة، cnt أسئلة العدّ. (طلب المالك 2026-12-30: «ممنوع يتكرر السؤال أو شكل السؤال بأي لعبة».) */
+  var FM = { count: 'count', arrows: 'count', mode: 'count', missnum: 'numscan', dupnum: 'numscan', memColors: 'memv', memShapes: 'memv', flash: 'memv', memWords: 'meml', memNums: 'meml', memDig: 'meml',
+    tri: 'cntfig', sq: 'cntfig', rect: 'cntfig', eq: 'eq', eqtrick: 'eq' };
+  var SGP = { count: 'cnt', cntfig: 'cnt', cubes: 'cnt', seq: 'calc', chain: 'calc', sumcol: 'calc', pyramid: 'calc', magic: 'calc', oper: 'calc', eq: 'calc', oddnum: 'calc', sumdiff: 'calc', revop: 'calc', digsum: 'calc', pct: 'calc', half: 'calc' };
+  function reg(pk, fam, lo, hi, fn, kind) {
+    var e = { pk: pk, f: fam, lo: lo, hi: hi, fn: fn, kind: kind || pk };
+    e.fm = fam === 'seq' ? 'seq' : FM[pk] || pk;
+    e.sg = SGP[e.fm] || (fam === 'txt' ? 'txt' : '');
+    P.push(e); BY[pk] = e;
+  }
   reg('count', 'scan', 0, 1, PZ.count); reg('arrows', 'scan', 0, 1, PZ.arrows); reg('odd', 'scan', 0, 1, PZ.odd); reg('mode', 'scan', 0, 1, PZ.mode, 'count');
   reg('missnum', 'scan', 0, 1, PZ.missnum); reg('dupnum', 'scan', 0, 1, PZ.dupnum); reg('sumcol', 'scan', 0, 1, PZ.sumcol); reg('diff', 'scan', 1, 2, PZ.diff);
   reg('stroop', 'stroop', 0, 1, PZ.stroop); reg('chain', 'chain', 1, 2, PZ.chain);
@@ -8104,7 +8117,7 @@ var IQ = (function () {
   /* توليد سؤال من نمط بدرجة t؛ الدرجة تُقصر على ما يصلح له النمط */
   function gen(pk, t, keep) {
     var e = BY[pk], q = e.fn(Math.max(e.lo, Math.min(e.hi, t)));
-    q.kind = q.kind || e.kind; q.pk = pk; q.fam = e.f; q.tr = t; q.st = 'calc'; q.id = 'iq' + (++n) + rnd(1679616).toString(36);
+    q.kind = q.kind || e.kind; q.pk = pk; q.fam = e.f; q.fm = e.fm; q.tr = t; q.st = 'calc'; q.id = 'iq' + (++n) + rnd(1679616).toString(36);
     q.revMs = t >= 3 ? 12000 : (q.rev || q.why) ? 8000 : 6000;
     if (!keep) delete q.dbg;
     return q;
@@ -8197,6 +8210,38 @@ var QB = (function () {
   var W = [{}, { math: 0.3, cat: 0.4, cal: 0.3, word: 0.4, lang: 0.5, geo: 0.7, flag: 0.9, sci: 0.8, world: 0.8, hist: 0.8, sport: 0.7, nature: 0.7, gen: 0.7, logic: 1.6, song: 3.2, drama: 4.2, art: 2.6 },
     { logic: 2.2, math: 0.5, word: 0.4, cal: 0.4, geo: 0.5, flag: 0.8, world: 0.5, sport: 0.5, lang: 0.5, sci: 0.7, nature: 0.6, hist: 0.7, gen: 0.6, cat: 0.4, song: 3, drama: 4, art: 2.4 }];
   var SKIP0 = { dya: 1, dyb: 1, mna: 1, mnb: 1, mul: 1, div: 1 };   /* أنواع بديهية من الرصيد السهل (لم يعد يُسحب منه في المباريات) */
+
+  /* ===== شكل السؤال، وتنوع المباراة (طلب المالك 2026-12-30: «ممنوع يتكرر السؤال أو شكل السؤال بأي لعبة») =====
+     لكل سؤال «شكل» fm: ما يراه اللاعب نوعاً واحداً من الأسئلة. أشكال أنماط الذكاء في iq-txt.js (كل المتتاليات شكل واحد، وكذلك عدّ الأشكال
+     المتفرقة، وعدّ المثلثات والمربعات والمستطيلات...). أسئلة الرصيد: كل نوع شكل (b.النوع)، والأنواع المتشابهة شكل واحد (BF): الحساب
+     المباشر كله، مسائل الحساب، الوقت، ترتيب الأعداد، العواصم بوجهيها، الشهور، الأيام؛ ومتتاليات الرصيد هي شكل متتاليات الأنماط نفسه (seq).
+     القاعدة في كل أنواع المباريات وفي الأسئلة البديلة: لا يتكرر شكل ما دام شكل يصلح للخانة لم يظهر بعد في المباراة؛ فإن ظهرت كلها بدأت
+     دورة ثانية يؤخذ فيها من الشكل نمط لم يظهر. وللمجموعات الواسعة حصة لينة (cap): ما طابعه حساب وأعداد (calc)، والألغاز المكتوبة (txt)،
+     وأسئلة العدّ (cnt): من تجاوز حصته تأخر عن كل شكل آخر لم يظهر، وتقدّم على تكرار شكل. V سجل المباراة: مرات ظهور كل شكل ونمط ومجموعة. */
+  var BF = { sqa: 'seq', sqd: 'seq', sqg: 'seq', sqq: 'seq', sqt: 'seq', sqm: 'seq', sqf: 'seq',
+    add: 'calc', sub: 'calc', mul: 'calc', div: 'calc', half: 'calc', dbl: 'calc', mul2: 'calc', asb: 'calc', sq: 'calc', rt: 'calc', k1a: 'calc', k1s: 'calc',
+    pct: 'calcw', chg: 'calcw', dvc: 'calcw', rem: 'calcw', mm: 'calcw', age: 'calcw', spd: 'calcw', min: 'time', sec: 'time', clk: 'time', ord: 'ord', ord2: 'ord',
+    k1n: 'numk', k1p: 'numk', k1b: 'numk', k1m: 'numk', k1c: 'numk', mna: 'month', mnb: 'month', mnd: 'month', mnx: 'month', dya: 'day', dyb: 'day', dy2: 'day', dyn: 'day', cap: 'cap', capr: 'cap' };
+  var BSG = { seq: 'calc', calc: 'calc', calcw: 'calc', time: 'calc', ord: 'calc', numk: 'calc', dig: 'calc' };
+  var FMAX = 1;      /* شكل من الرصيد لا يتكرر في مباراة الكبار: إن لم يبقَ في الرصيد شكل جديد أخذت الخانةَ أنماطُ الذكاء (أشكالها لا تنفد) */
+  function bform(k) { var f = BF[k] || k; return f === 'seq' ? f : 'b.' + f; }
+  function fsg(f) { return BSG[f === 'seq' ? f : f.slice(2)] || ''; }
+  function newV(N) { return { f: {}, sg: {}, pk: {}, cap: { calc: Math.max(2, Math.round(N * 0.12)), txt: Math.max(3, Math.round(N * 0.2)), cnt: N >= 60 ? 3 : 2 } }; }
+  function vAdd(V, fm, sg, pk) { V.f[fm] = (V.f[fm] || 0) + 1; if (sg) V.sg[sg] = (V.sg[sg] || 0) + 1; if (pk) V.pk[pk] = (V.pk[pk] || 0) + 1; }
+  function vQ(V, q) {
+    var e, it;
+    if (q.pk) { e = IQ.by[q.pk]; if (e) vAdd(V, e.fm, e.sg, e.pk); }
+    else if (q.id && ID[q.id]) { it = ID[q.id]; vAdd(V, bform(it.k), fsg(bform(it.k))); }
+  }
+  function vOf(N, qs) { var V = newV(N), j; for (j = 0; j < qs.length; j++) vQ(V, qs[j]); return V; }
+  /* درجة شكل مرشح (الأقل أفضل): ألف لكل مرة ظهر بها في المباراة، و300 إن كانت مجموعته قد بلغت حصتها */
+  function vScore(V, fm, sg) { return (V.f[fm] || 0) * 1000 + (sg && V.cap[sg] !== undefined && (V.sg[sg] || 0) >= V.cap[sg] ? 300 : 0); }
+  /* حداثة الظهور على هذه الشاشة: 40 لما ظهر في هذه المباراة، وتنقص واحداً لكل مباراة مضت؛ صفر لما لم يظهر قط أو مضت عليه 40 مباراة */
+  function hist() { var H = load(SK + 'kinds'); if (!H || !H.k) H = { n: 0, k: {} }; if (!H.f) H.f = {}; return H; }
+  function rec(H, m, key) { var v = H[m][key]; return v ? Math.max(0, 40 - (H.n - v)) : 0; }
+  /* درجة نمط مرشح: شكله أولاً، ثم 400 لكل مرة ظهر بها النمط نفسه، ثم 150 إن كان من أسرة السؤال الذي يُستبدل أو السابق، ثم الأقدم ظهوراً */
+  function pScore(V, H, e, avoid) { return vScore(V, e.fm, e.sg) + 400 * (V.pk[e.pk] || 0) + (e.f === avoid ? 150 : 0) + rec(H, 'f', e.fm) + rec(H, 'k', e.pk) + Math.random() * 1.5; }
+  function pMark(V, H, e) { vAdd(V, e.fm, e.sg, e.pk); H.k[e.pk] = H.n; H.f[e.fm] = H.n; }
 
   function norm(s) { return String(s).replace(/[\u202A\u202C\u0640\s،؟?!.«»"':,-]/g, ''); }
   function ltr(s) { return LRE + s + PDF; }
@@ -8579,37 +8624,47 @@ var QB = (function () {
   }
   function freeCount(lv) { var n = 0, i; for (i = 0; i < BYLV[lv].length; i++) if (!U.ids[BYLV[lv][i].id]) n++; return n; }
   /* اختيار أسئلة مرحلة: تنوع بين المجموعات والمصادر، ولا حقيقة واحدة مرتين في المباراة، والأولوية لما لم تُعرض حقيقته من قبل */
-  function draw(lv, n, facts, onlyLogic) {
-    var out = [], cnt = {}, tcnt = {}, cap = Math.max(1, Math.ceil(n / 4)), guard = 0, by, g, i, it, names, tot, r, list, fresh, pool, strict;
+  function draw(lv, n, facts, onlyLogic, V, noWrap) {
+    var out = [], guard = 0, by, f, i, it, names, tot, r, list, fresh, sc, min, s, wrapped = 0;
+    function wrap() {          /* يبدأ رصيد المرحلة من جديد، ويُسجَّل ذلك ليظهر التنبيه */
+      for (i = 0; i < BYLV[lv].length; i++) if (!onlyLogic || BYLV[lv][i].g === 'logic') { delete U.ids[BYLV[lv][i].id]; }
+      U.facts = {}; for (i in U.ids) if (U.ids.hasOwnProperty(i) && ID[i]) U.facts[ID[i].f] = 1;
+      U.wraps[lv]++; wrapped = 1;
+    }
+    V = V || newV(n * 4);
+    function w(x) { return (W[lv][by[x][0].g] || 1) * Math.sqrt(by[x].length); }
     while (out.length < n && guard++ < 500) {
       by = {}; names = [];
       for (i = 0; i < BYLV[lv].length; i++) {
         it = BYLV[lv][i];
         if (U.ids[it.id] || facts[it.f] || (onlyLogic && it.g !== 'logic')) continue;
-        if (!by[it.g]) { by[it.g] = []; names.push(it.g); }
-        by[it.g].push(it);
+        f = bform(it.k);
+        if (!by[f]) { by[f] = []; names.push(f); }
+        by[f].push(it);
       }
-      if (!names.length) {          /* نفد رصيد المرحلة: يبدأ من جديد، ويُسجَّل ذلك ليظهر التنبيه */
-        for (i = 0; i < BYLV[lv].length; i++) if (!onlyLogic || BYLV[lv][i].g === 'logic') { delete U.ids[BYLV[lv][i].id]; }
-        U.facts = {}; for (i in U.ids) if (U.ids.hasOwnProperty(i) && ID[i]) U.facts[ID[i].f] = 1;
-        U.wraps[lv]++;
-        continue;
+      if (!names.length) { if (noWrap || wrapped) break; wrap(); continue; }          /* نفد رصيد المرحلة */
+      /* الأشكال الأقل ظهوراً في المباراة (ومن بلغت مجموعته حصتها يتأخر)، وبينها بأوزان المجموعات */
+      sc = {}; min = 1e9;
+      for (i = 0; i < names.length; i++) { s = vScore(V, names[i], fsg(names[i])); sc[names[i]] = s; if (s < min) min = s; }
+      if (min >= FMAX * 1000) {
+        /* لم يبقَ في الرصيد إلا أشكال ظهرت في المباراة: يُكمل النداءُ بأنماط ذكاء (buildGame، more). وإن لم يعطِ الرصيد هذه المباراة
+           شيئاً (بعد مباريات كثيرة جداً على الشاشة نفسها) بدأ من جديد، كما لو نفد. قبل ذلك لا يعود سؤال عُرض. */
+        if (!noWrap && !wrapped && !out.length) { wrap(); continue; }
+        break;
       }
-      strict = names.filter(function (x) { return (cnt[x] || 0) < cap; });
-      if (strict.length) names = strict;
-      tot = 0; for (i = 0; i < names.length; i++) tot += (W[lv][names[i]] || 1) * Math.sqrt(by[names[i]].length);
-      r = Math.random() * tot; g = names[names.length - 1];
-      for (i = 0; i < names.length; i++) { r -= (W[lv][names[i]] || 1) * Math.sqrt(by[names[i]].length); if (r <= 0) { g = names[i]; break; } }
-      list = by[g];
+      names = names.filter(function (x) { return sc[x] === min; });
+      tot = 0; for (i = 0; i < names.length; i++) tot += w(names[i]);
+      r = Math.random() * tot; f = names[names.length - 1];
+      for (i = 0; i < names.length; i++) { r -= w(names[i]); if (r <= 0) { f = names[i]; break; } }
+      list = by[f];
       fresh = list.filter(function (x) { return !U.facts[x.f]; }); if (fresh.length) list = fresh;
-      pool = list.filter(function (x) { return !tcnt[x.k]; }); if (pool.length) list = pool;
       it = pick(list);
-      out.push(it); U.ids[it.id] = 1; U.facts[it.f] = 1; facts[it.f] = 1; cnt[g] = (cnt[g] || 0) + 1; tcnt[it.k] = (tcnt[it.k] || 0) + 1;
+      out.push(it); U.ids[it.id] = 1; U.facts[it.f] = 1; facts[it.f] = 1; vAdd(V, f, fsg(f));
     }
     return out;
   }
   function realize(it) {
-    var m = it.mk(), len = m.q.length, q = { id: it.id, lv: it.lv, c: it.c, q: m.q, o: m.o, ok: m.ok, st: it.st };
+    var m = it.mk(), len = m.q.length, q = { id: it.id, lv: it.lv, c: it.c, q: m.q, o: m.o, ok: m.ok, st: it.st, fm: bform(it.k) };
     /* شرح الجواب لمن طلب «اشرح لاحقاً» من هاتفه: من السؤال نفسه، أو من نوعه، أو من الشروح المكتوبة (WHYS). لا يُرسل قبل كشف الجواب. */
     q.xp = m.x || (it.x ? it.x(m) : '') || (typeof WHYS !== 'undefined' && WHYS[m.q]) || '';
     if (m.vis) { q.vis = m.vis; q.kind = it.k; }      /* سؤال رصيد معه رسم (علم بلد) */
@@ -8619,15 +8674,14 @@ var QB = (function () {
 
   /* ----- أسئلة الذكاء والملاحظة المولَّدة: أي الأنماط تدخل هذه المباراة -----
      الأولوية للنمط الأقدم ظهوراً على هذه الشاشة (ومنه ما لم يظهر قط)، فتتبدل الأنماط من مباراة إلى أخرى.
-     لا يتكرر نمط في المباراة ما دام توزيع بلا تكرار ممكناً، ولكل أسرة أنماط حصة قصوى من كل مرحلة حتى لا تطغى.
+     لا يتكرر نمط في المباراة ما دام توزيع بلا تكرار ممكناً، ولا يتكرر شكل ما دام شكل يصلح للخانة لم يظهر (pScore؛ حلّ ذلك محل حصص الأسر FCAP).
      كل نمط يصلح لدرجات متجاورة (lo إلى hi)، فأخذُ نمط لدرجة عليا قد يحرم درجة دنيا من آخر أنماطها؛ لذلك لا يؤخذ نمط إلا إذا بقي
      بعده توزيع كامل بلا تكرار لما تبقّى من الخانات (fits). في أنواع المباريات الستة يوجد مثل هذا التوزيع دائماً (test/iq.test.js). */
-  var FCAP = { txt: 0.36, scan: 0.22, mem: 0.12, geo: 0.12, seq: 0.1, logic: 0.1, grid: 0.1, clock: 0.08, eq: 0.08 };
-  function planIQ(nT, used, avoid, sameGame) {
-    var H = load(SK + 'kinds'), famN = {}, out = [[], [], [], []], left = [nT[0] || 0, nT[1] || 0, nT[2] || 0, nT[3] || 0], can, t, i;
-    if (!H || !H.k) H = { n: 0, k: {} };
+  function planIQ(nT, used, avoid, sameGame, V) {
+    var H = hist(), out = [[], [], [], []], left = [nT[0] || 0, nT[1] || 0, nT[2] || 0, nT[3] || 0], t, i;
     if (!sameGame) H.n++;
     used = used || {};
+    V = V || newV(left[0] + left[1] + left[2] + left[3]);
     /* هل تُملأ الخانات الباقية (left، ناقصاً خانة من الدرجة t يأخذها x) بأنماط لم تُستعمل، كل نمط مرة؟
        نملأ الدرجات صعوداً، ولكل درجة الأنماط التي تنتهي صلاحيتها أبكر (الأقرب أجلاً أولاً): إن أمكن توزيع وجدته هذه الطريقة. */
     function fits(x, t) {
@@ -8642,24 +8696,21 @@ var QB = (function () {
       }
       return true;
     }
-    can = fits(null, -1);
     function take(t) {
-      var c = [], j, e, best = null, bs = 0, s, relax, keep;
-      /* ثلاث محاولات: بحصص الأسر، ثم بلا حصص، ثم بالسماح بنمط مستعمل. ما دام توزيع بلا تكرار ممكناً (can) تُهمل في المحاولتين الأوليين الأنماط التي تُفسده. */
-      for (keep = can ? 1 : 0; keep >= 0 && !c.length; keep--) for (relax = 0; relax < 3 && !c.length; relax++) for (j = 0; j < IQ.list.length; j++) {
+      var j, e, best = null, bs = 0, s;
+      /* كل نمط يصلح للدرجة مرشح. الأقل درجةً يؤخذ (pScore): شكل لم يظهر في المباراة أولاً، ونمط ظهر يتأخر عن كل نمط لم يظهر من شكله،
+         ونمط يُفسد أخذُه توزيعاً بلا تكرار لباقي الخانات (fits) يتأخر عن مثيله، ثم الأقدم ظهوراً على هذه الشاشة. */
+      for (j = 0; j < IQ.list.length; j++) {
         e = IQ.list[j];
         if (e.lo > t || e.hi < t) continue;
-        if (relax < 2 && used[e.pk]) continue;
-        if (relax < 1 && (e.f === avoid || (FCAP[e.f] && (famN[t + e.f] || 0) >= Math.max(1, Math.ceil(nT[t] * FCAP[e.f]))))) continue;
-        if (keep && (relax === 2 || !fits(e, t))) continue;
-        c.push(e);
+        s = pScore(V, H, e, avoid) + (used[e.pk] ? 0 : fits(e, t) ? 0 : 200);
+        if (!best || s < bs) { best = e; bs = s; }
       }
-      if (keep < 0) can = 0;          /* المرشح جاء من الدورة الثانية: لم يبقَ توزيع بلا تكرار، فلا داعي لفحصه بعد الآن */
-      for (j = 0; j < c.length; j++) { s = (H.k[c[j].pk] || 0) + Math.random() * 1.5; if (!best || s < bs) { best = c[j]; bs = s; } }
-      used[best.pk] = 1; famN[t + best.f] = (famN[t + best.f] || 0) + 1; H.k[best.pk] = H.n; left[t]--;
+      used[best.pk] = 1; pMark(V, H, best); left[t]--;
       return best.pk;
     }
-    for (t = 3; t >= 0; t--) for (i = 0; i < nT[t]; i++) out[t].push(take(t));
+    /* الذهبي أولاً، ثم أخف درجة: أشكالها أقل (24 شكلاً) فتأخذ نصيبها قبل أن تسبقها إليها الدرجتان الأخريان */
+    for (i = 0; i < 4; i++) { t = [3, 0, 1, 2][i]; while (out[t].length < (nT[t] || 0)) out[t].push(take(t)); }
     save(SK + 'kinds', H);
     return out;
   }
@@ -8765,14 +8816,17 @@ var QB = (function () {
     return qs;
   }
   function buildGame(len, opt) {
-    var C = counts(len, opt && opt.mix), L = LENS[len], facts = {}, plan, grp = [[], [], [], [], []], st, gold = null, a, j, t, q, at, n, lo;
-    if (opt && opt.a0 && opt.a0 < ADU) return buildAges(len, opt.a0, opt.a1 || opt.a0, opt);      /* بين اللاعبين من هو دون 16: أسئلة تناسب الأعمار */
+    var C = counts(len, opt && opt.mix), L = LENS[len], facts = {}, used = {}, V, plan, grp = [[], [], [], [], []], st, gold = null, a, j, t, q, at, n, lo;
+    if (opt && opt.a0 && young(opt.a0, opt.a1 || opt.a0)) return buildAges(len, opt.a0, opt.a1 || opt.a0, opt);      /* بين اللاعبين من هم دون 21: أسئلة تناسب الأعمار */
     init(); loadU();
-    plan = planIQ([C.e, C.mp, Math.max(0, C.hp - 1), C.hp > 0 ? 1 : 0]);
+    V = newV(L.e + L.m + L.h);
+    plan = planIQ([C.e, C.mp, Math.max(0, C.hp - 1), C.hp > 0 ? 1 : 0], used, null, 0, V);
     for (t = 0; t < 3; t++) for (j = 0; j < plan[t].length; j++) { q = IQ.gen(plan[t][j], t); q.dl = t; grp[t === 0 ? 0 : t === 1 ? 1 : 3].push(q); }
     if (plan[3].length) { gold = IQ.gen(plan[3][0], 3); gold.dl = 3; gold.lv = 2; gold.gold = 1; }      /* السؤال الذهبي: لغز ذكاء أو ملاحظة من أصعب درجة */
-    a = draw(1, C.mb, facts); for (j = 0; j < a.length; j++) { q = realize(a[j]); q.dl = 1; grp[2].push(q); }
-    a = draw(2, C.hb, facts, C.iq); for (j = 0; j < a.length; j++) { q = realize(a[j]); q.dl = 2; if (C.iq) q.lg = 1; grp[4].push(q); }
+    a = draw(1, C.mb, facts, 0, V); for (j = 0; j < a.length; j++) { q = realize(a[j]); q.dl = 1; grp[2].push(q); }
+    if (a.length < C.mb) { plan = planIQ([0, C.mb - a.length, 0, 0], used, null, 1, V); for (j = 0; j < plan[1].length; j++) { q = IQ.gen(plan[1][j], 1); q.dl = 1; grp[1].push(q); } }
+    a = draw(2, C.hb, facts, C.iq, V); for (j = 0; j < a.length; j++) { q = realize(a[j]); q.dl = 2; if (C.iq) q.lg = 1; grp[4].push(q); }
+    if (a.length < C.hb) { plan = planIQ([0, 0, C.hb - a.length, 0], used, null, 1, V); for (j = 0; j < plan[2].length; j++) { q = IQ.gen(plan[2][j], 2); q.dl = 2; grp[3].push(q); } }
     saveU();
     /* staged: الترتيب القديم (سهل ثم وسط ثم صعب)، باقٍ للاختبار وللعودة إليه بسطر واحد (STAGED) */
     st = (opt && opt.staged) || STAGED ? [grp[0], grp[1].concat(grp[2]), grp[3].concat(grp[4])] : spread(deal(grp, [L.e, L.m, L.h - (gold ? 1 : 0)]), gold);
@@ -8806,11 +8860,18 @@ var QB = (function () {
   var KX = { dya: 8, dyb: 8, k1a: 7, k1s: 7, k1n: 6, k1p: 7, k1b: 6, k1m: 6, k1c: 7, kid: 8, isa: 9, odd: 9, mna: 10, mnb: 10, job: 10, ant: 10, dy2: 10, sqa: 10 };
   var ADULT = { sng: 1, nick: 1, sact: 1, sdir: 1, swri: 1, sdr: 1, sbook: 1, sart: 1 };      /* أغانٍ ودراما وفن: للكبار فقط */
   var PA = { count: 5, arrows: 6, odd: 5, mode: 5, missnum: 6, dupnum: 7, sumcol: 8, diff: 7, stroop: 7, chain: 10, memColors: 6, memWords: 8, memNums: 9, memShapes: 5, memDig: 8, flash: 5,
-    cubes: 9, tri: 8, sq: 8, rect: 10, amida: 8, rotodd: 10, clockmir: 12, clockadd: 9, dice: 9, eq: 8, eqtrick: 12, pyramid: 8, magic: 9, oper: 11, gears: 9, truth: 13, order: 10,
-    bat: 12, mach: 12, lily: 12, race: 10, queue: 9, snail: 11, posts: 10, cuts: 10, floors: 12, strikes: 12, socks: 12, shake: 11, knock: 12, pills: 10, pct: 13, half: 11, chick: 13, sis: 11, sibs: 11,
-    day2: 9, cal: 12, weights: 13, book: 13, fson: 12, sumdiff: 10, revop: 10, digsum: 10, oddnum: 11,
-    'seq.alt': 11, 'seq.two': 11, 'seq.inc': 8, 'seq.dec': 8, 'seq.fact': 13, 'seq.cube': 13, 'seq.dig': 13, 'seq.trib': 13, 'seq.prim': 12, 'seq.mul': 11 };
-  var AMIN = 5, ADU = 16;      /* أصغر عمر يُختار، وأول عمر يُعدّ صاحبه كبيراً */
+    cubes: 9, tri: 8, sq: 8, rect: 10, amida: 8, rotodd: 10, clockmir: 12, clockadd: 9, dice: 9, eq: 8, eqtrick: 12, pyramid: 8, magic: 9, oper: 11, gears: 9, truth: 15, order: 10,
+    bat: 12, mach: 12, lily: 12, race: 10, queue: 9, snail: 11, posts: 10, cuts: 10, floors: 12, strikes: 12, socks: 12, shake: 11, knock: 12, pills: 10, pct: 13, half: 11, chick: 15, sis: 11, sibs: 11,
+    day2: 9, cal: 12, weights: 15, book: 15, fson: 12, sumdiff: 10, revop: 10, digsum: 10, oddnum: 11,
+    'seq.alt': 11, 'seq.two': 11, 'seq.inc': 8, 'seq.dec': 8, 'seq.fact': 15, 'seq.cube': 15, 'seq.dig': 15, 'seq.trib': 15, 'seq.prim': 12, 'seq.mul': 11 };
+  var AMIN = 5, ADU = 16;      /* أصغر عمر يُختار، وأول عمر فوق سلّم الصغار (السلّم ينتهي عند 15) */
+  /* مستويات العمر (طلب المالك 2026-12-30: مدى 15 إلى 20 يجب أن يكون أسهل من مدى الكبار):
+     حتى 13: سلّم الصغار بعمر اللاعب. من 14 إلى 20 (YOUTH): أنماط الذكاء بدرجتيها الأخفّ 0 و1، فلا تدخل الأنماط التي تبدأ من الدرجة 2
+     (متتاليات المضروب والمكعبات، صناديق الصادق والكاذب...)، ورصيد المعلومات المتوسط بلا أغاني الكبار ودراماهم وفنهم.
+     من 21 (YA): أسئلة الكبار. ما وسمه 15 في PA لا يناله أحد دون 21. مدى كله أو جلّه (85% من أعماره) من 21 فما فوق: مباراة الكبار العادية. */
+  var YOUTH = 14, YA = 21;
+  function lvlAge(A) { return A >= YA ? YA : A >= YOUTH ? YOUTH : A; }
+  function young(a0, a1) { var lo = Math.max(AMIN, a0), hi = Math.max(lo, a1), y = Math.min(hi, YA - 1) - lo + 1; return y > 0 && y / (hi - lo + 1) >= 0.15; }
   /* مدى الأعمار [من، إلى] لسؤال رصيد أو لنمط بدرجة t؛ null: ليس للصغار */
   function fitB(it) { var a = KA[it.k], lo = a ? a[it.lv] : 0; return lo ? [lo, it.lv === 0 ? Math.min(15, KX[it.k] || lo + 5) : 15] : null; }
   function fitP(e, t) {
@@ -8821,14 +8882,15 @@ var QB = (function () {
     return [lo, t < e.hi && lo + 2 <= 15 ? Math.min(15, lo + 4) : 15];
   }
   var AGEB = {}, AGEP = {};
-  /* ما يناسب العمر A: أسئلة الرصيد، وأزواج (نمط، درجة). الكبير (16 فما فوق): الرصيد المتوسط، وكل نمط بدرجتيه 1 و2 */
+  /* ما يناسب المستوى A: أسئلة الرصيد، وأزواج (نمط، درجة، أصغر عمر). الكبير (21 فما فوق) في مباراة أعمار: الرصيدان المتوسط والصعب، وكل نمط بدرجاته 0 إلى 2 */
   function ageItems(A) {
     var out, j, f;
     init();
-    if (A >= ADU) return BYLV[1];
     if (AGEB[A]) return AGEB[A];
+    if (A >= YA) { AGEB[A] = BYLV[1].concat(BYLV[2]); return AGEB[A]; }
     out = [];
-    for (j = 0; j < POOL.length; j++) { f = fitB(POOL[j]); if (f && f[0] <= A && A <= f[1]) out.push(POOL[j]); }
+    if (A >= YOUTH) { for (j = 0; j < BYLV[1].length; j++) if (!ADULT[BYLV[1][j].k]) out.push(BYLV[1][j]); }
+    else for (j = 0; j < POOL.length; j++) { f = fitB(POOL[j]); if (f && f[0] <= A && A <= f[1]) out.push(POOL[j]); }
     AGEB[A] = out;
     return out;
   }
@@ -8839,7 +8901,8 @@ var QB = (function () {
     for (j = 0; j < IQ.list.length; j++) {
       e = IQ.list[j];
       for (t = e.lo; t <= e.hi; t++) {
-        if (A >= ADU) { if (t === 1 || t === 2) out.push([e, t, ADU]); continue; }
+        if (A >= YA) { if (t <= 2) out.push([e, t, YA]); continue; }
+        if (A >= YOUTH) { if (t <= 1) out.push([e, t, YOUTH]); continue; }
         f = fitP(e, t);
         if (f && f[0] <= A && A <= f[1]) out.push([e, t, f[0]]);
       }
@@ -8847,62 +8910,76 @@ var QB = (function () {
     AGEP[A] = out;
     return out;
   }
-  /* صعوبة السؤال بالنسبة إلى عمر صاحبه: 0 مريح (يناسب من هم أصغر منه بثلاث سنوات)، 1 وسط، 2 في حدّ عمره */
-  function ageDl(A, lo) { return A >= ADU ? 1 : A - lo >= 3 ? 0 : A - lo >= 1 ? 1 : 2; }
-  /* نمط لعمر A: الأقل ظهوراً في هذه المباراة، ثم الأقدم ظهوراً على هذه الشاشة. لا يتكرر نمط أكثر من cap مرة في المباراة. */
-  function agePat(A, usedN, H, cap, avoidFam) {
-    var c = agePats(A), best = null, bs = 0, j, s, n;
+  /* صعوبة السؤال بالنسبة إلى عمر صاحبه: 0 مريح (يناسب من هم أصغر منه بثلاث سنوات)، 1 وسط، 2 في حدّ عمره. من 14: درجة النمط نفسها (ورصيد المعلومات: مستواه) */
+  function ageDl(A, lo, t) { return A >= YA ? (t === undefined ? 1 : Math.min(2, t)) : A >= YOUTH ? (t === undefined ? 1 : Math.min(1, t)) : A - lo >= 3 ? 0 : A - lo >= 1 ? 1 : 2; }
+  /* نمط للمستوى A: من شكل لم يظهر في المباراة أولاً، ثم الأقدم ظهوراً على هذه الشاشة (pScore). لا يظهر نمط واحد أكثر من 3 مرات في المباراة. */
+  function agePat(A, V, H, avoidFam) {
+    var c = agePats(A), best = null, bs = 0, j, s;
     for (j = 0; j < c.length; j++) {
-      n = usedN[c[j][0].pk] || 0;
-      if (n >= cap) continue;
-      s = n * 1000 + (c[j][0].f === avoidFam ? 500 : 0) + (H.k[c[j][0].pk] || 0) + Math.random() * 1.5;
+      if ((V.pk[c[j][0].pk] || 0) >= 3) continue;
+      s = pScore(V, H, c[j][0], avoidFam) + (A === YOUTH && c[j][1] === 1 && c[j][0].lo === 0 ? 0.3 : 0);      /* من 14 إلى 20: الدرجة الأخف في نحو ثلثي المرات */
       if (!best || s < bs) { best = c[j]; bs = s; }
     }
     return best;
   }
-  /* سؤال رصيد لعمر A: من النوع الأقل ظهوراً في هذه المباراة، لم يُعرض على هذه الشاشة، ولا يكرر حقيقة وردت في المباراة */
-  function ageItem(A, kinds, facts) {
-    var all = ageItems(A), by = {}, names = [], j, it, min = 1e9, pickFrom = [], pass;
-    for (pass = 0; pass < 2 && !names.length; pass++) {
+  /* سؤال رصيد للمستوى A: من الشكل الأقل ظهوراً في المباراة، لم يُعرض على هذه الشاشة، ولا يكرر حقيقة وردت في المباراة.
+     peek: لا يأخذ شيئاً، ويعيد كم مرة ظهر أقل أشكال الرصيد المتاحة ظهوراً (99 إن لم يوجد ما يناسب). */
+  function ageItem(A, V, facts, peek) {
+    var all = ageItems(A), by, names, tot = {}, j, it, f, min = 1e9, pickFrom = [], pass, sc = {}, s;
+    for (j = 0; j < all.length; j++) { f = bform(all[j].k); tot[f] = (tot[f] || 0) + 1; }
+    for (pass = 0; pass < 2; pass++) {
+      by = {}; names = [];
       for (j = 0; j < all.length; j++) {
         it = all[j];
-        if (U.ids[it.id] || facts[it.f]) continue;
-        if (!by[it.k]) { by[it.k] = []; names.push(it.k); }
-        by[it.k].push(it);
+        if ((!pass || !peek) && U.ids[it.id]) continue;
+        if (facts[it.f]) continue;
+        f = bform(it.k);
+        if (!by[f]) { by[f] = []; names.push(f); }
+        by[f].push(it);
       }
-      if (!names.length && !pass) { for (j = 0; j < all.length; j++) delete U.ids[all[j].id]; }      /* نفد ما يناسب هذا العمر: يبدأ من جديد */
+      if (names.length || pass) break;
+      if (!peek) for (j = 0; j < all.length; j++) delete U.ids[all[j].id];      /* نفد ما يناسب هذا العمر: يبدأ من جديد */
     }
-    if (!names.length) return null;
-    for (j = 0; j < names.length; j++) if ((kinds[names[j]] || 0) < min) min = kinds[names[j]] || 0;
-    for (j = 0; j < names.length; j++) if ((kinds[names[j]] || 0) === min) pickFrom.push(names[j]);
-    it = pick(by[pick(pickFrom)]);
-    U.ids[it.id] = 1; U.facts[it.f] = 1; facts[it.f] = 1; kinds[it.k] = (kinds[it.k] || 0) + 1;
+    if (!names.length) return peek ? 99 : null;
+    /* شكل أسئلته لهذا العمر قليلة (أقل من 30) يظهر مرة واحدة في المباراة: تكفي أسئلته مباريات كثيرة قبل أن تنفد */
+    for (j = 0; j < names.length; j++) { s = vScore(V, names[j], fsg(names[j])) + (tot[names[j]] < 30 && V.f[names[j]] ? 50000 : 0); sc[names[j]] = s; if (s < min) min = s; }
+    if (min >= 50000) return peek ? 99 : null;
+    if (peek) return Math.floor(min / 1000);
+    for (j = 0; j < names.length; j++) if (sc[names[j]] === min) pickFrom.push(names[j]);
+    f = pick(pickFrom); it = pick(by[f]);
+    U.ids[it.id] = 1; U.facts[it.f] = 1; facts[it.f] = 1; vAdd(V, f, fsg(f));
     return it;
   }
   /* مباراة لأعمار من a0 إلى a1: كل سؤال موجَّه إلى عمر من المدى، والأعمار موزعة على الأسئلة بالتساوي، فينال كل لاعب نصيبه مما يناسبه.
      نصف الأسئلة ذكاء وملاحظة ونصفها معلومات وحساب («ذكاء فقط»: كلها ذكاء ما وُجدت أنماط تناسب العمر). سؤال ذهبي واحد: أصعب أنماط المباراة. */
   function buildAges(len, a0, a1, opt) {
-    var L = LENS[len], N = L.e + L.m + L.h, lo = Math.max(AMIN, Math.min(a0, ADU)), hi = Math.max(lo, Math.min(a1, ADU)), span = hi - lo + 1, ages = [], iq = [], i, A, q, c, it,
-      H = load(SK + 'kinds'), usedN = {}, kinds = {}, facts = {}, grp = [[], [], []], st, gold = null, nIQ, t, j, prevFam = null, f;
+    var L = LENS[len], N = L.e + L.m + L.h, lo = Math.max(AMIN, a0), hi = Math.max(lo, a1), span = hi - lo + 1, ages = [], iq = [], i, A, q, c, it, e,
+      H = hist(), V = newV(N), facts = {}, grp = [[], [], []], st, gold = null, nIQ = 0, t, j, prevFam = null, f, onlyIQ = opt && opt.mix === 'iq', useIQ, pr, br;
     init(); loadU();
-    if (!H || !H.k) H = { n: 0, k: {} };
     H.n++;
-    for (i = 0; i < N; i++) ages.push(lo + (i % span));
+    /* كل عمر صحيح في المدى له نصيبه من الأسئلة (مدى أوسع من عدد الأسئلة: عينات منتظمة منه)، ثم العمر إلى مستواه */
+    for (i = 0; i < N; i++) ages.push(lvlAge(span <= N ? lo + (i % span) : lo + Math.floor((i + 0.5) * span / N)));
     ages = shuffle(ages);
-    nIQ = opt && opt.mix === 'iq' ? N : Math.round(N / 2);
+    /* نصيب الذكاء والملاحظة: نصف أسئلة الصغار، وثلثا أسئلة من هم من 14 فما فوق (كمباراة الكبار)؛ «ذكاء فقط»: كلها ما وُجدت أنماط */
+    for (i = 0; i < N; i++) nIQ += onlyIQ ? 1 : ages[i] >= YOUTH ? 0.68 : 0.5;
+    nIQ = Math.round(nIQ);
     for (i = 0; i < N; i++) iq.push(i < nIQ ? 1 : 0);
     iq = shuffle(iq);
+    function pat(c) { e = c[0]; q = IQ.gen(e.pk, c[1]); q.dl = ageDl(A, c[2], c[1]); q.am = c[2]; pMark(V, H, e); prevFam = e.f; }
     for (i = 0; i < N; i++) {
       A = ages[i]; q = null;
-      if (iq[i]) {
-        /* نمط لم يظهر في هذه المباراة أولاً؛ إن نفدت أنماط هذا العمر جاز تكرار النمط بسؤال آخر منه، مرتين ثم ثلاثاً على الأكثر، وما زاد يأخذه الرصيد */
-        c = agePat(A, usedN, H, 1, prevFam) || agePat(A, usedN, H, 2, prevFam) || agePat(A, usedN, H, 3, prevFam);
-        if (c) { q = IQ.gen(c[0].pk, c[1]); q.dl = ageDl(A, c[2]); q.am = c[2]; usedN[c[0].pk] = (usedN[c[0].pk] || 0) + 1; H.k[c[0].pk] = H.n; prevFam = c[0].f; }
+      c = agePat(A, V, H, prevFam);
+      useIQ = iq[i];
+      if (!onlyIQ) {
+        /* الدور للشكل الذي لم يظهر: إن لم يبقَ لنوع الخانة (ذكاء أو معلومات) شكل جديد وبقي للنوع الآخر، أخذ الآخر هذه الخانة */
+        pr = c ? (V.f[c[0].fm] || 0) : 99; br = ageItem(A, V, facts, 1);
+        if (useIQ && br < pr) useIQ = 0; else if (!useIQ && pr < br) useIQ = 1;
       }
+      if (useIQ && c) pat(c);
       if (!q) {
-        it = ageItem(A, kinds, facts);
-        if (it) { q = realize(it); f = fitB(it); q.am = f ? f[0] : ADU; q.dl = ageDl(A, q.am); }
-        else { c = agePat(A, usedN, H, 3, prevFam); if (c) { q = IQ.gen(c[0].pk, c[1]); q.dl = ageDl(A, c[2]); q.am = c[2]; usedN[c[0].pk] = (usedN[c[0].pk] || 0) + 1; } }
+        it = ageItem(A, V, facts);
+        if (it) { q = realize(it); f = fitB(it); q.am = A >= YOUTH ? A : f ? f[0] : ADU; q.dl = ageDl(A, q.am, A >= YA ? it.lv : undefined); }
+        else if (c) pat(c);
       }
       if (!q) continue;
       q.ag = A;
@@ -8910,7 +8987,7 @@ var QB = (function () {
     }
     save(SK + 'kinds', H); saveU();
     /* الذهبي: نمط الذكاء صاحب أكبر «أصغر عمر» في المباراة (أصعبها)، ويُفضَّل ما كان في حدّ عمر صاحبه */
-    for (t = 2; t >= 0 && !gold; t--) for (j = 0; j < grp[t].length; j++) { q = grp[t][j]; if (q.pk && !q.hide && (!gold || q.am > gold.am)) gold = q; }
+    for (t = 2; t >= 0 && !gold; t--) for (j = 0; j < grp[t].length; j++) { q = grp[t][j]; if (q.pk && !q.hide && (!gold || q.am > gold.am || (q.am === gold.am && (q.tr || 0) > (gold.tr || 0)))) gold = q; }
     if (gold) { grp[gold.dl].splice(grp[gold.dl].indexOf(gold), 1); gold.dl = 3; gold.lv = 2; gold.gold = 1; }
     st = spread(deal(grp, [L.e, L.m, L.h - (gold ? 1 : 0)]), gold);
     for (t = 0; t < 3; t++) { st[t] = arrange(st[t]); for (j = 0; j < st[t].length; j++) st[t][j].lv = t; }
@@ -8931,42 +9008,50 @@ var QB = (function () {
   }
   /* بديل لسؤال في مباراة أعمار: سؤال آخر للعمر نفسه ومن النوع نفسه (ذكاء بذكاء، معلومات بمعلومات) */
   function moreAge(q, qs) {
-    var facts = {}, usedN = {}, kinds = {}, j, it, c, nq, f, H = load(SK + 'kinds');
+    var facts = {}, V, j, it, c, nq = null, f, H = hist(), A = lvlAge(q.ag), pr, br, useIQ = q.pk ? 1 : 0;
     init(); loadU();
-    if (!H || !H.k) H = { n: 0, k: {} };
-    for (j = 0; j < qs.length; j++) { if (qs[j].pk) usedN[qs[j].pk] = (usedN[qs[j].pk] || 0) + 1; else { it = ID[qs[j].id]; if (it) { facts[it.f] = 1; kinds[it.k] = (kinds[it.k] || 0) + 1; } } }
-    if (q.pk) {
-      usedN[q.pk] = 99;      /* لا النمط نفسه */
-      c = agePat(q.ag, usedN, H, 98, q.fam);
-      if (!c) return null;
-      nq = IQ.gen(c[0].pk, c[1]); nq.am = c[2];
-    } else {
-      it = ageItem(q.ag, kinds, facts);
-      if (!it) return null;
-      nq = realize(it); f = fitB(it); nq.am = f ? f[0] : ADU;
-      saveU();
+    V = vOf(qs.length, qs);
+    for (j = 0; j < qs.length; j++) { it = ID[qs[j].id]; if (it) facts[it.f] = 1; }
+    if (q.pk) V.pk[q.pk] = 99;      /* لا النمط نفسه */
+    c = agePat(A, V, H, q.fam);
+    /* البديل من نوع السؤال (ذكاء بذكاء، معلومات بمعلومات)، إلا إذا لم يبقَ لنوعه شكل جديد وبقي للنوع الآخر */
+    pr = c ? (V.f[c[0].fm] || 0) : 99; br = ageItem(A, V, facts, 1);
+    if (useIQ && br < pr) useIQ = 0; else if (!useIQ && pr < br) useIQ = 1;
+    if (useIQ && c) { nq = IQ.gen(c[0].pk, c[1]); nq.am = c[2]; nq.dl = ageDl(A, c[2], c[1]); }
+    if (!nq) {
+      it = ageItem(A, V, facts);
+      if (it) { nq = realize(it); f = fitB(it); nq.am = A >= YOUTH ? A : f ? f[0] : ADU; nq.dl = ageDl(A, nq.am, A >= YA ? it.lv : undefined); saveU(); }
+      else if (c) { nq = IQ.gen(c[0].pk, c[1]); nq.am = c[2]; nq.dl = ageDl(A, c[2], c[1]); }
     }
-    nq.lv = q.lv; nq.dl = q.gold ? 3 : ageDl(q.ag, nq.am); nq.ag = q.ag;
+    if (!nq) return null;
+    nq.lv = q.lv; if (q.gold) nq.dl = 3; nq.ag = A;
     return nq;
   }
-  /* بديل لسؤال لم يكبس عليه أحد: سؤال الذكاء يُستبدل بنمط آخر من الدرجة نفسها ومن أسرة أخرى لم تظهر في المباراة،
+  /* بديل لسؤال لم يكبس عليه أحد (qs: أسئلة المباراة وما استُبدل منها): سؤال الذكاء يُستبدل بنمط آخر من الدرجة نفسها ومن شكل لم يظهر في المباراة،
      وسؤال المعلومات بسؤال من الرصيد نفسه (المتوسط أو الصعب) لا يكرر حقيقة وردت في أسئلة المباراة (qs). البديل يأخذ مرحلة
      السؤال الذي يحل محله (موضعه وقيمته) ودرجة صعوبته. */
   function more(q, qs) {
-    var facts = {}, used = {}, j, it, a, nq, plan, t, pl;
+    var facts = {}, used = {}, j, it, a, nq, plan, t, pl, V;
     if (q.ag) return moreAge(q, qs);
     init(); loadU();
+    V = vOf(qs.length, qs);
     if (q.pk) {
       for (j = 0; j < qs.length; j++) if (qs[j].pk) used[qs[j].pk] = 1;
       t = q.gold ? 3 : (q.tr || 0);
-      plan = planIQ([t === 0 ? 1 : 0, t === 1 ? 1 : 0, t === 2 ? 1 : 0, t === 3 ? 1 : 0], used, q.fam, 1);
+      plan = planIQ([t === 0 ? 1 : 0, t === 1 ? 1 : 0, t === 2 ? 1 : 0, t === 3 ? 1 : 0], used, q.fam, 1, V);
       nq = IQ.gen(plan[t][0], t); nq.lv = q.lv; nq.dl = t;
       return nq;
     }
     for (j = 0; j < qs.length; j++) { it = ID[qs[j].id]; if (it) facts[it.f] = 1; }
     pl = Math.max(0, Math.min(2, dif(q)));
-    a = draw(pl, 1, facts, q.lg);
-    if (!a.length) return null;
+    a = draw(pl, 1, facts, q.lg, V, 1);
+    if (!a.length) {      /* لم يبقَ في الرصيد شكل لم يتكرر: البديل نمط ذكاء من الدرجة نفسها */
+      for (j = 0; j < qs.length; j++) if (qs[j].pk) used[qs[j].pk] = 1;
+      t = Math.max(1, pl);
+      plan = planIQ([0, t === 1 ? 1 : 0, t === 2 ? 1 : 0, 0], used, null, 1, V);
+      nq = IQ.gen(plan[t][0], t); nq.lv = q.lv; nq.dl = t;
+      return nq;
+    }
     nq = realize(a[0]); nq.lv = q.lv; nq.dl = pl; if (q.lg) nq.lg = 1;
     saveU();
     return nq;
@@ -8995,7 +9080,9 @@ var QB = (function () {
   }
   return { build: build, more: more, release: release, left: left, stats: stats, realize: realize, counts: counts, wraps: function () { init(); loadU(); return U.wraps; }, items: function () { init(); return POOL; }, forget: function () { U = null; }, dif: function (q) { init(); return dif(q); }, version: VERSION,
     fitB: function (it) { return fitB(it); }, fitP: function (pk, t) { return fitP(IQ.by[pk], t); }, ageItems: function (A) { return ageItems(A); }, agePats: function (A) { return agePats(A); },
-    ages: { min: AMIN, adult: ADU }, adultOnly: ADULT, tagged: KA, tagP: PA };
+    ages: { min: AMIN, adult: ADU, youth: YOUTH, full: YA }, adultOnly: ADULT, tagged: KA, tagP: PA, young: young, level: lvlAge,
+    group: function (q) { var e; init(); if (q.pk) { e = IQ.by[q.pk]; return e ? e.sg : ''; } return q.id && ID[q.id] ? fsg(bform(ID[q.id].k)) : ''; },
+    form: function (q) { var e; init(); if (q.my) return 'my'; if (q.pk) { e = IQ.by[q.pk]; return e ? e.fm : q.pk; } return q.id && ID[q.id] ? bform(ID[q.id].k) : (q.fm || 'b.?'); } };
 })();
 
 /* ===== music.js ===== */
@@ -9309,7 +9396,7 @@ function startHost() {
     else if (left < 20) note = TF('تنبيه: الأسئلة الجديدة تكفي {0} بهذا الطول ثم تبدأ بالتكرار.', TN('games', left));
     h = ('<div class="lobby"><div class="lob-r"><div class="title dsp">' + GAME + '</div>') +
       ('<p class="sub">' + tr('وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.') + '</p>') +
-      '<p class="rules">' + (G.a0 < 16 ? '<b>' + (G.a0 === G.a1 ? TF('الأسئلة لعمر {0}.', G.a0) : TF('الأسئلة لعمر {0} إلى {1}.', G.a0, G.a1)) + (E.headSec() ? ' ' + TF('من اختار «من الصغار» في هاتفه يُفتح زره قبل الكبار بـ{0}.', secN(E.headSec())) : '') + '</b> ' : '') +
+      '<p class="rules">' + (QB.young(G.a0, G.a1) ? '<b>' + (G.a0 === G.a1 ? TF('الأسئلة لعمر {0}.', G.a0) : TF('الأسئلة لعمر {0} إلى {1}.', G.a0, G.a1)) + (E.headSec() ? ' ' + TF('من اختار «من الصغار» في هاتفه يُفتح زره قبل الكبار بـ{0}.', secN(E.headSec())) : '') + '</b> ' : '') +
       (G.mix === 'iq' ? (tr('كل الأسئلة ذكاء ودقة ملاحظة، سهلها وصعبها بلا ترتيب.') + ' ') : (tr('ذكاء ودقة ملاحظة ومعلومات، سهلها وصعبها بلا ترتيب.') + ' ')) + TF('الصحيحة تربح {0} نقطة حسب المرحلة،', R.pts.join(RTL ? ' ثم ' : ' / ')) + ' ' + (R.wrongLv ? (R.floor0 ? tr('والخاطئة تخسر مثلها،') : tr('والخاطئة تخسر مثلها ولو نزل الرصيد تحت الصفر،')) : TF('والخاطئة تخصم {0}', R.wrong)) + ' ' + tr('ويبقى السؤال مفتوحاً للبقية.') + (R.swap ? (' ' + tr('سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.')) : '') +
       (R.penN ? ' ' + TF('{0} كبسات أولى خاطئة متتالية تحرم صاحبها من الكبسة الأولى {1} أسئلة.', R.penN, R.penLen) : '') +
       (G.puOn && pun.length ? ' ' + TF('لكل لاعب قدرات تُستخدم مرة واحدة من هاتفه: {0}', pun.join(tr('، '))) + (pun.length > R.puPickN && n > R.puPickAbove ? tr('، ويختار كل لاعب ثلاثاً منها.') : '.') : '') + '</p>' +
@@ -9750,7 +9837,7 @@ function startPlayer(room) {
         '<button type="button" data-act="cfg" data-v="' + cmd + ':' + (v + 1) + '"' + (v + 1 > M.hi ? ' disabled' : '') + '>+</button></div>';
     }
     for (i = 0; i < MODEK.length; i++) { k = MODEK[i]; h += '<button type="button" data-act="cfg" data-v="md:' + k + '" class="' + (c[8] === k ? 'on' : '') + '">' + tr(MODES[k].n) + '</button>'; }
-    h += '</div><div class="cfgp">' + arow(c[8] === 'grp' ? tr('العمر من') : tr('عمر الأولاد من'), 'a0', c[9]) + arow(tr('إلى'), 'a1', c[10]) + '</div>' + '<p class="dim">' + (c[9] < 16 ? tr('الأسئلة تُختار لهذه الأعمار، ولكل عمر نصيبه منها.') : tr('من 16 سنة فما فوق: أسئلة المباراة العادية.')) + '</p>';
+    h += '</div><div class="cfgp">' + arow(c[8] === 'grp' ? tr('العمر من') : tr('عمر الأولاد من'), 'a0', c[9]) + arow(tr('إلى'), 'a1', c[10]) + '</div>' + '<p class="dim">' + (QB.young(c[9], c[10]) ? tr('الأسئلة تُختار لهذه الأعمار، ولكل عمر نصيبه منها.') + (c[10] >= 14 ? ' ' + tr('الأعمار من 14 إلى 20: أسئلة أخف من مباراة الكبار.') : '') : tr('من 21 سنة فما فوق: مباراة الكبار.') + ' ' + tr('الأعمار من 14 إلى 20: أسئلة أخف من مباراة الكبار.')) + '</p>';
     if (c[8] !== 'grp') h += '<button type="button" class="link" data-act="cfg" data-v="hs:' + (c[11] ? 0 : 1) + '">' + TF('مهلة الصغار: {0}', (c[11] ? tr('مفعّلة (اضغط للتعطيل)') : tr('معطلة (اضغط للتفعيل)'))) + '</button>' + (c[12] ? '<p class="dim">' + TF('من يختار «من الصغار» في هاتفه يُفتح زره قبل الكبار بـ{0}', secN(c[12])) + '.</p>' : '');
     return h + '<button type="button" class="btn big" data-act="whoclose">' + tr('تم') + '</button>';
   }
