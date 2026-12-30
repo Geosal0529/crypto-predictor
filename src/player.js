@@ -123,7 +123,7 @@ function startPlayer(room) {
         '<button type="button" data-act="cfg" data-v="' + cmd + ':' + (v + 1) + '"' + (v + 1 > M.hi ? ' disabled' : '') + '>+</button></div>';
     }
     for (i = 0; i < MODEK.length; i++) { k = MODEK[i]; h += '<button type="button" data-act="cfg" data-v="md:' + k + '" class="' + (c[8] === k ? 'on' : '') + '">' + tr(MODES[k].n) + '</button>'; }
-    h += '</div><div class="cfgp">' + arow(c[8] === 'grp' ? tr('العمر من') : tr('عمر الأولاد من'), 'a0', c[9]) + arow(tr('إلى'), 'a1', c[10]) + '</div>' + '<p class="dim">' + (c[9] < 16 ? tr('الأسئلة تُختار لهذه الأعمار، ولكل عمر نصيبه منها.') : tr('من 16 سنة فما فوق: أسئلة المباراة العادية.')) + '</p>';
+    h += '</div><div class="cfgp">' + arow(c[8] === 'grp' ? tr('العمر من') : tr('عمر الأولاد من'), 'a0', c[9]) + arow(tr('إلى'), 'a1', c[10]) + '</div>' + '<p class="dim">' + (QB.young(c[9], c[10]) ? tr('الأسئلة تُختار لهذه الأعمار، ولكل عمر نصيبه منها.') + (c[10] >= 14 ? ' ' + tr('الأعمار من 14 إلى 20: أسئلة أخف من مباراة الكبار.') : '') : tr('من 21 سنة فما فوق: مباراة الكبار.') + ' ' + tr('الأعمار من 14 إلى 20: أسئلة أخف من مباراة الكبار.')) + '</p>';
     if (c[8] !== 'grp') h += '<button type="button" class="link" data-act="cfg" data-v="hs:' + (c[11] ? 0 : 1) + '">' + TF('مهلة الصغار: {0}', (c[11] ? tr('مفعّلة (اضغط للتعطيل)') : tr('معطلة (اضغط للتفعيل)'))) + '</button>' + (c[12] ? '<p class="dim">' + TF('من يختار «من الصغار» في هاتفه يُفتح زره قبل الكبار بـ{0}', secN(c[12])) + '.</p>' : '');
     return h + '<button type="button" class="btn big" data-act="whoclose">' + tr('تم') + '</button>';
   }
