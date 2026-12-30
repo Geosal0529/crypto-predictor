@@ -211,9 +211,9 @@ var FACED = ['الشمال', 'الشرق', 'الجنوب', 'الغرب'], FACES 
 TQ.face = function (d) {
   var n = d <= 0 ? 2 : d === 1 ? 3 : 4, s0 = rnd(4), t = [], cur = s0, path = [tr(FACED[s0])], i, k, q;
   for (i = 0; i < n; i++) { k = d <= 0 ? pick([1, 3]) : pick([1, 3, 1, 3, 2]); t.push(k); cur = (cur + k) % 4; path.push(tr(FACED[cur])); }
-  q = n === 2 ? TF('استدرت {0}، ثم {1}.', tr(FACET[t[0]]), tr(FACET[t[1]])) : n === 3 ? TF('استدرت {0}، ثم {1}، ثم {2}.', tr(FACET[t[0]]), tr(FACET[t[1]]), tr(FACET[t[2]])) :
-    TF('استدرت {0}، ثم {1}، ثم {2}، ثم {3}.', tr(FACET[t[0]]), tr(FACET[t[1]]), tr(FACET[t[2]]), tr(FACET[t[3]]));
-  return { c: tr('ذكاء'), q: tr(FACES[s0]) + ' ' + q + ' ' + tr('إلى أين صار وجهك؟'), o: [tr(FACED[0]), tr(FACED[1]), tr(FACED[2]), tr(FACED[3])], ok: cur,
+  q = n === 2 ? TF('تستدير {0}، ثم {1}.', tr(FACET[t[0]]), tr(FACET[t[1]])) : n === 3 ? TF('تستدير {0}، ثم {1}، ثم {2}.', tr(FACET[t[0]]), tr(FACET[t[1]]), tr(FACET[t[2]])) :
+    TF('تستدير {0}، ثم {1}، ثم {2}، ثم {3}.', tr(FACET[t[0]]), tr(FACET[t[1]]), tr(FACET[t[2]]), tr(FACET[t[3]]));
+  return { c: tr('ذكاء'), q: tr(FACES[s0]) + ' ' + q + ' ' + tr('إلى أين يصير وجهك؟'), o: [tr(FACED[0]), tr(FACED[1]), tr(FACED[2]), tr(FACED[3])], ok: cur,
     why: TF('نتابع الوجه بعد كل استدارة: {0}', path.join(RTL ? ' ← ' : ' → ')), dbg: { s0: s0, t: t } };
 };
 
