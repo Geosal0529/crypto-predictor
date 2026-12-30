@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e3b43">
-<meta name="build" content="2.0.0-preview.13 (f8fbe32)">
+<meta name="build" content="2.0.0-preview.14 (992eb18)">
 <title>مين الأسرع؟ مسابقة جماعية على التلفزيون</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%238e2513'/%3E%3Ccircle cx='32' cy='29' r='26' fill='%23e8472b' stroke='%230d1f24' stroke-width='4'/%3E%3C/svg%3E">
 <style>
@@ -299,6 +299,9 @@ html.tv body{position:fixed;left:0;top:0;right:0;bottom:0}
 .ops i{display:inline-block;width:.6em;height:.6em;background:#f4b62b;-webkit-transform:rotate(45deg);transform:rotate(45deg);margin:0 .32em .12em;vertical-align:middle}
 .lines{padding:1rem 2rem;text-align:right}
 .lines p{font-size:2.25rem;font-weight:800;line-height:1.95}
+.lock p{font-size:2rem;line-height:2}
+.lock .dgs{display:inline-block;margin-left:.5em;white-space:nowrap}
+.lock .dgs i{display:inline-block;font-style:normal;min-width:1.25em;line-height:1.4;text-align:center;background:#fff;border:.071em solid #0d1f24;border-radius:.178em;margin:0 .08em}
 .lines b{display:inline-block;width:.844em;height:.844em;border:.071em solid #0d1f24;border-radius:.178em;margin-left:.4em;vertical-align:middle}
 .digs{display:flex;justify-content:center;padding:2.2rem 1rem}
 .digs span{font-family:'Lalezar',sans-serif;font-size:7rem;line-height:1;background:#0a2c33;color:#fbf1d9;border:.18rem solid #0d1f24;border-radius:.8rem;width:5.9rem;text-align:center;padding:.9rem 0 .5rem;margin:0 .42rem}
@@ -862,6 +865,9 @@ html.tv body{position:fixed;right:0;top:0;left:0;bottom:0}
 .ops i{display:inline-block;width:.6em;height:.6em;background:#f4b62b;-webkit-transform:rotate(45deg);transform:rotate(45deg);margin:0 .32em .12em;vertical-align:middle}
 .lines{padding:1rem 2rem;text-align:left}
 .lines p{font-size:2.25rem;font-weight:800;line-height:1.95}
+.lock p{font-size:2rem;line-height:2}
+.lock .dgs{display:inline-block;margin-right:.5em;white-space:nowrap}
+.lock .dgs i{display:inline-block;font-style:normal;min-width:1.25em;line-height:1.4;text-align:center;background:#fff;border:.071em solid #0d1f24;border-radius:.178em;margin:0 .08em}
 .lines b{display:inline-block;width:.844em;height:.844em;border:.071em solid #0d1f24;border-radius:.178em;margin-right:.4em;vertical-align:middle}
 .digs{display:flex;justify-content:center;padding:2.2rem 1rem}
 .digs span{font-family:'Lalezar',sans-serif;font-size:7rem;line-height:1;background:#0a2c33;color:#fbf1d9;border:.18rem solid #0d1f24;border-radius:.8rem;width:5.9rem;text-align:center;padding:.9rem 0 .5rem;margin:0 .42rem}
@@ -3449,7 +3455,7 @@ var qrcode = function() {
 <script>
 (function () {
 "use strict";
-var BUILD = "2.0.0-preview.13 (f8fbe32)";
+var BUILD = "2.0.0-preview.14 (992eb18)";
 /* ===== i18n.js ===== */
 /* ---------- اللغات ----------
    لغة واحدة لكل تحميل صفحة: من ‎?l=‎ في الرابط (رابط QR يحملها)، ثم مما حُفظ على هذا الجهاز. تغيير اللغة يحفظها ويعيد تحميل الصفحة.
@@ -4593,6 +4599,117 @@ X('ثلاثة من هذه الأعداد تجمعها صفة حسابية واح
   K('أي من هذه مالح الطعم؟', 'Which of these tastes salty?|Salt|Sugar|Honey|Jam', 'Vilket av de här smakar salt?|Salt|Socker|Honung|Sylt', 'Was davon schmeckt salzig?|Salz|Zucker|Honig|Marmelade', 'Lequel de ces aliments a un goût salé ?|Le sel|Le sucre|Le miel|La confiture', '¿Cuál de estos sabe salado?|La sal|El azúcar|La miel|La mermelada');
   K('أي من هذه حلو الطعم؟', 'Which of these tastes sweet?|Sugar|Salt|Lemon|Vinegar', 'Vilket av de här smakar sött?|Socker|Salt|Citron|Vinäger', 'Was davon schmeckt süß?|Zucker|Salz|Zitrone|Essig', 'Lequel de ces aliments a un goût sucré ?|Le sucre|Le sel|Le citron|Le vinaigre', '¿Cuál de estos sabe dulce?|El azúcar|La sal|El limón|El vinagre');
   K('أي هذه أسرع؟', 'Which of these is the fastest?|The airplane|The bicycle|The turtle|The horse', 'Vilket av de här är snabbast?|Flygplanet|Cykeln|Sköldpaddan|Hästen', 'Was davon ist am schnellsten?|Das Flugzeug|Das Fahrrad|Die Schildkröte|Das Pferd', 'Lequel est le plus rapide ?|L’avion|Le vélo|La tortue|Le cheval', '¿Cuál de estos es el más rápido?|El avión|La bicicleta|La tortuga|El caballo');
+  /* أشكال الأسئلة الجديدة (2026-12-30): شبكة الأشكال، السودوكو الصغير، التماثل، نشر المكعب، الرسم بخط واحد، رقم القفل، وللصغار النمط المتكرر والأكبر والأصغر */
+  X('أي شكل يكمل الشبكة مكان علامة الاستفهام؟', 'Which figure completes the grid in place of the question mark?', 'Vilken figur ska stå i rutnätet i stället för frågetecknet?', 'Welche Figur gehört im Raster an die Stelle des Fragezeichens?', 'Quelle figure complète la grille à la place du point d’interrogation ?', '¿Qué figura completa la cuadrícula en lugar del signo de interrogación?');
+  X('في كل صف وكل عمود ثلاثة أشكال مختلفة، والناقص هو الذي لم يظهر في الصف الأخير', 'Each row and each column holds three different shapes; the missing one is the shape the last row does not have yet', 'Varje rad och varje kolumn har tre olika former; den som saknas är formen som sista raden inte har än', 'In jeder Zeile und jeder Spalte stehen drei verschiedene Formen; es fehlt die Form, die in der letzten Zeile noch nicht vorkommt', 'Chaque ligne et chaque colonne contient trois formes différentes ; il manque celle que la dernière ligne n’a pas encore', 'En cada fila y en cada columna hay tres formas distintas; falta la que aún no aparece en la última fila');
+  X('كل شكل وكل لون يظهر مرة واحدة في كل صف وكل عمود', 'Every shape and every color appears once in each row and each column', 'Varje form och varje färg finns en gång i varje rad och varje kolumn', 'Jede Form und jede Farbe kommt in jeder Zeile und jeder Spalte genau einmal vor', 'Chaque forme et chaque couleur apparaît une fois dans chaque ligne et chaque colonne', 'Cada forma y cada color aparece una vez en cada fila y en cada columna');
+  X('كل شكل وكل لون وكل عدد يظهر مرة واحدة في كل صف وكل عمود', 'Every shape, every color and every number of shapes appears once in each row and each column', 'Varje form, varje färg och varje antal finns en gång i varje rad och varje kolumn', 'Jede Form, jede Farbe und jede Anzahl kommt in jeder Zeile und jeder Spalte genau einmal vor', 'Chaque forme, chaque couleur et chaque nombre apparaît une fois dans chaque ligne et chaque colonne', 'Cada forma, cada color y cada cantidad aparece una vez en cada fila y en cada columna');
+  X('في كل صف وكل عمود وكل مربع صغير الأرقام من 1 إلى 4، كل رقم مرة واحدة. ما الرقم مكان علامة الاستفهام؟', 'Every row, every column and every small square holds the digits 1 to 4, each once. Which digit replaces the question mark?', 'Varje rad, varje kolumn och varje liten ruta innehåller siffrorna 1 till 4, var och en en gång. Vilken siffra ska stå i stället för frågetecknet?', 'In jeder Zeile, jeder Spalte und jedem kleinen Quadrat stehen die Ziffern 1 bis 4, jede genau einmal. Welche Ziffer gehört an die Stelle des Fragezeichens?', 'Chaque ligne, chaque colonne et chaque petit carré contient les chiffres de 1 à 4, chacun une fois. Quel chiffre remplace le point d’interrogation ?', 'En cada fila, en cada columna y en cada cuadrado pequeño están las cifras del 1 al 4, cada una una vez. ¿Qué cifra va en lugar del signo de interrogación?');
+  X('في صفه {0}، فالناقص {1}', 'Its row already has {0}, so {1} is missing', 'I dess rad finns redan {0}, alltså saknas {1}', 'In der Zeile stehen schon {0}, also fehlt {1}', 'Sa ligne contient déjà {0} : il manque {1}', 'En su fila ya están {0}, así que falta {1}');
+  X('في عموده {0}، فالناقص {1}', 'Its column already has {0}, so {1} is missing', 'I dess kolumn finns redan {0}, alltså saknas {1}', 'In der Spalte stehen schon {0}, also fehlt {1}', 'Sa colonne contient déjà {0} : il manque {1}', 'En su columna ya están {0}, así que falta {1}');
+  X('في مربعه {0}، فالناقص {1}', 'Its small square already has {0}, so {1} is missing', 'I dess lilla ruta finns redan {0}, alltså saknas {1}', 'Im kleinen Quadrat stehen schon {0}, also fehlt {1}', 'Son petit carré contient déjà {0} : il manque {1}', 'En su cuadrado pequeño ya están {0}, así que falta {1}');
+  X('في صفه وعموده ومربعه معاً {0}، فلا يبقى إلا {1}', 'Its row, column and small square together already have {0}, so only {1} is left', 'Raden, kolumnen och den lilla rutan har tillsammans redan {0}, så bara {1} återstår', 'Zeile, Spalte und kleines Quadrat enthalten zusammen schon {0}, also bleibt nur {1}', 'Sa ligne, sa colonne et son petit carré contiennent déjà {0} à eux trois : il ne reste que {1}', 'Entre su fila, su columna y su cuadrado pequeño ya están {0}, así que solo queda {1}');
+  X('تُملأ خانات أخرى أولاً، وكل إكمال صحيح للشبكة يضع هنا {0}', 'Other cells have to be filled first; every correct way to complete the grid puts {0} here', 'Andra rutor måste fyllas i först; varje korrekt lösning av rutnätet ger {0} här', 'Zuerst müssen andere Felder gefüllt werden; jede richtige Lösung des Rasters ergibt hier {0}', 'Il faut d’abord remplir d’autres cases ; toute solution correcte de la grille met {0} ici', 'Primero hay que rellenar otras casillas; toda solución correcta de la cuadrícula pone aquí {0}');
+  X('ثلاثة من هذه الأشكال يتطابق نصفاها إذا طُويت على الخط المنقّط. أيّها لا يتطابق نصفاه؟', 'Three of these figures have two halves that match when folded along the dashed line. Which one does not?', 'Tre av figurerna har två halvor som passar ihop när man viker längs den streckade linjen. Vilken har det inte?', 'Bei drei dieser Figuren passen die beiden Hälften genau aufeinander, wenn man sie an der gestrichelten Linie faltet. Bei welcher nicht?', 'Pour trois de ces figures, les deux moitiés se superposent quand on plie sur la ligne en pointillé. Pour laquelle ce n’est pas le cas ?', 'En tres de estas figuras las dos mitades coinciden al doblarlas por la línea discontinua. ¿En cuál no coinciden?');
+  X('أي شكل يتطابق نصفاه تماماً إذا طُوي على الخط المنقّط؟', 'Which figure has two halves that match exactly when it is folded along the dashed line?', 'Vilken figur har två halvor som passar ihop exakt när man viker den längs den streckade linjen?', 'Bei welcher Figur passen die beiden Hälften genau aufeinander, wenn man sie an der gestrichelten Linie faltet?', 'Quelle figure a deux moitiés qui se superposent exactement quand on la plie sur la ligne en pointillé ?', '¿En qué figura coinciden exactamente las dos mitades al doblarla por la línea discontinua?');
+  X('في الشكل {0} مربع ملوّن في نصف لا يقابله مربع ملوّن في النصف الآخر', 'In figure {0} a colored square in one half has no colored square facing it in the other half', 'I figur {0} har en färgad ruta i ena halvan ingen färgad ruta mittemot i den andra', 'In Figur {0} hat ein farbiges Feld in der einen Hälfte kein farbiges Gegenstück in der anderen', 'Dans la figure {0}, une case colorée d’une moitié n’a pas de case colorée en face dans l’autre', 'En la figura {0}, una casilla coloreada de una mitad no tiene enfrente una casilla coloreada en la otra');
+  X('الشكل {0} وحده نصفاه صورتان متقابلتان حول الخط', 'Only figure {0} has two halves that mirror each other across the line', 'Bara figur {0} har två halvor som är spegelbilder av varandra kring linjen', 'Nur bei Figur {0} sind die beiden Hälften Spiegelbilder voneinander', 'Seule la figure {0} a deux moitiés symétriques par rapport à la ligne', 'Solo en la figura {0} las dos mitades son imágenes reflejadas respecto a la línea');
+  X('ثلاثة من هذه الأشكال تُطوى على خطوطها فتصير مكعبات. أيّها لا يصير مكعباً؟', 'Three of these figures fold along their lines into a cube. Which one does not?', 'Tre av figurerna kan vikas längs linjerna till en kub. Vilken kan inte det?', 'Drei dieser Figuren lassen sich an den Linien zu einem Würfel falten. Welche nicht?', 'Trois de ces figures se plient le long de leurs lignes pour faire un cube. Laquelle ne le peut pas ?', 'Tres de estas figuras se doblan por sus líneas hasta formar un cubo. ¿Cuál no?');
+  X('أي من هذه الأشكال يُطوى على خطوطه فيصير مكعباً مغلقاً؟', 'Which of these figures folds along its lines into a closed cube?', 'Vilken av figurerna kan vikas längs linjerna till en sluten kub?', 'Welche dieser Figuren lässt sich an den Linien zu einem geschlossenen Würfel falten?', 'Laquelle de ces figures se plie le long de ses lignes pour faire un cube fermé ?', '¿Cuál de estas figuras se dobla por sus líneas hasta formar un cubo cerrado?');
+  X('في الشكل {0} مربعان يقعان على الوجه نفسه عند الطي، فيبقى وجه من المكعب مفتوحاً', 'In figure {0} two squares land on the same face when folded, so one face of the cube stays open', 'I figur {0} hamnar två rutor på samma sida när man viker, så en sida av kuben förblir öppen', 'Bei Figur {0} landen beim Falten zwei Quadrate auf derselben Seite, also bleibt eine Würfelseite offen', 'Dans la figure {0}, deux carrés tombent sur la même face au pliage : une face du cube reste ouverte', 'En la figura {0}, dos cuadrados caen sobre la misma cara al doblar, así que una cara del cubo queda abierta');
+  X('الشكل {0} وحده يغطي أوجه المكعب الستة؛ في كل شكل آخر مربعان يقعان على الوجه نفسه', 'Only figure {0} covers all six faces of the cube; in each of the others two squares land on the same face', 'Bara figur {0} täcker kubens alla sex sidor; i var och en av de andra hamnar två rutor på samma sida', 'Nur Figur {0} bedeckt alle sechs Würfelseiten; bei jeder anderen landen zwei Quadrate auf derselben Seite', 'Seule la figure {0} couvre les six faces du cube ; dans chacune des autres, deux carrés tombent sur la même face', 'Solo la figura {0} cubre las seis caras del cubo; en cada una de las otras, dos cuadrados caen sobre la misma cara');
+  X('ثلاثة من هذه الأشكال تُرسم بخط واحد، دون رفع القلم ودون المرور على خط مرتين. أيّها لا يُرسم هكذا؟', 'Three of these figures can be drawn in one stroke, without lifting the pen and without going over a line twice. Which one cannot?', 'Tre av figurerna kan ritas i ett enda drag, utan att lyfta pennan och utan att rita samma linje två gånger. Vilken kan inte det?', 'Drei dieser Figuren lassen sich in einem Zug zeichnen, ohne den Stift abzusetzen und ohne eine Linie doppelt zu ziehen. Welche nicht?', 'Trois de ces figures se dessinent d’un seul trait, sans lever le crayon et sans repasser sur une ligne. Laquelle ne le peut pas ?', 'Tres de estas figuras se pueden dibujar de un solo trazo, sin levantar el lápiz y sin pasar dos veces por una línea. ¿Cuál no?');
+  X('أي شكل يمكن رسمه بخط واحد، دون رفع القلم ودون المرور على خط مرتين؟', 'Which figure can be drawn in one stroke, without lifting the pen and without going over a line twice?', 'Vilken figur kan ritas i ett enda drag, utan att lyfta pennan och utan att rita samma linje två gånger?', 'Welche Figur lässt sich in einem Zug zeichnen, ohne den Stift abzusetzen und ohne eine Linie doppelt zu ziehen?', 'Quelle figure se dessine d’un seul trait, sans lever le crayon et sans repasser sur une ligne ?', '¿Qué figura se puede dibujar de un solo trazo, sin levantar el lápiz y sin pasar dos veces por una línea?');
+  X('في الشكل {0} أكثر من نقطتين يلتقي عند كل منها عدد فردي من الخطوط، فلا يُرسم بخط واحد', 'Figure {0} has more than two points where an odd number of lines meet, so it cannot be drawn in one stroke', 'Figur {0} har fler än två punkter där ett udda antal linjer möts, så den kan inte ritas i ett drag', 'Figur {0} hat mehr als zwei Punkte, an denen eine ungerade Zahl von Linien zusammentrifft, also lässt sie sich nicht in einem Zug zeichnen', 'La figure {0} a plus de deux points où se rencontrent un nombre impair de lignes : elle ne se dessine pas d’un seul trait', 'La figura {0} tiene más de dos puntos donde se junta un número impar de líneas, así que no se puede dibujar de un solo trazo');
+  X('يُرسم الشكل بخط واحد إذا كانت النقاط التي يلتقي عندها عدد فردي من الخطوط اثنتين أو لا شيء، وهذا حال الشكل {0} وحده', 'A figure can be drawn in one stroke when the points where an odd number of lines meet are two or none; only figure {0} is like that', 'En figur kan ritas i ett drag när punkterna där ett udda antal linjer möts är två eller inga; bara figur {0} är sådan', 'Eine Figur lässt sich in einem Zug zeichnen, wenn es zwei oder keine Punkte gibt, an denen eine ungerade Zahl von Linien zusammentrifft; das gilt nur für Figur {0}', 'Une figure se dessine d’un seul trait quand les points où se rencontrent un nombre impair de lignes sont deux ou aucun ; seule la figure {0} est dans ce cas', 'Una figura se dibuja de un solo trazo cuando los puntos donde se junta un número impar de líneas son dos o ninguno; solo la figura {0} lo cumple');
+  X('رقم واحد صحيح وفي مكانه', 'One digit is right and in the right place', 'En siffra är rätt och står på rätt plats', 'Eine Ziffer stimmt und steht an der richtigen Stelle', 'Un chiffre est bon et bien placé', 'Una cifra es correcta y está en su sitio');
+  X('رقم واحد صحيح لكنه في غير مكانه', 'One digit is right but in the wrong place', 'En siffra är rätt men står på fel plats', 'Eine Ziffer stimmt, steht aber an der falschen Stelle', 'Un chiffre est bon mais mal placé', 'Una cifra es correcta pero está en otro sitio');
+  X('رقمان صحيحان وكلاهما في غير مكانه', 'Two digits are right but both in the wrong place', 'Två siffror är rätt men båda står på fel plats', 'Zwei Ziffern stimmen, stehen aber beide an der falschen Stelle', 'Deux chiffres sont bons mais mal placés tous les deux', 'Dos cifras son correctas pero las dos están en otro sitio');
+  X('لا رقم صحيح', 'No digit is right', 'Ingen siffra är rätt', 'Keine Ziffer stimmt', 'Aucun chiffre n’est bon', 'Ninguna cifra es correcta');
+  X('قفل رقمه ثلاثة أرقام مختلفة. ما رقمه؟', 'A lock opens with a code of three different digits. What is the code?', 'Ett lås har en kod med tre olika siffror. Vilken är koden?', 'Ein Schloss hat einen Code aus drei verschiedenen Ziffern. Wie lautet der Code?', 'Un cadenas s’ouvre avec un code de trois chiffres différents. Quel est le code ?', 'Un candado se abre con un código de tres cifras distintas. ¿Cuál es el código?');
+  X('{0} هو الرقم الوحيد الذي يوافق التلميحات الأربعة', '{0} is the only code that fits all four clues', '{0} är den enda koden som stämmer med alla fyra ledtrådarna', '{0} ist der einzige Code, der zu allen vier Hinweisen passt', '{0} est le seul code qui respecte les quatre indices', '{0} es el único código que cumple las cuatro pistas');
+  X('الأشكال تتكرر بترتيب. أي شكل يأتي مكان علامة الاستفهام؟', 'The shapes repeat in an order. Which figure comes in place of the question mark?', 'Formerna upprepas i en viss ordning. Vilken figur ska stå i stället för frågetecknet?', 'Die Formen wiederholen sich in einer Reihenfolge. Welche Figur gehört an die Stelle des Fragezeichens?', 'Les formes se répètent dans un certain ordre. Quelle figure vient à la place du point d’interrogation ?', 'Las formas se repiten en un orden. ¿Qué figura va en lugar del signo de interrogación?');
+  X('شكلان يتكرران واحداً بعد الآخر', 'Two shapes repeat one after the other', 'Två former upprepas, den ena efter den andra', 'Zwei Formen wechseln sich ab', 'Deux formes se répètent l’une après l’autre', 'Dos formas se repiten una tras otra');
+  X('الترتيب نفسه يتكرر كل {0} أشكال', 'The same order repeats every {0} shapes', 'Samma ordning upprepas efter {0} former', 'Dieselbe Reihenfolge wiederholt sich alle {0} Formen', 'Le même ordre se répète toutes les {0} formes', 'El mismo orden se repite cada {0} formas');
+  X('أي شكل هو الأصغر؟', 'Which figure is the smallest?', 'Vilken figur är minst?', 'Welche Figur ist die kleinste?', 'Quelle figure est la plus petite ?', '¿Qué figura es la más pequeña?');
+  X('أي شكل هو الأكبر؟', 'Which figure is the biggest?', 'Vilken figur är störst?', 'Welche Figur ist die größte?', 'Quelle figure est la plus grande ?', '¿Qué figura es la más grande?');
+  X('الشكل {0} أصغر من البقية', 'Figure {0} is smaller than the others', 'Figur {0} är mindre än de andra', 'Figur {0} ist kleiner als die anderen', 'La figure {0} est plus petite que les autres', 'La figura {0} es más pequeña que las demás');
+  X('الشكل {0} أكبر من البقية', 'Figure {0} is bigger than the others', 'Figur {0} är större än de andra', 'Figur {0} ist größer als die anderen', 'La figure {0} est plus grande que les autres', 'La figura {0} es más grande que las demás');
+  /* أشكال الأسئلة الجديدة، الدفعة الثانية (2026-12-30): تدوير شكل، القطعة الناقصة، أعواد الثقاب، الورقة المطوية، تشابه الأشكال، سلسلة الأسهم، المكعب المدهون، إلى أين وجهك؛ وللصغار أين أكثر وأيها يطابق */
+  X('كيف يصير الشكل الذي في الإطار إذا دار ربع دورة باتجاه عقارب الساعة؟', 'What does the framed figure look like after a quarter turn clockwise?', 'Hur ser figuren i ramen ut efter ett kvarts varv medurs?', 'Wie sieht die Figur im Rahmen nach einer Vierteldrehung im Uhrzeigersinn aus?', 'À quoi ressemble la figure encadrée après un quart de tour dans le sens des aiguilles d’une montre ?', '¿Cómo queda la figura del marco tras un cuarto de vuelta en el sentido de las agujas del reloj?');
+  X('كيف يصير الشكل الذي في الإطار إذا دار ربع دورة عكس عقارب الساعة؟', 'What does the framed figure look like after a quarter turn counterclockwise?', 'Hur ser figuren i ramen ut efter ett kvarts varv moturs?', 'Wie sieht die Figur im Rahmen nach einer Vierteldrehung gegen den Uhrzeigersinn aus?', 'À quoi ressemble la figure encadrée après un quart de tour dans le sens inverse des aiguilles d’une montre ?', '¿Cómo queda la figura del marco tras un cuarto de vuelta en sentido contrario a las agujas del reloj?');
+  X('كيف يصير الشكل الذي في الإطار إذا دار نصف دورة؟', 'What does the framed figure look like after a half turn?', 'Hur ser figuren i ramen ut efter ett halvt varv?', 'Wie sieht die Figur im Rahmen nach einer halben Drehung aus?', 'À quoi ressemble la figure encadrée après un demi-tour ?', '¿Cómo queda la figura del marco tras media vuelta?');
+  X('الشكل {0} هو شكل الإطار بعد هذا الدوران بالضبط', 'Figure {0} is exactly the framed figure after this turn', 'Figur {0} är precis figuren i ramen efter den vridningen', 'Figur {0} ist genau die Figur im Rahmen nach dieser Drehung', 'La figure {0} est exactement la figure encadrée après cette rotation', 'La figura {0} es exactamente la figura del marco después de ese giro');
+  X('أي شكل يملأ الفراغ في المربع تماماً؟ يجوز تدويره ولا يجوز قلبه.', 'Which figure fills the gap in the square exactly? It may be turned but not flipped over.', 'Vilken figur fyller luckan i kvadraten exakt? Den får vridas men inte vändas.', 'Welche Figur füllt die Lücke im Quadrat genau? Sie darf gedreht, aber nicht umgeklappt werden.', 'Quelle figure remplit exactement le vide du carré ? On peut la tourner, mais pas la retourner.', '¿Qué figura llena exactamente el hueco del cuadrado? Se puede girar, pero no voltear.');
+  X('أي شكل يملأ الفراغ في المربع تماماً كما هو، بلا تدوير؟', 'Which figure fills the gap in the square exactly as it is, without turning it?', 'Vilken figur fyller luckan i kvadraten exakt som den är, utan att vridas?', 'Welche Figur füllt die Lücke im Quadrat genau so, wie sie ist, ohne Drehen?', 'Quelle figure remplit exactement le vide du carré telle quelle, sans la tourner ?', '¿Qué figura llena exactamente el hueco del cuadrado tal como está, sin girarla?');
+  X('الشكل {0} يطابق الفراغ بعد تدويره', 'Figure {0} matches the gap once it is turned', 'Figur {0} passar i luckan när den vrids', 'Figur {0} passt nach dem Drehen genau in die Lücke', 'La figure {0} correspond au vide une fois tournée', 'La figura {0} encaja en el hueco al girarla');
+  X('الشكل {0} له شكل الفراغ نفسه', 'Figure {0} has exactly the shape of the gap', 'Figur {0} har precis samma form som luckan', 'Figur {0} hat genau die Form der Lücke', 'La figure {0} a exactement la forme du vide', 'La figura {0} tiene exactamente la forma del hueco');
+  X('انقل عود ثقاب واحداً فقط لتصح المعادلة. كيف تصير؟', 'Move just one matchstick to make the equation true. What does it become?', 'Flytta bara en tändsticka så att likheten stämmer. Vad blir den?', 'Lege genau ein Streichholz um, damit die Gleichung stimmt. Wie lautet sie dann?', 'Déplace une seule allumette pour que l’égalité soit juste. Que devient-elle ?', 'Mueve una sola cerilla para que la igualdad sea correcta. ¿Cómo queda?');
+  X('بنقل عود واحد تصير {0}، ولا يوصل نقل عود واحد إلى أي اختيار آخر', 'Moving one matchstick gives {0}; no other choice can be reached by moving a single matchstick', 'Flyttar man en tändsticka blir det {0}; inget annat alternativ går att få genom att flytta en enda tändsticka', 'Mit einem umgelegten Streichholz entsteht {0}; keine andere Auswahl lässt sich mit nur einem Streichholz erreichen', 'En déplaçant une allumette, on obtient {0} ; aucun autre choix ne s’obtient en déplaçant une seule allumette', 'Moviendo una cerilla queda {0}; ninguna otra opción se consigue moviendo una sola cerilla');
+  X('طُويت الورقة مرتين كما يدل السهمان، ثم ثُقبت وهي مطوية. كيف تبدو بعد فتحها؟', 'The sheet was folded twice as the two arrows show, then punched while still folded. What does it look like when unfolded?', 'Pappret veks två gånger som de två pilarna visar och hålslogs sedan medan det var vikt. Hur ser det ut när det vecklas ut?', 'Das Blatt wurde zweimal gefaltet, wie die beiden Pfeile zeigen, und dann im gefalteten Zustand gelocht. Wie sieht es aufgefaltet aus?', 'La feuille a été pliée deux fois comme l’indiquent les deux flèches, puis perforée encore pliée. À quoi ressemble-t-elle une fois dépliée ?', 'La hoja se dobló dos veces como indican las dos flechas y luego se perforó estando doblada. ¿Cómo queda al desdoblarla?');
+  X('طُويت الورقة كما يدل السهم، ثم ثُقبت وهي مطوية. كيف تبدو بعد فتحها؟', 'The sheet was folded as the arrow shows, then punched while still folded. What does it look like when unfolded?', 'Pappret veks som pilen visar och hålslogs sedan medan det var vikt. Hur ser det ut när det vecklas ut?', 'Das Blatt wurde gefaltet, wie der Pfeil zeigt, und dann im gefalteten Zustand gelocht. Wie sieht es aufgefaltet aus?', 'La feuille a été pliée comme l’indique la flèche, puis perforée encore pliée. À quoi ressemble-t-elle une fois dépliée ?', 'La hoja se dobló como indica la flecha y luego se perforó estando doblada. ¿Cómo queda al desdoblarla?');
+  X('كل ثقب يمر في أربع طبقات، فيظهر في الأرباع الأربعة متقابلاً حول خطَّي الطي: الشكل {0}', 'Each hole goes through four layers, so it shows up in all four quarters, mirrored across both fold lines: figure {0}', 'Varje hål går genom fyra lager och syns därför i alla fyra fjärdedelarna, speglat kring båda viklinjerna: figur {0}', 'Jedes Loch geht durch vier Lagen und erscheint deshalb in allen vier Vierteln, gespiegelt an beiden Faltlinien: Figur {0}', 'Chaque trou traverse quatre épaisseurs : il apparaît dans les quatre quarts, en miroir par rapport aux deux plis : figure {0}', 'Cada agujero atraviesa cuatro capas, así que aparece en los cuatro cuartos, reflejado respecto a los dos pliegues: figura {0}');
+  X('كل ثقب يمر في طبقتين، فيظهر مرتين متقابلتين حول خط الطي: الشكل {0}', 'Each hole goes through two layers, so it shows up twice, mirrored across the fold line: figure {0}', 'Varje hål går genom två lager och syns därför två gånger, speglat kring viklinjen: figur {0}', 'Jedes Loch geht durch zwei Lagen und erscheint deshalb zweimal, gespiegelt an der Faltlinie: Figur {0}', 'Chaque trou traverse deux épaisseurs : il apparaît deux fois, en miroir par rapport au pli : figure {0}', 'Cada agujero atraviesa dos capas, así que aparece dos veces, reflejado respecto al pliegue: figura {0}');
+  X('أي شكل فيه أقل عدد من النجوم؟', 'Which figure has the fewest stars?', 'Vilken figur har minst antal stjärnor?', 'In welcher Figur sind die wenigsten Sterne?', 'Quelle figure contient le moins d’étoiles ?', '¿Qué figura tiene menos estrellas?');
+  X('أي شكل فيه أكبر عدد من النجوم؟', 'Which figure has the most stars?', 'Vilken figur har flest stjärnor?', 'In welcher Figur sind die meisten Sterne?', 'Quelle figure contient le plus d’étoiles ?', '¿Qué figura tiene más estrellas?');
+  X('في الشكل {0} أقل عدد من النجوم', 'Figure {0} has the fewest stars', 'Figur {0} har minst antal stjärnor', 'In Figur {0} sind die wenigsten Sterne', 'La figure {0} contient le moins d’étoiles', 'La figura {0} es la que tiene menos estrellas');
+  X('في الشكل {0} أكبر عدد من النجوم', 'Figure {0} has the most stars', 'Figur {0} har flest stjärnor', 'In Figur {0} sind die meisten Sterne', 'La figure {0} contient le plus d’étoiles', 'La figura {0} es la que tiene más estrellas');
+  X('أي شكل يطابق تماماً الشكل الذي في الإطار الأصفر؟', 'Which figure is exactly the same as the one in the yellow frame?', 'Vilken figur är precis likadan som den i den gula ramen?', 'Welche Figur ist genau gleich wie die im gelben Rahmen?', 'Quelle figure est exactement la même que celle du cadre jaune ?', '¿Qué figura es exactamente igual a la del marco amarillo?');
+  X('الشكل {0} هو نفسه شكلاً ولوناً', 'Figure {0} is the same in shape and in color', 'Figur {0} är likadan i både form och färg', 'Figur {0} stimmt in Form und Farbe überein', 'La figure {0} est la même, par la forme et par la couleur', 'La figura {0} es igual en forma y en color');
+  X('في الصف الأول تغيّر الشكل كما يدل السهم. أي شكل يأتي مكان علامة الاستفهام إذا تغيّر شكل الصف الثاني بالطريقة نفسها؟', 'In the first row the figure changes as the arrow shows. Which figure replaces the question mark if the figure in the second row changes in the same way?', 'I första raden ändras figuren så som pilen visar. Vilken figur ska stå i stället för frågetecknet om figuren i andra raden ändras på samma sätt?', 'In der ersten Zeile verändert sich die Figur so, wie der Pfeil zeigt. Welche Figur gehört an die Stelle des Fragezeichens, wenn sich die Figur der zweiten Zeile genauso verändert?', 'Dans la première ligne, la figure change comme l’indique la flèche. Quelle figure remplace le point d’interrogation si la figure de la deuxième ligne change de la même façon ?', 'En la primera fila la figura cambia como indica la flecha. ¿Qué figura va en lugar del signo de interrogación si la figura de la segunda fila cambia de la misma manera?');
+  X('في الصف الأول تغيّر شيء واحد: {0}. يتغير في الصف الثاني الشيء نفسه ويبقى غيره: الشكل {1}', 'In the first row one thing changes: {0}. The same thing changes in the second row and the rest stays: figure {1}', 'I första raden ändras en sak: {0}. Samma sak ändras i andra raden och resten är kvar: figur {1}', 'In der ersten Zeile ändert sich eines: {0}. In der zweiten Zeile ändert sich dasselbe, der Rest bleibt: Figur {1}', 'Dans la première ligne, une chose change : {0}. La même chose change dans la deuxième ligne et le reste demeure : figure {1}', 'En la primera fila cambia una cosa: {0}. En la segunda fila cambia lo mismo y lo demás se queda: figura {1}');
+  X('في الصف الأول تغيّر شيئان: {0} و{1}. يتغيران في الصف الثاني بالطريقة نفسها ويبقى غيرهما: الشكل {2}', 'In the first row two things change: {0} and {1}. They change the same way in the second row and the rest stays: figure {2}', 'I första raden ändras två saker: {0} och {1}. De ändras på samma sätt i andra raden och resten är kvar: figur {2}', 'In der ersten Zeile ändert sich zweierlei: {0} und {1}. In der zweiten Zeile ändert sich beides genauso, der Rest bleibt: Figur {2}', 'Dans la première ligne, deux choses changent : {0} et {1}. Elles changent de la même façon dans la deuxième ligne et le reste demeure : figure {2}', 'En la primera fila cambian dos cosas: {0} y {1}. En la segunda fila cambian igual y lo demás se queda: figura {2}');
+  X('في الصف الأول تغيّرت ثلاثة أشياء: {0} و{1} و{2}. تتغير في الصف الثاني بالطريقة نفسها ويبقى الباقي: الشكل {3}', 'In the first row three things change: {0}, {1} and {2}. They change the same way in the second row and the rest stays: figure {3}', 'I första raden ändras tre saker: {0}, {1} och {2}. De ändras på samma sätt i andra raden och resten är kvar: figur {3}', 'In der ersten Zeile ändert sich dreierlei: {0}, {1} und {2}. In der zweiten Zeile ändert sich alles genauso, der Rest bleibt: Figur {3}', 'Dans la première ligne, trois choses changent : {0}, {1} et {2}. Elles changent de la même façon dans la deuxième ligne et le reste demeure : figure {3}', 'En la primera fila cambian tres cosas: {0}, {1} y {2}. En la segunda fila cambian igual y lo demás se queda: figura {3}');
+  X('نوع الشكل', 'the shape', 'formen', 'die Form', 'la forme', 'la forma');
+  X('اللون', 'the color', 'färgen', 'die Farbe', 'la couleur', 'el color');
+  X('الحجم', 'the size', 'storleken', 'die Größe', 'la taille', 'el tamaño');
+  X('النقطة التي في الوسط', 'the dot in the middle', 'pricken i mitten', 'der Punkt in der Mitte', 'le point au milieu', 'el punto del centro');
+  X('السهم يتغير من شكل إلى الذي بعده بقاعدة ثابتة. أي شكل يأتي مكان علامة الاستفهام؟', 'The arrow changes from each figure to the next by a fixed rule. Which figure replaces the question mark?', 'Pilen ändras från en figur till nästa enligt en fast regel. Vilken figur ska stå i stället för frågetecknet?', 'Der Pfeil verändert sich von Figur zu Figur nach einer festen Regel. Welche Figur gehört an die Stelle des Fragezeichens?', 'La flèche change d’une figure à la suivante selon une règle fixe. Quelle figure remplace le point d’interrogation ?', 'La flecha cambia de una figura a la siguiente según una regla fija. ¿Qué figura va en lugar del signo de interrogación?');
+  X('الدوران باتجاه عقارب الساعة يزيد في كل خطوة: {0} ثم {1} ثم {2} ثم {3}، فالتالي {4}', 'The clockwise turn grows at every step: {0}, then {1}, then {2}, then {3}, so the next is {4}', 'Vridningen medurs ökar för varje steg: {0}, sedan {1}, sedan {2}, sedan {3}, alltså är nästa {4}', 'Die Drehung im Uhrzeigersinn wächst bei jedem Schritt: {0}, dann {1}, dann {2}, dann {3}, also folgt {4}', 'La rotation dans le sens des aiguilles d’une montre augmente à chaque pas : {0}, puis {1}, puis {2}, puis {3} ; la suivante est donc {4}', 'El giro en el sentido de las agujas del reloj aumenta en cada paso: {0}, luego {1}, luego {2}, luego {3}; el siguiente es {4}');
+  X('الدوران عكس عقارب الساعة يزيد في كل خطوة: {0} ثم {1} ثم {2} ثم {3}، فالتالي {4}', 'The counterclockwise turn grows at every step: {0}, then {1}, then {2}, then {3}, so the next is {4}', 'Vridningen moturs ökar för varje steg: {0}, sedan {1}, sedan {2}, sedan {3}, alltså är nästa {4}', 'Die Drehung gegen den Uhrzeigersinn wächst bei jedem Schritt: {0}, dann {1}, dann {2}, dann {3}, also folgt {4}', 'La rotation dans le sens inverse des aiguilles d’une montre augmente à chaque pas : {0}, puis {1}, puis {2}, puis {3} ; la suivante est donc {4}', 'El giro en sentido contrario a las agujas del reloj aumenta en cada paso: {0}, luego {1}, luego {2}, luego {3}; el siguiente es {4}');
+  X('السهم يدور {0} باتجاه عقارب الساعة في كل خطوة', 'The arrow turns {0} clockwise at every step', 'Pilen vrids {0} medurs för varje steg', 'Der Pfeil dreht sich bei jedem Schritt um {0} im Uhrzeigersinn', 'La flèche tourne de {0} dans le sens des aiguilles d’une montre à chaque pas', 'La flecha gira {0} en el sentido de las agujas del reloj en cada paso');
+  X('السهم يدور {0} عكس عقارب الساعة في كل خطوة', 'The arrow turns {0} counterclockwise at every step', 'Pilen vrids {0} moturs för varje steg', 'Der Pfeil dreht sich bei jedem Schritt um {0} gegen den Uhrzeigersinn', 'La flèche tourne de {0} dans le sens inverse des aiguilles d’une montre à chaque pas', 'La flecha gira {0} en sentido contrario a las agujas del reloj en cada paso');
+  X('اللونان يتبادلان', 'The two colors take turns', 'De två färgerna turas om', 'Die beiden Farben wechseln sich ab', 'Les deux couleurs alternent', 'Los dos colores se alternan');
+  X('الألوان الثلاثة تتكرر بالترتيب نفسه', 'The three colors repeat in the same order', 'De tre färgerna upprepas i samma ordning', 'Die drei Farben wiederholen sich in derselben Reihenfolge', 'Les trois couleurs se répètent dans le même ordre', 'Los tres colores se repiten en el mismo orden');
+  X('مكعب كبير من {0} مكعباً صغيراً، دُهنت أوجهه الستة من الخارج ثم فُكّ.', 'A big cube made of {0} small cubes was painted on its six faces, then taken apart.', 'En stor kub av {0} småkuber målades på sina sex sidor och togs sedan isär.', 'Ein großer Würfel aus {0} kleinen Würfeln wurde auf seinen sechs Seiten angemalt und dann zerlegt.', 'Un grand cube fait de {0} petits cubes a été peint sur ses six faces, puis démonté.', 'Un cubo grande de {0} cubos pequeños se pintó por sus seis caras y luego se desmontó.');
+  X('كم مكعباً صغيراً دُهنت ثلاثة من أوجهه؟', 'How many small cubes have three painted faces?', 'Hur många småkuber har tre målade sidor?', 'Wie viele kleine Würfel haben drei angemalte Seiten?', 'Combien de petits cubes ont trois faces peintes ?', '¿Cuántos cubos pequeños tienen tres caras pintadas?');
+  X('كم مكعباً صغيراً دُهن وجهان فقط من أوجهه؟', 'How many small cubes have exactly two painted faces?', 'Hur många småkuber har precis två målade sidor?', 'Wie viele kleine Würfel haben genau zwei angemalte Seiten?', 'Combien de petits cubes ont exactement deux faces peintes ?', '¿Cuántos cubos pequeños tienen exactamente dos caras pintadas?');
+  X('كم مكعباً صغيراً دُهن وجه واحد فقط من أوجهه؟', 'How many small cubes have exactly one painted face?', 'Hur många småkuber har precis en målad sida?', 'Wie viele kleine Würfel haben genau eine angemalte Seite?', 'Combien de petits cubes ont exactement une face peinte ?', '¿Cuántos cubos pequeños tienen exactamente una cara pintada?');
+  X('كم مكعباً صغيراً لم يُدهن أي وجه من أوجهه؟', 'How many small cubes have no painted face at all?', 'Hur många småkuber har ingen målad sida alls?', 'Wie viele kleine Würfel haben gar keine angemalte Seite?', 'Combien de petits cubes n’ont aucune face peinte ?', '¿Cuántos cubos pequeños no tienen ninguna cara pintada?');
+  X('هي مكعبات الزوايا الثماني، وعدد الزوايا 8 في أي مكعب', 'They are the corner cubes, and every cube has 8 corners', 'Det är hörnkuberna, och varje kub har 8 hörn', 'Das sind die Eckwürfel, und jeder Würfel hat 8 Ecken', 'Ce sont les cubes des coins, et tout cube a 8 coins', 'Son los cubos de las esquinas, y todo cubo tiene 8 esquinas');
+  X('هي المكعبات التي على الأحرف بين الزوايا: 12 حرفاً، فالعدد {0}', 'They are the cubes along the edges between the corners: 12 edges, so {0}', 'Det är kuberna längs kanterna mellan hörnen: 12 kanter, alltså {0}', 'Das sind die Würfel an den Kanten zwischen den Ecken: 12 Kanten, also {0}', 'Ce sont les cubes des arêtes, entre les coins : 12 arêtes, donc {0}', 'Son los cubos de las aristas, entre las esquinas: 12 aristas, así que {0}');
+  X('هي المكعبات التي في وسط الأوجه: 6 أوجه، فالعدد {0}', 'They are the cubes in the middle of the faces: 6 faces, so {0}', 'Det är kuberna mitt på sidorna: 6 sidor, alltså {0}', 'Das sind die Würfel in der Mitte der Seiten: 6 Seiten, also {0}', 'Ce sont les cubes du milieu des faces : 6 faces, donc {0}', 'Son los cubos del centro de las caras: 6 caras, así que {0}');
+  X('هي المكعبات الداخلية التي لا يظهر منها شيء: {0}', 'They are the inner cubes, with nothing showing on the outside: {0}', 'Det är de inre kuberna som inte syns utifrån: {0}', 'Das sind die inneren Würfel, von denen außen nichts zu sehen ist: {0}', 'Ce sont les cubes de l’intérieur, dont rien n’est visible : {0}', 'Son los cubos interiores, de los que no se ve nada por fuera: {0}');
+  X('الشمال', 'North', 'Norr', 'Norden', 'Nord', 'Norte');
+  X('الشرق', 'East', 'Öster', 'Osten', 'Est', 'Este');
+  X('الجنوب', 'South', 'Söder', 'Süden', 'Sud', 'Sur');
+  X('الغرب', 'West', 'Väster', 'Westen', 'Ouest', 'Oeste');
+  X('تقف ووجهك إلى الشمال.', 'You are standing and facing north.', 'Du står vänd mot norr.', 'Du stehst und schaust nach Norden.', 'Tu es debout, tourné vers le nord.', 'Estás de pie mirando hacia el norte.');
+  X('تقف ووجهك إلى الشرق.', 'You are standing and facing east.', 'Du står vänd mot öster.', 'Du stehst und schaust nach Osten.', 'Tu es debout, tourné vers l’est.', 'Estás de pie mirando hacia el este.');
+  X('تقف ووجهك إلى الجنوب.', 'You are standing and facing south.', 'Du står vänd mot söder.', 'Du stehst und schaust nach Süden.', 'Tu es debout, tourné vers le sud.', 'Estás de pie mirando hacia el sur.');
+  X('تقف ووجهك إلى الغرب.', 'You are standing and facing west.', 'Du står vänd mot väster.', 'Du stehst und schaust nach Westen.', 'Tu es debout, tourné vers l’ouest.', 'Estás de pie mirando hacia el oeste.');
+  X('ربع دورة إلى اليمين', 'a quarter turn to the right', 'ett kvarts varv åt höger', 'eine Vierteldrehung nach rechts', 'un quart de tour à droite', 'un cuarto de vuelta a la derecha');
+  X('نصف دورة', 'a half turn', 'ett halvt varv', 'eine halbe Drehung', 'un demi-tour', 'media vuelta');
+  X('ربع دورة إلى اليسار', 'a quarter turn to the left', 'ett kvarts varv åt vänster', 'eine Vierteldrehung nach links', 'un quart de tour à gauche', 'un cuarto de vuelta a la izquierda');
+  X('تستدير {0}، ثم {1}.', 'You make {0}, then {1}.', 'Du vrider dig {0} och sedan {1}.', 'Du machst {0}, dann {1}.', 'Tu fais {0}, puis {1}.', 'Das {0} y luego {1}.');
+  X('تستدير {0}، ثم {1}، ثم {2}.', 'You make {0}, then {1}, then {2}.', 'Du vrider dig {0}, sedan {1} och sedan {2}.', 'Du machst {0}, dann {1}, dann {2}.', 'Tu fais {0}, puis {1}, puis {2}.', 'Das {0}, luego {1} y luego {2}.');
+  X('تستدير {0}، ثم {1}، ثم {2}، ثم {3}.', 'You make {0}, then {1}, then {2}, then {3}.', 'Du vrider dig {0}, sedan {1}, sedan {2} och sedan {3}.', 'Du machst {0}, dann {1}, dann {2}, dann {3}.', 'Tu fais {0}, puis {1}, puis {2}, puis {3}.', 'Das {0}, luego {1}, luego {2} y luego {3}.');
+  X('إلى أين يصير وجهك؟', 'Which way are you facing now?', 'Åt vilket håll är du vänd nu?', 'Wohin schaust du jetzt?', 'Vers où es-tu tourné maintenant ?', '¿Hacia dónde miras ahora?');
+  X('نتابع الوجه بعد كل استدارة: {0}', 'Follow the direction after each turn: {0}', 'Följ riktningen efter varje vridning: {0}', 'Verfolge die Richtung nach jeder Drehung: {0}', 'On suit la direction après chaque tour : {0}', 'Sigue la dirección después de cada giro: {0}');
+  /* الدفعة الثالثة (2026-12-30): إكس أو، المصابيح، الروبوت */
+  X('في لعبة إكس أو، الدور على O. في أي خانة يلعب ليفوز فوراً؟', 'In tic-tac-toe it is O’s turn. In which cell does O win at once?', 'I luffarschack är det O:s tur. I vilken ruta vinner O direkt?', 'Bei Tic-Tac-Toe ist O am Zug. In welchem Feld gewinnt O sofort?', 'Au morpion, c’est à O de jouer. Dans quelle case O gagne-t-il tout de suite ?', 'En el tres en raya le toca a O. ¿En qué casilla gana O de inmediato?');
+  X('في لعبة إكس أو، الدور على O. في أي خانة يجب أن يلعب حتى لا يخسر؟', 'In tic-tac-toe it is O’s turn. In which cell must O play so as not to lose?', 'I luffarschack är det O:s tur. I vilken ruta måste O spela för att inte förlora?', 'Bei Tic-Tac-Toe ist O am Zug. In welches Feld muss O setzen, um nicht zu verlieren?', 'Au morpion, c’est à O de jouer. Dans quelle case O doit-il jouer pour ne pas perdre ?', 'En el tres en raya le toca a O. ¿En qué casilla debe jugar O para no perder?');
+  X('في لعبة إكس أو، الدور على O. في أي خانة يلعب ليضمن الفوز مهما لعب X بعده؟', 'In tic-tac-toe it is O’s turn. In which cell does O make sure of winning, whatever X plays next?', 'I luffarschack är det O:s tur. I vilken ruta ska O spela för att säkert vinna, vad X än gör sedan?', 'Bei Tic-Tac-Toe ist O am Zug. In welches Feld setzt O, um sicher zu gewinnen, egal was X danach spielt?', 'Au morpion, c’est à O de jouer. Dans quelle case O s’assure-t-il la victoire, quoi que X joue ensuite ?', 'En el tres en raya le toca a O. ¿En qué casilla se asegura O la victoria, juegue lo que juegue X después?');
+  X('الخانة {0} تكمل ثلاث O في خط واحد', 'Cell {0} completes three O’s in a line', 'Ruta {0} ger tre O i rad', 'Feld {0} vervollständigt drei O in einer Reihe', 'La case {0} complète trois O alignés', 'La casilla {0} completa tres O en línea');
+  X('X يهدد بإكمال خط، والخانة {0} وحدها تمنعه', 'X threatens to complete a line, and only cell {0} stops it', 'X hotar att få tre i rad, och bara ruta {0} stoppar det', 'X droht, eine Reihe zu vervollständigen, und nur Feld {0} verhindert das', 'X menace de compléter une ligne, et seule la case {0} l’en empêche', 'X amenaza con completar una línea, y solo la casilla {0} lo impide');
+  X('اللعب في الخانة {0} يصنع تهديدين في خطين معاً، و X لا يسدّ إلا واحداً', 'Playing cell {0} makes two threats on two lines at once, and X can block only one', 'Ett drag i ruta {0} ger två hot på två linjer samtidigt, och X kan bara stoppa ett', 'Ein Zug auf Feld {0} schafft zwei Drohungen auf zwei Linien zugleich, und X kann nur eine abwehren', 'Jouer en case {0} crée deux menaces sur deux lignes à la fois, et X ne peut en bloquer qu’une', 'Jugar en la casilla {0} crea dos amenazas en dos líneas a la vez, y X solo puede tapar una');
+  X('كل مصباح تضغطه ينقلب حاله هو والمصابيح الملاصقة له فوقه وتحته وعن جانبيه: المضيء ينطفئ والمطفأ يضيء.', 'Pressing a lamp flips that lamp and the lamps right next to it above, below and on each side: lit ones go out and dark ones light up.', 'När man trycker på en lampa växlar den och lamporna precis intill den, ovanför, under och på sidorna: tända släcks och släckta tänds.', 'Drückt man eine Lampe, wechseln sie und die Lampen direkt daneben, darüber und darunter: leuchtende gehen aus, dunkle gehen an.', 'Appuyer sur une lampe l’inverse, avec ses voisines du dessus, du dessous et des côtés : les allumées s’éteignent, les éteintes s’allument.', 'Al pulsar una lámpara cambian ella y las que tiene justo al lado, arriba, abajo y a los lados: las encendidas se apagan y las apagadas se encienden.');
+  X('أي مصباحين تضغطهما لتضيء المصابيح كلها؟', 'Which two lamps do you press so that all the lamps are lit?', 'Vilka två lampor ska du trycka på för att alla lampor ska lysa?', 'Welche zwei Lampen drückst du, damit alle Lampen leuchten?', 'Sur quelles deux lampes appuyer pour tout allumer ?', '¿Qué dos lámparas pulsas para encenderlas todas?');
+  X('أي مصباح تضغطه لتضيء المصابيح كلها؟', 'Which lamp do you press so that all the lamps are lit?', 'Vilken lampa ska du trycka på för att alla lampor ska lysa?', 'Welche Lampe drückst du, damit alle Lampen leuchten?', 'Sur quelle lampe appuyer pour tout allumer ?', '¿Qué lámpara pulsas para encenderlas todas?');
+  X('ضغط {0} ثم {1} يقلب كل مصباح مطفأ مرة واحدة، ولا يمسّ المضيء أو يقلبه مرتين، فتضيء كلها', 'Pressing {0} and then {1} flips every dark lamp once and leaves each lit lamp alone or flips it twice, so all end up lit', 'Trycker man på {0} och sedan {1} växlas varje släckt lampa en gång, och de tända rörs inte eller växlas två gånger, så alla lyser', 'Drückt man {0} und dann {1}, wechselt jede dunkle Lampe einmal, und die leuchtenden bleiben unberührt oder wechseln zweimal: alle leuchten', 'Appuyer sur {0} puis sur {1} inverse chaque lampe éteinte une fois et laisse les allumées intactes ou les inverse deux fois : toutes sont allumées', 'Pulsar {0} y luego {1} cambia una vez cada lámpara apagada y deja las encendidas sin tocar o las cambia dos veces: todas quedan encendidas');
+  X('المصابيح المطفأة هي المصباح {0} وما يلاصقه بالضبط، فضغطه يضيئها كلها', 'The dark lamps are exactly lamp {0} and the ones next to it, so pressing it lights them all', 'De släckta lamporna är precis lampa {0} och dem intill den, så ett tryck på den tänder alla', 'Dunkel sind genau Lampe {0} und ihre direkten Nachbarn; ein Druck auf sie lässt alle leuchten', 'Les lampes éteintes sont exactement la lampe {0} et ses voisines : appuyer dessus les allume toutes', 'Las apagadas son exactamente la lámpara {0} y sus vecinas, así que al pulsarla se encienden todas');
+  X('الروبوت يتحرك خانة واحدة مع كل سهم، سهماً بعد سهم بترتيب أرقامها. في أي خانة مرقّمة يقف في النهاية؟', 'The robot moves one cell for each arrow, one arrow after another in the order of their numbers. In which numbered cell does it stop at the end?', 'Roboten flyttar en ruta för varje pil, en pil i taget i nummerordning. I vilken numrerad ruta stannar den till slut?', 'Der Roboter geht für jeden Pfeil ein Feld weiter, Pfeil für Pfeil in der Reihenfolge der Nummern. In welchem nummerierten Feld bleibt er am Ende stehen?', 'Le robot avance d’une case par flèche, une flèche après l’autre dans l’ordre des numéros. Dans quelle case numérotée s’arrête-t-il à la fin ?', 'El robot avanza una casilla por cada flecha, una flecha tras otra en el orden de sus números. ¿En qué casilla numerada se detiene al final?');
+  X('نتبع الأسهم خطوة خطوة من خانة الروبوت، فننتهي عند الخانة {0}', 'Following the arrows step by step from the robot’s cell ends at cell {0}', 'Följer man pilarna steg för steg från robotens ruta hamnar man i ruta {0}', 'Folgt man den Pfeilen Schritt für Schritt vom Feld des Roboters aus, landet man auf Feld {0}', 'En suivant les flèches pas à pas depuis la case du robot, on arrive à la case {0}', 'Siguiendo las flechas paso a paso desde la casilla del robot se llega a la casilla {0}');
 })();
 
 /* ===== geo-i18n.js ===== */
@@ -7790,6 +7907,804 @@ PZ.order = function (d) {
     why: TF('الترتيب من ' + A[2] + ' إلى ' + A[3] + ': {0}', ppl.join(tr('، ثم '))), dbg: { ppl: ppl, clues: clues, target: target, more: A[0], less: A[1] } };
 };
 
+/* ====================== أشكال أسئلة جديدة (طلب المالك 2026-12-30: «ما في إبداعات… بدي تنويع») ======================
+   كل نمط هنا شكل سؤال لم يكن في اللعبة. ما يُرقَّم جنباً إلى جنب يبدأ من جهة القراءة: mx يعكس الإحداثي الأفقي في العربية (D97). */
+function mx(x) { return RTL ? FW - x : x; }
+function optBox(cx, cy, w, h, n, dim, hi) {
+  return '<rect x="' + f1(cx - w / 2) + '" y="' + f1(cy - h / 2) + '" width="' + w + '" height="' + h + '" rx="10" fill="' + (hi ? '#d7f5e5' : '#fff') + '" stroke="' + INK + '" stroke-width="4"' + (dim ? ' opacity="0.3"' : '') + '/>' + badge(cx, cy - h / 2 - 30, n);
+}
+var FIGN = ['الشكل 1', 'الشكل 2', 'الشكل 3', 'الشكل 4'];
+function figOpts() { return [tr(FIGN[0]), tr(FIGN[1]), tr(FIGN[2]), tr(FIGN[3])]; }
+
+/* ---------- شبكة الأشكال: 3×3، كل صفة متغيرة (الشكل، اللون، العدد) تظهر بكل قيمة مرة في كل صف وكل عمود؛ الخانة الأخيرة ناقصة ---------- */
+PZ.matrix = function (d) {
+  var nv = d <= 1 ? 1 : d === 2 ? 2 : 3, shp = shuffle(['cir', 'sq', 'tri', 'star', 'dia']).slice(0, 3), col = shuffle([0, 1, 2, 3]).slice(0, 3), A = [], ans, opts = [], pool = [], rest = [], k, v, o, i, okI;
+  function latin() { var p = shuffle([0, 1, 2]), st = pick([1, 2]), rows = shuffle([0, 1, 2]), cs = shuffle([0, 1, 2]), g = [], r, c; for (r = 0; r < 3; r++) { g.push([]); for (c = 0; c < 3; c++) g[r].push(p[(rows[r] * st + cs[c]) % 3]); } return g; }
+  function flat(x) { return [[x, x, x], [x, x, x], [x, x, x]]; }
+  A[0] = latin(); A[1] = nv >= 2 ? latin() : flat(rnd(3)); A[2] = nv >= 3 ? latin() : flat(0);
+  ans = [A[0][2][2], A[1][2][2], A[2][2][2]];
+  /* الاختيارات: الجواب، وثلاثة يخالف كل منها الجواب في صفة واحدة: المتغيرة أولاً ثم الثابتة */
+  for (k = 0; k < 3; k++) for (v = 0; v < 3; v++) if (v !== ans[k]) { o = ans.slice(); o[k] = v; (k < nv ? pool : rest).push(o); }
+  opts = shuffle(pool).slice(0, 3); rest = shuffle(rest); while (opts.length < 3) opts.push(rest.pop());
+  opts.push(ans); opts = shuffle(opts); okI = opts.indexOf(ans);
+  function cell(cx, cy, c, z) {
+    var n = c[2] + 1, rr = n === 1 ? z * 0.3 : n === 2 ? z * 0.19 : z * 0.125, gap = rr * 2.3, s = '', i;
+    for (i = 0; i < n; i++) s += grp(cx + (i - (n - 1) / 2) * gap, cy, 0, PCOL[col[c[1]]].hex, shapeBody(shp[c[0]], rr));
+    return s;
+  }
+  function draw(mark) {
+    var s = '', r, c, x, y, gx = 26, gy = 26, cw = 92, ch = 89;
+    for (r = 0; r < 3; r++) for (c = 0; c < 3; c++) {
+      x = mx(gx + cw / 2 + c * cw); y = gy + ch / 2 + r * ch;
+      s += '<rect x="' + f1(x - cw / 2) + '" y="' + f1(y - ch / 2) + '" width="' + cw + '" height="' + ch + '" fill="' + (r === 2 && c === 2 ? (mark ? '#d7f5e5' : '#ffe9a6') : '#fff') + '" stroke="' + INK + '" stroke-width="4"/>';
+      if (r === 2 && c === 2) s += mark ? cell(x, y, ans, cw) : tx(x, y, '?', 54);
+      else s += cell(x, y, [A[0][r][c], A[1][r][c], A[2][r][c]], cw);
+    }
+    for (i = 0; i < 4; i++) { x = mx(436 + i * 140); s += optBox(x, 196, 112, 112, i + 1, mark && i !== okI, mark && i === okI) + '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + cell(x, 196, opts[i], 112) + '</g>'; }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: tr('أي شكل يكمل الشبكة مكان علامة الاستفهام؟'), o: figOpts(), ok: okI, vis: draw(0), rev: draw(1),
+    why: nv === 1 ? tr('في كل صف وكل عمود ثلاثة أشكال مختلفة، والناقص هو الذي لم يظهر في الصف الأخير') : nv === 2 ? tr('كل شكل وكل لون يظهر مرة واحدة في كل صف وكل عمود') : tr('كل شكل وكل لون وكل عدد يظهر مرة واحدة في كل صف وكل عمود'),
+    dbg: { A: A, opts: opts, nv: nv } };
+};
+
+/* ---------- سودوكو صغير 4×4: رقم خانة واحدة ---------- */
+var SUDO4 = null;
+function sudoAll() {
+  var out = [], g = [];
+  function okAt(p, v) { var r = p >> 2, c = p & 3, j; for (j = 0; j < p; j++) if (g[j] === v && ((j >> 2) === r || (j & 3) === c || ((j >> 3) === (r >> 1) && ((j & 3) >> 1) === (c >> 1)))) return false; return true; }
+  function go(p) { var v; if (p === 16) { out.push(g.slice()); return; } for (v = 1; v <= 4; v++) if (okAt(p, v)) { g[p] = v; go(p + 1); } g.length = p; }
+  go(0);
+  return out;
+}
+PZ.sudo = function (d) {
+  var all = SUDO4 || (SUDO4 = sudoAll()), sol, show, t, i, guard = 0, r, c, U, u, n, seen, k, full, naked, forced, unit, vals, v, why, good;
+  d = Math.max(0, Math.min(2, d));
+  function peers(kind) { var a = [], j; for (j = 0; j < 16; j++) if (j !== t && (kind === 0 ? (j >> 2) === r : kind === 1 ? (j & 3) === c : ((j >> 3) === (r >> 1) && ((j & 3) >> 1) === (c >> 1)))) a.push(j); return a; }
+  do {
+    sol = pick(all); t = rnd(16); r = t >> 2; c = t & 3; show = [];
+    for (i = 0; i < 16; i++) show.push(i !== t && Math.random() < (d === 0 ? 0.55 : d === 1 ? 0.5 : 0.4) ? 1 : 0);
+    n = 0; for (i = 0; i < 16; i++) n += show[i];
+    full = -1; seen = {};
+    for (k = 0; k < 3; k++) { U = peers(k); u = 0; for (i = 0; i < U.length; i++) if (show[U[i]]) { u++; seen[sol[U[i]]] = 1; } if (u === 3 && full < 0) full = k; }
+    vals = []; for (v = 1; v <= 4; v++) if (seen[v]) vals.push(v);
+    naked = vals.length === 3;
+    forced = true; for (i = 0; i < all.length && forced; i++) { for (k = 0; k < 16; k++) if (show[k] && all[i][k] !== sol[k]) break; if (k === 16 && all[i][t] !== sol[t]) forced = false; }
+    good = n >= 5 && n <= 10 && (d === 0 ? full >= 0 : d === 1 ? full < 0 && naked : !naked && forced);
+  } while (!good && ++guard < 3000);
+  v = sol[t];
+  if (full >= 0) { unit = peers(full); vals = []; for (i = 0; i < 3; i++) vals.push(sol[unit[i]]); vals.sort(); }
+  why = full >= 0 ? TF(full === 0 ? 'في صفه {0}، فالناقص {1}' : full === 1 ? 'في عموده {0}، فالناقص {1}' : 'في مربعه {0}، فالناقص {1}', LT(vals.join(' ')), v) : naked ? TF('في صفه وعموده ومربعه معاً {0}، فلا يبقى إلا {1}', LT(vals.join(' ')), v) : TF('تُملأ خانات أخرى أولاً، وكل إكمال صحيح للشبكة يضع هنا {0}', v);
+  function draw(mark) {
+    var s = '', z = 64, gx = (FW - 4 * z) / 2, gy = 32, i, x, y;
+    for (i = 0; i < 16; i++) {
+      x = gx + (i & 3) * z; y = gy + (i >> 2) * z;
+      s += '<rect x="' + x + '" y="' + y + '" width="' + z + '" height="' + z + '" fill="' + (i === t ? (mark ? '#d7f5e5' : '#ffe9a6') : '#fff') + '" stroke="' + INK + '" stroke-width="2"/>';
+      if (i === t) s += tx(x + z / 2, y + z / 2, mark ? v : '?', 44, mark ? '#1f7a57' : INK); else if (show[i]) s += tx(x + z / 2, y + z / 2, sol[i], 40);
+    }
+    s += '<rect x="' + gx + '" y="' + gy + '" width="' + 4 * z + '" height="' + 4 * z + '" fill="none" stroke="' + INK + '" stroke-width="6"/>' + ln(gx + 2 * z, gy, gx + 2 * z, gy + 4 * z, 6) + ln(gx, gy + 2 * z, gx + 4 * z, gy + 2 * z, 6);
+    return fig(s);
+  }
+  return { c: tr('منطق'), q: tr('في كل صف وكل عمود وكل مربع صغير الأرقام من 1 إلى 4، كل رقم مرة واحدة. ما الرقم مكان علامة الاستفهام؟'), o: ['1', '2', '3', '4'], ok: v - 1, vis: draw(0), rev: draw(1), why: why,
+    dbg: { show: show, sol: sol, t: t, d: d } };
+};
+
+/* ---------- التماثل: أربعة أشكال على شبكة، وخط منقّط في وسط كل شكل ---------- */
+PZ.sym = function (d) {
+  var N = d <= 0 ? 4 : 6, inv = d >= 2 ? 1 : 0, odd = rnd(4), G = [], keys = {}, k, g, r, c, guard, key, nd, tries, on, x, bad = [];
+  function make() { var g = [], r, c, row, on = 0; for (r = 0; r < N; r++) { row = []; for (c = 0; c < N / 2; c++) row.push(Math.random() < 0.55 ? 1 : 0); for (c = N / 2 - 1; c >= 0; c--) row.push(row[c]); for (c = 0; c < N; c++) on += row[c]; g.push(row); } return on >= N * N * 0.3 && on <= N * N * 0.75 ? g : make(); }
+  for (k = 0; k < 4; k++) {
+    guard = 0;
+    do {
+      g = make(); nd = 0;
+      if ((k === odd) === !!inv) {      /* شكل غير متماثل: شكل متماثل قُلبت فيه خانة (أو خانتان في أخف درجة) في نصف واحد */
+        tries = d <= 0 ? 2 : 1;
+        while (nd < tries) { r = rnd(N); c = rnd(N); if (g[r][c] !== g[r][N - 1 - c]) continue; g[r][c] = 1 - g[r][c]; nd++; }
+      }
+      key = g.join(';');
+    } while (keys[key] && ++guard < 50);
+    keys[key] = 1; G.push(g);
+  }
+  function isSym(g) { var r, c; for (r = 0; r < N; r++) for (c = 0; c < N / 2; c++) if (g[r][c] !== g[r][N - 1 - c]) return false; return true; }
+  function draw(mark) {
+    var s = '', z = N === 4 ? 36 : 25, k, r, c, cx, x0, y0;
+    for (k = 0; k < 4; k++) {
+      cx = mx(120 + k * 240); x0 = cx - N * z / 2; y0 = 190 - N * z / 2;
+      s += '<g' + (mark && k !== odd ? ' opacity="0.3"' : '') + '>';
+      for (r = 0; r < N; r++) for (c = 0; c < N; c++) s += '<rect x="' + f1(x0 + c * z) + '" y="' + f1(y0 + r * z) + '" width="' + z + '" height="' + z + '" fill="' + (G[k][r][c] ? (mark && k === odd && inv && G[k][r][c] !== G[k][r][N - 1 - c] ? '#e8472b' : '#3f7ef0') : (mark && k === odd && inv && G[k][r][c] !== G[k][r][N - 1 - c] ? '#f7c5bb' : '#fff')) + '" stroke="' + INK + '" stroke-width="2"/>';
+      s += ln(cx, y0 - 12, cx, y0 + N * z + 12, 4, '#e8472b', ' stroke-dasharray="9 8"') + '</g>' + badge(cx, 38, k + 1);
+    }
+    return fig(s);
+  }
+  return { c: tr('دقة ملاحظة'), q: inv ? tr('ثلاثة من هذه الأشكال يتطابق نصفاها إذا طُويت على الخط المنقّط. أيّها لا يتطابق نصفاه؟') : tr('أي شكل يتطابق نصفاه تماماً إذا طُوي على الخط المنقّط؟'), o: figOpts(), ok: odd, vis: draw(0), rev: draw(1),
+    why: inv ? TF('في الشكل {0} مربع ملوّن في نصف لا يقابله مربع ملوّن في النصف الآخر', odd + 1) : TF('الشكل {0} وحده نصفاه صورتان متقابلتان حول الخط', odd + 1), dbg: { G: G, inv: inv, N: N } };
+};
+
+/* ---------- نشر المكعب: أي شكل من ستة مربعات يُطوى مكعباً؟ ---------- */
+/* الأوجه التي تقع عليها مربعات الشكل عند الطي: مكعب يتدحرج على المربعات، ولكل مربع الوجه الذي يلامسه. الشكل نشرٌ لمكعب إن اختلفت الأوجه الستة. */
+function netFaces(cells) {
+  var at = {}, i, q = [0], out = [], o, p, k, n, j, DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (i = 0; i < cells.length; i++) at[cells[i][0] + ',' + cells[i][1]] = i;
+  out[0] = [0, 1, 2, 3, 4, 5];      /* [أسفل، أعلى، شمال، جنوب، شرق، غرب] */
+  while (q.length) {
+    i = q.shift(); o = out[i];
+    for (k = 0; k < 4; k++) {
+      j = at[(cells[i][0] + DIR[k][0]) + ',' + (cells[i][1] + DIR[k][1])];
+      if (j === undefined || out[j]) continue;
+      n = k === 0 ? [o[4], o[5], o[2], o[3], o[1], o[0]] : k === 1 ? [o[5], o[4], o[2], o[3], o[0], o[1]] : k === 2 ? [o[3], o[2], o[0], o[1], o[4], o[5]] : [o[2], o[3], o[1], o[0], o[4], o[5]];
+      out[j] = n; q.push(j);
+    }
+  }
+  p = []; for (i = 0; i < cells.length; i++) p.push(out[i][0]);
+  return p;
+}
+function isNet(cells) { var f = netFaces(cells), s = {}, i; for (i = 0; i < f.length; i++) { if (s[f[i]]) return false; s[f[i]] = 1; } return f.length === 6; }
+function polyCanon(c) { var best = null, a = polyNorm(c), i, k; for (i = 0; i < 8; i++) { k = a.join(';'); if (best === null || k < best) best = k; a = polyRot(a); if (i === 3) a = polyFlip(a); } return best; }
+function hexomino() {
+  var base = [[0, 0]], p, q, c, j, has, w = 0, h = 0;
+  while (base.length < 6) {
+    p = pick(base); q = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); c = [p[0] + q[0], p[1] + q[1]]; has = false;
+    for (j = 0; j < base.length; j++) if (base[j][0] === c[0] && base[j][1] === c[1]) has = true;
+    if (!has) base.push(c);
+  }
+  base = polyNorm(base);
+  for (j = 0; j < 6; j++) { if (base[j][0] + 1 > w) w = base[j][0] + 1; if (base[j][1] + 1 > h) h = base[j][1] + 1; }
+  return w <= 4 && h <= 4 ? base : hexomino();
+}
+PZ.net = function (d) {
+  var inv = d >= 3 ? 1 : 0, odd = rnd(4), figs = [], keys = {}, k, f, key, guard, want;
+  for (k = 0; k < 4; k++) {
+    want = (k === odd) !== !!inv;      /* هل هذا الشكل نشر مكعب؟ */
+    guard = 0;
+    do { f = hexomino(); key = polyCanon(f); } while ((isNet(f) !== want || keys[key]) && ++guard < 4000);
+    keys[key] = 1; figs.push(f);
+  }
+  function draw(mark) {
+    var s = '', z = 34, k, t, cx, w, h, cells, fc, cnt, clash;
+    for (k = 0; k < 4; k++) {
+      cells = figs[k]; cx = mx(120 + k * 240); w = 0; h = 0; fc = netFaces(cells); cnt = {};
+      for (t = 0; t < 6; t++) { if (cells[t][0] + 1 > w) w = cells[t][0] + 1; if (cells[t][1] + 1 > h) h = cells[t][1] + 1; cnt[fc[t]] = (cnt[fc[t]] || 0) + 1; }
+      s += '<g' + (mark && k !== odd ? ' opacity="0.3"' : '') + ' stroke="' + INK + '" stroke-width="4" stroke-linejoin="round">';
+      for (t = 0; t < 6; t++) { clash = mark && k === odd && inv && cnt[fc[t]] > 1; s += '<rect x="' + f1(cx - w * z / 2 + cells[t][0] * z) + '" y="' + f1(190 - h * z / 2 + cells[t][1] * z) + '" width="' + z + '" height="' + z + '" fill="' + (clash ? '#e8472b' : '#f4b62b') + '"/>'; }
+      s += '</g>' + badge(cx, 38, k + 1);
+    }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: inv ? tr('ثلاثة من هذه الأشكال تُطوى على خطوطها فتصير مكعبات. أيّها لا يصير مكعباً؟') : tr('أي من هذه الأشكال يُطوى على خطوطه فيصير مكعباً مغلقاً؟'), o: figOpts(), ok: odd, vis: draw(0), rev: draw(1),
+    why: inv ? TF('في الشكل {0} مربعان يقعان على الوجه نفسه عند الطي، فيبقى وجه من المكعب مفتوحاً', odd + 1) : TF('الشكل {0} وحده يغطي أوجه المكعب الستة؛ في كل شكل آخر مربعان يقعان على الوجه نفسه', odd + 1), dbg: { figs: figs, inv: inv } };
+};
+
+/* ---------- الرسم بخط واحد: نقاط على شبكة 3×3 وخطوط بينها؛ يُرسم الشكل بخط واحد إن كانت نقاطه الفردية صفراً أو اثنتين ---------- */
+function strokeOdd(E) { var deg = {}, i, n = 0, k; for (i = 0; i < E.length; i++) { deg[E[i][0]] = (deg[E[i][0]] || 0) + 1; deg[E[i][1]] = (deg[E[i][1]] || 0) + 1; } for (k in deg) if (deg.hasOwnProperty(k) && deg[k] % 2) n++; return n; }
+function strokeConn(E) {
+  var adj = {}, i, seen = {}, q, a, k, cnt = 0, tot = 0;
+  for (i = 0; i < E.length; i++) { (adj[E[i][0]] = adj[E[i][0]] || []).push(E[i][1]); (adj[E[i][1]] = adj[E[i][1]] || []).push(E[i][0]); }
+  for (k in adj) if (adj.hasOwnProperty(k)) tot++;
+  q = [E[0][0]]; seen[E[0][0]] = 1;
+  while (q.length) { a = q.pop(); cnt++; for (i = 0; i < adj[a].length; i++) if (!seen[adj[a][i]]) { seen[adj[a][i]] = 1; q.push(adj[a][i]); } }
+  return cnt === tot;
+}
+function strokeGraph(nE) {
+  var all = [], x, y, E, guard = 0;
+  for (y = 0; y < 3; y++) for (x = 0; x < 3; x++) {
+    if (x < 2) all.push([y * 3 + x, y * 3 + x + 1]);
+    if (y < 2) all.push([y * 3 + x, y * 3 + x + 3]);
+    if (x < 2 && y < 2) all.push(rnd(2) ? [y * 3 + x, y * 3 + x + 4] : [y * 3 + x + 1, y * 3 + x + 3]);      /* قطر واحد في كل خانة، فلا تتقاطع الخطوط إلا عند النقاط */
+  }
+  do { E = shuffle(all).slice(0, nE); } while (!strokeConn(E) && ++guard < 400);
+  return E;
+}
+PZ.stroke = function (d) {
+  var inv = d >= 3 ? 1 : 0, odd = rnd(4), figs = [], keys = {}, k, E, key, guard, want, nE, od;
+  for (k = 0; k < 4; k++) {
+    want = (k === odd) !== !!inv;      /* هل يُرسم بخط واحد؟ */
+    guard = 0;
+    do {
+      nE = d <= 1 ? ri(6, 8) : ri(8, 11); E = strokeGraph(nE); od = strokeOdd(E);
+      key = E.map(function (e) { return Math.min(e[0], e[1]) + '-' + Math.max(e[0], e[1]); }).sort().join(',');
+    } while ((!strokeConn(E) || (od <= 2) !== want || keys[key]) && ++guard < 3000);
+    keys[key] = 1; figs.push(E);
+  }
+  function draw(mark) {
+    var s = '', z = 62, k, i, cx, x0, y0, E, deg, a, b, n;
+    for (k = 0; k < 4; k++) {
+      E = figs[k]; cx = mx(120 + k * 240); x0 = cx - z; y0 = 190 - z; deg = {};
+      s += '<g' + (mark && k !== odd ? ' opacity="0.3"' : '') + '>';
+      for (i = 0; i < E.length; i++) { a = E[i][0]; b = E[i][1]; deg[a] = (deg[a] || 0) + 1; deg[b] = (deg[b] || 0) + 1; s += ln(x0 + (a % 3) * z, y0 + Math.floor(a / 3) * z, x0 + (b % 3) * z, y0 + Math.floor(b / 3) * z, 7, '#3f7ef0'); }
+      for (n = 0; n < 9; n++) if (deg[n]) s += '<circle cx="' + f1(x0 + (n % 3) * z) + '" cy="' + f1(y0 + Math.floor(n / 3) * z) + '" r="9" fill="' + (mark && k === odd && deg[n] % 2 ? '#e8472b' : INK) + '"/>';
+      s += '</g>' + badge(cx, 38, k + 1);
+    }
+    return fig(s);
+  }
+  return { c: tr('ذكاء'), q: inv ? tr('ثلاثة من هذه الأشكال تُرسم بخط واحد، دون رفع القلم ودون المرور على خط مرتين. أيّها لا يُرسم هكذا؟') : tr('أي شكل يمكن رسمه بخط واحد، دون رفع القلم ودون المرور على خط مرتين؟'), o: figOpts(), ok: odd, vis: draw(0), rev: draw(1),
+    why: inv ? TF('في الشكل {0} أكثر من نقطتين يلتقي عند كل منها عدد فردي من الخطوط، فلا يُرسم بخط واحد', odd + 1) : TF('يُرسم الشكل بخط واحد إذا كانت النقاط التي يلتقي عندها عدد فردي من الخطوط اثنتين أو لا شيء، وهذا حال الشكل {0} وحده', odd + 1), dbg: { figs: figs, inv: inv } };
+};
+
+/* ---------- رقم القفل: ثلاثة أرقام مختلفة من 1 إلى 9، وأربعة تلميحات لا يوافقها كلها إلا رقم واحد ---------- */
+var LOCKT = { '1,0': 'رقم واحد صحيح وفي مكانه', '0,1': 'رقم واحد صحيح لكنه في غير مكانه', '0,2': 'رقمان صحيحان وكلاهما في غير مكانه', '0,0': 'لا رقم صحيح' };
+function lockFeed(g, s) { var e = 0, m = 0, i; for (i = 0; i < 3; i++) { if (g[i] === s[i]) e++; else if (s.indexOf(g[i]) >= 0) m++; } return e + ',' + m; }
+var LOCKALL = null;
+PZ.lock = function (d) {
+  var all = LOCKALL, a, b, c, secret, clues, cands, next, g, f, guard = 0, tries, i, j, near = [], opts, n, h, has0, same;
+  if (!all) { all = LOCKALL = []; for (a = 1; a <= 9; a++) for (b = 1; b <= 9; b++) for (c = 1; c <= 9; c++) if (a !== b && a !== c && b !== c) all.push([a, b, c]); }
+  do {
+    secret = pick(all); clues = []; cands = all; tries = 0; has0 = 0;
+    while (clues.length < 4 && cands.length > 1 && tries++ < 300) {
+      g = pick(all); f = lockFeed(g, secret);
+      if (!LOCKT[f] || (f === '0,0' && (has0 || d >= 3))) continue;
+      if (d <= 1 && !has0 && clues.length === 3 && f !== '0,0') continue;      /* أخف درجة: فيها دائماً تلميح «لا رقم صحيح» */
+      same = false; for (i = 0; i < clues.length; i++) if (clues[i].g.join() === g.join()) same = true;
+      if (same) continue;
+      next = []; for (i = 0; i < cands.length; i++) if (lockFeed(g, cands[i]) === f) next.push(cands[i]);
+      if (next.length === cands.length) continue;      /* تلميح لا يضيف شيئاً */
+      clues.push({ g: g, f: f }); cands = next; if (f === '0,0') has0 = 1;
+    }
+  } while ((cands.length !== 1 || clues.length !== 4 || (d <= 1 && !has0)) && ++guard < 600);
+  /* الاختيارات: الرقم، وثلاثة توافق التلميحات كلها إلا واحداً */
+  for (i = 0; i < all.length; i++) { n = 0; for (j = 0; j < clues.length; j++) if (lockFeed(clues[j].g, all[i]) !== clues[j].f) n++; if (n === 1) near.push(all[i]); }
+  opts = shuffle(near).slice(0, 3); while (opts.length < 3) { g = pick(all); if (g !== secret && opts.indexOf(g) < 0) opts.push(g); }
+  opts.push(secret); opts = shuffle(opts);
+  clues = shuffle(clues);
+  h = '<div class="pzbox lines lock">';
+  for (i = 0; i < clues.length; i++) h += '<p><span class="dgs" dir="ltr"><i>' + clues[i].g.join('</i><i>') + '</i></span> ' + tr(LOCKT[clues[i].f]) + '</p>';
+  h += '</div>';
+  return { c: tr('منطق'), q: tr('قفل رقمه ثلاثة أرقام مختلفة. ما رقمه؟'), o: opts.map(function (x) { return LT(x.join(' ')); }), ok: opts.indexOf(secret), vis: h, rev: h,
+    why: TF('{0} هو الرقم الوحيد الذي يوافق التلميحات الأربعة', LT(secret.join(' '))), dbg: { clues: clues, secret: secret, opts: opts } };
+};
+
+/* ---------- للصغار: نمط يتكرر (ما الذي يأتي بعده؟) ---------- */
+PZ.pat = function (d) {
+  var unit = d <= 0 ? pick([[0, 1], [0, 0, 1], [0, 1, 1]]) : pick([[0, 1, 2], [0, 1, 1, 2], [0, 0, 1, 2], [0, 1, 2, 2]]), nEl = d <= 0 ? 2 : 3, els = [], seen = {}, e, k, seq = [], n = 7, ans, opts, extra, i, okI, guard = 0;
+  while (els.length < nEl + 1 && guard++ < 200) { e = [pick(['cir', 'sq', 'tri', 'star']), rnd(4)]; if (!seen[e.join()]) { seen[e.join()] = 1; els.push(e); } }
+  extra = els.pop();
+  for (i = 0; i < n; i++) seq.push(els[unit[i % unit.length]]);
+  ans = els[unit[n % unit.length]];
+  opts = els.slice(); opts.push(extra);
+  while (opts.length < 4) { e = [pick(['cir', 'sq', 'tri', 'star']), rnd(4)]; if (!seen[e.join()]) { seen[e.join()] = 1; opts.push(e); } }
+  opts = shuffle(opts); okI = opts.indexOf(ans);
+  function one(x, y, e, r) { return grp(x, y, 0, PCOL[e[1]].hex, shapeBody(e[0], r)); }
+  function draw(mark) {
+    var s = '', i, x, w = 100, x0 = (FW - (n + 1) * w) / 2 + w / 2;
+    for (i = 0; i <= n; i++) {
+      x = mx(x0 + i * w);
+      if (i < n) s += one(x, 58, seq[i], 32);
+      else s += '<rect x="' + f1(x - 40) + '" y="18" width="80" height="80" rx="10" fill="' + (mark ? '#d7f5e5' : '#ffe9a6') + '" stroke="' + INK + '" stroke-width="4"/>' + (mark ? one(x, 58, ans, 30) : tx(x, 58, '?', 54));
+    }
+    for (i = 0; i < 4; i++) { x = mx(210 + i * 180); s += optBox(x, 240, 100, 100, i + 1, mark && i !== okI, mark && i === okI) + '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + one(x, 240, opts[i], 34) + '</g>'; }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: tr('الأشكال تتكرر بترتيب. أي شكل يأتي مكان علامة الاستفهام؟'), o: figOpts(), ok: okI, vis: draw(0), rev: draw(1), why: unit.length === 2 ? tr('شكلان يتكرران واحداً بعد الآخر') : TF('الترتيب نفسه يتكرر كل {0} أشكال', unit.length),
+    dbg: { seq: seq, unit: unit, opts: opts, n: n } };
+};
+
+/* ---------- للصغار: الأكبر والأصغر ---------- */
+PZ.big = function (d) {
+  var sizes = shuffle(d <= 0 ? [20, 31, 43, 56] : [28, 35, 43, 52]), small = rnd(2), shape = pick(['cir', 'sq', 'tri', 'star']), cols = shuffle([0, 1, 2, 3]), k, best = 0;
+  for (k = 1; k < 4; k++) if (small ? sizes[k] < sizes[best] : sizes[k] > sizes[best]) best = k;
+  function draw(mark) {
+    var s = '', k, cx;
+    for (k = 0; k < 4; k++) { cx = mx(120 + k * 240); s += '<g' + (mark && k !== best ? ' opacity="0.3"' : '') + '>' + grp(cx, 196, 0, PCOL[cols[k]].hex, shapeBody(shape, sizes[k] * 1.6)) + '</g>' + badge(cx, 38, k + 1); }
+    return fig(s);
+  }
+  return { c: tr('دقة ملاحظة'), q: small ? tr('أي شكل هو الأصغر؟') : tr('أي شكل هو الأكبر؟'), o: figOpts(), ok: best, vis: draw(0), rev: draw(1), why: small ? TF('الشكل {0} أصغر من البقية', best + 1) : TF('الشكل {0} أكبر من البقية', best + 1), dbg: { sizes: sizes, small: small } };
+};
+
+/* سهم مستقيم برأس */
+function arrowLn(x1, y1, x2, y2, col, w) {
+  var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L, hw = (w || 7) * 1.75, hl = (w || 7) * 2.9;
+  return ln(x1, y1, x2 - ux * hl * 0.6, y2 - uy * hl * 0.6, w || 7, col || INK) + '<polygon points="' + f1(x2) + ',' + f1(y2) + ' ' + f1(x2 - ux * hl - uy * hw) + ',' + f1(y2 - uy * hl + ux * hw) + ' ' + f1(x2 - ux * hl + uy * hw) + ',' + f1(y2 - uy * hl - ux * hw) + '" fill="' + (col || INK) + '"/>';
+}
+
+/* ---------- أدوات الأشكال المربعة: خانات [x, y, علامة] ---------- */
+/* تدوير ربع دورة مع عقارب الساعة على الشاشة r مرات (بعد قلب أفقي إن طُلب)، ثم إزاحة إلى الركن وترتيب */
+function cellsTf(c, r, flip) {
+  var o = [], i, x, y, k, t, mnx = 99, mny = 99;
+  for (i = 0; i < c.length; i++) { x = flip ? -c[i][0] : c[i][0]; y = c[i][1]; for (k = 0; k < r; k++) { t = x; x = -y; y = t; } o.push([x, y, c[i][2] || 0]); if (x < mnx) mnx = x; if (y < mny) mny = y; }
+  for (i = 0; i < o.length; i++) { o[i][0] -= mnx; o[i][1] -= mny; }
+  o.sort(function (p, q) { return p[1] - q[1] || p[0] - q[0]; });
+  return o;
+}
+function cellsKey(c) { var s = [], i; for (i = 0; i < c.length; i++) s.push(c[i].join(',')); return s.join(';'); }
+function cellsRand(n, lim) {
+  var base = [[0, 0, 0]], p, q, c, j, has, w = 0, h = 0;
+  while (base.length < n) {
+    p = pick(base); q = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); c = [p[0] + q[0], p[1] + q[1], 0]; has = false;
+    for (j = 0; j < base.length; j++) if (base[j][0] === c[0] && base[j][1] === c[1]) has = true;
+    if (!has) base.push(c);
+  }
+  base = cellsTf(base, 0, 0);
+  for (j = 0; j < n; j++) { if (base[j][0] + 1 > w) w = base[j][0] + 1; if (base[j][1] + 1 > h) h = base[j][1] + 1; }
+  return w <= lim && h <= lim ? base : cellsRand(n, lim);
+}
+function cellsDraw(c, cx, cy, z, fill, mark) {
+  var s = '', i, w = 0, h = 0;
+  for (i = 0; i < c.length; i++) { if (c[i][0] + 1 > w) w = c[i][0] + 1; if (c[i][1] + 1 > h) h = c[i][1] + 1; }
+  for (i = 0; i < c.length; i++) s += '<rect x="' + f1(cx - w * z / 2 + c[i][0] * z) + '" y="' + f1(cy - h * z / 2 + c[i][1] * z) + '" width="' + z + '" height="' + z + '" fill="' + (c[i][2] ? mark : fill) + '" stroke="' + INK + '" stroke-width="3"/>';
+  return s;
+}
+
+/* ---------- تدوير شكل: كيف يصير بعد ربع دورة أو نصف دورة؟ ---------- */
+PZ.turn = function (d) {
+  var n = d <= 0 ? 4 : d === 1 ? 5 : 6, turn = d <= 0 ? 1 : pick([1, 3, 2]), base, keys, r, f, k, good, guard = 0, ans, opts, others, okI;
+  do {
+    base = cellsRand(n, 4); base[rnd(n)][2] = 1;      /* خانة بلون آخر: تكسر كل تماثل */
+    keys = {}; good = true;
+    for (f = 0; f < 2; f++) for (r = 0; r < 4; r++) { k = cellsKey(cellsTf(base, r, f)); if (keys[k]) good = false; keys[k] = 1; }
+  } while (!good && ++guard < 500);
+  ans = cellsTf(base, turn, 0);
+  others = []; for (r = 0; r < 4; r++) if (r !== turn) others.push(cellsTf(base, r, 0));
+  if (d >= 2) { others = shuffle(others).slice(0, 2); others.push(cellsTf(base, turn, 1)); }      /* أصعب درجة: صورة المرآة بين الاختيارات */
+  opts = shuffle(others.concat([ans])); okI = opts.indexOf(ans);
+  function arc(cx, cy, R) {
+    var cw = turn !== 3, a0 = cw ? -200 : 20, a1 = a0 + (cw ? 250 : -250), ra = Math.PI / 180, x0 = cx + R * Math.cos(a0 * ra), y0 = cy + R * Math.sin(a0 * ra), x1 = cx + R * Math.cos(a1 * ra), y1 = cy + R * Math.sin(a1 * ra),
+      tx1 = (cw ? -1 : 1) * Math.sin(a1 * ra), ty1 = (cw ? 1 : -1) * Math.cos(a1 * ra), nx = Math.cos(a1 * ra), ny = Math.sin(a1 * ra);
+    return '<path d="M' + f1(x0) + ' ' + f1(y0) + ' A' + R + ' ' + R + ' 0 1 ' + (cw ? 1 : 0) + ' ' + f1(x1) + ' ' + f1(y1) + '" fill="none" stroke="' + INK + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<polygon points="' + f1(x1 + tx1 * 16) + ',' + f1(y1 + ty1 * 16) + ' ' + f1(x1 + nx * 11) + ',' + f1(y1 + ny * 11) + ' ' + f1(x1 - nx * 11) + ',' + f1(y1 - ny * 11) + '" fill="' + INK + '"/>' + tx(cx, cy, turn === 2 ? '180°' : '90°', 26);
+  }
+  function draw(mark) {
+    var s = '', i, x = mx(100);
+    s += '<rect x="' + f1(x - 82) + '" y="88" width="164" height="164" rx="12" fill="#fff" stroke="' + INK + '" stroke-width="5"/>' + cellsDraw(base, x, 170, 34, '#3f7ef0', '#e8472b') + arc(mx(250), 170, 40);
+    for (i = 0; i < 4; i++) { x = mx(398 + i * 150); s += optBox(x, 196, 126, 126, i + 1, mark && i !== okI, mark && i === okI) + '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + cellsDraw(opts[i], x, 196, 26, '#3f7ef0', '#e8472b') + '</g>'; }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: turn === 1 ? tr('كيف يصير الشكل الذي في الإطار إذا دار ربع دورة باتجاه عقارب الساعة؟') : turn === 3 ? tr('كيف يصير الشكل الذي في الإطار إذا دار ربع دورة عكس عقارب الساعة؟') : tr('كيف يصير الشكل الذي في الإطار إذا دار نصف دورة؟'),
+    o: figOpts(), ok: okI, vis: draw(0), rev: draw(1), why: TF('الشكل {0} هو شكل الإطار بعد هذا الدوران بالضبط', okI + 1), dbg: { base: base, turn: turn, opts: opts } };
+};
+
+/* ---------- القطعة الناقصة: مربع 4×4 فيه فراغ، وأربع قطع ---------- */
+function cellsRotKey(c) { var best = null, r, k; for (r = 0; r < 4; r++) { k = cellsKey(cellsTf(c, r, 0)); if (best === null || k < best) best = k; } return best; }
+PZ.jig = function (d) {
+  var n = d <= 0 ? 4 : 5, rot = d >= 2 ? 1 : 0, hole, ox, oy, w, h, i, j, keys, opts, guard = 0, c, v, k, kk, good, piece, mir, okI, tries, at;
+  function conn(c) { var seen = [0], q = [0], a, b; while (q.length) { a = q.pop(); for (b = 0; b < c.length; b++) if (seen.indexOf(b) < 0 && Math.abs(c[a][0] - c[b][0]) + Math.abs(c[a][1] - c[b][1]) === 1) { seen.push(b); q.push(b); } } return seen.length === c.length; }
+  function all8(c) { var s = {}, f, r; for (f = 0; f < 2; f++) for (r = 0; r < 4; r++) s[cellsKey(cellsTf(c, r, f))] = 1; return s; }
+  do {
+    hole = cellsRand(n, 3); w = 0; h = 0;
+    for (i = 0; i < n; i++) { if (hole[i][0] + 1 > w) w = hole[i][0] + 1; if (hole[i][1] + 1 > h) h = hole[i][1] + 1; }
+    ox = rnd(4 - w + 1); oy = rnd(4 - h + 1);
+    keys = all8(hole); opts = []; tries = 0;
+    mir = cellsTf(hole, 0, 1);
+    if (rot && cellsRotKey(mir) !== cellsRotKey(hole)) opts.push(cellsTf(mir, rnd(4), 0));      /* صورة المرآة: تبدو مطابقة ولا تدخل بلا قلب */
+    while (opts.length < 3 && tries++ < 300) {
+      /* قطعة تشبه الفراغ: خانة منه نُقلت إلى مكان آخر */
+      v = []; for (i = 0; i < n; i++) v.push([hole[i][0], hole[i][1], 0]);
+      v.splice(rnd(n), 1); at = pick(v); c = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); v.push([at[0] + c[0], at[1] + c[1], 0]);
+      good = conn(v); for (i = 0; i < v.length - 1; i++) if (v[i][0] === v[n - 1][0] && v[i][1] === v[n - 1][1]) good = false;
+      if (!good) continue;
+      v = cellsTf(v, rot ? rnd(4) : 0, 0); kk = all8(v); good = true;
+      for (k in kk) if (kk.hasOwnProperty(k) && keys[k]) good = false;      /* لا تطابق الفراغ ولا قطعة سبقت، بأي دوران أو قلب */
+      if (!good) continue;
+      for (k in kk) if (kk.hasOwnProperty(k)) keys[k] = 1;
+      opts.push(v);
+    }
+  } while (opts.length < 3 && ++guard < 200);
+  piece = cellsTf(hole, rot ? 1 + rnd(3) : 0, 0);
+  if (rot && cellsKey(piece) === cellsKey(hole)) piece = cellsTf(hole, 1, 0);
+  opts.push(piece); opts = shuffle(opts); okI = opts.indexOf(piece);
+  function draw(mark) {
+    var s = '', z = 46, x, y, i, cx = mx(120), x0 = cx - 2 * z, y0 = 180 - 2 * z, isH;
+    for (y = 0; y < 4; y++) for (x = 0; x < 4; x++) {
+      isH = false; for (i = 0; i < n; i++) if (hole[i][0] + ox === x && hole[i][1] + oy === y) isH = true;
+      s += '<rect x="' + f1(x0 + x * z) + '" y="' + f1(y0 + y * z) + '" width="' + z + '" height="' + z + '" fill="' + (isH ? (mark ? '#d7f5e5' : '#fff') : '#f4b62b') + '" stroke="' + INK + '" stroke-width="' + (isH ? 1 : 3) + '"' + (isH ? ' stroke-dasharray="5 5"' : '') + '/>';
+    }
+    for (i = 0; i < 4; i++) { x = mx(398 + i * 150); s += optBox(x, 196, 126, 126, i + 1, mark && i !== okI, mark && i === okI) + '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + cellsDraw(opts[i], x, 196, 28, '#f4b62b', '#f4b62b') + '</g>'; }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: rot ? tr('أي شكل يملأ الفراغ في المربع تماماً؟ يجوز تدويره ولا يجوز قلبه.') : tr('أي شكل يملأ الفراغ في المربع تماماً كما هو، بلا تدوير؟'), o: figOpts(), ok: okI, vis: draw(0), rev: draw(1),
+    why: rot ? TF('الشكل {0} يطابق الفراغ بعد تدويره', okI + 1) : TF('الشكل {0} له شكل الفراغ نفسه', okI + 1), dbg: { hole: hole, opts: opts, rot: rot } };
+};
+
+/* ---------- أعواد الثقاب: معادلة خاطئة تصح بنقل عود واحد ---------- */
+var SEG7 = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F];      /* الأعواد السبعة لكل رقم: a أعلى 1، b يمين أعلى 2، c يمين أسفل 4، d أسفل 8، e يسار أسفل 16، f يسار أعلى 32، g وسط 64 */
+var SEGX = (function () { var m = {}, i; for (i = 0; i < 10; i++) m[SEG7[i]] = i; m[0x7C] = 6; m[0x67] = 9; m[0x27] = 7; m[0x30] = 1; return m; })();      /* ومعها الطرق الشائعة الأخرى لكتابة 6 و9 و7 و1 */
+/* المعادلة [أ، إشارة (1 جمع، 0 طرح)، ب، ج]. كل ما تصير إليه بنقل عود واحد من مكانه إلى مكان فارغ: في الأرقام الثلاثة أو العود القائم في إشارة الجمع.
+   strict: النتيجة بالكتابة المعتمدة وحدها (لما يُعرض)؛ وبدونها تُقبل أيضاً الكتابات الشائعة الأخرى (لفحص أن الحل وحيد كيفما قرأه اللاعب) */
+function matchMoves(E, strict) {
+  var st = [SEG7[E[0]], E[1], SEG7[E[2]], SEG7[E[3]]], out = [], seen = {}, src = [], dst = [], i, k, a, b, t, d, v, key, good;
+  for (i = 0; i < 4; i++) {
+    if (i === 1) { if (st[1]) src.push([1, 0]); else dst.push([1, 0]); continue; }
+    for (k = 0; k < 7; k++) if (st[i] & (1 << k)) src.push([i, k]); else dst.push([i, k]);
+  }
+  for (a = 0; a < src.length; a++) for (b = 0; b < dst.length; b++) {
+    t = st.slice();
+    if (src[a][0] === 1) t[1] = 0; else t[src[a][0]] &= ~(1 << src[a][1]);
+    if (dst[b][0] === 1) t[1] = 1; else t[dst[b][0]] |= (1 << dst[b][1]);
+    d = [0, t[1], 0, 0]; good = true;
+    for (i = 0; i < 4; i++) if (i !== 1) { v = strict ? SEG7.indexOf(t[i]) : SEGX[t[i]]; if (v === undefined || v < 0) good = false; else d[i] = v; }
+    if (!good) continue;
+    key = d.join(); if (!seen[key]) { seen[key] = 1; out.push(d); }
+  }
+  return out;
+}
+function matchTrue(E) { return (E[1] ? E[0] + E[2] : E[0] - E[2]) === E[3]; }
+function matchTxt(E) { return LT(E[0] + (E[1] ? ' + ' : ' − ') + E[2] + ' = ' + E[3]); }
+var MATCHALL = null, MATCHPOOL = null;
+/* كل الألغاز الصالحة: معادلة خاطئة لها حل واحد لا غير بنقل عود واحد (حتى بالكتابات الأخرى للأرقام)، ولا تصح بنقل عود من علامة «يساوي» إلى علامة الطرح.
+   النوع 1: العود ينتقل داخل رقم واحد، 2: من رقم إلى رقم، 3: بين رقم والإشارة */
+function matchPool() {
+  var a, b, i, j, T, M, F, S, n, kind;
+  if (MATCHPOOL) return MATCHPOOL;
+  MATCHALL = []; MATCHPOOL = { 1: [], 2: [], 3: [] };
+  for (a = 0; a < 10; a++) for (b = 0; b < 10; b++) { if (a + b < 10) MATCHALL.push([a, 1, b, a + b]); if (a - b >= 0) MATCHALL.push([a, 0, b, a - b]); }
+  for (i = 0; i < MATCHALL.length; i++) {
+    T = MATCHALL[i]; M = (T[0] === 0 ? 1 : 0) + (T[2] === 0 ? 1 : 0) + (T[3] === 0 ? 1 : 0) >= 2 ? [] : matchMoves(T, 1);      /* لا معادلات فيها صفران */
+    for (j = 0; j < M.length; j++) {
+      F = M[j];
+      if (matchTrue(F) || (F[1] === 0 && F[0] === F[2] - F[3])) continue;
+      S = matchMoves(F, 0).filter(matchTrue);
+      if (S.length !== 1 || S[0].join() !== T.join()) continue;
+      n = (F[0] !== T[0] ? 1 : 0) + (F[2] !== T[2] ? 1 : 0) + (F[3] !== T[3] ? 1 : 0);
+      kind = F[1] !== T[1] ? 3 : n === 2 ? 2 : 1;
+      MATCHPOOL[kind].push([T, F]);
+    }
+  }
+  return MATCHPOOL;
+}
+PZ.match = function (d) {
+  var kind = d <= 1 ? 1 : d === 2 ? 2 : 3, P = pick(matchPool()[kind]), T = P[0], F = P[1], i, n, cand = [], opts, okI;
+  /* الاختيارات: الحل، وثلاث معادلات صحيحة أخرى قريبة من المعادلة المعروضة لا يوصل إليها نقل عود واحد */
+  for (i = 0; i < MATCHALL.length; i++) if (MATCHALL[i].join() !== T.join()) { n = (MATCHALL[i][0] === F[0] ? 1 : 0) + (MATCHALL[i][1] === F[1] ? 1 : 0) + (MATCHALL[i][2] === F[2] ? 1 : 0) + (MATCHALL[i][3] === F[3] ? 1 : 0); cand.push([n + Math.random() * 0.9, MATCHALL[i]]); }
+  cand.sort(function (p, q) { return q[0] - p[0]; });
+  opts = shuffle([T, cand[0][1], cand[1][1], cand[2][1]]); okI = opts.indexOf(T);
+  function sticks(E) {      /* قائمة الأعواد: [معرّف، x1، y1، x2، y2]، ورأس العود عند النقطة الأولى */
+    var L = [], w = 70, h = 140, y0 = 90, g = 11, cy = y0 + h / 2, cx;
+    function dig(id, x, m) {
+      var seg = [[x + g, y0, x + w - g, y0], [x + w, y0 + g, x + w, cy - g], [x + w, cy + g, x + w, y0 + h - g], [x + g, y0 + h, x + w - g, y0 + h], [x, cy + g, x, y0 + h - g], [x, y0 + g, x, cy - g], [x + g, cy, x + w - g, cy]], k;
+      for (k = 0; k < 7; k++) if (m & (1 << k)) L.push([id + k].concat(seg[k]));
+    }
+    dig('A', 235, SEG7[E[0]]); dig('B', 445, SEG7[E[2]]); dig('C', 655, SEG7[E[3]]);
+    cx = 375; L.push(['OPh', cx - 28, cy, cx + 28, cy]); if (E[1]) L.push(['OPv', cx, cy - 28, cx, cy + 28]);
+    cx = 585; L.push(['EQ1', cx - 28, cy - 16, cx + 28, cy - 16]); L.push(['EQ2', cx - 28, cy + 16, cx + 28, cy + 16]);
+    return L;
+  }
+  function stick(p, col, ghost) {
+    if (ghost) return '<line x1="' + f1(p[1]) + '" y1="' + f1(p[2]) + '" x2="' + f1(p[3]) + '" y2="' + f1(p[4]) + '" stroke="' + INK + '" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.6"/>';
+    return ln(p[1], p[2], p[3], p[4], 14, INK) + ln(p[1], p[2], p[3], p[4], 8, col) + '<circle cx="' + f1(p[1]) + '" cy="' + f1(p[2]) + '" r="6.5" fill="#e8472b" stroke="' + INK + '" stroke-width="2.5"/>';
+  }
+  function draw(mark) {
+    var A = sticks(mark ? T : F), B = sticks(mark ? F : T), ids = {}, s = '', i;
+    for (i = 0; i < B.length; i++) ids[B[i][0]] = B[i];
+    for (i = 0; i < A.length; i++) { s += stick(A[i], mark && !ids[A[i][0]] ? '#2fae7d' : '#e9b65a'); delete ids[A[i][0]]; }
+    if (mark) for (i in ids) if (ids.hasOwnProperty(i)) s += stick(ids[i], '', 1);      /* مكان العود قبل نقله */
+    return fig('<g transform="translate(480 160) scale(1.7) translate(-480 -160)">' + s + '</g>');      /* المعادلة بعرض الصورة كله */
+  }
+  return { c: tr('ذكاء'), q: tr('انقل عود ثقاب واحداً فقط لتصح المعادلة. كيف تصير؟'), o: [matchTxt(opts[0]), matchTxt(opts[1]), matchTxt(opts[2]), matchTxt(opts[3])], ok: okI, vis: draw(0), rev: draw(1),
+    why: TF('بنقل عود واحد تصير {0}، ولا يوصل نقل عود واحد إلى أي اختيار آخر', matchTxt(T)), dbg: { F: F, T: T, opts: opts, kind: kind } };
+};
+
+/* ---------- ورقة مطوية مثقوبة: كيف تبدو بعد فتحها؟ ---------- */
+PZ.fold = function (d) {
+  var two = d >= 2 ? 1 : 0, vert = two || rnd(2) ? pick(['L', 'R']) : '', horz = two || !vert ? pick(['T', 'B']) : '', nH = d >= 3 ? 2 : 1, holes = [], x, y, i, k, guard = 0, key, ans, opts, cand, keys, okI, c0 = vert === 'L' ? 2 : 0, c1 = vert === 'R' ? 1 : 3, r0 = horz === 'T' ? 2 : 0, r1 = horz === 'B' ? 1 : 3;
+  /* الورقة 4×4 خانات. L: النصف الأيسر يُطوى على الأيمن فيبقى الأيمن، R بالعكس؛ T: الأعلى يُطوى على الأسفل، B بالعكس. الثقب في الجزء الباقي. */
+  if (!vert) { c0 = 0; c1 = 3; } if (!horz) { r0 = 0; r1 = 3; }
+  if (d >= 3) {
+    /* أصعب درجة: ثقبان على قطر الربع الباقي، أو ثلاثة ثقوب فيه. (ثقبان في صف واحد أو عمود واحد يجعلان المرآة والإزاحة سواء، فلا يصلحان.) */
+    holes = [[c0, r0], [c1, r1], [c1, r0], [c0, r1]];
+    if (rnd(2)) holes = rnd(2) ? holes.slice(0, 2) : holes.slice(2); else holes.splice(rnd(4), 1);
+  } else holes.push([ri(c0, c1), ri(r0, r1)]);
+  /* الثقوب بعد الفتح. لكل اتجاه: 0 لا شيء، 1 صورة مرآة حول خط الطي (الصحيح)، 2 نسخة مزاحة نصف ورقة (خطأ شائع)؛ pt: صورة حول مركز الورقة وحدها */
+  function open(ax, ay, pt) {
+    var s = {}, i, h, out = [], k, X, Y, a, b;
+    for (i = 0; i < holes.length; i++) {
+      h = holes[i];
+      if (pt) { s[h.join()] = 1; s[(3 - h[0]) + ',' + (3 - h[1])] = 1; continue; }
+      X = [h[0]]; if (ax === 1) X.push(3 - h[0]); if (ax === 2) X.push((h[0] + 2) % 4);
+      Y = [h[1]]; if (ay === 1) Y.push(3 - h[1]); if (ay === 2) Y.push((h[1] + 2) % 4);
+      for (a = 0; a < X.length; a++) for (b = 0; b < Y.length; b++) s[X[a] + ',' + Y[b]] = 1;
+    }
+    for (k in s) if (s.hasOwnProperty(k)) out.push(k);
+    return out.sort();
+  }
+  ans = open(vert ? 1 : 0, horz ? 1 : 0, 0);
+  /* أولاً ما له عدد ثقوب الجواب نفسه، حتى لا يُعرف الجواب من عدد الثقوب؛ ثم غيره إن لزم */
+  cand = two ? shuffle([open(2, 2, 0), open(1, 2, 0), open(2, 1, 0)]).concat(shuffle([open(0, 0, 1), open(1, 0, 0), open(0, 1, 0)])) :
+    vert ? shuffle([open(2, 0, 0), open(0, 1, 0), open(0, 2, 0), open(0, 0, 1)]).concat([open(1, 1, 0), open(0, 0, 0)]) :
+      shuffle([open(0, 2, 0), open(1, 0, 0), open(2, 0, 0), open(0, 0, 1)]).concat([open(1, 1, 0), open(0, 0, 0)]);
+  keys = {}; keys[ans.join(';')] = 1; opts = [ans];
+  for (i = 0; i < cand.length && opts.length < 4; i++) if (!keys[cand[i].join(';')]) { keys[cand[i].join(';')] = 1; opts.push(cand[i]); }
+  opts = shuffle(opts); okI = opts.indexOf(ans);
+  function paper(cx, cy, z, hs, lines) {
+    var s = '<rect x="' + f1(cx - 2 * z) + '" y="' + f1(cy - 2 * z) + '" width="' + 4 * z + '" height="' + 4 * z + '" fill="' + (lines ? '#d7f5e5' : '#fff') + '" stroke="' + INK + '" stroke-width="4"/>', i, p;
+    if (lines) { if (vert) s += ln(cx, cy - 2 * z, cx, cy + 2 * z, 2, INK, ' stroke-dasharray="7 7"'); if (horz) s += ln(cx - 2 * z, cy, cx + 2 * z, cy, 2, INK, ' stroke-dasharray="7 7"'); }
+    for (i = 0; i < hs.length; i++) { p = hs[i].split(','); s += '<circle cx="' + f1(cx - 2 * z + (+p[0] + 0.5) * z) + '" cy="' + f1(cy - 2 * z + (+p[1] + 0.5) * z) + '" r="' + f1(z * 0.28) + '" fill="' + INK + '"/>'; }
+    return s;
+  }
+  function draw(mark) {
+    var s = '', cx = mx(142), cy = 172, z = 46, i, x, hs = [], kx0 = cx - 2 * z + c0 * z, ky0 = cy - 2 * z + r0 * z, kw = (c1 - c0 + 1) * z, kh = (r1 - r0 + 1) * z;
+    for (i = 0; i < holes.length; i++) hs.push(holes[i].join());
+    /* الورقة كلها بخط متقطع، والجزء الباقي بعد الطي مظلَّلاً وفيه الثقب، وسهم لكل طيّة من الجزء المطوي إلى الباقي */
+    s += '<rect x="' + f1(cx - 2 * z) + '" y="' + f1(cy - 2 * z) + '" width="' + 4 * z + '" height="' + 4 * z + '" fill="#fff" stroke="' + INK + '" stroke-width="3" stroke-dasharray="9 7"/>';
+    s += '<rect x="' + f1(kx0) + '" y="' + f1(ky0) + '" width="' + kw + '" height="' + kh + '" fill="#cfe0ff" stroke="' + INK + '" stroke-width="4"/>';
+    for (i = 0; i < hs.length; i++) s += '<circle cx="' + f1(cx - 2 * z + (holes[i][0] + 0.5) * z) + '" cy="' + f1(cy - 2 * z + (holes[i][1] + 0.5) * z) + '" r="' + f1(z * 0.28) + '" fill="' + INK + '"/>';
+    if (vert) s += arrowLn(cx + (vert === 'L' ? -1.5 : 1.5) * z, cy - 2 * z - 20, cx + (vert === 'L' ? 0.9 : -0.9) * z, cy - 2 * z - 20, '#e8472b');
+    if (horz) s += arrowLn(cx + (RTL ? 2 * z + 22 : -2 * z - 22), cy + (horz === 'T' ? -1.5 : 1.5) * z, cx + (RTL ? 2 * z + 22 : -2 * z - 22), cy + (horz === 'T' ? 0.9 : -0.9) * z, '#e8472b');
+    for (i = 0; i < 4; i++) { x = mx(418 + i * 148); s += '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + paper(x, 204, 28, opts[i], mark && i === okI) + '</g>' + badge(x, 110, i + 1); }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: two ? tr('طُويت الورقة مرتين كما يدل السهمان، ثم ثُقبت وهي مطوية. كيف تبدو بعد فتحها؟') : tr('طُويت الورقة كما يدل السهم، ثم ثُقبت وهي مطوية. كيف تبدو بعد فتحها؟'), o: figOpts(), ok: okI, vis: draw(0), rev: draw(1),
+    why: two ? TF('كل ثقب يمر في أربع طبقات، فيظهر في الأرباع الأربعة متقابلاً حول خطَّي الطي: الشكل {0}', okI + 1) : TF('كل ثقب يمر في طبقتين، فيظهر مرتين متقابلتين حول خط الطي: الشكل {0}', okI + 1), dbg: { vert: vert, horz: horz, holes: holes, opts: opts } };
+};
+
+/* ---------- للصغار: أين أكثر؟ ---------- */
+PZ.more = function (d) {
+  var counts = shuffle(d <= 0 ? pick([[2, 4, 6, 9], [1, 3, 5, 8], [3, 5, 7, 9]]) : pick([[4, 5, 6, 7], [5, 6, 7, 8], [6, 7, 8, 9], [3, 4, 5, 6]])), less = rnd(2), best = 0, k, col = pick(PCOL).hex;
+  for (k = 1; k < 4; k++) if (less ? counts[k] < counts[best] : counts[k] > counts[best]) best = k;
+  var SL = [shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]), shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]), shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]), shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8])];
+  function draw(mark) {
+    var s = '', k, i, cx, slots, z = 44;
+    for (k = 0; k < 4; k++) {
+      cx = mx(120 + k * 240); slots = SL[k];
+      s += '<g' + (mark && k !== best ? ' opacity="0.3"' : '') + '><rect x="' + f1(cx - 76) + '" y="112" width="152" height="152" rx="12" fill="' + (mark && k === best ? '#d7f5e5' : '#fff') + '" stroke="' + INK + '" stroke-width="4"/>';
+      for (i = 0; i < counts[k]; i++) s += grp(cx + (slots[i] % 3 - 1) * z, 188 + (Math.floor(slots[i] / 3) - 1) * z, 0, col, shapeBody('star', 17));
+      s += '</g>' + badge(cx, 62, k + 1);
+    }
+    return fig(s);
+  }
+  return { c: tr('دقة ملاحظة'), q: less ? tr('أي شكل فيه أقل عدد من النجوم؟') : tr('أي شكل فيه أكبر عدد من النجوم؟'), o: figOpts(), ok: best, vis: draw(0), rev: draw(1), why: less ? TF('في الشكل {0} أقل عدد من النجوم', best + 1) : TF('في الشكل {0} أكبر عدد من النجوم', best + 1),
+    dbg: { counts: counts, less: less } };
+};
+
+/* ---------- للصغار: أيها يطابق؟ ---------- */
+PZ.same = function (d) {
+  var SH = ['cir', 'sq', 'tri', 'star', 'dia'], m = [rnd(5), rnd(4), rnd(5), rnd(4)], opts = [], keys = {}, v, k, guard = 0, okI, two = d >= 1;
+  if (two) while (m[3] === m[1]) m[3] = rnd(4);
+  keys[m.join()] = 1;
+  /* الاختيارات: المطابق، وثلاثة تخالفه في صفة واحدة (الشكل أو اللون؛ وفي الدرجة الثانية الشكل الصغير الذي بداخله أو لونه) */
+  while (opts.length < 3 && guard++ < 200) {
+    v = m.slice(); k = two ? rnd(4) : rnd(2);
+    v[k] = (v[k] + 1 + rnd(k % 2 ? 3 : 4)) % (k % 2 ? 4 : 5);
+    if (two && v[3] === v[1]) continue;
+    if (!keys[v.join()]) { keys[v.join()] = 1; opts.push(v); }
+  }
+  opts.push(m); opts = shuffle(opts); okI = opts.indexOf(m);
+  function one(x, y, v, r) { return grp(x, y, 0, PCOL[v[1]].hex, shapeBody(SH[v[0]], r)) + (two ? grp(x, y, 0, PCOL[v[3]].hex, shapeBody(SH[v[2]], r * 0.4)) : ''); }
+  function draw(mark) {
+    var s = '', i, x = mx(110);
+    s += '<rect x="' + f1(x - 78) + '" y="92" width="156" height="156" rx="12" fill="#ffe9a6" stroke="' + INK + '" stroke-width="5"/>' + one(x, 170, m, 52);
+    for (i = 0; i < 4; i++) { x = mx(376 + i * 158); s += optBox(x, 196, 126, 126, i + 1, mark && i !== okI, mark && i === okI) + '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + one(x, 196, opts[i], 42) + '</g>'; }
+    return fig(s);
+  }
+  return { c: tr('دقة ملاحظة'), q: tr('أي شكل يطابق تماماً الشكل الذي في الإطار الأصفر؟'), o: figOpts(), ok: okI, vis: draw(0), rev: draw(1), why: TF('الشكل {0} هو نفسه شكلاً ولوناً', okI + 1), dbg: { m: m, opts: opts, two: two ? 1 : 0 } };
+};
+
+/* ---------- تشابه الأشكال: الأول إلى الثاني كالثالث إلى ماذا؟ ---------- */
+/* الشكل [النوع، اللون، الحجم (0 صغير، 1 كبير)، نقطة في وسطه (0 لا، 1 نعم)] */
+var ANAN = ['نوع الشكل', 'اللون', 'الحجم', 'النقطة التي في الوسط'];
+PZ.ana = function (d) {
+  var SH = ['cir', 'sq', 'tri', 'star', 'dia'], NV = [5, 4, 2, 2], nS = d <= 1 ? 1 : d === 2 ? 2 : 3, ord = shuffle([0, 1, 2, 3]), S = ord.slice(0, nS).sort(), U = shuffle(ord.slice(nS)), A, B, C, D, k, i, pool = [], seen = {}, opts, okI, v, nU, guard = 0;
+  function other(k, x) { var y; do { y = rnd(NV[k]); } while (y === x); return y; }
+  function add(x) { var key = x.join(); if (!seen[key]) { seen[key] = 1; pool.push(x); } }
+  A = [rnd(5), rnd(4), rnd(2), rnd(2)];
+  B = A.slice(); for (i = 0; i < S.length; i++) B[S[i]] = other(S[i], A[S[i]]);
+  nU = U.length === 1 ? 1 : 1 + rnd(2);
+  C = A.slice(); for (i = 0; i < nU; i++) C[U[i]] = other(U[i], A[U[i]]);      /* الثالث يخالف الأول في ما لا يتغير */
+  D = C.slice(); for (i = 0; i < S.length; i++) D[S[i]] = B[S[i]];
+  seen[D.join()] = 1;
+  add(C.slice()); add(B.slice());      /* بلا تغيير، ونسخة من الثاني */
+  for (i = 0; i < S.length; i++) { v = D.slice(); v[S[i]] = C[S[i]]; add(v); }      /* تغيير ناقص */
+  for (i = 0; i < nU; i++) { v = D.slice(); v[U[i]] = A[U[i]]; add(v); }      /* أخذ من الثاني ما يجب أن يبقى */
+  pool = shuffle(pool);
+  while (pool.length < 3 && guard++ < 100) { v = D.slice(); k = rnd(4); v[k] = other(k, D[k]); add(v); }
+  opts = shuffle(pool.slice(0, 3).concat([D])); okI = opts.indexOf(D);
+  function one(x, y, f, R) {
+    var r = f[2] ? R : R * 0.56, dy = SH[f[0]] === 'tri' ? r * 0.16 : 0;
+    return grp(x, y, 0, PCOL[f[1]].hex, shapeBody(SH[f[0]], r)) + (f[3] ? '<circle cx="' + f1(x) + '" cy="' + f1(y + dy) + '" r="' + f1(r * 0.2) + '" fill="' + INK + '"/>' : '');
+  }
+  function draw(mark) {
+    var s = '', xs = [82, 252], ys = [86, 234], F = [[A, B], [C, null]], r, c, x, y, i;
+    for (r = 0; r < 2; r++) {
+      for (c = 0; c < 2; c++) {
+        x = mx(xs[c]); y = ys[r];
+        s += '<rect x="' + f1(x - 55) + '" y="' + f1(y - 55) + '" width="110" height="110" rx="10" fill="' + (r && c ? (mark ? '#d7f5e5' : '#ffe9a6') : '#fff') + '" stroke="' + INK + '" stroke-width="4"/>';
+        s += r && c ? (mark ? one(x, y, D, 38) : tx(x, y, '?', 54)) : one(x, y, F[r][c], 38);
+      }
+      s += arrowLn(mx(146), ys[r], mx(188), ys[r]);
+    }
+    for (i = 0; i < 4; i++) { x = mx(446 + i * 138); s += optBox(x, 196, 112, 112, i + 1, mark && i !== okI, mark && i === okI) + '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + one(x, 196, opts[i], 38) + '</g>'; }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: tr('في الصف الأول تغيّر الشكل كما يدل السهم. أي شكل يأتي مكان علامة الاستفهام إذا تغيّر شكل الصف الثاني بالطريقة نفسها؟'), o: figOpts(), ok: okI, vis: draw(0), rev: draw(1),
+    why: nS === 1 ? TF('في الصف الأول تغيّر شيء واحد: {0}. يتغير في الصف الثاني الشيء نفسه ويبقى غيره: الشكل {1}', tr(ANAN[S[0]]), okI + 1) :
+      nS === 2 ? TF('في الصف الأول تغيّر شيئان: {0} و{1}. يتغيران في الصف الثاني بالطريقة نفسها ويبقى غيرهما: الشكل {2}', tr(ANAN[S[0]]), tr(ANAN[S[1]]), okI + 1) :
+        TF('في الصف الأول تغيّرت ثلاثة أشياء: {0} و{1} و{2}. تتغير في الصف الثاني بالطريقة نفسها ويبقى الباقي: الشكل {3}', tr(ANAN[S[0]]), tr(ANAN[S[1]]), tr(ANAN[S[2]]), okI + 1),
+    dbg: { A: A, B: B, C: C, opts: opts, S: S } };
+};
+
+/* ---------- سلسلة أسهم: سهم يدور (وقد يتغير لونه) خطوة بعد خطوة، فما التالي؟ ---------- */
+/* الاتجاه من 0 إلى 7: كل واحد 45 درجة باتجاه عقارب الساعة */
+PZ.vseq = function (d) {
+  var n = 5, grow = d >= 3 ? 1 : 0, step = d <= 1 ? pick([1, 2, -1, -2]) : grow ? pick([1, -1]) : pick([1, 2, 3, -1, -2, -3]), per = d <= 1 ? 1 : pick([2, 3]), pal = shuffle([0, 1, 2, 3]), ang = [], col = [], a = rnd(8), i, ans, opts, seen = {}, cand, okI, last;
+  function m8(x) { return ((x % 8) + 8) % 8; }
+  for (i = 0; i <= n; i++) { ang.push(m8(a)); col.push(pal[i % per]); a += grow ? step * (i + 1) : step; }
+  ans = [ang[n], col[n]]; last = grow ? step * (n - 1) : step;
+  /* الاختيارات: الجواب، ثم ما يشبهه: لم يدر، دار كما دار في آخر مرة (حين يزيد الدوران)، دار أكثر أو أقل، انعكس، أو لونه لون غيره */
+  cand = [[ang[n - 1], col[n]], [m8(ang[n - 1] + last), col[n]], [m8(ang[n] + 4), col[n]], [m8(ang[n] + (step > 0 ? 1 : -1)), col[n]], [m8(ang[n] - (step > 0 ? 1 : -1)), col[n]], [m8(ang[n] + 2), col[n]]];
+  if (per > 1) cand = shuffle([[ang[n], col[n - 1]], [ang[n], pal[3]], [ang[n - 1], col[n - 1]]]).slice(0, 2).concat(shuffle(cand));
+  else cand = shuffle(cand);
+  seen[ans.join()] = 1; opts = [];
+  for (i = 0; i < cand.length && opts.length < 3; i++) if (!seen[cand[i].join()]) { seen[cand[i].join()] = 1; opts.push(cand[i]); }
+  opts.push(ans); opts = shuffle(opts); okI = opts.indexOf(ans);
+  function one(x, y, e, k) { return grp(x, y, e[0] * 45, PCOL[e[1]].hex, k === 1 ? ARROW : '<g transform="scale(' + k + ')">' + ARROW + '</g>'); }
+  function draw(mark) {
+    var s = '', i, x, w = 104, x0 = (FW - (n + 1) * w) / 2 + w / 2;
+    for (i = 0; i <= n; i++) {
+      x = mx(x0 + i * w);
+      if (i < n) s += one(x, 60, [ang[i], col[i]], 1);
+      else s += '<rect x="' + f1(x - 46) + '" y="14" width="92" height="92" rx="10" fill="' + (mark ? '#d7f5e5' : '#ffe9a6') + '" stroke="' + INK + '" stroke-width="4"/>' + (mark ? one(x, 60, ans, 0.95) : tx(x, 60, '?', 54));
+    }
+    for (i = 0; i < 4; i++) { x = mx(210 + i * 180); s += optBox(x, 244, 100, 100, i + 1, mark && i !== okI, mark && i === okI) + '<g' + (mark && i !== okI ? ' opacity="0.3"' : '') + '>' + one(x, 244, opts[i], 1) + '</g>'; }
+    return fig(s);
+  }
+  return { c: tr('ذكاء بصري'), q: tr('السهم يتغير من شكل إلى الذي بعده بقاعدة ثابتة. أي شكل يأتي مكان علامة الاستفهام؟'), o: figOpts(), ok: okI, vis: draw(0), rev: draw(1),
+    why: (grow ? TF(step > 0 ? 'الدوران باتجاه عقارب الساعة يزيد في كل خطوة: {0} ثم {1} ثم {2} ثم {3}، فالتالي {4}' : 'الدوران عكس عقارب الساعة يزيد في كل خطوة: {0} ثم {1} ثم {2} ثم {3}، فالتالي {4}', LT('45°'), LT('90°'), LT('135°'), LT('180°'), LT('225°')) :
+      TF(step > 0 ? 'السهم يدور {0} باتجاه عقارب الساعة في كل خطوة' : 'السهم يدور {0} عكس عقارب الساعة في كل خطوة', LT(Math.abs(step) * 45 + '°'))) + (per === 2 ? '. ' + tr('اللونان يتبادلان') : per === 3 ? '. ' + tr('الألوان الثلاثة تتكرر بالترتيب نفسه') : ''),
+    dbg: { ang: ang, col: col, opts: opts, step: step, grow: grow, per: per } };
+};
+
+/* ---------- المكعب المدهون: كم مكعباً صغيراً له كذا وجهاً مدهوناً؟ ---------- */
+PZ.paint = function (d) {
+  var n = d >= 3 ? 4 : 3, k = d <= 1 ? pick([3, 0]) : d === 2 ? pick([2, 1]) : pick([2, 1, 0]), m = n - 2, v = k === 3 ? 8 : k === 2 ? 12 * m : k === 1 ? 6 * m * m : m * m * m,
+    pal = pick([['#a9cdff', '#3f7ef0', '#2a58b0'], ['#ffb9ad', '#e8472b', '#a83220'], ['#a8ebd0', '#2fae7d', '#1f7a57'], ['#fff0a8', '#f4b62b', '#b9851a']]),
+    traps = k === 3 ? [6, 4, 12] : k === 2 ? (n === 3 ? [8, 6, 24] : [12, 16, 32]) : k === 1 ? (n === 3 ? [9, 8, 12] : [16, 12, 36]) : (n === 3 ? [0, 3, 9] : [4, 16, 27]),
+    w = optN(v, traps, 0), A = n === 3 ? 40 : 30, B = A / 2, ox = FW / 2, oy = 160, q, why;
+  function P(x, y, z) { return f1(ox + (x - y) * A) + ',' + f1(oy + (x + y - n) * B - (z - n / 2) * A); }
+  function draw(mark) {
+    var s = '', i, j, hit;
+    for (i = 0; i < n; i++) for (j = 0; j < n; j++) {
+      /* مربع على وجه ظاهر: مكعبه الصغير له وجه مدهون، ووجه آخر لكل حافة يقع عليها */
+      hit = !mark || k === 0 || 1 + (i === 0 || i === n - 1 ? 1 : 0) + (j === 0 || j === n - 1 ? 1 : 0) === k;
+      s += '<polygon points="' + P(i, j, n) + ' ' + P(i + 1, j, n) + ' ' + P(i + 1, j + 1, n) + ' ' + P(i, j + 1, n) + '" fill="' + (hit ? pal[0] : '#eef1f2') + '"/>';
+      s += '<polygon points="' + P(i, n, j + 1) + ' ' + P(i + 1, n, j + 1) + ' ' + P(i + 1, n, j) + ' ' + P(i, n, j) + '" fill="' + (hit ? pal[1] : '#dfe4e6') + '"/>';
+      s += '<polygon points="' + P(n, i, j + 1) + ' ' + P(n, i + 1, j + 1) + ' ' + P(n, i + 1, j) + ' ' + P(n, i, j) + '" fill="' + (hit ? pal[2] : '#cdd4d7') + '"/>';
+    }
+    return fig('<g stroke="' + INK + '" stroke-width="3" stroke-linejoin="round">' + s + '</g>');
+  }
+  q = TF('مكعب كبير من {0} مكعباً صغيراً، دُهنت أوجهه الستة من الخارج ثم فُكّ.', n * n * n) + ' ' +
+    (k === 3 ? tr('كم مكعباً صغيراً دُهنت ثلاثة من أوجهه؟') : k === 2 ? tr('كم مكعباً صغيراً دُهن وجهان فقط من أوجهه؟') : k === 1 ? tr('كم مكعباً صغيراً دُهن وجه واحد فقط من أوجهه؟') : tr('كم مكعباً صغيراً لم يُدهن أي وجه من أوجهه؟'));
+  why = k === 3 ? tr('هي مكعبات الزوايا الثماني، وعدد الزوايا 8 في أي مكعب') :
+    k === 2 ? TF('هي المكعبات التي على الأحرف بين الزوايا: 12 حرفاً، فالعدد {0}', LT('12 × ' + m + ' = ' + v)) :
+      k === 1 ? TF('هي المكعبات التي في وسط الأوجه: 6 أوجه، فالعدد {0}', LT('6 × ' + m * m + ' = ' + v)) :
+        TF('هي المكعبات الداخلية التي لا يظهر منها شيء: {0}', LT(m + ' × ' + m + ' × ' + m + ' = ' + v));
+  return { c: tr('ذكاء'), q: q, o: w.o, ok: w.ok, vis: draw(0), rev: draw(1), why: why, dbg: { n: n, k: k, v: v } };
+};
+
+/* ---------- إكس أو: الدور على O، أين يلعب؟ ---------- */
+var XOL = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]], XOPOOL = null;
+function xoWin(b, p) { var i, l; for (i = 0; i < 8; i++) { l = XOL[i]; if (b[l[0]] === p && b[l[1]] === p && b[l[2]] === p) return true; } return false; }
+/* قيمة الوضع عند O بأفضل لعب من الطرفين: 1 يفوز O، 0 تعادل، -1 يفوز X؛ turn من عليه الدور */
+function xoVal(b, turn) {
+  var i, c, v, best = turn === 'O' ? -2 : 2, any = false;
+  if (xoWin(b, 'O')) return 1;
+  if (xoWin(b, 'X')) return -1;
+  for (i = 0; i < 9; i++) if (!b[i]) { any = true; c = b.slice(); c[i] = turn; v = xoVal(c, turn === 'O' ? 'X' : 'O'); if (turn === 'O' ? v > best : v < best) best = v; }
+  return any ? best : 0;
+}
+/* كل الأوضاع: ثلاث X واثنتان O بلا خط مكتمل، والدور على O وأمامه أربع خانات.
+   0: خانة واحدة تفوز فوراً. 1: لا فوز فوري، و X يهدد خطاً واحداً، وسدّه لا يخسر. 2: لا فوز فوري، وخانة واحدة تضمن الفوز لأنها تصنع تهديدين ولا تترك لـ X فوزاً. */
+function xoPool() {
+  var m, n, i, b, e, wn, xt, vals, c, d, e2, ot, xn, k, j;
+  if (XOPOOL) return XOPOOL;
+  XOPOOL = [[], [], []];
+  function cnt(x) { var s = 0; while (x) { s += x & 1; x >>= 1; } return s; }
+  for (m = 0; m < 512; m++) if (cnt(m) === 3) for (n = 0; n < 512; n++) if (!(n & m) && cnt(n) === 2) {
+    b = []; e = [];
+    for (i = 0; i < 9; i++) { b.push(m >> i & 1 ? 'X' : n >> i & 1 ? 'O' : ''); if (!b[i]) e.push(i); }
+    if (xoWin(b, 'X') || xoWin(b, 'O')) continue;
+    wn = []; xt = []; vals = [];
+    for (j = 0; j < 4; j++) { c = b.slice(); c[e[j]] = 'O'; if (xoWin(c, 'O')) wn.push(e[j]); vals.push(xoVal(c, 'X')); c = b.slice(); c[e[j]] = 'X'; if (xoWin(c, 'X')) xt.push(e[j]); }
+    if (wn.length === 1) XOPOOL[0].push([b, wn[0]]);
+    if (wn.length === 0 && xt.length === 1 && vals[e.indexOf(xt[0])] >= 0) XOPOOL[1].push([b, xt[0]]);
+    if (wn.length === 0) {
+      k = -1; for (j = 0; j < 4; j++) if (vals[j] === 1) k = k === -1 ? j : -2;
+      if (k >= 0) {
+        c = b.slice(); c[e[k]] = 'O'; ot = 0; xn = 0;
+        for (j = 0; j < 4; j++) if (j !== k) { d = c.slice(); d[e[j]] = 'O'; if (xoWin(d, 'O')) ot++; d = c.slice(); d[e[j]] = 'X'; if (xoWin(d, 'X')) xn++; }
+        if (ot >= 2 && xn === 0) XOPOOL[2].push([b, e[k]]);
+      }
+    }
+  }
+  return XOPOOL;
+}
+PZ.xo = function (d) {
+  var kind = d <= 0 ? 0 : d === 1 ? 1 : 2, P = pick(xoPool()[kind]), b = P[0], ans = P[1], e = [], i, num = {}, ord, okI;
+  for (i = 0; i < 9; i++) if (!b[i]) e.push(i);
+  ord = shuffle(e); for (i = 0; i < 4; i++) num[ord[i]] = i + 1;      /* أرقام الخانات الفارغة بترتيب عشوائي: موضع الجواب بين الاختيارات عشوائي */
+  okI = num[ans] - 1;
+  function draw(mark) {
+    var s = '', z = 88, x0 = FW / 2 - 1.5 * z, y0 = FH / 2 - 1.5 * z, i, cx, cy, r = 27;
+    if (mark) s += '<rect x="' + f1(x0 + (ans % 3) * z + 5) + '" y="' + f1(y0 + Math.floor(ans / 3) * z + 5) + '" width="' + (z - 10) + '" height="' + (z - 10) + '" rx="8" fill="#d7f5e5"/>';
+    for (i = 1; i < 3; i++) s += ln(x0 + i * z, y0 + 4, x0 + i * z, y0 + 3 * z - 4, 7, INK) + ln(x0 + 4, y0 + i * z, x0 + 3 * z - 4, y0 + i * z, 7, INK);
+    for (i = 0; i < 9; i++) {
+      cx = x0 + (i % 3 + 0.5) * z; cy = y0 + (Math.floor(i / 3) + 0.5) * z;
+      if (b[i] === 'X') s += ln(cx - r, cy - r, cx + r, cy + r, 13, '#e8472b') + ln(cx + r, cy - r, cx - r, cy + r, 13, '#e8472b');
+      else if (b[i] === 'O' || (mark && i === ans)) s += '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="' + r + '" fill="none" stroke="#3f7ef0" stroke-width="13"/>';
+      else s += '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="21" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3"' + (mark ? ' opacity="0.35"' : '') + '/>' + tx(cx, cy, num[i], 28, INK, mark ? ' opacity="0.35"' : '');
+    }
+    return fig(s);
+  }
+  return { c: tr('ذكاء'), q: kind === 0 ? tr('في لعبة إكس أو، الدور على O. في أي خانة يلعب ليفوز فوراً؟') : kind === 1 ? tr('في لعبة إكس أو، الدور على O. في أي خانة يجب أن يلعب حتى لا يخسر؟') : tr('في لعبة إكس أو، الدور على O. في أي خانة يلعب ليضمن الفوز مهما لعب X بعده؟'),
+    o: ['1', '2', '3', '4'], ok: okI, vis: draw(0), rev: draw(1),
+    why: kind === 0 ? TF('الخانة {0} تكمل ثلاث O في خط واحد', okI + 1) : kind === 1 ? TF('X يهدد بإكمال خط، والخانة {0} وحدها تمنعه', okI + 1) : TF('اللعب في الخانة {0} يصنع تهديدين في خطين معاً، و X لا يسدّ إلا واحداً', okI + 1),
+    dbg: { b: b, ans: ans, num: num, kind: kind } };
+};
+
+/* ---------- المصابيح: كل مصباح تضغطه ينقلب هو وجيرانه؛ أيها تضغط لتضيء كلها؟ ---------- */
+/* شبكة 3×3 مرقمة من 1 إلى 9 صفاً صفاً. الضغطات فيها مستقلة: كل مجموعة ضغطات تعطي حالاً مختلفة، فالحل وحيد. */
+function lampT(k) { var x = k % 3, y = Math.floor(k / 3), t = [k]; if (x > 0) t.push(k - 1); if (x < 2) t.push(k + 1); if (y > 0) t.push(k - 3); if (y < 2) t.push(k + 3); return t; }
+PZ.lamps = function (d) {
+  var two = d >= 1 ? 1 : 0, a, b, st = [1, 1, 1, 1, 1, 1, 1, 1, 1], i, t, guard = 0, share, opts = [], seen = {}, ans, o, okI, key;
+  function hit(k) { var t = lampT(k), i; for (i = 0; i < t.length; i++) st[t[i]] = 1 - st[t[i]]; }
+  function ov(a, b) { var ta = lampT(a), tb = lampT(b), i, n = 0; for (i = 0; i < ta.length; i++) if (tb.indexOf(ta[i]) >= 0) n++; return n; }
+  if (two) {      /* الدرجة 1: الضغطتان لا تمسّان مصباحاً مشتركاً؛ الأعلى: تتداخلان */
+    o = []; for (a = 0; a < 9; a++) for (b = a + 1; b < 9; b++) { share = ov(a, b); if (d === 1 ? share === 0 : share > 0) o.push([a, b]); }
+    o = pick(o); a = o[0]; b = o[1];
+  } else a = rnd(9);
+  hit(a); if (two) hit(b);
+  ans = two ? [Math.min(a, b), Math.max(a, b)] : [a]; seen[ans.join()] = 1; opts.push(ans);
+  /* الاختيارات الأخرى: مصابيح أخرى (أو أزواج تشارك الجواب مصباحاً أولاً) */
+  guard = 0;
+  while (opts.length < 4 && guard++ < 400) {
+    if (two) { o = guard < 150 && rnd(3) ? [pick(ans), rnd(9)] : [rnd(9), rnd(9)]; if (o[0] === o[1]) continue; o = [Math.min(o[0], o[1]), Math.max(o[0], o[1])]; } else o = [rnd(9)];
+    key = o.join(); if (!seen[key]) { seen[key] = 1; opts.push(o); }
+  }
+  opts = shuffle(opts); okI = opts.indexOf(ans);
+  function draw(mark) {
+    var s = '', g = 92, x0 = FW / 2 - g, y0 = FH / 2 - g, i, cx, cy, on, pressed;
+    for (i = 0; i < 9; i++) {
+      cx = x0 + (i % 3) * g; cy = y0 + Math.floor(i / 3) * g; on = mark ? 1 : st[i]; pressed = mark && ans.indexOf(i) >= 0;
+      if (pressed) s += '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="41" fill="none" stroke="#2fae7d" stroke-width="7"/>';
+      s += '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="32" fill="' + (on ? '#ffd84d' : '#56666b') + '" stroke="' + INK + '" stroke-width="4"/>' + tx(cx, cy, i + 1, 32, on ? INK : CREAM);
+    }
+    return fig(s);
+  }
+  function lab(o) { return two ? LT((o[0] + 1) + ' + ' + (o[1] + 1)) : String(o[0] + 1); }
+  return { c: tr('ذكاء'), q: tr('كل مصباح تضغطه ينقلب حاله هو والمصابيح الملاصقة له فوقه وتحته وعن جانبيه: المضيء ينطفئ والمطفأ يضيء.') + ' ' + (two ? tr('أي مصباحين تضغطهما لتضيء المصابيح كلها؟') : tr('أي مصباح تضغطه لتضيء المصابيح كلها؟')),
+    o: [lab(opts[0]), lab(opts[1]), lab(opts[2]), lab(opts[3])], ok: okI, vis: draw(0), rev: draw(1),
+    why: two ? TF('ضغط {0} ثم {1} يقلب كل مصباح مطفأ مرة واحدة، ولا يمسّ المضيء أو يقلبه مرتين، فتضيء كلها', ans[0] + 1, ans[1] + 1) : TF('المصابيح المطفأة هي المصباح {0} وما يلاصقه بالضبط، فضغطه يضيئها كلها', ans[0] + 1),
+    dbg: { st: st.slice(), opts: opts, two: two } };
+};
+
+/* ---------- الروبوت: يتبع الأسهم خانة خانة، فأين يقف؟ ---------- */
+PZ.robot = function (d) {
+  var W = 6, H = 4, n = d <= 0 ? 4 : d === 1 ? 6 : 9, DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], prog, x, y, sx, sy, i, k, seen, good, guard = 0, path, end, cand, opts, keys, c, okI, m;
+  function run(p, upto) { var x = sx, y = sy, i, out = [[x, y]]; for (i = 0; i < (upto === undefined ? p.length : upto); i++) { x += DX[p[i]]; y += DY[p[i]]; if (x < 0 || y < 0 || x >= W || y >= H) return null; out.push([x, y]); } return out; }
+  do {      /* مسار لا يمر بخانة مرتين */
+    sx = rnd(W); sy = rnd(H); prog = []; x = sx; y = sy; seen = {}; seen[x + ',' + y] = 1; good = true;
+    for (i = 0; i < n && good; i++) {
+      c = shuffle([0, 1, 2, 3]); good = false;
+      for (k = 0; k < 4 && !good; k++) { m = c[k]; if (x + DX[m] >= 0 && x + DX[m] < W && y + DY[m] >= 0 && y + DY[m] < H && !seen[(x + DX[m]) + ',' + (y + DY[m])]) { x += DX[m]; y += DY[m]; seen[x + ',' + y] = 1; prog.push(m); good = true; } }
+    }
+    if (good) {
+      path = run(prog); end = path[n]; keys = {}; keys[end.join()] = 1; keys[sx + ',' + sy] = 1; opts = [];
+      /* الخانات المرقمة الأخرى: نهايات برامج قريبة (خطوة ناقصة، خطوة معكوسة، خطوتان متبادلتان)، ثم خانات مجاورة للنهاية */
+      cand = [path[n - 1]];
+      for (i = 0; i < n; i++) { c = prog.slice(); c[i] = (c[i] + 2) % 4; c = run(c); if (c) cand.push(c[n]); c = prog.slice(); c[i] = (c[i] + 1) % 4; c = run(c); if (c) cand.push(c[n]); }
+      cand = shuffle(cand);
+      for (i = 0; i < 4; i++) cand.push([end[0] + DX[i], end[1] + DY[i]]);
+      for (i = 0; i < cand.length && opts.length < 3; i++) { c = cand[i]; if (c[0] >= 0 && c[1] >= 0 && c[0] < W && c[1] < H && !keys[c.join()]) { keys[c.join()] = 1; opts.push(c); } }
+      good = opts.length === 3;
+    }
+  } while (!good && ++guard < 300);
+  opts.push(end); opts = shuffle(opts); okI = opts.indexOf(end);
+  function draw(mark) {
+    var s = '', z = 62, gx = mx(215) - W * z / 2, gy = (FH - H * z) / 2, i, cx, cy, per = n <= 6 ? n : 5, rows = Math.ceil(n / per), aw = 78, px, py, pts = [];
+    for (i = 0; i <= W; i++) s += ln(gx + i * z, gy, gx + i * z, gy + H * z, 3, INK);
+    for (i = 0; i <= H; i++) s += ln(gx, gy + i * z, gx + W * z, gy + i * z, 3, INK);
+    if (mark) { for (i = 0; i <= n; i++) pts.push(f1(gx + (path[i][0] + 0.5) * z) + ',' + f1(gy + (path[i][1] + 0.5) * z)); s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#2fae7d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'; }
+    for (i = 0; i < 4; i++) { cx = gx + (opts[i][0] + 0.5) * z; cy = gy + (opts[i][1] + 0.5) * z; s += '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="22" fill="' + (mark && i === okI ? '#d7f5e5' : CREAM) + '" stroke="' + INK + '" stroke-width="3"' + (mark && i !== okI ? ' opacity="0.35"' : '') + '/>' + tx(cx, cy, i + 1, 30, INK, mark && i !== okI ? ' opacity="0.35"' : ''); }
+    /* الروبوت في خانة البداية */
+    cx = gx + (sx + 0.5) * z; cy = gy + (sy + 0.5) * z;
+    s += '<rect x="' + f1(cx - 21) + '" y="' + f1(cy - 19) + '" width="42" height="38" rx="9" fill="#3f7ef0" stroke="' + INK + '" stroke-width="4"/><circle cx="' + f1(cx - 8) + '" cy="' + f1(cy - 3) + '" r="5" fill="#fff" stroke="' + INK + '" stroke-width="2"/><circle cx="' + f1(cx + 8) + '" cy="' + f1(cy - 3) + '" r="5" fill="#fff" stroke="' + INK + '" stroke-width="2"/>' + ln(cx - 7, cy + 9, cx + 7, cy + 9, 3, INK) + ln(cx, cy - 19, cx, cy - 28, 3, INK) + '<circle cx="' + f1(cx) + '" cy="' + f1(cy - 30) + '" r="4" fill="#e8472b" stroke="' + INK + '" stroke-width="2"/>';
+    /* البرنامج: الأسهم بالترتيب، وفوق كل سهم رقم خطوته */
+    for (i = 0; i < n; i++) {
+      px = mx(FW - 480 + (i % per - (per - 1) / 2) * aw + 215); py = FH / 2 + (Math.floor(i / per) - (rows - 1) / 2) * 116 + 16;
+      s += tx(px, py - 50, i + 1, 30, INK, ' opacity="0.75"') + '<g transform="translate(' + f1(px) + ' ' + f1(py) + ') rotate(' + prog[i] * 90 + ') scale(0.8)" fill="#f4b62b" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round">' + ARROW + '</g>';
+    }
+    return fig(s);
+  }
+  return { c: tr('ذكاء'), q: tr('الروبوت يتحرك خانة واحدة مع كل سهم، سهماً بعد سهم بترتيب أرقامها. في أي خانة مرقّمة يقف في النهاية؟'), o: ['1', '2', '3', '4'], ok: okI, vis: draw(0), rev: draw(1),
+    why: TF('نتبع الأسهم خطوة خطوة من خانة الروبوت، فننتهي عند الخانة {0}', okI + 1), dbg: { W: W, H: H, sx: sx, sy: sy, prog: prog, opts: opts } };
+};
+
 /* ===== iq-txt.js ===== */
 /* ---------- أنماط الذكاء النصية: ألغاز حسابية ومنطقية ومتتاليات، بأرقام تتبدل في كل مرة ----------
    ثم سجل الأنماط كلها (IQ): لكل نمط أسرة ودرجات صعوبة يصلح لها (0 للمرحلة الأولى … 3 للسؤال الذهبي). */
@@ -7998,6 +8913,18 @@ function seqOut(terms, next, why, trap) {
   function box(full) { var s = '<div class="pzbox seqb">', i; for (i = 0; i < n; i++) s += '<span>' + terms[i] + '</span>'; return s + '<span class="q">' + (full ? next : QM) + '</span></div>'; }
   return { c: tr('متتاليات'), q: tr('ما العدد الذي يكمل هذه المتتالية؟'), o: w.o, ok: w.ok, vis: box(0), rev: box(1), why: why, dbg: { terms: terms, next: next } };
 }
+/* ---------- إلى أين وجهك؟ استدارات متتابعة ---------- */
+var FACED = ['الشمال', 'الشرق', 'الجنوب', 'الغرب'], FACES = ['تقف ووجهك إلى الشمال.', 'تقف ووجهك إلى الشرق.', 'تقف ووجهك إلى الجنوب.', 'تقف ووجهك إلى الغرب.'],
+  FACET = ['', 'ربع دورة إلى اليمين', 'نصف دورة', 'ربع دورة إلى اليسار'];
+TQ.face = function (d) {
+  var n = d <= 0 ? 2 : d === 1 ? 3 : 4, s0 = rnd(4), t = [], cur = s0, path = [tr(FACED[s0])], i, k, q;
+  for (i = 0; i < n; i++) { k = d <= 0 ? pick([1, 3]) : pick([1, 3, 1, 3, 2]); t.push(k); cur = (cur + k) % 4; path.push(tr(FACED[cur])); }
+  q = n === 2 ? TF('تستدير {0}، ثم {1}.', tr(FACET[t[0]]), tr(FACET[t[1]])) : n === 3 ? TF('تستدير {0}، ثم {1}، ثم {2}.', tr(FACET[t[0]]), tr(FACET[t[1]]), tr(FACET[t[2]])) :
+    TF('تستدير {0}، ثم {1}، ثم {2}، ثم {3}.', tr(FACET[t[0]]), tr(FACET[t[1]]), tr(FACET[t[2]]), tr(FACET[t[3]]));
+  return { c: tr('ذكاء'), q: tr(FACES[s0]) + ' ' + q + ' ' + tr('إلى أين يصير وجهك؟'), o: [tr(FACED[0]), tr(FACED[1]), tr(FACED[2]), tr(FACED[3])], ok: cur,
+    why: TF('نتابع الوجه بعد كل استدارة: {0}', path.join(RTL ? ' ← ' : ' → ')), dbg: { s0: s0, t: t } };
+};
+
 var SQ = {};
 SQ.alt = function () {
   var a, m, k, t, i, shown, guard = 0, next;
@@ -8109,9 +9036,16 @@ var IQ = (function () {
   reg('pyramid', 'grid', 0, 3, PZ.pyramid); reg('magic', 'grid', 0, 1, PZ.magic); reg('oper', 'oper', 1, 3, PZ.oper);
   reg('gears', 'gears', 0, 2, PZ.gears); reg('truth', 'logic', 2, 3, PZ.truth); reg('order', 'logic', 1, 3, PZ.order);
   var T = { bat: [1, 2], mach: [1, 2], lily: [1, 2], race: [0, 1], queue: [0, 1], snail: [1, 2], posts: [0, 1], cuts: [0, 1], floors: [1, 2], strikes: [1, 2], socks: [1, 2], shake: [0, 1], knock: [1, 2], pills: [0, 1],
-    pct: [1, 2], half: [0, 1], chick: [2, 3], sis: [1, 2], sibs: [1, 2], day2: [0, 2], cal: [1, 1], weights: [2, 2], book: [2, 3], fson: [1, 2], sumdiff: [0, 1], revop: [0, 1], digsum: [0, 1] };
+    pct: [1, 2], half: [0, 1], chick: [2, 3], sis: [1, 2], sibs: [1, 2], day2: [0, 2], cal: [1, 1], weights: [2, 2], book: [2, 3], fson: [1, 2], sumdiff: [0, 1], revop: [0, 1], digsum: [0, 1], face: [0, 2] };
   for (k in T) if (T.hasOwnProperty(k)) reg(k, 'txt', T[k][0], T[k][1], TQ[k]);
   reg('oddnum', 'oddnum', 1, 2, TQ.oddnum);
+  /* أشكال جديدة (2026-12-30)، لكل منها أسرته وشكله. pat و big للصغار وحدهم (kid): لا تدخل مباراة الكبار ولا مستوى 14 إلى 20 */
+  reg('matrix', 'matrix', 1, 3, PZ.matrix); reg('sudo', 'sudo', 0, 2, PZ.sudo); reg('sym', 'sym', 0, 2, PZ.sym); reg('net', 'net', 1, 3, PZ.net); reg('stroke', 'stroke', 1, 3, PZ.stroke); reg('lock', 'lock', 1, 3, PZ.lock);
+  reg('pat', 'pat', 0, 1, PZ.pat); reg('big', 'big', 0, 1, PZ.big); BY.pat.kid = 1; BY.big.kid = 1;
+  reg('turn', 'turn', 0, 2, PZ.turn); reg('jig', 'jig', 0, 2, PZ.jig); reg('match', 'match', 1, 3, PZ.match); reg('fold', 'fold', 1, 3, PZ.fold);
+  reg('ana', 'ana', 1, 3, PZ.ana); reg('vseq', 'vseq', 1, 3, PZ.vseq); reg('paint', 'paint', 1, 3, PZ.paint);
+  reg('more', 'more', 0, 1, PZ.more); reg('same', 'same', 0, 1, PZ.same); BY.more.kid = 1; BY.same.kid = 1;
+  reg('xo', 'xo', 0, 2, PZ.xo); reg('lamps', 'lamps', 0, 2, PZ.lamps); reg('robot', 'robot', 0, 2, PZ.robot);
   var S = { alt: [1, 2], two: [1, 2], inc: [0, 1], dec: [0, 1], fact: [2, 2], cube: [2, 2], dig: [2, 3], trib: [2, 3], prim: [1, 2], mul: [1, 2] };
   for (k in S) if (S.hasOwnProperty(k)) reg('seq.' + k, 'seq', S[k][0], S[k][1], SQ[k], 'seq');
   /* توليد سؤال من نمط بدرجة t؛ الدرجة تُقصر على ما يصلح له النمط */
@@ -8226,7 +9160,7 @@ var QB = (function () {
   var FMAX = 1;      /* شكل من الرصيد لا يتكرر في مباراة الكبار: إن لم يبقَ في الرصيد شكل جديد أخذت الخانةَ أنماطُ الذكاء (أشكالها لا تنفد) */
   function bform(k) { var f = BF[k] || k; return f === 'seq' ? f : 'b.' + f; }
   function fsg(f) { return BSG[f === 'seq' ? f : f.slice(2)] || ''; }
-  function newV(N) { return { f: {}, sg: {}, pk: {}, cap: { calc: Math.max(2, Math.round(N * 0.12)), txt: Math.max(3, Math.round(N * 0.2)), cnt: N >= 60 ? 3 : 2 } }; }
+  function newV(N) { return { f: {}, sg: {}, pk: {}, cap: { calc: Math.max(2, Math.round(N * 0.1)), txt: Math.max(3, Math.round(N * 0.2)), cnt: N >= 60 ? 2 : 1 } }; }
   function vAdd(V, fm, sg, pk) { V.f[fm] = (V.f[fm] || 0) + 1; if (sg) V.sg[sg] = (V.sg[sg] || 0) + 1; if (pk) V.pk[pk] = (V.pk[pk] || 0) + 1; }
   function vQ(V, q) {
     var e, it;
@@ -8678,7 +9612,9 @@ var QB = (function () {
      كل نمط يصلح لدرجات متجاورة (lo إلى hi)، فأخذُ نمط لدرجة عليا قد يحرم درجة دنيا من آخر أنماطها؛ لذلك لا يؤخذ نمط إلا إذا بقي
      بعده توزيع كامل بلا تكرار لما تبقّى من الخانات (fits). في أنواع المباريات الستة يوجد مثل هذا التوزيع دائماً (test/iq.test.js). */
   function planIQ(nT, used, avoid, sameGame, V) {
-    var H = hist(), out = [[], [], [], []], left = [nT[0] || 0, nT[1] || 0, nT[2] || 0, nT[3] || 0], t, i;
+    var H = hist(), out = [[], [], [], []], left = [nT[0] || 0, nT[1] || 0, nT[2] || 0, nT[3] || 0], t, i, FR = {}, FL = [], fr;
+    for (i = 0; i < IQ.list.length; i++) if (!IQ.list[i].kid) { fr = FR[IQ.list[i].fm]; if (!fr) { fr = FR[IQ.list[i].fm] = { fm: IQ.list[i].fm, lo: 9, hi: 0 }; FL.push(fr); } if (IQ.list[i].lo < fr.lo) fr.lo = IQ.list[i].lo; if (IQ.list[i].hi > fr.hi) fr.hi = IQ.list[i].hi; }
+    FL.sort(function (a, b) { return a.hi - b.hi; });      /* أشكال الأنماط ومدى درجات كل شكل، مرتبة بنهاية المدى (الأقرب أجلاً أولاً) */
     if (!sameGame) H.n++;
     used = used || {};
     V = V || newV(left[0] + left[1] + left[2] + left[3]);
@@ -8686,7 +9622,7 @@ var QB = (function () {
        نملأ الدرجات صعوداً، ولكل درجة الأنماط التي تنتهي صلاحيتها أبكر (الأقرب أجلاً أولاً): إن أمكن توزيع وجدته هذه الطريقة. */
     function fits(x, t) {
       var free = [], c, j, k, tt, e;
-      for (j = 0; j < IQ.list.length; j++) { e = IQ.list[j]; if (!used[e.pk] && e !== x) free.push(e); }
+      for (j = 0; j < IQ.list.length; j++) { e = IQ.list[j]; if (!used[e.pk] && e !== x && !e.kid) free.push(e); }
       for (tt = 0; tt <= 3; tt++) {
         k = left[tt] - (tt === t ? 1 : 0); if (k <= 0) continue;
         c = []; for (j = 0; j < free.length; j++) if (free[j] && free[j].lo <= tt && free[j].hi >= tt) c.push(j);
@@ -8696,14 +9632,28 @@ var QB = (function () {
       }
       return true;
     }
+    /* كم خانة من الباقية (ناقصاً خانة من الدرجة t يأخذها x) لا تجد شكلاً لم يظهر في المباراة؟ الأشكال أقل من الأنماط، ولكل شكل مدى درجات أنماطه؛
+       فحين تقارب خانات المباراة عدد الأشكال (مباراة الذكاء الطويلة) يُفسد اختيارٌ غير محسوب توزيعاً بلا تكرار. الطريقة نفسها: الدرجات صعوداً والأقرب أجلاً أولاً. */
+    function lack(x, t) {
+      var j, k, tt, f, got, miss = 0, taken = {};
+      for (tt = 0; tt <= 3; tt++) {
+        k = left[tt] - (tt === t ? 1 : 0); if (k <= 0) continue;
+        got = 0;
+        for (j = 0; j < FL.length && got < k; j++) { f = FL[j]; if (taken[f.fm] || V.f[f.fm] || f.fm === x.fm || f.lo > tt || f.hi < tt) continue; taken[f.fm] = 1; got++; }
+        miss += k - got;
+      }
+      return miss;
+    }
     function take(t) {
       var j, e, best = null, bs = 0, s;
       /* كل نمط يصلح للدرجة مرشح. الأقل درجةً يؤخذ (pScore): شكل لم يظهر في المباراة أولاً، ونمط ظهر يتأخر عن كل نمط لم يظهر من شكله،
          ونمط يُفسد أخذُه توزيعاً بلا تكرار لباقي الخانات (fits) يتأخر عن مثيله، ثم الأقدم ظهوراً على هذه الشاشة. */
+      var lk = {}, key;
       for (j = 0; j < IQ.list.length; j++) {
         e = IQ.list[j];
-        if (e.lo > t || e.hi < t) continue;
-        s = pScore(V, H, e, avoid) + (used[e.pk] ? 0 : fits(e, t) ? 0 : 200);
+        if (e.lo > t || e.hi < t || e.kid) continue;
+        key = V.f[e.fm] ? '*' : e.fm; if (lk[key] === undefined) lk[key] = lack(e, t);      /* شكل ظهر لا يأخذ من الأشكال الباقية شيئاً: قيمة واحدة لها كلها */
+        s = pScore(V, H, e, avoid) + (used[e.pk] ? 0 : fits(e, t) ? 0 : 200) + 400 * lk[key];      /* 400: أثقل من حصة المجموعة (300) ومن حداثة الظهور، فلا يُكرَّر شكل لتُحفظ حصة */
         if (!best || s < bs) { best = e; bs = s; }
       }
       used[best.pk] = 1; pMark(V, H, best); left[t]--;
@@ -8863,7 +9813,10 @@ var QB = (function () {
     cubes: 9, tri: 8, sq: 8, rect: 10, amida: 8, rotodd: 10, clockmir: 12, clockadd: 9, dice: 9, eq: 8, eqtrick: 12, pyramid: 8, magic: 9, oper: 11, gears: 9, truth: 15, order: 10,
     bat: 12, mach: 12, lily: 12, race: 10, queue: 9, snail: 11, posts: 10, cuts: 10, floors: 12, strikes: 12, socks: 12, shake: 11, knock: 12, pills: 10, pct: 13, half: 11, chick: 15, sis: 11, sibs: 11,
     day2: 9, cal: 12, weights: 15, book: 15, fson: 12, sumdiff: 10, revop: 10, digsum: 10, oddnum: 11,
+    matrix: 9, sudo: 8, sym: 6, net: 11, stroke: 11, lock: 11, pat: 5, big: 5,
+    turn: 8, jig: 6, match: 10, fold: 9, ana: 8, vseq: 8, paint: 11, face: 9, more: 5, same: 5, xo: 7, lamps: 9, robot: 6,
     'seq.alt': 11, 'seq.two': 11, 'seq.inc': 8, 'seq.dec': 8, 'seq.fact': 15, 'seq.cube': 15, 'seq.dig': 15, 'seq.trib': 15, 'seq.prim': 12, 'seq.mul': 11 };
+  var PMAX = { pat: 9, big: 8, more: 8, same: 9 };      /* أنماط للصغار: آخر عمر تُعرض له */
   var AMIN = 5, ADU = 16;      /* أصغر عمر يُختار، وأول عمر فوق سلّم الصغار (السلّم ينتهي عند 15) */
   /* مستويات العمر (طلب المالك 2026-12-30: مدى 15 إلى 20 يجب أن يكون أسهل من مدى الكبار):
      حتى 13: سلّم الصغار بعمر اللاعب. من 14 إلى 20 (YOUTH): أنماط الذكاء بدرجتيها الأخفّ 0 و1، فلا تدخل الأنماط التي تبدأ من الدرجة 2
@@ -8875,11 +9828,11 @@ var QB = (function () {
   /* مدى الأعمار [من، إلى] لسؤال رصيد أو لنمط بدرجة t؛ null: ليس للصغار */
   function fitB(it) { var a = KA[it.k], lo = a ? a[it.lv] : 0; return lo ? [lo, it.lv === 0 ? Math.min(15, KX[it.k] || lo + 5) : 15] : null; }
   function fitP(e, t) {
-    var b = PA[e.pk], lo;
+    var b = PA[e.pk], lo, top = PMAX[e.pk] || 15;
     if (!b || t < e.lo || t > e.hi) return null;
     lo = b + 2 * (t - e.lo);
-    if (lo > 15) return null;
-    return [lo, t < e.hi && lo + 2 <= 15 ? Math.min(15, lo + 4) : 15];
+    if (lo > top) return null;
+    return [lo, t < e.hi && lo + 2 <= top ? Math.min(top, lo + 4) : top];
   }
   var AGEB = {}, AGEP = {};
   /* ما يناسب المستوى A: أسئلة الرصيد، وأزواج (نمط، درجة، أصغر عمر). الكبير (21 فما فوق) في مباراة أعمار: الرصيدان المتوسط والصعب، وكل نمط بدرجاته 0 إلى 2 */
@@ -8901,8 +9854,8 @@ var QB = (function () {
     for (j = 0; j < IQ.list.length; j++) {
       e = IQ.list[j];
       for (t = e.lo; t <= e.hi; t++) {
-        if (A >= YA) { if (t <= 2) out.push([e, t, YA]); continue; }
-        if (A >= YOUTH) { if (t <= 1) out.push([e, t, YOUTH]); continue; }
+        if (A >= YA) { if (t <= 2 && !e.kid) out.push([e, t, YA]); continue; }
+        if (A >= YOUTH) { if (t <= 1 && !e.kid) out.push([e, t, YOUTH]); continue; }
         f = fitP(e, t);
         if (f && f[0] <= A && A <= f[1]) out.push([e, t, f[0]]);
       }
@@ -8917,7 +9870,7 @@ var QB = (function () {
     var c = agePats(A), best = null, bs = 0, j, s;
     for (j = 0; j < c.length; j++) {
       if ((V.pk[c[j][0].pk] || 0) >= 3) continue;
-      s = pScore(V, H, c[j][0], avoidFam) + (A === YOUTH && c[j][1] === 1 && c[j][0].lo === 0 ? 0.3 : 0);      /* من 14 إلى 20: الدرجة الأخف في نحو ثلثي المرات */
+      s = pScore(V, H, c[j][0], avoidFam) + (A === YOUTH && c[j][1] === 1 && c[j][0].lo === 0 ? 0.6 : 0);      /* من 14 إلى 20: الدرجة الأخف في نحو أربع مرات من خمس حيث للنمط درجتان */
       if (!best || s < bs) { best = c[j]; bs = s; }
     }
     return best;
