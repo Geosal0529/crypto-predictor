@@ -5,9 +5,9 @@
 | البيئة | الرابط | المصدر |
 |---|---|---|
 | المستقرة | https://geosal0529.github.io/crypto-predictor/ | `gh-pages` الجذر `index.html` |
-| المعاينة | https://geosal0529.github.io/crypto-predictor/preview/ | `gh-pages` المجلد `preview/` = **2.0.0-preview.13 (f8fbe32)** منذ 2026-12-30 (`gh-pages@cebb463`). الملف نفسه على مساره المرقّم `preview-13/` (`gh-pages@c1b915c`): جُرّب هناك على الرابط الحي ثم نُسخ إلى `preview/`. مصدره الفرع `quiz/preview-13` |
-| المعاينات السابقة (احتياط) | https://geosal0529.github.io/crypto-predictor/preview-12/ | `gh-pages` المجلدات `preview-12/` (2.0.0-preview.12، 7878824: اللغات الست، قبل قاعدة عدم تكرار الشكل) و`preview-11/` (2.0.0-preview.11، db0b430: آخر نسخة عربية فقط) و`preview-10/` (2.0.0-preview.10، 7c56b56) و`preview-9/` إلى `preview-5/` باقية كما نُشرت. تُحذف حين يُقبل الإصدار الحالي |
-| التطوير | — | الفرع `quiz/dev`. فرع مصدر المنشور: `quiz/preview-13` (يشير إلى إيداع من `quiz/dev`)؛ `quiz/preview-12` و`quiz/preview-11` باقيان مصدرين للنسختين السابقتين |
+| المعاينة | https://geosal0529.github.io/crypto-predictor/preview/ | `gh-pages` المجلد `preview/` = **2.0.0-preview.14 (992eb18)** منذ 2026-12-30 (`gh-pages@b613b94`). الملف نفسه على مساره المرقّم `preview-14/` (`gh-pages@1d43a6d`): جُرّب هناك على الرابط الحي قبل أن يُنسخ إلى `preview/` (D57) |
+| المعاينات السابقة (احتياط) | https://geosal0529.github.io/crypto-predictor/preview-13/ | `gh-pages` المجلدات `preview-13/` (2.0.0-preview.13، f8fbe32: شكل السؤال لا يتكرر ومستويات الأعمار، قبل الأشكال الجديدة) و`preview-12/` (2.0.0-preview.12، 7878824: اللغات الست، قبل قاعدة عدم تكرار الشكل) و`preview-11/` (2.0.0-preview.11، db0b430: آخر نسخة عربية فقط) وما قبلها: ملفات كاملة مستقلة، يكفي فتح الرابط للعودة إلى أي منها |
+| التطوير | — | الفرع `quiz/dev`. فرع مصدر المنشور: `quiz/preview-14` (يشير إلى إيداع من `quiz/dev`)؛ `quiz/preview-13` و`quiz/preview-12` و`quiz/preview-11` باقية مصادر للنسخ السابقة |
 
 المستقرة والمعاينة لا تتقاطعان: مواضيع رسائل وتخزين محلي مختلفة (`ma26` للإصدار الأول و`mq2` للثاني).
 
