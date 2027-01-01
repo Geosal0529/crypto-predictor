@@ -247,5 +247,47 @@ console.log('8) the order of a game: where a question stands says nothing about 
   ok([0, 1, 2].every(lv => old.filter(q => q.lv === lv && !q.gold).every(q => Q.dif(q) === lv)), 'with the option "staged" the old order comes back: each stage holds one difficulty');
   Q.release(old);
 }
+console.log('9) knowledge only (owner, 2027-01-01): quick questions, no calculation, no thinking puzzles, no drawn patterns');
+{
+  const KN = it => it.g !== 'math' && it.g !== 'logic' && it.g !== 'word' && it.k !== 'dyn' && it.k !== 'dy2';      // written here on its own, not taken from the bank's code
+  const B = boot({}), Q = B.QB, its = Q.items(), byId = {}; its.forEach(it => { byId[it.id] = it; });
+  ok(its.filter(KN).length > 2500 && its.filter(it => !KN(it)).length > 1000, 'the bank holds both sorts (' + its.filter(KN).length + ' knowledge, ' + its.filter(it => !KN(it)).length + ' calculation and thinking)');
+  ok(its.every(it => Q.isKnow(it) === KN(it)), 'the bank\'s own rule says the same for every question');
+  const sample = { math: 0, logic: 0, word: 0 }; its.forEach(it => { if (sample[it.g] !== undefined) sample[it.g]++; });
+  ok(sample.math > 900 && sample.logic > 150 && sample.word > 50, 'arithmetic and sequences (' + sample.math + '), thinking puzzles (' + sample.logic + ') and letter puzzles (' + sample.word + ') are all left out');
+  for (const len of ['m', 's', 'l']) {
+    const L = B.LENS[len], N = L.e + L.m + L.h, C = Q.counts(len, 'kn');
+    ok(C.kn && C.e + C.mp + C.hp === 0 && C.mb === L.e + L.m && C.hb === L.h, len + ': no patterns planned, ' + C.mb + ' medium and ' + C.hb + ' hard knowledge questions');
+    for (let k = 0; k < 6; k++) {
+      const g = Q.build(len, { mix: 'kn' }), forms = {}, facts = {};
+      ok(g.length === N && [0, 1, 2].every(lv => g.filter(q => q.lv === lv).length === [L.e, L.m, L.h][lv]) && g.every((q, i) => !i || q.lv >= g[i - 1].lv), len + ': ' + N + ' questions in the three stages of the usual sizes');
+      ok(g.every(q => !q.pk && byId[q.id] && KN(byId[q.id])), len + ': every question is a knowledge question from the bank, none is a pattern, a sum or a puzzle');
+      ok(g.every(q => q.mx === 'kn' && !q.gold), len + ': each carries the kind of the game, and the bank marks no golden question (the engine picks one)');
+      ok(g.filter(q => byId[q.id].lv === 1).length === C.mb && g.filter(q => byId[q.id].lv === 2).length === C.hb && g.every(q => Q.dif(q) === byId[q.id].lv), len + ': ' + C.mb + ' from the medium pool, ' + C.hb + ' from the hard pool, none from the easy one');
+      g.forEach(q => { const f = Q.form(q); forms[f] = (forms[f] || 0) + 1; facts[byId[q.id].f] = (facts[byId[q.id].f] || 0) + 1; });
+      ok(Object.keys(facts).length === N, len + ': no fact twice in a game');
+      const nf = Object.keys(forms).length, most = Math.max(...Object.values(forms));
+      if (len === 's') ok(nf === N, 's: thirty questions in thirty different forms (' + nf + ')');
+      else ok(nf >= (k === 0 && len === 'm' ? 38 : 32) && most <= Math.ceil(N * 0.16), len + ': many different forms (' + nf + '; at least 38 in the first normal game of a screen, 32 once the small forms have been used), and the most frequent one at most ' + Math.ceil(N * 0.16) + ' times (' + most + ')');
+      ok(g.every((q, i) => !i || q.lv !== g[i - 1].lv || q.c !== g[i - 1].c || g.filter(x => x.lv === q.lv && x.c === q.c).length * 2 > g.filter(x => x.lv === q.lv).length + 1), len + ': no two questions of one topic in a row, unless the topic fills more than half its stage');
+    }
+  }
+  // the other kinds of game are as they were: nothing is marked knowledge-only
+  ok(Q.build('m', { mix: 'mix' }).every(q => q.mx === undefined) && Q.build('m', { mix: 'iq' }).every(q => q.mx === undefined), 'the other two kinds of game are built as before (no mark on their questions)');
+  // a replacement in a knowledge-only game is knowledge again, for ever
+  { const S = boot({}).QB, g = S.build('m', { mix: 'kn' }), by = {}; S.items().forEach(it => { by[it.id] = it; });
+    let bad = 0, n = 0, cur = g[7], all = g.slice(), facts = new Set(g.map(q => by[q.id].f));
+    for (; n < 400; n++) { const r = S.more(cur, all); if (!r || r.pk || !by[r.id] || !KN(by[r.id]) || r.mx !== 'kn' || r.lv !== g[7].lv || by[r.id].lv < 1 || facts.has(by[r.id].f)) { bad++; break; } facts.add(by[r.id].f); all.push(r); cur = r; }
+    ok(bad === 0 && n === 400, 'four hundred replacements in a row in a knowledge-only game: each a knowledge question from the medium or hard pool, none a pattern, none repeating a fact of the game (' + n + ')'); }
+  // running out: the level starts again and the games stay whole
+  { const S = boot({}).QB, L = B.LENS.l, N = L.e + L.m + L.h, by = {}; S.items().forEach(it => { by[it.id] = it; });
+    const left0 = S.left('l', 'kn'); let whole = true, games = 0, seen = {}, firstBack = -1;
+    ok(left0 >= 15 && left0 < 60, 'a fresh screen has long knowledge-only games for ' + left0 + ' evenings before a question comes back');
+    while (games < left0 + 8) { const g = S.build('l', { mix: 'kn' }); games++; if (g.length !== N || g.some(q => q.pk || !KN(by[q.id]))) whole = false; g.forEach(q => { if (seen[q.id] && firstBack < 0) firstBack = games; seen[q.id] = 1; }); }
+    ok(whole, 'after the bank has run out the games are still whole and still knowledge only (' + games + ' long games)');
+    ok(firstBack > left0 && S.wraps()[1] + S.wraps()[2] > 0, 'no question came back before game ' + (left0 + 1) + ' (first in game ' + firstBack + '), and the restart is recorded for the notice in the waiting room');
+    ok(S.left('l', 'mix') >= 0, 'the count for the mixed game still answers'); }
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

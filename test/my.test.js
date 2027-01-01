@@ -109,5 +109,42 @@ console.log('4) the engine setting');
   e.control(1e6, 'end'); e.control(1e6, 'my', 0); eq(e.view(1e6).cf[13], 0, 'after it they can be switched off');
   e.control(1e6, 'start'); ok(opt && opt.my === 0, 'and the bank is told');
 }
+console.log('5) the replacement of one of them follows the kind of the game (found live in preview.14: a knowledge question came in a logic-only game)');
+{
+  const KN = it => it.g !== 'math' && it.g !== 'logic' && it.g !== 'word' && it.k !== 'dyn' && it.k !== 'dy2';
+  for (const [mix, a0, a1, tag] of [['iq', 0, 0, 'logic only, adults'], ['kn', 0, 0, 'knowledge only, adults'], ['iq', 8, 10, 'logic only, 8 to 10'], ['kn', 8, 10, 'knowledge only, 8 to 10'], ['iq', 15, 20, 'logic only, 15 to 20'], ['kn', 15, 20, 'knowledge only, 15 to 20']]) {
+    const A = boot(), by = {}; A.QB.items().forEach(it => { by[it.id] = it; });
+    for (let i = 1; i <= 9; i++) A.MY.add(...Q(i));
+    const opt = { mix, my: 1 }; if (a0) { opt.a0 = a0; opt.a1 = a1; opt.md = 'grp'; }
+    const g = A.QB.build('m', opt), mine = g.filter(q => q.my);
+    ok(mine.length === 9 && mine.every(q => q.mx === mix), tag + ': the nine questions are in the game and carry its kind');
+    let good = true, n = 0, why = '';
+    for (const q of mine) {
+      let cur = q; const all = g.slice();
+      for (let k = 0; k < 6; k++) {      // the replacement, then the replacement of the replacement, six deep
+        const r = A.QB.more(cur, all); n++;
+        if (!r || r.my || r.mx !== mix || r.lv !== q.lv) { good = false; why = 'lost its kind or stage'; break; }
+        if (mix === 'iq' && !(r.pk || (by[r.id] && by[r.id].g === 'logic'))) {
+          // a game for children may have no pattern for an age: then, as in the game itself, a bank question for that age
+          if (!(a0 && !r.pk)) { good = false; why = 'a knowledge question: ' + r.q; break; }
+        }
+        if (mix === 'kn' && (r.pk || !by[r.id] || !KN(by[r.id]))) { good = false; why = 'not knowledge: ' + (r.pk || r.q); break; }
+        all.push(r); cur = r;
+      }
+      if (!good) break;
+    }
+    ok(good, tag + ': ' + n + ' replacements, six deep for each of the nine, all of the kind of the game' + (why ? ' (' + why + ')' : ''));
+  }
+  // adults, logic only: never a bank question that is not a thinking puzzle (this is the case that was seen live)
+  { const A = boot(), by = {}; A.QB.items().forEach(it => { by[it.id] = it; }); for (let i = 1; i <= 20; i++) A.MY.add(...Q(i));
+    const g = A.QB.build('l', { mix: 'iq', my: 1 }), mine = g.filter(q => q.my); let pats = 0, logic = 0, other = 0;
+    mine.forEach(q => { const r = A.QB.more(q, g); if (r.pk) pats++; else if (by[r.id].g === 'logic') logic++; else other++; });
+    ok(mine.length === 20 && other === 0 && pats + logic === 20, 'logic only, twenty of our questions replaced: ' + pats + ' patterns, ' + logic + ' thinking puzzles from the bank, ' + other + ' knowledge questions'); }
+  // the mixed game is as it was: a bank question of the usual sort
+  { const A = boot(); for (let i = 1; i <= 5; i++) A.MY.add(...Q(i));
+    const g = A.QB.build('s', { mix: 'mix', my: 1 }), mine = g.filter(q => q.my);
+    ok(mine.every(q => q.mx === undefined) && mine.map(q => A.QB.more(q, g)).every(r => r && !r.pk && r.mx === undefined), 'logic and knowledge: no mark, and the replacement is a bank question as before'); }
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

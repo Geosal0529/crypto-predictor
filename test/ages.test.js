@@ -174,5 +174,36 @@ console.log('7) ages 15 to 20 play an easier game than ages 30 to 66 (the owner 
   }
 }
 
+console.log('8) knowledge only for every age (owner, 2027-01-01)');
+{
+  const KN = it => it.g !== 'math' && it.g !== 'logic' && it.g !== 'word' && it.k !== 'dyn' && it.k !== 'dy2';
+  let games = 0, reps = 0, fewest = 99, fewestAt = '';
+  for (const [a0, a1] of [[5, 5], [6, 6], [7, 7], [8, 8], [10, 10], [13, 13], [5, 7], [8, 10], [6, 12], [12, 15], [14, 17], [15, 20], [10, 40], [13, 50], [16, 30]]) for (const len of ['s', 'm', 'l']) {
+    const B = boot(), L = B.LENS[len], N = L.e + L.m + L.h, tag = 'kn ' + a0 + '-' + a1 + '/' + len, lo0 = Math.max(MIN, a0), hi0 = Math.max(lo0, a1), span = hi0 - lo0 + 1, lo = level(lo0), hi = level(hi0);
+    const expect = {}; for (let i = 0; i < N; i++) { const a = level(span <= N ? lo0 + (i % span) : lo0 + Math.floor((i + 0.5) * span / N)); expect[a] = (expect[a] || 0) + 1; }
+    for (let k = 0; k < 3; k++) {
+      const qs = B.QB.build(len, { mix: 'kn', a0, a1 }), cnt = {}, ids = {}, forms = {}; games++;
+      ok(qs.length === N && [0, 1, 2].every(lv => qs.filter(q => q.lv === lv).length === [L.e, L.m, L.h][lv]), tag + ': ' + N + ' questions in three stages of the usual sizes', 'knshape' + tag);
+      ok(qs.every(q => !q.pk && byId[q.id] && KN(byId[q.id]) && q.mx === 'kn'), tag + ': every question is a knowledge question from the bank and carries the kind of the game', 'knonly' + tag);
+      ok(qs.every(q => !q.gold), tag + ': the bank marks no golden question (no pattern to take it); the engine picks one from the last stage', 'kngold' + tag);
+      qs.forEach(q => {
+        cnt[q.ag] = (cnt[q.ag] || 0) + 1; forms[B.QB.form(q)] = 1;
+        ok(q.ag >= lo && q.ag <= hi && fits(q, q.ag), tag + ': the question fits the age it is aimed at: age ' + q.ag + ' | ' + (byId[q.id] ? byId[q.id].k + ' level ' + byId[q.id].lv : '?') + ' | ' + strip(q.q).slice(0, 50), 'knfit' + tag);
+        if (q.ag < FULL) ok(!Q.adultOnly[byId[q.id].k], tag + ': nothing for adults only is aimed at a child: ' + q.q, 'knadult' + tag);
+        ok(!ids[q.id], tag + ': no question twice in a game: ' + q.q, 'kntwice' + tag); ids[q.id] = 1;
+      });
+      ok(Object.keys(expect).every(a => (cnt[a] || 0) === expect[a]) && Object.keys(cnt).every(a => expect[a]), tag + ': every age of the range has its share of the questions', 'kneven' + tag);
+      const nf = Object.keys(forms).length; if (nf < fewest) { fewest = nf; fewestAt = tag; }
+      // replacements: knowledge for the same age
+      for (const q of [qs[0], qs[Math.floor(N / 2)], qs[N - 1]]) {
+        const r = B.QB.more(q, qs); reps++;
+        ok(r && !r.pk && byId[r.id] && KN(byId[r.id]) && r.mx === 'kn' && r.ag === q.ag && r.lv === q.lv && fits(r, r.ag), tag + ': a replacement is a knowledge question for the same age (' + (r ? (r.pk || byId[r.id].k) : 'none') + ')', 'knrep' + tag);
+      }
+    }
+  }
+  console.log('   ' + games + ' games, ' + reps + ' replacements; fewest different forms in a game: ' + fewest + ' (' + fewestAt + ')');
+  ok(fewest >= 4, 'even a child of five gets four different forms of knowledge question in a game: what fits that age in the bank (' + fewest + ' at ' + fewestAt + ')');
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
