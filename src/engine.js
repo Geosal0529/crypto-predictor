@@ -95,7 +95,7 @@ function makeEngine(o) {
     return { ver: PROTO, gid: 0, room: room, ph: 'lobby', players: [], len: 'm', qs: [], qi: -1, att: 0, who: null, first: 0, x: [], ev: [], end: '',
       until: 0, dur: 0, paused: 0, left: 0, openAt: 0, ld: null, v: 0, led: [],
       puOn: R.pu ? 1 : 0, puMode: 'all', fzq: [], pe: [], pseq: 0, pur: {}, sn: 0, dbl: 0, mu: 1, u: 0, rp: 0, sw: 0, idle: 0, nx: null,
-      qt: R.qt || 0, ta: R.at || 0, mix: 'mix', gi: 0, xq: [], rv: -1, md: 'grp', a0: MODES.grp.a[0], a1: MODES.grp.a[1], hsOn: 1, my: 1 };      /* qt وقت السؤال، ta وقت الجواب بعد الكبس (الحقل at محجوز لوقت الحفظ في صفحة العرض) */
+      qt: R.qt || 0, ta: R.at || 0, nt: 0, pa: 0, mix: 'mix', gi: 0, xq: [], rv: -1, md: 'grp', a0: MODES.grp.a[0], a1: MODES.grp.a[1], hsOn: 1, my: 1 };      /* qt وقت السؤال، ta وقت الجواب بعد الكبس (الحقل at محجوز لوقت الحفظ في صفحة العرض) */
   }
   if (!G) G = fresh(o.room);
   (function fill() {          /* حالة محفوظة من نسخة أقدم: تُكمَّل الحقول الناقصة */
@@ -103,6 +103,7 @@ function makeEngine(o) {
     if (G.puOn === undefined) G.puOn = R.pu ? 1 : 0;
     if (G.mu === undefined) G.mu = 1;
     if (G.qt === undefined) G.qt = R.qt || 0; if (G.ta === undefined) G.ta = R.at || 0; if (!G.mix) G.mix = 'mix'; if (!G.gi) G.gi = 0;
+    if (!G.nt) G.nt = 0; if (!G.pa) G.pa = 0;      /* nt: السؤال بلا وقت (طلب المالك 2027-01-01)، pa: لحظة بدء التوقف المؤقت */
     if (!G.u) G.u = 0; if (!G.rp) G.rp = 0; if (!G.sw) G.sw = 0; if (!G.idle) G.idle = 0; if (G.nx === undefined) G.nx = null; if (!G.old) G.old = [];
     if (!G.puMode) G.puMode = 'all';
     if (!G.xq) G.xq = []; if (G.rv === undefined || G.rv >= G.xq.length) G.rv = -1;
@@ -125,7 +126,13 @@ function makeEngine(o) {
   function curQ() { return G.qi >= 0 && G.qi < G.qs.length ? G.qs[G.qi] : null; }
   function inGame() { return G.ph !== 'lobby' && G.ph !== 'end'; }
   function inQ() { return G.ph === 'show' || G.ph === 'open' || G.ph === 'ans' || G.ph === 'reveal'; }
-  function go(ph, ms, t) { G.ph = ph; G.dur = Math.max(1, Math.round(ms / speed)); G.until = t + G.dur; G.paused = 0; touch(); }
+  function go(ph, ms, t) { G.ph = ph; G.dur = Math.max(1, Math.round(ms / speed)); G.until = t + G.dur; G.paused = 0; G.pa = 0; touch(); }
+  /* حالة بلا موعد: تبقى حتى يغيّرها حدث (كبسة، تخطٍّ). dur = 0 فلا يعمل عليها advance، والشاشات لا ترسم لها عدّاداً */
+  function hold(ph, t) { G.ph = ph; G.dur = 0; G.until = 0; G.paused = 0; G.pa = 0; touch(); }
+  /* سؤال مفتوح بلا وقت (nt): يبقى حتى يكبس أحد، أو يقول كل من يستطيع الجواب «لا أعرف»، أو يتخطاه القائد أو الشاشة */
+  function free() { return G.ph === 'open' && G.dur === 0; }
+  /* ما مضى على فتح السؤال فعلاً، بلا التوقف المؤقت: من العدّاد إن كان للسؤال وقت، ومن لحظة الفتح إن لم يكن */
+  function elapsed(t) { return G.dur > 0 ? G.dur - Math.max(0, (G.paused ? G.left : G.until - t)) : Math.max(0, (G.paused && G.pa ? G.pa : t) - G.openAt); }
 
   /* دفتر العمليات: كل تغيير في الرصيد يمر من هنا مرة واحدة بمعرف فريد، فلا تُحتسب النقاط مرتين */
   function credit(p, d, why) {
@@ -146,7 +153,7 @@ function makeEngine(o) {
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j];
       if (p.scq === 1) p.pu.sc++;               /* فرصة ثانية فُعّلت ولم تُتح لصاحبها محاولتها قبل نهاية السؤال: تُعاد إليه */
-      p.lk = 0; p.bq = 0; p.fz = 0; p.dbl = 0; p.scq = 0; p.scArm = 0;
+      p.lk = 0; p.bq = 0; p.fz = 0; p.dbl = 0; p.scq = 0; p.scArm = 0; p.ps = 0;
     }
     /* التجميد المقبول يُعاد تقييمه عند التطبيق (انقطاع، عقوبات): يجب أن يبقى لاعبان متصلان غير مجمَّدين وغير معاقَبين،
        وإلا رُفع الأثر وأعيدت القدرة إلى صاحبها. */
@@ -163,12 +170,15 @@ function makeEngine(o) {
     q = curQ();
     go('show', (q.pre || q.steps) ? q.readMs : R.beat, t);
   }
-  function openQ(t) { var q = curQ(); go('open', openMs(q), t); G.openAt = t; fx.push({ t: 'open' }); }
+  function openQ(t) { var q = curQ(); if (G.nt) hold('open', t); else go('open', openMs(q), t); G.openAt = t; fx.push({ t: 'open' }); }
   function reveal(kind, t) {
     var q = curQ();
     G.end = kind; G.who = null; G.nx = null;
     /* سؤال لم يكبس عليه أحد: يُطلب بديله الآن لتعلنه الشاشات مع الجواب، ويحل مكانه عند نهاية الكشف */
-    if (kind === 'time') { G.idle++; if (R.swap && o.extra) G.nx = o.extra(q, G.qs.concat(G.old)) || null; if (G.nx) fx.push({ t: 'noans' }); }
+    if (kind === 'time' || kind === 'pass') {      /* pass: سؤال بلا وقت قال كل اللاعبين إنهم لا يعرفونه، ولم يكبس أحد: بديل بالرقم نفسه، والغرفة حاضرة فلا يُعدّ خمولاً */
+      if (kind === 'time') G.idle++; else G.idle = 0;
+      if (R.swap && o.extra) G.nx = o.extra(q, G.qs.concat(G.old)) || null; if (G.nx) fx.push({ t: 'noans' });
+    }
     go('reveal', q.revMs || R.reveal[q.lv], t);
   }
   /* البديل يأخذ رقم السؤال ومفاجأته (ذهبي أو مضاعف)، وهو سؤال جديد في كل ما عدا ذلك: الحرمان والتجميد يُحتسبان سؤالاً بسؤال */
@@ -214,12 +224,16 @@ function makeEngine(o) {
     if (pick >= 0 && G.x.indexOf(pick) < 0) G.x.push(pick);
     G.att++; G.who = null; fx.push({ t: 'bad' });
     if (G.att >= R.tries || q.o.length - G.x.length < 2 || !eligible(t)) reveal('bad', t);
-    else { go('open', G.qt ? Math.max(R.reopen, Math.round(openMs(q) / 2)) : R.reopen, t); G.openAt = t; fx.push({ t: 'reopen' }); }      /* بعد الخطأ: نصف وقت السؤال للبقية، وعشر ثوانٍ على الأقل */
+    else {
+      if (G.nt) hold('open', t); else go('open', G.qt ? Math.max(R.reopen, Math.round(openMs(q) / 2)) : R.reopen, t);
+      G.openAt = t; fx.push({ t: 'reopen' });
+      allPassed(t);      /* بلا وقت: من بقي كلهم قالوا «لا أعرف» قبل الخطأ، فلا معنى للانتظار */
+    }      /* بعد الخطأ: نصف وقت السؤال للبقية، وعشر ثوانٍ على الأقل */
   }
   function endGame() {
     if (o.release && (G.nx || G.qi < G.qs.length - 1)) o.release(G.qs.slice(G.qi + 1).concat(G.nx ? [G.nx] : []));     /* ما لم يُعرض يعود إلى رصيد الأسئلة، ومعه بديل طُلب ولم يُعرض */
     G.nx = null;
-    G.ph = 'end'; G.dur = 0; G.paused = 0; G.who = null; fx.push({ t: 'win' }); touch();
+    G.ph = 'end'; G.dur = 0; G.paused = 0; G.pa = 0; G.who = null; fx.push({ t: 'win' }); touch();
   }
   function next(t) {
     if (G.qi >= G.qs.length - 1) { endGame(); return; }
@@ -240,7 +254,7 @@ function makeEngine(o) {
     else if (ph === 'reveal') {
       if (!swapQ(t)) next(t);
       /* أسئلة متتالية بلا أي كبسة: لا أحد يلعب الآن، فتتوقف اللعبة حتى يتابعها القائد (paused = 2) */
-      if (R.swap && o.extra && R.swapIdle && G.idle >= R.swapIdle && inGame() && !G.paused) { G.idle = 0; G.paused = 2; G.left = Math.max(0, G.until - t); touch(); }
+      if (R.swap && o.extra && R.swapIdle && G.idle >= R.swapIdle && inGame() && !G.paused) { G.idle = 0; G.paused = 2; G.left = Math.max(0, G.until - t); G.pa = t; touch(); }
     }
     else if (ph === 'board') go('level', R.level, t);
   }
@@ -327,9 +341,9 @@ function makeEngine(o) {
     if (p.lk) return 'used';
     if (p.fz) return 'frozen';
     if (!G.att && p.bq) return 'banned';
-    if (!G.att && !p.kid && G.dur - Math.max(0, G.until - t) < headMs()) return 'early';      /* مهلة الصغار لم تنقضِ: زر الكبار لم يُفتح بعد */
+    if (!G.att && !p.kid && elapsed(t) < headMs()) return 'early';      /* مهلة الصغار لم تنقضِ: زر الكبار لم يُفتح بعد */
     q = curQ();
-    G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += Math.max(0, G.dur - Math.max(0, G.until - t)); G.dbl = 0; G.idle = 0;      /* زمن الكبس: ما مضى من وقت السؤال فعلاً، فلا يُحسب منه التوقف المؤقت ولا إعادة تحميل الشاشة */
+    G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += elapsed(t); G.dbl = 0; G.idle = 0; p.ps = 0;      /* من كبس فقد تراجع عن «لا أعرف» */      /* زمن الكبس: ما مضى من وقت السؤال فعلاً، فلا يُحسب منه التوقف المؤقت ولا إعادة تحميل الشاشة */
     if (p.dbl && p.pu.x2 > 0) { p.pu.x2--; p.dbl = 0; G.dbl = 1; }      /* المضاعفة تُستهلك لحظة نيل حق الإجابة */
     if (p.scq === 1) p.scq = 2;                                          /* المحاولة الإضافية بدأت: الفرصة الثانية استُهلكت فعلاً */
     go('ans', ansMs(q) + R.grace * speed, t);
@@ -345,6 +359,38 @@ function makeEngine(o) {
     q = curQ(); i = parseInt(i, 10);
     if (!(i >= 0 && i < q.o.length) || G.x.indexOf(i) >= 0) return 'bad';
     judge(i, t);
+    return 'ok';
+  }
+  /* «لا أعرف» في سؤال بلا وقت (طلب المالك 2027-01-01: «إذا حدا ما بيعرف يجاوب بيكبس تخطي السؤال»): لاعب يقول إنه لا يعرف الجواب، أو يتراجع.
+     حين يقولها كل من يستطيع الجواب الآن (متصل، لم يخطئ في هذا السؤال، غير مجمَّد، وغير محروم من الكبسة الأولى) ينتهي السؤال:
+     إن لم يكبس عليه أحد فهو كسؤال انتهى وقته بلا كبسة (بديل بالرقم نفسه)، وإن أخطأ فيه أحد فهو كسؤال لم يعرفه الباقون (يُحتسب).
+     لاعب واحد لا ينهي سؤالاً ينتظره غيره؛ القائد والشاشة يتخطيان فوراً (control skip). غرفة لا متصل فيها لا يتغير سؤالها. */
+  function allPassed(t) {
+    var j, p, need = 0, got = 0;
+    if (!free() || G.paused) return false;
+    for (j = 0; j < G.players.length; j++) {
+      p = G.players[j];
+      if (!isOn(p, t) || p.lk || p.fz || (!G.att && p.bq)) continue;
+      need++; if (p.ps) got++;
+    }
+    if (!need || got < need) return false;
+    reveal(G.att ? 'bad' : 'pass', t);
+    return true;
+  }
+  function passN(t) {      /* [كم قالها، من كم] للعرض على الشاشات */
+    var j, p, need = 0, got = 0;
+    for (j = 0; j < G.players.length; j++) { p = G.players[j]; if (!isOn(p, t) || p.lk || p.fz || (!G.att && p.bq)) continue; need++; if (p.ps) got++; }
+    return [got, need];
+  }
+  function pass(t, id, k, u, on) {
+    var p = seen(t, id);
+    if (!p) return 'noplayer';
+    advance(t);
+    if (G.paused) return 'paused';
+    if (!free() || k !== G.qi || (u != null && u !== G.u)) return 'late';
+    if (p.lk || p.fz) return 'used';
+    if ((p.ps ? 1 : 0) !== (on ? 1 : 0)) { p.ps = on ? 1 : 0; touch(); }
+    allPassed(t);
     return 'ok';
   }
   /* «اشرح لاحقاً»: لاعب يطلب شرح السؤال المعروض الآن (أو يتراجع عن طلبه). يُحتفظ بالسؤال نفسه ليُعرض مع جوابه وشرحه بعد النهاية،
@@ -399,16 +445,17 @@ function makeEngine(o) {
         touch();
       }
     }
-    else if (cmd === 'pause') { if (inGame() && !G.paused) { G.paused = 1; G.left = Math.max(0, G.until - t); touch(); } }
-    else if (cmd === 'resume') { if (G.paused) { G.paused = 0; G.idle = 0; G.until = t + G.left; touch(); } }
-    else if (cmd === 'skip') { if (inGame()) { G.paused = 0; if (ph === 'show' || ph === 'open' || ph === 'ans') reveal('skip', t); else timeout(t); } }
+    else if (cmd === 'pause') { if (inGame() && !G.paused) { G.paused = 1; G.left = Math.max(0, G.until - t); G.pa = t; touch(); } }
+    else if (cmd === 'resume') { if (G.paused) { G.paused = 0; G.idle = 0; G.until = t + G.left; if (G.pa) { G.openAt += Math.max(0, t - G.pa); G.pa = 0; } touch(); } }      /* لحظة فتح السؤال تتأخر بمدة التوقف: مهلة الصغار وزمن الكبس لا يحسبانها */
+    else if (cmd === 'skip') { if (inGame()) { G.paused = 0; G.pa = 0; if (ph === 'show' || ph === 'open' || ph === 'ans') reveal('skip', t); else timeout(t); } }
     else if (cmd === 'end') { if (inGame()) endGame(); }
     else if (cmd === 'pu') { if (ph === 'lobby' || ph === 'end') { G.puOn = arg ? 1 : 0; touch(); } }
     else if (cmd === 'mu') { G.mu = arg ? 1 : 0; touch(); }
     /* إعدادات القائد قبل المباراة: وقت السؤال، وقت الجواب بعد الكبس، ونوع الأسئلة (مزيج، أو ذكاء وملاحظة فقط) */
     else if (cmd === 'qt') { arg = Math.round(+arg); if ((ph === 'lobby' || ph === 'end') && arg >= R.qtMin && arg <= R.qtMax) { G.qt = arg; touch(); } }
     else if (cmd === 'at') { arg = Math.round(+arg); if ((ph === 'lobby' || ph === 'end') && arg >= R.atMin && arg <= R.atMax) { G.ta = arg; touch(); } }
-    else if (cmd === 'mix') { if ((ph === 'lobby' || ph === 'end') && (arg === 'mix' || arg === 'iq')) { G.mix = arg; touch(); } }
+    else if (cmd === 'mix') { if ((ph === 'lobby' || ph === 'end') && (arg === 'mix' || arg === 'iq' || arg === 'kn')) { G.mix = arg; touch(); } }      /* kn: معلومات فقط (طلب المالك 2027-01-01) */
+    else if (cmd === 'nt') { if (ph === 'lobby' || ph === 'end') { G.nt = (arg === true || +arg === 1) ? 1 : 0; touch(); } }      /* السؤال بلا وقت: يبقى حتى يكبس أحد */
     /* من يلعب ومدى العمر ومهلة الصغار: قبل المباراة أو بعد نهايتها فقط */
     else if (cmd === 'md') { if ((ph === 'lobby' || ph === 'end') && MODES.hasOwnProperty(arg) && arg !== G.md) { G.md = arg; G.a0 = MODES[arg].a[0]; G.a1 = MODES[arg].a[1]; touch(); } }
     else if (cmd === 'a0' || cmd === 'a1') {
@@ -519,6 +566,7 @@ function makeEngine(o) {
     ld = pickLeader(t);
     if (ld !== G.ld) { G.ld = ld; touch(); }
     advance(t);
+    allPassed(t);      /* بلا وقت: من انقطع لا يُنتظر قوله */
   }
   /* بعد إعادة تحميل صفحة المرجع: تُستكمل الحالة كما حُفظت (ومنها التوقف المؤقت) بمهلة لا تتجاوز ما كان باقياً */
   function restore(t, savedAt) {
@@ -530,12 +578,13 @@ function makeEngine(o) {
     if (inGame()) {
       /* مباراة أوقفها المنظم تبقى موقوفة بعد إعادة التحميل، بالباقي نفسه؛ وغير الموقوفة تُستكمل فوراً */
       left = Math.max(1500, Math.min(G.dur, G.paused ? G.left : G.until - savedAt));
-      if (G.paused) G.left = left; else G.until = t + left;
+      if (G.paused) { G.left = left; if (G.pa) { G.openAt += t - G.pa; G.pa = t; } } else G.until = t + left;
     }
   }
   /* العداد كما يُعرض (بلا مدة السماح) */
   function timer(t) {
     var g = G.ph === 'ans' ? Math.round(R.grace) : 0;
+    if (free()) return { left: 0, total: 0 };      /* سؤال بلا وقت: لا عدّاد */
     return { left: Math.max(0, (G.paused ? G.left : G.until - t) - g), total: Math.max(1, G.dur - g) };
   }
   /* الحالة العلنية المرسلة إلى الهواتف: لا مفاتيح سرية، ولا إجابة صحيحة قبل الكشف */
@@ -546,18 +595,19 @@ function makeEngine(o) {
       p = G.players[j];
       /* 9: الاستخدامات الباقية لكل قدرة بترتيب PUK (‎-1: لم تُمنح في هذه المباراة) · 10: أعلام (1 مجمَّد الآن، 2 حصانة فعّالة، 4 مضاعفة مجهَّزة، 8 سيُجمَّد في السؤال القادم، 16 فرصة ثانية مجهَّزة، 32 له إجابة صحيحة) · 11: اختياره قبل المباراة */
       ps.push([p.id, p.n, p.s, p.c, isOn(p, t) ? 1 : 0, p.lk ? 1 : 0, p.bq ? 1 : 0, p.pen || 0, p.fs || 0,
-        [usesOf(p, 0), usesOf(p, 1), usesOf(p, 2), usesOf(p, 3), usesOf(p, 4)], (p.fz ? 1 : 0) | (p.imOn ? 2 : 0) | (p.dbl ? 4 : 0) | (pending(p) ? 8 : 0) | (p.scArm ? 16 : 0) | (p.ok > 0 ? 32 : 0) | (xe && xe.by.indexOf(p.id) >= 0 ? 64 : 0) | (p.kid ? 128 : 0), p.sel || 0]);      /* 64: طلب شرح السؤال المعروض · 128: من الصغار */
+        [usesOf(p, 0), usesOf(p, 1), usesOf(p, 2), usesOf(p, 3), usesOf(p, 4)], (p.fz ? 1 : 0) | (p.imOn ? 2 : 0) | (p.dbl ? 4 : 0) | (pending(p) ? 8 : 0) | (p.scArm ? 16 : 0) | (p.ok > 0 ? 32 : 0) | (xe && xe.by.indexOf(p.id) >= 0 ? 64 : 0) | (p.kid ? 128 : 0) | (p.ps ? 256 : 0), p.sel || 0]);      /* 64: طلب شرح السؤال المعروض · 128: من الصغار · 256: قال «لا أعرف» في هذا السؤال */
     }
     G.v = Math.max((G.v || 0) + 1, t);
     S = { pv: PROTO, v: G.v, g: G.gid, ph: ph, len: G.len, ld: G.ld, ps: ps, N: G.qs.length, n: G.qi + 1, u: G.u, pz: G.paused === 2 ? 2 : G.paused ? 1 : 0, mx: R.maxPlayers,
       r: [R.wrongLv ? (ph === 'level' ? R.pts[G.qs[G.qi + 1].lv] : inGame() && curQ() ? lossOf(curQ()) : R.pts[0]) : R.wrong, R.penN, R.penLen], wl: R.wrongLv ? 1 : 0, pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, PICKS ? R.puPickAbove : 99, R.steal, OFFM], pe: G.pe.slice(-6), mu: G.mu ? 1 : 0,
-      cf: [G.qt || 0, G.ta || 0, G.mix === 'iq' ? 1 : 0, R.qtMin, R.qtMax, R.qtStep, R.atMin, R.atMax, G.md, G.a0, G.a1, G.hsOn ? 1 : 0, headSec(), G.my ? 1 : 0] };      /* cf: إعدادات الوقت ونوع الأسئلة وحدودها، ثم من يلعب ومدى العمر ومهلة الصغار */
+      cf: [G.qt || 0, G.ta || 0, G.mix === 'iq' ? 1 : G.mix === 'kn' ? 2 : 0, R.qtMin, R.qtMax, R.qtStep, R.atMin, R.atMax, G.md, G.a0, G.a1, G.hsOn ? 1 : 0, headSec(), G.my ? 1 : 0, G.nt ? 1 : 0] };      /* [2] نوع الأسئلة: 0 ذكاء ومعلومات، 1 ذكاء فقط، 2 معلومات فقط · [14] السؤال بلا وقت */      /* cf: إعدادات الوقت ونوع الأسئلة وحدودها، ثم من يلعب ومدى العمر ومهلة الصغار */
     if (inGame()) { tm = timer(t); S.t = tm.left; S.T = tm.total; }
     if (ph === 'end' && G.xq.length) { S.xn = G.xq.length; S.rv = G.rv + 1; }      /* xn: عدد الأسئلة المطلوب شرحها، rv: رقم المعروض منها على الشاشة (0: لا شيء) */
-    if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; if (G.gi) { S.gi = 1; S.pts = R.gold; S.gt = Math.round(openMs(G.qs[G.qi + 1]) / 1000); } }      /* gi: بطاقة السؤال الذهبي، و gt ثواني وقته */
+    if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; if (G.gi) { S.gi = 1; S.pts = R.gold; S.gt = G.nt ? 0 : Math.round(openMs(G.qs[G.qi + 1]) / 1000); } }      /* gi: بطاقة السؤال الذهبي، و gt ثواني وقته */
     else if (ph === 'board' && q) S.lv = q.lv;
     else if (q && inQ()) {
       S.lv = q.lv; S.c = q.c; S.a = G.att; S.who = G.who; S.x = G.x; S.pts = ptsOf(q); S.gd = q.gold ? 1 : 0; S.xr = q.x2 ? 1 : 0; S.dz = G.dbl ? 1 : 0;
+      if (free()) { S.nt = 1; S.pn = passN(t); S.el = elapsed(t); }      /* nt: السؤال مفتوح بلا وقت · pn: [قالوا «لا أعرف»، من كم] · el: ما مضى على فتحه (لمهلة الصغار) */
       if (!G.att && (ph === 'show' || ph === 'open') && headMs()) S.hs = headMs();      /* hs: مهلة الصغار، زر الكبار يُفتح بعدها */
       if (ph === 'show' && (q.pre || q.steps)) { S.q = q.pre; S.pre = 1; }
       else { S.q = q.q; S.o = q.o; }
@@ -569,7 +619,7 @@ function makeEngine(o) {
   return {
     state: function () { return G; }, rules: R,
     join: join, leave: leave, seen: seen, buzz: buzz, answer: answer, control: control, tick: tick, restore: restore,
-    view: view, timer: timer, find: find, isOn: isOn, curQ: curQ, inGame: inGame, inQ: inQ, power: power, select: select, ptsOf: ptsOf, mark: mark, kid: kid, headMs: headMs, headSec: headSec,
+    view: view, timer: timer, find: find, isOn: isOn, curQ: curQ, inGame: inGame, inQ: inQ, power: power, select: select, ptsOf: ptsOf, mark: mark, kid: kid, headMs: headMs, headSec: headSec, pass: pass, passN: passN, elapsed: elapsed, free: free,
     fx: function () { var a = fx; fx = []; return a; },
     dirty: function () { var d = dirty; dirty = false; return d; },
     reset: function (room) { G = fresh(room); touch(); return G; }

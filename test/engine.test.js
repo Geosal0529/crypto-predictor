@@ -488,7 +488,7 @@ console.log('17) times chosen by the leader, the question mix, and the golden ca
 {
   const T = { qt: RULES.qt, at: RULES.at };
   let w = world({ rules: T }); w.join(3);
-  eq(JSON.stringify(w.E.view(w.t).cf), JSON.stringify([30, 5, 0, 15, 50, 5, 3, 15, 'grp', 20, 50, 1, 0, 1]), 'phones are told both times, the mix, and the limits of each; then who plays, the age range and the head start (since preview.11)');
+  eq(JSON.stringify(w.E.view(w.t).cf), JSON.stringify([30, 5, 0, 15, 50, 5, 3, 15, 'grp', 20, 50, 1, 0, 1, 0]), 'phones are told both times, the mix, and the limits of each; then who plays, the age range and the head start (since preview.11); then whether questions have no time (since preview.15)');
   w.E.control(w.t, 'qt', 40); w.E.control(w.t, 'at', 3); eq(w.G().qt, 40, 'leader sets the question time'); eq(w.G().ta, 3, 'and the answer time');
   [['qt', 55], ['qt', 10], ['qt', 'abc'], ['qt', null], ['at', 2], ['at', 16], ['at', NaN], ['mix', 'x'], ['mix', 1]].forEach(([c, a]) => w.E.control(w.t, c, a));
   eq(w.G().qt + '/' + w.G().ta + '/' + w.G().mix, '40/3/mix', 'values outside the limits, and unknown mixes, are refused');
@@ -558,6 +558,152 @@ console.log('17) times chosen by the leader, the question mix, and the golden ca
   answer('p0'); w.to('open', 60000); eq(w.q().gold, 1, 'golden question open'); const gid = w.q().id;
   w.to('reveal', 60000); eq(w.G().end, 'time', 'nobody buzzed'); w.to('show', 30000);
   eq(w.G().qi + '/' + w.q().gold + '/' + (w.q().id !== gid) + '/' + w.G().rp, (first3 + 1) + '/1/true/1', 'its replacement keeps the number and is golden'); w.to('open'); eq(w.G().dur, 45000, 'with the golden time');
+}
+
+console.log('18) a question with no time: it stays until someone buzzes, everyone passes, or it is skipped (owner, 2027-01-01)');
+{
+  const T = { qt: RULES.qt, at: RULES.at };
+  let w = world({ rules: T, extra: true }); w.join(3);
+  w.E.control(w.t, 'nt', 1); eq(w.G().nt, 1, 'the leader switches question time off before the game');
+  eq(w.E.view(w.t).cf[14], 1, 'phones are told the questions have no time');
+  w.start();
+  eq(w.G().ph + '/' + w.G().dur, 'open/0', 'the question opens without a clock');
+  let v = w.E.view(w.t); eq(v.nt + '/' + v.T + '/' + JSON.stringify(v.pn), '1/0/[0,3]', 'phones are told: no clock, nobody passed yet, three could answer');
+  const qi = w.G().qi, u0 = w.G().u;
+  w.adv(10 * 60 * 1000); eq(w.G().ph + '/' + w.G().qi + '/' + w.G().u, 'open/' + qi + '/' + u0, 'ten minutes later the same question is still open');
+  eq(w.G().paused, 0, 'and the game did not pause itself: nothing timed out');
+  // a buzz: the answer time still runs
+  eq(w.E.buzz(w.t, 'p0', qi, 0, u0), 'ok', 'a buzz is accepted after ten minutes');
+  eq(w.G().ph, 'ans', 'the answer phase'); ok(w.G().dur > 0, 'the answer has its time (' + w.G().dur + ' ms)');
+  w.to('open', 60000); eq(w.G().ev.length + '/' + w.p('p0').lk, '1/1', 'the answer time ran out: p0 loses and is locked');
+  eq(w.G().ph + '/' + w.G().dur + '/' + w.G().qi, 'open/0/' + qi, 'the question is open again for the others, still without a clock');
+  w.adv(5 * 60 * 1000); eq(w.G().ph, 'open', 'and stays open');
+  // passes: the locked player does not count; the two others must both pass
+  eq(w.E.pass(w.t, 'p0', qi, u0, 1), 'used', 'the player who already lost this question cannot pass');
+  eq(w.E.pass(w.t, 'p1', qi, u0, 1), 'ok', 'p1 passes'); eq(w.G().ph, 'open', 'one pass of two does not end the question');
+  eq(JSON.stringify(w.E.view(w.t).pn), '[1,2]', 'the tally on the screens: one of two');
+  eq(w.E.view(w.t).ps.filter(x => x[10] & 256).map(x => x[0]).join(), 'p1', 'the flag of the player who passed');
+  eq(w.E.pass(w.t, 'p1', qi, u0, 0), 'ok', 'p1 takes the pass back'); eq(JSON.stringify(w.E.view(w.t).pn), '[0,2]', 'the tally goes back');
+  w.E.pass(w.t, 'p1', qi, u0, 1); eq(w.E.pass(w.t, 'p2', qi, u0, 1), 'ok', 'p2 passes too');
+  eq(w.G().ph + '/' + w.G().end, 'reveal/bad', 'everyone left has passed after a wrong answer: the answer is shown and the question counts');
+  ok(!w.G().nx, 'no replacement: somebody did buzz on it');
+  w.to('open', 60000); eq(w.G().qi, qi + 1, 'the next number follows');
+  ok(w.G().players.every(p => !p.ps), 'the pass flags start from zero on the new question');
+
+  // nobody buzzed and everyone passed: a replacement with the same number, and the room is not idle
+  const q2 = w.G().qi, id2 = w.q().id; let u2 = w.G().u;
+  ['p0', 'p1'].forEach(id => w.E.pass(w.t, id, q2, u2, 1)); eq(w.G().ph, 'open', 'two of three passed');
+  eq(w.E.pass(w.t, 'p2', q2, u2 + 5, 1), 'late', 'a pass for another question is ignored'); eq(w.G().ph, 'open', 'and ends nothing');
+  w.E.pass(w.t, 'p2', q2, u2, 1);
+  eq(w.G().ph + '/' + w.G().end + '/' + !!w.G().nx + '/' + w.G().idle, 'reveal/pass/true/0', 'all passed with no buzz: the answer, a replacement on its way, and not counted as an idle question');
+  eq(w.E.view(w.t).sw, 1, 'phones are told the question does not count');
+  w.to('open', 60000); eq(w.G().qi + '/' + (w.q().id !== id2) + '/' + w.G().rp, q2 + '/true/1', 'the replacement takes the number');
+  // six questions in a row passed by everyone: the game never pauses itself (people are pressing)
+  for (let k = 0; k < 6; k++) { const G = w.G(); ['p0', 'p1', 'p2'].forEach(id => w.E.pass(w.t, id, G.qi, G.u, 1)); w.to('open', 60000); }
+  eq(w.G().paused + '/' + w.G().qi + '/' + w.G().rp, '0/' + q2 + '/7', 'six more replacements by passes: no automatic pause, the same number');
+
+  // a pass is not a buzz; a buzz takes the pass back
+  let G = w.G(); w.E.pass(w.t, 'p0', G.qi, G.u, 1); eq(w.E.buzz(w.t, 'p0', G.qi, 0, G.u), 'ok', 'a player who passed may still buzz');
+  eq(w.p('p0').ps, 0, 'and the pass is withdrawn by the buzz');
+  eq(w.E.answer(w.t, 'p0', G.qi, w.right(), G.u), 'ok', 'a right answer'); eq(w.G().end, 'ok', 'scores as usual');
+  ok(ledgerOK(w), 'the ledger agrees');
+
+  // one player alone: one pass is enough; a player who left is not waited for
+  w = world({ rules: T, extra: true }); w.join(1); w.E.control(w.t, 'nt', 1); w.start();
+  G = w.G(); w.E.pass(w.t, 'p0', G.qi, G.u, 1); eq(w.G().end, 'pass', 'alone: the pass ends the question');
+  w = world({ rules: T, extra: true, noPing: true }); w.join(3); w.E.control(w.t, 'nt', 1);
+  w.E.control(w.t, 'start'); while (w.G().ph !== 'open') { w.t += 50; w.ping(); w.E.tick(w.t); }
+  G = w.G(); w.E.pass(w.t, 'p0', G.qi, G.u, 1); w.E.pass(w.t, 'p1', G.qi, G.u, 1); eq(w.G().ph, 'open', 'p2 has not passed');
+  for (let k = 0; k < 300 && w.G().ph === 'open'; k++) { w.t += 50; w.E.seen(w.t, 'p0'); w.E.seen(w.t, 'p1'); w.E.tick(w.t); }      // p2 goes silent
+  eq(w.G().ph + '/' + w.G().end, 'reveal/pass', 'p2 dropped out: the two who are here have passed, the question ends');
+  // an empty room keeps its question
+  w = world({ rules: T, extra: true, noPing: true }); w.join(2); w.E.control(w.t, 'nt', 1);
+  w.E.control(w.t, 'start'); while (w.G().ph !== 'open') { w.t += 50; w.ping(); w.E.tick(w.t); }
+  const uE = w.G().u; for (let k = 0; k < 1200; k++) { w.t += 50; w.E.tick(w.t); }
+  eq(w.G().ph + '/' + w.G().u, 'open/' + uE, 'everybody gone for a minute: the question waits, nothing is used up');
+
+  // frozen and barred players are not waited for
+  w = world({ rules: Object.assign({}, T, { penN: 1, penLen: 2 }), extra: true }); w.join(3); w.E.control(w.t, 'nt', 1); w.start();
+  G = w.G(); w.E.buzz(w.t, 'p0', G.qi, 0, G.u); w.E.answer(w.t, 'p0', G.qi, w.wrong(), G.u);      // one wrong first buzz = barred for two questions
+  eq(w.p('p0').pen, 2, 'p0 is barred from the first buzz');
+  w.E.control(w.t, 'skip'); w.to('open', 60000); G = w.G();
+  eq(w.p('p0').bq, 1, 'barred on this question'); eq(JSON.stringify(w.E.view(w.t).pn), '[0,2]', 'only the two who can buzz are counted');
+  w.E.pass(w.t, 'p1', G.qi, G.u, 1); w.E.pass(w.t, 'p2', G.qi, G.u, 1); eq(w.G().end, 'pass', 'both passed: the barred player is not waited for');
+
+  // skip by the leader or the display still works at once, and counts the question
+  w = world({ rules: T, extra: true }); w.join(2); w.E.control(w.t, 'nt', 1); w.start();
+  const qs = w.G().qi; w.E.control(w.t, 'skip'); eq(w.G().ph + '/' + w.G().end, 'reveal/skip', 'skip ends the question at once');
+  w.to('open', 60000); eq(w.G().qi, qs + 1, 'and the next number follows');
+
+  // pause: the time the question has been open does not count the pause (head start, reaction time)
+  w = world({ rules: T }); w.join(2); w.E.control(w.t, 'nt', 1); w.start();
+  w.adv(4000); const e0 = w.E.elapsed(w.t); ok(e0 >= 3900 && e0 <= 4100, 'four seconds open (' + e0 + ')');
+  w.E.control(w.t, 'pause'); w.t += 60000; w.E.tick(w.t); eq(w.E.elapsed(w.t), e0, 'a minute of pause adds nothing');
+  eq(w.E.pass(w.t, 'p0', w.G().qi, w.G().u, 1), 'paused', 'no passes while paused');
+  w.E.control(w.t, 'resume'); w.ping(); w.adv(1000); const e1 = w.E.elapsed(w.t); ok(e1 >= e0 + 900 && e1 <= e0 + 1100, 'after the pause the count goes on from where it was (' + e1 + ')');
+  eq(w.G().ph + '/' + w.G().dur, 'open/0', 'still the open question without a clock');
+  G = w.G(); w.E.buzz(w.t, 'p0', G.qi, 0, G.u); ok(w.p('p0').rt >= e0 + 900 && w.p('p0').rt <= e0 + 1200, 'the reaction time is the time open, without the pause (' + w.p('p0').rt + ')');
+
+  // the head start of the youngest uses the same count
+  w = world({ rules: Object.assign({}, T, { head: 1 }) }); w.join(2); w.E.control(w.t, 'md', 'dad'); w.E.control(w.t, 'a0', 6); w.E.control(w.t, 'a1', 6); w.E.kid(w.t, 'p0', 1);
+  w.E.control(w.t, 'nt', 1); w.start(); ok(w.E.headMs() > 0, 'a head start is on (' + w.E.headMs() + ' ms)');
+  G = w.G(); eq(w.E.buzz(w.t, 'p1', G.qi, 0, G.u), 'early', 'the adult is early at the start of a question without a clock');
+  w.adv(w.E.headMs() + 100); eq(w.E.buzz(w.t, 'p1', G.qi, 0, G.u), 'ok', 'and accepted once the head start has passed');
+
+  // the setting is for the lobby only, and a timed game is as before
+  w = world({ rules: T }); w.join(2); w.start(); w.E.control(w.t, 'nt', 1); eq(w.G().nt, 0, 'not changed in the middle of a game');
+  ok(w.G().dur > 0, 'a timed question has its clock'); eq(w.E.pass(w.t, 'p0', w.G().qi, w.G().u, 1), 'late', 'no passes on a timed question');
+  eq(w.E.view(w.t).nt, undefined, 'and phones are not told otherwise');
+  // a saved game from an older build has no nt: it stays timed
+  w = world({ rules: T }); w.join(2); w.start(); const st = JSON.parse(JSON.stringify(w.G())); delete st.nt; delete st.pa;
+  const w2 = world({ rules: T, state: st, t0: w.t }); eq(w2.G().nt, 0, 'a state saved before this build: timed');
+}
+
+console.log('18b) seeded fuzz: questions without time, with passes, pauses and skips');
+{
+  let bad = 0, runs = 0, passEnds = 0, ended = 0, waiting = 0, clocked = 0;
+  for (let seed = 1; seed <= 150; seed++) {
+    const r = rng(7000 + seed), n = 1 + Math.floor(r() * 8), w = world({ extra: true, rules: { goldN: 1, x2N: 1, qt: RULES.qt, at: RULES.at } }); w.join(n); w.E.control(w.t, 'len', 's'); w.E.control(w.t, 'nt', 1);
+    let last = { gid: -1, qi: -1, u: 0 }, lastEnd = '';
+    for (let step = 0; step < 700; step++) {
+      const G = w.G(), x = r(), id = 'p' + Math.floor(r() * (n + 1)), k = G.qi + (r() < 0.08 ? Math.floor(r() * 3) - 1 : 0), u = r() < 0.5 ? undefined : G.u - (r() < 0.15 ? 1 : 0);
+      if (x < 0.10) w.E.buzz(w.t, id, k, G.att, u);
+      else if (x < 0.24) w.E.answer(w.t, r() < 0.7 && G.who ? G.who : id, k, Math.floor(r() * 6) - 1, u);
+      else if (x < 0.50) w.E.pass(w.t, id, k, u, r() < 0.8 ? 1 : 0);
+      else if (x < 0.55) w.E.control(w.t, ['start', 'pause', 'resume', 'skip', 'resume', 'lobby', 'resume', 'nt'][Math.floor(r() * 8)], 1);
+      else if (x < 0.553) w.E.control(w.t, 'end');
+      else if (x < 0.58) w.E.power(w.t, id, 'r' + step, ['x2', 'fz', 'im'][Math.floor(r() * 3)], 'p' + Math.floor(r() * n));
+      else { w.t += Math.floor(r() * 4000); if (r() < 0.85) w.ping(); w.E.tick(w.t); }
+      const H = w.G(), v = w.E.view(w.t), sum = {};
+      let good = H.att <= w.R.tries && v.u === H.u && (H.nx === null || H.ph === 'reveal') && H.idle === 0 && H.paused !== 2;      // nothing times out, so the room never counts as idle
+      if (H.ph === 'open' && H.nt && H.dur !== 0) { good = false; clocked++; }                                                    // an open question never gets a clock in this mode
+      if (H.ph === 'open' && H.dur === 0 && !(v.nt === 1 && v.T === 0 && v.pn && v.pn[0] <= v.pn[1])) good = false;                // and the phones are told so, with a sane tally
+      if (H.ph === 'open' && H.dur === 0 && !H.paused && v.pn[1] > 0 && v.pn[0] === v.pn[1]) good = false;                          // a complete vote never stays on screen
+      H.led.forEach(e => { sum[e.id] = (sum[e.id] || 0) + e.d; }); H.players.forEach(p => { if ((sum[p.id] || 0) !== p.s) good = false; });
+      if (H.gid === last.gid && H.ph !== 'lobby' && H.ph !== 'end' && (H.qi < last.qi || H.u < last.u)) good = false;
+      if (H.ph === 'reveal' && H.end === 'pass' && lastEnd !== 'pass' + H.u) { passEnds++; lastEnd = 'pass' + H.u; if (!H.nx) good = false; }      // all passed, no buzz: a replacement is on its way
+      last = { gid: H.gid, qi: H.qi, u: H.u };
+      if (!good) { bad++; if (bad < 4) console.log('  invariant broken, seed ' + seed + ' step ' + step + ' ph=' + H.ph + ' end=' + H.end + ' pn=' + JSON.stringify(v.pn) + ' idle=' + H.idle + ' paused=' + H.paused); }
+    }
+    // left alone, a game without question time waits on its open question for ever (or has ended): it uses nothing up
+    w.E.control(w.t, 'resume'); const used = w.extras.length, u0 = w.G().u;
+    for (let i = 0; i < 400; i++) { w.t += 500; w.E.tick(w.t); }
+    if (w.G().ph === 'end' || w.G().ph === 'lobby') ended++; else if (w.G().ph === 'open' && w.extras.length === used) waiting++; else { bad++; console.log('  left alone, seed ' + seed + ': ph=' + w.G().ph + ' u ' + u0 + '->' + w.G().u); }
+    runs++;
+  }
+  eq(bad, 0, 'no invariant broken in ' + runs + ' fuzz runs without question time');
+  ok(passEnds > 100, 'the fuzz really ended questions by everyone passing (' + passEnds + ')');
+  console.log('   ' + runs + ' runs, ' + passEnds + ' questions ended by passes; left alone: ' + ended + ' over, ' + waiting + ' waiting on an open question');
+}
+
+console.log('19) the third kind of game: knowledge only');
+{
+  const w = world({ rules: { qt: RULES.qt, at: RULES.at } }); w.join(2);
+  w.E.control(w.t, 'mix', 'kn'); eq(w.G().mix, 'kn', 'knowledge only is accepted'); eq(w.E.view(w.t).cf[2], 2, 'phones are told (2)');
+  w.E.control(w.t, 'mix', 'iq'); eq(w.E.view(w.t).cf[2], 1, 'logic only is 1 as before');
+  w.E.control(w.t, 'mix', 'nonsense'); eq(w.G().mix, 'iq', 'an unknown kind is ignored');
+  w.E.control(w.t, 'mix', 'kn'); w.start(); eq(w.buildOpt().mix, 'kn', 'the bank is asked for a knowledge-only game');
+  w.E.control(w.t, 'mix', 'mix'); eq(w.G().mix, 'kn', 'the kind cannot change in the middle of a game');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
