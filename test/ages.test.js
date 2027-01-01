@@ -185,7 +185,9 @@ console.log('8) knowledge only for every age (owner, 2027-01-01)');
       const qs = B.QB.build(len, { mix: 'kn', a0, a1 }), cnt = {}, ids = {}, forms = {}; games++;
       ok(qs.length === N && [0, 1, 2].every(lv => qs.filter(q => q.lv === lv).length === [L.e, L.m, L.h][lv]), tag + ': ' + N + ' questions in three stages of the usual sizes', 'knshape' + tag);
       ok(qs.every(q => !q.pk && byId[q.id] && KN(byId[q.id]) && q.mx === 'kn'), tag + ': every question is a knowledge question from the bank and carries the kind of the game', 'knonly' + tag);
-      ok(qs.every(q => !q.gold), tag + ': the bank marks no golden question (no pattern to take it); the engine picks one from the last stage', 'kngold' + tag);
+      { const gold = qs.filter(q => q.gold), top = Math.max(...qs.filter(q => !q.gold).map(q => q.dl));
+        ok(gold.length === 1 && !gold[0].pk && gold[0].dl === 3 && gold[0].lv === 2 && qs.filter(q => q.lv === 2).indexOf(gold[0]) >= Math.floor(L.h / 2) - 1, tag + ': one golden question, a knowledge question, in the second half of the last stage', 'kngold' + tag);
+        ok(qs.every(q => (q.dl === 3) === !!q.gold) && qs.filter(q => !q.gold && q.dl === top).every(q => q.am <= gold[0].am), tag + ': the golden one is the knowledge question of the highest degree in the game whose own lowest age is the greatest', 'kngoldtop' + tag); }
       qs.forEach(q => {
         cnt[q.ag] = (cnt[q.ag] || 0) + 1; forms[B.QB.form(q)] = 1;
         ok(q.ag >= lo && q.ag <= hi && fits(q, q.ag), tag + ': the question fits the age it is aimed at: age ' + q.ag + ' | ' + (byId[q.id] ? byId[q.id].k + ' level ' + byId[q.id].lv : '?') + ' | ' + strip(q.q).slice(0, 50), 'knfit' + tag);

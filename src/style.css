@@ -561,3 +561,37 @@ html.ph .lgg .btn.big.on{background:var(--mustard)}
 html.ph .lgg .btn.big:focus{outline:4px solid var(--mint);outline-offset:3px}
 @media (max-width:345px){html.ph .lgg .btn.big{font-size:19px}}
 @media (min-width:900px) and (min-height:520px){.home .mid.lgs{flex-direction:column;flex-wrap:nowrap}.lgg{max-width:640px}}
+/* ---------- التحكم من شاشة العرض، وسؤال بلا وقت، و«معلومات فقط» (طلب المالك 2027-01-01) ---------- */
+.ctlb{display:flex;align-items:center;flex:none;margin-left:1rem}
+.cb{display:flex;align-items:center;height:4.4rem;padding:0 .95rem;margin:0 .3rem;border-radius:.9rem;border:.16rem solid var(--line);background:rgba(13,31,36,.35);color:var(--cream);font:inherit;font-size:1.25rem;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer}
+.cb span{display:block}
+.cb i{display:block;flex:none;width:1.3rem;height:1.5rem;margin-left:.6rem;position:relative}
+.cb .ipz:before,.cb .ipz:after{content:'';position:absolute;top:0;bottom:0;width:.42rem;border-radius:.1rem;background:var(--mustard)}
+.cb .ipz:before{right:0}
+.cb .ipz:after{left:0}
+.cb .ix:before,.cb .ix:after{content:'';position:absolute;top:50%;left:50%;width:1.7rem;height:.36rem;margin:-.18rem 0 0 -.85rem/*=*/;border-radius:.1rem;background:#ff9d8a;-webkit-transform:rotate(45deg);transform:rotate(45deg)}
+.cb .ix:after{-webkit-transform:rotate(-45deg);transform:rotate(-45deg)}
+.cb:focus{outline:.2rem solid var(--cream);outline-offset:.15rem}
+.pz .pzb{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.pz .pzb .btn{margin:0 .8rem;font-size:2.2rem;padding:.9rem 2.2rem}
+.pz .pzb .btn.sec{background:transparent;color:var(--cream);border-color:var(--cream);box-shadow:none}
+.pz .pzb .btn.bad{background:var(--tomato);color:var(--cream)}
+.pz span.ask{font-size:7rem}
+.cf .ntv{font-size:1.45rem;min-width:6.2rem;margin:0 .3rem;white-space:nowrap}
+.cf.mx.m3 .sb{flex:1 1 auto;min-width:0;overflow:hidden;font-size:1.02rem;margin:0 .12rem;padding:0 .1rem;white-space:nowrap}
+.ban .pn{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-right:1.2rem;line-height:1}
+.ban .pn small{font-size:1rem;font-weight:800;white-space:nowrap;opacity:.8}
+.ban .pn b{font-size:2.5rem;line-height:1.1}
+.ban .skb{position:relative;flex:none;margin-right:1.2rem;font-size:1.5rem;padding:1.05rem 1.3rem;background:var(--cream);box-shadow:.2rem .2rem 0 var(--ink);cursor:pointer}
+.row .tg.ps{background:var(--cream);color:var(--ink)}
+.lbrow{margin-top:1rem}
+.lbrow .btn.lb{background:transparent;color:var(--cream);border-color:var(--line);box-shadow:none;font-size:1.4rem;padding:.55rem 1.4rem;cursor:pointer}
+.ctl .psb{color:var(--cream);border-color:var(--cream);white-space:nowrap}
+.ctl .psb.on{background:var(--cream);color:var(--ink);border-color:var(--ink)}
+.ctl .psb b{font-weight:800;opacity:.75;margin-right:5px}
+.ctl.one{margin-bottom:6px}
+.ftw .ctl.one{margin-bottom:6px}
+@media (max-height:600px){.ctl.one .psb{padding:8px 6px}.ctl.one,.ftw .ctl.one{margin-bottom:4px}}
+@media (orientation:landscape) and (max-height:500px){.ftw{display:flex}.ftw .ctl{flex:1}.ftw .ctl.one{flex:.7;margin-bottom:0}.ctl.one{margin-bottom:0}}
+.cfr b.ntv{flex:none;font-size:15px;white-space:nowrap}
+.seg.mxs.m3 button{font-size:13px;padding:8px 2px;margin:0 3px}

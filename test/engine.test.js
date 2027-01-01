@@ -616,6 +616,15 @@ console.log('18) a question with no time: it stays until someone buzzes, everyon
   G = w.G(); w.E.pass(w.t, 'p0', G.qi, G.u, 1); w.E.pass(w.t, 'p1', G.qi, G.u, 1); eq(w.G().ph, 'open', 'p2 has not passed');
   for (let k = 0; k < 300 && w.G().ph === 'open'; k++) { w.t += 50; w.E.seen(w.t, 'p0'); w.E.seen(w.t, 'p1'); w.E.tick(w.t); }      // p2 goes silent
   eq(w.G().ph + '/' + w.G().end, 'reveal/pass', 'p2 dropped out: the two who are here have passed, the question ends');
+  // during a pause nothing ends: the one player who had not passed goes silent while the game is paused
+  w = world({ rules: T, extra: true, noPing: true }); w.join(3); w.E.control(w.t, 'nt', 1);
+  w.E.control(w.t, 'start'); while (w.G().ph !== 'open') { w.t += 50; w.ping(); w.E.tick(w.t); }
+  G = w.G(); w.E.pass(w.t, 'p0', G.qi, G.u, 1); w.E.pass(w.t, 'p1', G.qi, G.u, 1);
+  w.E.control(w.t, 'pause');
+  for (let k = 0; k < 400; k++) { w.t += 50; w.E.seen(w.t, 'p0'); w.E.seen(w.t, 'p1'); w.E.tick(w.t); }      // p2 goes silent for twenty seconds of pause
+  eq(w.G().ph + '/' + w.G().paused + '/' + w.G().end, 'open/1/', 'p2 went silent during a pause: the paused question does not end behind the pause layer');
+  w.E.control(w.t, 'resume'); w.E.seen(w.t, 'p0'); w.E.seen(w.t, 'p1'); w.E.tick(w.t);
+  eq(w.G().ph + '/' + w.G().end, 'reveal/pass', 'once the game continues, the two who are here have passed: the question ends');
   // an empty room keeps its question
   w = world({ rules: T, extra: true, noPing: true }); w.join(2); w.E.control(w.t, 'nt', 1);
   w.E.control(w.t, 'start'); while (w.G().ph !== 'open') { w.t += 50; w.ping(); w.E.tick(w.t); }
@@ -703,7 +712,16 @@ console.log('19) the third kind of game: knowledge only');
   w.E.control(w.t, 'mix', 'iq'); eq(w.E.view(w.t).cf[2], 1, 'logic only is 1 as before');
   w.E.control(w.t, 'mix', 'nonsense'); eq(w.G().mix, 'iq', 'an unknown kind is ignored');
   w.E.control(w.t, 'mix', 'kn'); w.start(); eq(w.buildOpt().mix, 'kn', 'the bank is asked for a knowledge-only game');
-  w.E.control(w.t, 'mix', 'mix'); eq(w.G().mix, 'kn', 'the kind cannot change in the middle of a game');
+  w.E.control(w.t, 'mix', 'mix'); eq(w.G().mix, 'kn', 'the kind cannot change in the middle of a game');  // the golden card tells phones that the golden question is a knowledge question, in this kind of game only
+  for (const mix of ['kn', 'mix']) {
+    const L = LENS.m, first3 = L.e + L.m, x = world({ rules: Object.assign({ goldN: 1 }, { qt: RULES.qt, at: RULES.at }), goldAt: first3 + 1 }); x.join(2); x.E.control(x.t, 'mix', mix); x.E.control(x.t, 'nt', mix === 'kn' ? 1 : 0); x.start();
+    const ans = id => { const kk = x.G().qi; x.E.buzz(x.t, id, kk, 0); x.E.answer(x.t, id, kk, x.right()); };
+    while (x.G().qi < first3) { ans('p0'); x.nextOpen(); }
+    ans('p0'); ok(x.to('level', 30000) && x.G().gi === 1, mix + ': the golden card comes');
+    const v = x.E.view(x.t);
+    eq(v.gk, mix === 'kn' ? 1 : undefined, mix + ': ' + (mix === 'kn' ? 'phones are told the golden question is a knowledge question' : 'no such mark in the usual game'));
+    eq(v.gt, mix === 'kn' ? 0 : Math.round(Math.max(x.R.goldMin, x.R.qt * 1000 * x.R.goldX) / 1000), mix + ': ' + (mix === 'kn' ? 'no seconds on the card when questions have no time' : 'the seconds of the golden question on the card'));
+  }
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

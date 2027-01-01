@@ -255,6 +255,7 @@ console.log('9) knowledge only (owner, 2027-01-01): quick questions, no calculat
   ok(its.every(it => Q.isKnow(it) === KN(it)), 'the bank\'s own rule says the same for every question');
   const sample = { math: 0, logic: 0, word: 0 }; its.forEach(it => { if (sample[it.g] !== undefined) sample[it.g]++; });
   ok(sample.math > 900 && sample.logic > 150 && sample.word > 50, 'arithmetic and sequences (' + sample.math + '), thinking puzzles (' + sample.logic + ') and letter puzzles (' + sample.word + ') are all left out');
+  const goldAt = {};
   for (const len of ['m', 's', 'l']) {
     const L = B.LENS[len], N = L.e + L.m + L.h, C = Q.counts(len, 'kn');
     ok(C.kn && C.e + C.mp + C.hp === 0 && C.mb === L.e + L.m && C.hb === L.h, len + ': no patterns planned, ' + C.mb + ' medium and ' + C.hb + ' hard knowledge questions');
@@ -262,8 +263,11 @@ console.log('9) knowledge only (owner, 2027-01-01): quick questions, no calculat
       const g = Q.build(len, { mix: 'kn' }), forms = {}, facts = {};
       ok(g.length === N && [0, 1, 2].every(lv => g.filter(q => q.lv === lv).length === [L.e, L.m, L.h][lv]) && g.every((q, i) => !i || q.lv >= g[i - 1].lv), len + ': ' + N + ' questions in the three stages of the usual sizes');
       ok(g.every(q => !q.pk && byId[q.id] && KN(byId[q.id])), len + ': every question is a knowledge question from the bank, none is a pattern, a sum or a puzzle');
-      ok(g.every(q => q.mx === 'kn' && !q.gold), len + ': each carries the kind of the game, and the bank marks no golden question (the engine picks one)');
-      ok(g.filter(q => byId[q.id].lv === 1).length === C.mb && g.filter(q => byId[q.id].lv === 2).length === C.hb && g.every(q => Q.dif(q) === byId[q.id].lv), len + ': ' + C.mb + ' from the medium pool, ' + C.hb + ' from the hard pool, none from the easy one');
+      ok(g.every(q => q.mx === 'kn'), len + ': each carries the kind of the game');
+      { const gi = g.findIndex(q => q.gold), gq = g[gi]; goldAt[len + (gi - L.e - L.m)] = 1;
+        ok(g.filter(q => q.gold).length === 1 && byId[gq.id].lv === 2 && gq.lv === 2 && Q.dif(gq) === 3 && gi - (L.e + L.m) >= Math.ceil((L.h - 1) / 2), len + ': one golden question, a knowledge question from the hard pool, in the second half of the last stage');
+        const r = Q.more(gq, g); ok(r && !r.pk && KN(byId[r.id]) && byId[r.id].lv === 2 && r.mx === 'kn' && r.lv === 2, len + ': the replacement of the golden question is a hard knowledge question again'); }
+      ok(g.filter(q => byId[q.id].lv === 1).length === C.mb && g.filter(q => byId[q.id].lv === 2).length === C.hb && g.every(q => Q.dif(q) === (q.gold ? 3 : byId[q.id].lv)), len + ': ' + C.mb + ' from the medium pool, ' + C.hb + ' from the hard pool, none from the easy one');
       g.forEach(q => { const f = Q.form(q); forms[f] = (forms[f] || 0) + 1; facts[byId[q.id].f] = (facts[byId[q.id].f] || 0) + 1; });
       ok(Object.keys(facts).length === N, len + ': no fact twice in a game');
       const nf = Object.keys(forms).length, most = Math.max(...Object.values(forms));
@@ -272,6 +276,7 @@ console.log('9) knowledge only (owner, 2027-01-01): quick questions, no calculat
       ok(g.every((q, i) => !i || q.lv !== g[i - 1].lv || q.c !== g[i - 1].c || g.filter(x => x.lv === q.lv && x.c === q.c).length * 2 > g.filter(x => x.lv === q.lv).length + 1), len + ': no two questions of one topic in a row, unless the topic fills more than half its stage');
     }
   }
+  ok(['s', 'm', 'l'].every(len => Object.keys(goldAt).filter(k => k[0] === len).length >= 2), 'the golden question is not always at the same place (' + Object.keys(goldAt).length + ' places in 18 games)');
   // the other kinds of game are as they were: nothing is marked knowledge-only
   ok(Q.build('m', { mix: 'mix' }).every(q => q.mx === undefined) && Q.build('m', { mix: 'iq' }).every(q => q.mx === undefined), 'the other two kinds of game are built as before (no mark on their questions)');
   // a replacement in a knowledge-only game is knowledge again, for ever

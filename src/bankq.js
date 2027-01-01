@@ -668,7 +668,7 @@ var QB = (function () {
   function spread(st, gold) {
     var guard, moved, s, t, i, j, c, ct, f, g, a, b, half;
     function size(k) { return st[k].length + (gold && k === 2 ? 1 : 0); }      /* الذهبي يُحسب من المرحلة الثالثة */
-    function tally(k) { var c = {}, i, f; for (i = 0; i < st[k].length; i++) { f = fam(st[k][i]); c[f] = (c[f] || 0) + 1; } if (gold && k === 2) c[gold.fam] = (c[gold.fam] || 0) + 1; return c; }
+    function tally(k) { var c = {}, i, f; for (i = 0; i < st[k].length; i++) { f = fam(st[k][i]); c[f] = (c[f] || 0) + 1; } if (gold && k === 2) { f = fam(gold); c[f] = (c[f] || 0) + 1; } return c; }
     function grpOf(q) { return (q.pk ? 'p' : 'b') + q.dl; }
     for (guard = 0; guard < 60; guard++) {
       moved = false;
@@ -724,7 +724,7 @@ var QB = (function () {
   /* مباراة «معلومات فقط» للكبار: كلها من الرصيد، المتوسط والصعب، بلا حساب ولا ألغاز تفكير ولا أنماط مرسومة. لا سؤال ذهبي يحدده الرصيد:
      المحرك يختار سؤالاً من المرحلة الثالثة. إن نقص مستوى (لغة رصيدها صغير) أكمل الآخر. كل سؤال يحمل mx = 'kn' فيأتي بديله معلومات أيضاً. */
   function buildKnow(len) {
-    var L = LENS[len], C = counts(len, 'kn'), N = C.mb + C.hb, facts = {}, V = newV(N), grp = [[], [], [], [], []], st, a, b, c, j, t, q;
+    var L = LENS[len], C = counts(len, 'kn'), N = C.mb + C.hb, facts = {}, V = newV(N), grp = [[], [], [], [], []], st, a, b, c, j, t, q, gold = null;
     init(); loadU();
     a = draw(1, C.mb, facts, 'kn', V);
     b = draw(2, N - a.length, facts, 'kn', V);
@@ -733,8 +733,12 @@ var QB = (function () {
     for (j = 0; j < a.length; j++) { q = realize(a[j]); q.dl = 1; q.mx = 'kn'; grp[2].push(q); }
     for (j = 0; j < b.length; j++) { q = realize(b[j]); q.dl = 2; q.mx = 'kn'; grp[4].push(q); }
     saveU();
-    st = spread(deal(grp, [L.e, L.m, L.h]), null);
+    /* السؤال الذهبي: سؤال معلومات من المستوى الصعب (وإن لم يبقَ صعب فمن المتوسط)، في النصف الثاني من المرحلة الثالثة */
+    t = grp[4].length ? 4 : 2;
+    if (grp[t].length) { gold = grp[t].splice(rnd(grp[t].length), 1)[0]; gold.dl = 3; gold.lv = 2; gold.gold = 1; }
+    st = spread(deal(grp, [L.e, L.m, L.h - (gold ? 1 : 0)]), gold);
     for (t = 0; t < 3; t++) { st[t] = arrange(st[t]); for (j = 0; j < st[t].length; j++) st[t][j].lv = t; }
+    if (gold) placeGold(st, gold);
     return st[0].concat(st[1], st[2]);
   }
   function buildGame(len, opt) {
@@ -918,7 +922,8 @@ var QB = (function () {
     }
     save(SK + 'kinds', H); saveU();
     /* الذهبي: نمط الذكاء صاحب أكبر «أصغر عمر» في المباراة (أصعبها)، ويُفضَّل ما كان في حدّ عمر صاحبه */
-    for (t = 2; t >= 0 && !gold; t--) for (j = 0; j < grp[t].length; j++) { q = grp[t][j]; if (q.pk && !q.hide && (!gold || q.am > gold.am || (q.am === gold.am && (q.tr || 0) > (gold.tr || 0)))) gold = q; }
+    /* في «معلومات فقط» لا أنماط: الذهبي سؤال المعلومات صاحب أكبر «أصغر عمر» من أصعب درجة في المباراة */
+    for (t = 2; t >= 0 && !gold; t--) for (j = 0; j < grp[t].length; j++) { q = grp[t][j]; if ((q.pk || onlyKn) && !q.hide && (!gold || q.am > gold.am || (q.am === gold.am && (q.tr || 0) > (gold.tr || 0)))) gold = q; }
     if (gold) { grp[gold.dl].splice(grp[gold.dl].indexOf(gold), 1); gold.dl = 3; gold.lv = 2; gold.gold = 1; }
     st = spread(deal(grp, [L.e, L.m, L.h - (gold ? 1 : 0)]), gold);
     for (t = 0; t < 3; t++) { st[t] = arrange(st[t]); for (j = 0; j < st[t].length; j++) st[t][j].lv = t; }
@@ -930,7 +935,7 @@ var QB = (function () {
     var n = st[2].length, lo = n < 2 ? n : Math.ceil(n / 2), t, a, j, at;
     for (t = 0; ; t++) {
       a = [];
-      for (j = lo; j <= n; j++) if (!(j > 0 && fam(st[2][j - 1]) === gold.fam) && !(j < n && fam(st[2][j]) === gold.fam)) a.push(j);
+      for (j = lo; j <= n; j++) if (!(j > 0 && fam(st[2][j - 1]) === fam(gold)) && !(j < n && fam(st[2][j]) === fam(gold))) a.push(j);
       if (a.length || t >= 8) break;
       st[2] = arrange(st[2]);      /* لا موضع يصلح في هذا الترتيب: ترتيب عشوائي آخر للمرحلة */
     }

@@ -603,7 +603,7 @@ function makeEngine(o) {
       cf: [G.qt || 0, G.ta || 0, G.mix === 'iq' ? 1 : G.mix === 'kn' ? 2 : 0, R.qtMin, R.qtMax, R.qtStep, R.atMin, R.atMax, G.md, G.a0, G.a1, G.hsOn ? 1 : 0, headSec(), G.my ? 1 : 0, G.nt ? 1 : 0] };      /* [2] نوع الأسئلة: 0 ذكاء ومعلومات، 1 ذكاء فقط، 2 معلومات فقط · [14] السؤال بلا وقت */      /* cf: إعدادات الوقت ونوع الأسئلة وحدودها، ثم من يلعب ومدى العمر ومهلة الصغار */
     if (inGame()) { tm = timer(t); S.t = tm.left; S.T = tm.total; }
     if (ph === 'end' && G.xq.length) { S.xn = G.xq.length; S.rv = G.rv + 1; }      /* xn: عدد الأسئلة المطلوب شرحها، rv: رقم المعروض منها على الشاشة (0: لا شيء) */
-    if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; if (G.gi) { S.gi = 1; S.pts = R.gold; S.gt = G.nt ? 0 : Math.round(openMs(G.qs[G.qi + 1]) / 1000); } }      /* gi: بطاقة السؤال الذهبي، و gt ثواني وقته */
+    if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; if (G.gi) { S.gi = 1; S.pts = R.gold; S.gt = G.nt ? 0 : Math.round(openMs(G.qs[G.qi + 1]) / 1000); if (G.mix === 'kn') S.gk = 1; } }      /* gi: بطاقة السؤال الذهبي، و gt ثواني وقته */
     else if (ph === 'board' && q) S.lv = q.lv;
     else if (q && inQ()) {
       S.lv = q.lv; S.c = q.c; S.a = G.att; S.who = G.who; S.x = G.x; S.pts = ptsOf(q); S.gd = q.gold ? 1 : 0; S.xr = q.x2 ? 1 : 0; S.dz = G.dbl ? 1 : 0;

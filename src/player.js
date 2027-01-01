@@ -44,6 +44,7 @@ function startPlayer(room) {
 
   /* «اشرح لاحقاً»: قائمة محلية في هذا الهاتف بالأسئلة التي طلب صاحبه شرحها. يُحفظ نص السؤال عند الطلب، والجواب وشرحه عند كشفه (لا يصلان قبل ذلك). */
   var XMAX = 40, xl = load(PK + 'xl'), xview = false, xAt = 0, xTries = 0, xSent = '';
+  var psK = '', psWant = 0, psAt = 0, psTries = 0, psT0 = 0;      /* «لا أعرف» في سؤال بلا وقت: ما ضغطه اللاعب ولم تؤكده شاشة العرض بعد */
   /* «من يلعب؟»: شاشة الاختيار عند القائد (whoOpen)، واختيار اللاعب «من الصغار» محفوظ في هاتفه (kidPref) ويُعاد إرساله إن لم يكن عند شاشة العرض */
   var whoOpen = false, kidPref = load(PK + 'kid'), kidAt = 0, hsT = null, lgGo = false;
   if (kidPref !== 0 && kidPref !== 1) kidPref = null;
@@ -111,7 +112,7 @@ function startPlayer(room) {
   function hsRun() {
     var el;
     if (!S || !S.hs || S.a || S.pz) return 0;
-    if (S.ph === 'open') el = S.T - left(); else if (S.ph === 'show' && !S.pre) el = (now() - sAt) - S.t; else return 0;
+    if (S.ph === 'open') el = S.nt ? (S.el || 0) + (now() - sAt) : S.T - left(); else if (S.ph === 'show' && !S.pre) el = (now() - sAt) - S.t; else return 0;      /* بلا وقت: منذ فُتح السؤال */
     return Math.max(0, S.hs - Math.max(0, el));
   }
   /* كم بقي حتى يُفتح زر هذا اللاعب: صفر للصغير (زره مفتوح من أول السؤال) */
@@ -142,6 +143,23 @@ function startPlayer(room) {
     if (!!(m[10] & 64) !== mine && now() - xAt > 900 && xTries < 5) { xAt = now(); xTries++; send({ t: 'm', k: S.n - 1, u: S.u, on: mine ? 1 : 0 }); }
   }
   function xOn() { return !!S && (S.ph === 'show' || S.ph === 'open' || S.ph === 'ans' || S.ph === 'reveal'); }
+  /* ----- «لا أعرف» (سؤال بلا وقت): حين يقولها كل من يستطيع الكبس يُكشف الجواب ويأتي بديل السؤال -----
+     تظهر لمن يستطيع الكبس الآن فقط: لا للمجمَّد، ولا لمن أخطأ في هذا السؤال، ولا للمحروم من الكبسة الأولى. */
+  function psCan(m) { return !!S && !!m && joined && S.nt === 1 && S.ph === 'open' && !S.pz && !m[5] && !(m[10] & 1) && !(!S.a && m[6]); }
+  /* ما يراه اللاعب على زره: ضغطته فوراً، إلى أن تؤكدها الشاشة أو تمضي مهلة التأكيد؛ بعدها حالة الشاشة */
+  function psMine(m) { return psK === xKey() && now() - psT0 < 5000 ? !!psWant : !!(m && (m[10] & 256)); }
+  function psSync() {
+    var m = me();
+    if (!m || !S || psK !== xKey()) return;
+    if (!!(m[10] & 256) === !!psWant || !psCan(m)) { psK = ''; return; }      /* الشاشة أكدت، أو لم يعد للزر معنى */
+    if (now() - psAt > 900 && psTries < 5) { psAt = now(); psTries++; send({ t: 'n', k: S.n - 1, u: S.u, on: psWant ? 1 : 0 }); }
+  }
+  function psToggle() {
+    var m = me();
+    if (!psCan(m)) return;
+    psWant = psMine(m) ? 0 : 1; psK = xKey(); psT0 = now(); psAt = 0; psTries = 0;
+    buzzV(15); psSync(); render();
+  }
   function xFind(k) { var i; for (i = 0; i < xl.it.length; i++) if (xl.it[i].k === k) return i; return -1; }
   /* يكمل ما نقص من السؤال المطلوب شرحه: نصه واختياراته حين تظهر، وجوابه وشرحه عند الكشف */
   function xFill() {
@@ -302,7 +320,7 @@ function startPlayer(room) {
       return h + '<button type="button" class="link" data-act="rename">' + tr('تغيير الاسم') + '</button>' + '<p class="dim xtip">' + tr('لم تعرف جواب سؤال؟ اكبس «اشرح لاحقاً» أسفل الشاشة أثناء السؤال، وتجد جوابه وشرحه هنا في آخر المباراة.') + '</p>';
     }
     if (ph === 'level') {
-      if (S.gi) return '<p class="dim">' + tr('استعد…') + '</p><h1 class="dsp big gold">' + tr('السؤال الذهبي') + '</h1><p>' + TF('{0} للجواب الصحيح، والخطأ يخسر {1} فقط.', points(S.pts), points(S.r[0])) + '</p>' + '<p class="dim">' + (S.gt ? TF('سؤال ذكاء ودقة ملاحظة من أصعب درجة، ووقته {0} ثانية. دقّق قبل أن تكبس!', S.gt) : tr('سؤال ذكاء ودقة ملاحظة من أصعب درجة. دقّق قبل أن تكبس!')) + '</p>';
+      if (S.gi) return '<p class="dim">' + tr('استعد…') + '</p><h1 class="dsp big gold">' + tr('السؤال الذهبي') + '</h1><p>' + TF('{0} للجواب الصحيح، والخطأ يخسر {1} فقط.', points(S.pts), points(S.r[0])) + '</p>' + '<p class="dim">' + (S.gk ? (S.gt ? TF('سؤال معلومات من الأصعب، ووقته {0} ثانية. فكّر قبل أن تكبس!', S.gt) : tr('سؤال معلومات من الأصعب. فكّر قبل أن تكبس!')) : (S.gt ? TF('سؤال ذكاء ودقة ملاحظة من أصعب درجة، ووقته {0} ثانية. دقّق قبل أن تكبس!', S.gt) : tr('سؤال ذكاء ودقة ملاحظة من أصعب درجة. دقّق قبل أن تكبس!'))) + '</p>';
       return '<p class="dim">' + TF('المرحلة {0}', tr(LVORD[S.lv])) + '</p><h1 class="dsp big lvc' + S.lv + '">' + tr(LVN[S.lv]) + '</h1><p>' + TF('الصحيحة تربح {0}، والخاطئة تخسر {1}.', points(S.pts), points(S.r[0])) + '</p>' + (S.r[1] ? '<p class="dim">' + penNote() + '</p>' : '');
     }
     if (ph === 'show' || ph === 'open') {
@@ -315,6 +333,7 @@ function startPlayer(room) {
       if (hsLeft() > 0) return buzzer('off', tr('انتظر'), TF('الصغار أولاً… {0}', Math.ceil(hsLeft() / 1000)));
       if (buzzKey === qKey()) return buzzer('sent', tr('تم!'), tr('وصلت كبستك…'));
       if (now() - nudgeAt < 1400) return buzzer('on nudge', tr('اكبس!'), tr('اكبس الزر الأحمر أولاً!'));
+      if (psCan(m) && psMine(m)) return buzzer('on', tr('اكبس!'), tr('قلت «لا أعرف». إن عرفت فاكبس!'));
       return buzzer('on', tr('اكبس!'), S.a ? tr('السؤال ما زال مفتوحاً، اكبس!') : S.gd ? TF('سؤال ذهبي: {0}!', points(S.pts)) : (m[10] & 128) && hsRun() > 0 ? tr('أنت أولاً! اكبس إذا عرفت.') : tr('اكبس إذا عرفت الجواب.'));
     }
     if (ph === 'ans') {
@@ -354,21 +373,31 @@ function startPlayer(room) {
     return '';
   }
   function ftHTML(m) {
-    if (stale || !joined || !S || !m || S.ld !== pid || S.ph === 'lobby' || S.ph === 'end') return '';
+    var ld, ps = '', pn;
+    if (stale || !joined || !S || !m || S.ph === 'lobby' || S.ph === 'end') return '';
     if (picker && !S.pz) return '';                 /* أثناء اختيار الهدف تُخلى الشاشة للقائمة */
-    if (S.pz) return ('<div class="ctl"><button type="button" data-act="resume">' + tr('متابعة اللعبة') + '</button><button type="button" data-act="end">' + tr('إنهاء اللعبة') + '</button></div>');
-    return ('<div class="ctl"><button type="button" data-act="skip">' + tr('تخطي') + '</button><button type="button" data-act="pause">' + tr('إيقاف مؤقت') + '</button></div>');
+    ld = S.ld === pid;
+    if (S.pz) return ld ? ('<div class="ctl"><button type="button" data-act="resume">' + tr('متابعة اللعبة') + '</button><button type="button" data-act="end">' + tr('إنهاء اللعبة') + '</button></div>') : '';
+    /* سؤال بلا وقت: «لا أعرف» لكل لاعب يستطيع الكبس، ومعها كم قالها حتى الآن */
+    if (psCan(m)) { pn = S.pn || [0, 0]; ps = '<button type="button" class="psb' + (psMine(m) ? ' on' : '') + '" data-act="psx"><span>' + (psMine(m) ? tr('لا أعرف ✓') : tr('لا أعرف')) + '</span> <b dir="ltr">' + pn[0] + '/' + pn[1] + '</b></button>'; }
+    /* الزر نفسه في المكان نفسه على كل هاتف؛ وتحته عند القائد زرّاه المعتادان (الهاتف بالعرض: الصفان متجاوران) */
+    if (ps) ps = '<div class="ctl one">' + ps + '</div>';
+    if (!ld) return ps;
+    return (ps ? '<div class="ftw">' + ps : '') + ('<div class="ctl"><button type="button" data-act="skip">' + tr('تخطي') + '</button><button type="button" data-act="pause">' + tr('إيقاف مؤقت') + '</button></div>') + (ps ? '</div>' : '');
   }
   /* شريط القدرات: الباقي منها وحالتها، وتحته حكم المرجع على آخر طلب (القبول أو سبب الرفض) */
   /* مفتاح موسيقى الأسئلة للقائد. شاشة عرض بإصدار أقدم لا ترسل حالته، فلا يظهر. */
   /* إعدادات القائد قبل المباراة: وقت السؤال، وقت الجواب بعد الكبس، ونوع الأسئلة. cf = [qt, at, iq, qtMin, qtMax, qtStep, atMin, atMax] */
   function cfgHTML() {
-    var c = S.cf;
+    var c = S.cf, nt = c && c[14] === 1, hasNt = c && c.length > 14, h;      /* شاشة عرض بإصدار أقدم لا تعرف «بلا وقت» ولا «معلومات فقط»: لا يُعرضان */
     if (!c || !c[0] || !c[1]) return '';
-    function row(label, k, v, min, max, step) {
-      return '<div class="cfr"><span>' + label + '</span><button type="button" data-act="cfg" data-v="' + k + ':' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + '>\u2212</button><b class="dsp">' + TF('{0} ث', v) + '</b>' + '<button type="button" data-act="cfg" data-v="' + k + ':' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + '>+</button></div>';
+    function row(label, k, v, min, max, step, top) {
+      return '<div class="cfr"><span>' + label + '</span><button type="button" data-act="cfg" data-v="' + k + ':' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + '>\u2212</button><b class="dsp">' + TF('{0} ث', v) + '</b>' +
+        (top && v + step > max ? '<button type="button" data-act="cfg" data-v="nt:1">+</button></div>' : '<button type="button" data-act="cfg" data-v="' + k + ':' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + '>+</button></div>');
     }
-    return '<div class="cfgp">' + row(tr('وقت السؤال'), 'qt', c[0], c[3], c[4], c[5]) + row(tr('وقت الجواب بعد الكبس'), 'at', c[1], c[6], c[7], 1) + '<div class="seg mxs"><button type="button" data-act="cfg" data-v="mix:mix" class="' + (c[2] ? '' : 'on') + '">' + tr('ذكاء ومعلومات') + '</button><button type="button" data-act="cfg" data-v="mix:iq" class="' + (c[2] ? 'on' : '') + '">' + tr('ذكاء فقط') + '</button></div></div>';
+    h = nt ? ('<div class="cfr"><span>' + tr('وقت السؤال') + '</span><button type="button" data-act="cfg" data-v="nt:0">\u2212</button><b class="ntv">' + tr('بلا وقت') + '</b><button type="button" disabled>+</button></div>') : row(tr('وقت السؤال'), 'qt', c[0], c[3], c[4], c[5], hasNt);
+    return '<div class="cfgp">' + h + row(tr('وقت الجواب بعد الكبس'), 'at', c[1], c[6], c[7], 1, false) + '<div class="seg mxs' + (hasNt ? ' m3' : '') + '"><button type="button" data-act="cfg" data-v="mix:mix" class="' + (c[2] ? '' : 'on') + '">' + tr('ذكاء ومعلومات') + '</button><button type="button" data-act="cfg" data-v="mix:iq" class="' + (c[2] === 1 || c[2] === true ? 'on' : '') + '">' + tr('ذكاء فقط') + '</button>' +
+      (hasNt ? '<button type="button" data-act="cfg" data-v="mix:kn" class="' + (c[2] === 2 ? 'on' : '') + '">' + tr('معلومات فقط') + '</button>' : '') + '</div></div>';
   }
   function muHTML() { return S.mu == null ? '' : '<button type="button" class="link" data-act="mutoggle">' + TF('موسيقى الأسئلة: {0}', (S.mu ? tr('مفعّلة (اضغط للتعطيل)') : tr('معطلة (اضغط للتفعيل)'))) + '</button>'; }
   function pwHTML(m) {
@@ -461,7 +490,7 @@ function startPlayer(room) {
     if (!S || !m || !canBuzz() || m[5] || (!S.a && m[6]) || hsLeft() > 0) return;
     k = qKey();
     if (buzzKey === k) return;
-    buzzKey = k;
+    buzzKey = k; psK = '';      /* من كبس فقد تراجع عن «لا أعرف»: شاشة العرض تمحوها عند وصول الكبسة */
     send({ t: 'b', k: S.n - 1, a: S.a || 0, u: S.u });
     buzzV(30);
     render();
@@ -575,6 +604,7 @@ function startPlayer(room) {
     else if (x.a === 'target') { if (picker === 'fz' || picker === 'st') usePw(picker, x.v); }
     else if (x.a === 'nopick') { picker = ''; render(); }
     else if (x.a === 'xl') xToggle();
+    else if (x.a === 'psx') psToggle();
     else if (x.a === 'rv') send({ t: 'c', cmd: 'rv', arg: x.v });
     else if (x.a === 'xopen') { xview = true; render(); W.scrollTo(0, 0); }
     else if (x.a === 'xclose') { xview = false; render(); }
@@ -618,7 +648,7 @@ function startPlayer(room) {
     if (S.ph === 'lobby' || S.ph === 'end' || (S.ph === 'ans' && S.who === pid)) picker = '';      /* صاحب الحق يرى الاختيارات لا قائمة الأهداف */
     if (S.ph !== 'lobby' && S.ph !== 'end') xview = false;      /* بدأت مباراة: تُغلق قائمة الشروح */
     if (S.ph !== 'lobby') { whoOpen = false; myScr = ''; }
-    xFill(); xSync();
+    xFill(); xSync(); psSync();
     pwResult();
     m = me();
     /* اختيار القدرات المحفوظ في الهاتف يُرسل من جديد إذا لم يكن عند المرجع */
