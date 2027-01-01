@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e3b43">
-<meta name="build" content="2.0.0-preview.14 (992eb18)">
+<meta name="build" content="2.0.0-preview.15 (ea26628)">
 <title>مين الأسرع؟ مسابقة جماعية على التلفزيون</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%238e2513'/%3E%3Ccircle cx='32' cy='29' r='26' fill='%23e8472b' stroke='%230d1f24' stroke-width='4'/%3E%3C/svg%3E">
 <style>
@@ -580,6 +580,41 @@ html.ph .lgg .btn.big.on{background:#f4b62b}
 html.ph .lgg .btn.big:focus{outline:4px solid #35c193;outline-offset:3px}
 @media (max-width:345px){html.ph .lgg .btn.big{font-size:19px}}
 @media (min-width:900px) and (min-height:520px){.home .mid.lgs{flex-direction:column;flex-wrap:nowrap}.lgg{max-width:640px}}
+/* ---------- التحكم من شاشة العرض، وسؤال بلا وقت، و«معلومات فقط» (طلب المالك 2027-01-01) ---------- */
+.ctlb{display:flex;align-items:center;flex:none;margin-left:1rem}
+.cb{display:flex;align-items:center;height:4.4rem;padding:0 .95rem;margin:0 .3rem;border-radius:.9rem;border:.16rem solid #1b5863;background:rgba(13,31,36,.35);color:#fbf1d9;font:inherit;font-size:1.25rem;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer}
+.cb span{display:block}
+.cb i{display:block;flex:none;width:1.3rem;height:1.5rem;margin-left:.6rem;position:relative}
+.cb .ipz:before,.cb .ipz:after{content:'';position:absolute;top:0;bottom:0;width:.42rem;border-radius:.1rem;background:#f4b62b}
+.cb .ipz:before{right:0}
+.cb .ipz:after{left:0}
+.cb .ix:before,.cb .ix:after{content:'';position:absolute;top:50%;left:50%;width:1.7rem;height:.36rem;margin-top:-.18rem;margin-left:-.85rem;border-radius:.1rem;background:#ff9d8a;-webkit-transform:rotate(45deg);transform:rotate(45deg)}
+.cb .ix:after{-webkit-transform:rotate(-45deg);transform:rotate(-45deg)}
+.cb:focus{outline:.2rem solid #fbf1d9;outline-offset:.15rem}
+.pz .pzb{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.pz .pzb .btn{margin:0 .8rem;font-size:2.2rem;padding:.9rem 2.2rem}
+.pz .pzb .btn.sec{background:transparent;color:#fbf1d9;border-color:#fbf1d9;box-shadow:none}
+.pz .pzb .btn.bad{background:#e8472b;color:#fbf1d9}
+.pz span.ask{font-size:7rem}
+.cf .ntv{font-size:1.45rem;min-width:6.2rem;margin:0 .3rem;white-space:nowrap}
+.cf.mx.m3 .sb{flex:1 1 auto;min-width:0;overflow:hidden;font-size:1.02rem;margin:0 .12rem;padding:0 .1rem;white-space:nowrap}
+.ban.free .msg.two{white-space:normal;text-overflow:clip;font-size:1.55rem;line-height:1.18;max-height:3.7rem}
+.ban .pn{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-right:1.2rem;line-height:1}
+.ban .pn small{font-size:1rem;font-weight:800;white-space:nowrap;opacity:.8}
+.ban .pn b{font-size:2.5rem;line-height:1.1}
+.ban .skb{position:relative;flex:none;margin-right:1.2rem;font-size:1.5rem;padding:1.05rem 1.3rem;background:#fbf1d9;box-shadow:.2rem .2rem 0 #0d1f24;cursor:pointer}
+.row .tg.ps{background:#fbf1d9;color:#0d1f24}
+.lbrow{margin-top:1rem}
+.lbrow .btn.lb{background:transparent;color:#fbf1d9;border-color:#1b5863;box-shadow:none;font-size:1.4rem;padding:.55rem 1.4rem;cursor:pointer}
+.ctl .psb{color:#fbf1d9;border-color:#fbf1d9;white-space:nowrap}
+.ctl .psb.on{background:#fbf1d9;color:#0d1f24;border-color:#0d1f24}
+.ctl .psb b{font-weight:800;opacity:.75;margin-right:5px}
+.ctl.one{margin-bottom:6px}
+.ftw .ctl.one{margin-bottom:6px}
+@media (max-height:600px){.ctl.one .psb{padding:8px 6px}.ctl.one,.ftw .ctl.one{margin-bottom:4px}}
+@media (orientation:landscape) and (max-height:500px){.ftw{display:flex}.ftw .ctl{flex:1}.ftw .ctl.one{flex:.7;margin-bottom:0}.ctl.one{margin-bottom:0}}
+.cfr b.ntv{flex:none;font-size:15px;white-space:nowrap}
+.seg.mxs.m3 button{font-size:13px;padding:8px 2px;margin:0 3px}
 
 </style>
 <style id="css-ltr" media="not all">
@@ -1146,6 +1181,41 @@ html.ph .lgg .btn.big.on{background:#f4b62b}
 html.ph .lgg .btn.big:focus{outline:4px solid #35c193;outline-offset:3px}
 @media (max-width:345px){html.ph .lgg .btn.big{font-size:19px}}
 @media (min-width:900px) and (min-height:520px){.home .mid.lgs{flex-direction:column;flex-wrap:nowrap}.lgg{max-width:640px}}
+/* ---------- التحكم من شاشة العرض، وسؤال بلا وقت، و«معلومات فقط» (طلب المالك 2027-01-01) ---------- */
+.ctlb{display:flex;align-items:center;flex:none;margin-right:1rem}
+.cb{display:flex;align-items:center;height:4.4rem;padding:0 .95rem;margin:0 .3rem;border-radius:.9rem;border:.16rem solid #1b5863;background:rgba(13,31,36,.35);color:#fbf1d9;font:inherit;font-size:1.25rem;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer}
+.cb span{display:block}
+.cb i{display:block;flex:none;width:1.3rem;height:1.5rem;margin-right:.6rem;position:relative}
+.cb .ipz:before,.cb .ipz:after{content:'';position:absolute;top:0;bottom:0;width:.42rem;border-radius:.1rem;background:#f4b62b}
+.cb .ipz:before{left:0}
+.cb .ipz:after{right:0}
+.cb .ix:before,.cb .ix:after{content:'';position:absolute;top:50%;right:50%;width:1.7rem;height:.36rem;margin-top:-.18rem;margin-right:-.85rem;border-radius:.1rem;background:#ff9d8a;-webkit-transform:rotate(45deg);transform:rotate(45deg)}
+.cb .ix:after{-webkit-transform:rotate(-45deg);transform:rotate(-45deg)}
+.cb:focus{outline:.2rem solid #fbf1d9;outline-offset:.15rem}
+.pz .pzb{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.pz .pzb .btn{margin:0 .8rem;font-size:2.2rem;padding:.9rem 2.2rem}
+.pz .pzb .btn.sec{background:transparent;color:#fbf1d9;border-color:#fbf1d9;box-shadow:none}
+.pz .pzb .btn.bad{background:#e8472b;color:#fbf1d9}
+.pz span.ask{font-size:7rem}
+.cf .ntv{font-size:1.45rem;min-width:6.2rem;margin:0 .3rem;white-space:nowrap}
+.cf.mx.m3 .sb{flex:1 1 auto;min-width:0;overflow:hidden;font-size:1.02rem;margin:0 .12rem;padding:0 .1rem;white-space:nowrap}
+.ban.free .msg.two{white-space:normal;text-overflow:clip;font-size:1.55rem;line-height:1.18;max-height:3.7rem}
+.ban .pn{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-left:1.2rem;line-height:1}
+.ban .pn small{font-size:1rem;font-weight:800;white-space:nowrap;opacity:.8}
+.ban .pn b{font-size:2.5rem;line-height:1.1}
+.ban .skb{position:relative;flex:none;margin-left:1.2rem;font-size:1.5rem;padding:1.05rem 1.3rem;background:#fbf1d9;box-shadow:.2rem .2rem 0 #0d1f24;cursor:pointer}
+.row .tg.ps{background:#fbf1d9;color:#0d1f24}
+.lbrow{margin-top:1rem}
+.lbrow .btn.lb{background:transparent;color:#fbf1d9;border-color:#1b5863;box-shadow:none;font-size:1.4rem;padding:.55rem 1.4rem;cursor:pointer}
+.ctl .psb{color:#fbf1d9;border-color:#fbf1d9;white-space:nowrap}
+.ctl .psb.on{background:#fbf1d9;color:#0d1f24;border-color:#0d1f24}
+.ctl .psb b{font-weight:800;opacity:.75;margin-left:5px}
+.ctl.one{margin-bottom:6px}
+.ftw .ctl.one{margin-bottom:6px}
+@media (max-height:600px){.ctl.one .psb{padding:8px 6px}.ctl.one,.ftw .ctl.one{margin-bottom:4px}}
+@media (orientation:landscape) and (max-height:500px){.ftw{display:flex}.ftw .ctl{flex:1}.ftw .ctl.one{flex:.7;margin-bottom:0}.ctl.one{margin-bottom:0}}
+.cfr b.ntv{flex:none;font-size:15px;white-space:nowrap}
+.seg.mxs.m3 button{font-size:13px;padding:8px 2px;margin:0 3px}
 
 </style>
 </head>
@@ -3455,7 +3525,7 @@ var qrcode = function() {
 <script>
 (function () {
 "use strict";
-var BUILD = "2.0.0-preview.14 (992eb18)";
+var BUILD = "2.0.0-preview.15 (ea26628)";
 /* ===== i18n.js ===== */
 /* ---------- اللغات ----------
    لغة واحدة لكل تحميل صفحة: من ‎?l=‎ في الرابط (رابط QR يحملها)، ثم مما حُفظ على هذا الجهاز. تغيير اللغة يحفظها ويعيد تحميل الصفحة.
@@ -3927,6 +3997,28 @@ X('هذا الجهاز يعرض الأسئلة والنتائج للجميع: ت
 X('افتح شاشة العرض', 'Open the game screen', 'Öppna spelskärmen', 'Spielbildschirm öffnen', 'Ouvrir l’écran du jeu', 'Abrir la pantalla del juego');
 X('شاشة واحدة يراها الجميع، وكل لاعب يكبس من هاتفه.', 'One screen for everyone to watch, and each player buzzes from a phone.', 'En skärm som alla ser, och varje spelare trycker från sin mobil.', 'Ein Bildschirm, den alle sehen, und jeder Spieler drückt am eigenen Handy.', 'Un écran que tout le monde regarde, et chaque joueur buzze depuis son téléphone.', 'Una pantalla que ven todos, y cada jugador pulsa desde su móvil.');
 X('فحص الاتصال', 'Connection check', 'Anslutningstest', 'Verbindungstest', 'Test de connexion', 'Prueba de conexión');
+/* ---------- 2027-01-01: «معلومات فقط»، سؤال بلا وقت و«لا أعرف»، والتحكم من شاشة العرض ---------- */
+X('معلومات فقط', 'Knowledge only', 'Bara kunskap', 'Nur Wissen', 'Culture seule', 'Solo cultura');
+X('بلا وقت', 'No limit', 'Ingen gräns', 'Ohne Limit', 'Sans limite', 'Sin límite');
+X('كل الأسئلة معلومات تُجاب بسرعة، بلا حساب ولا ألغاز.', 'Every question is quick knowledge: no sums, no puzzles.', 'Alla frågor är snabba kunskapsfrågor: ingen räkning, inga kluringar.', 'Alle Fragen sind schnelle Wissensfragen: kein Rechnen, keine Rätsel.', 'Toutes les questions sont de culture générale, rapides : ni calcul ni énigmes.', 'Todas las preguntas son de cultura y rápidas: sin cálculos ni acertijos.');
+X('السؤال بلا وقت: يبقى حتى يكبس أحد، وإن قال الجميع «لا أعرف» جاء بديله.', 'No time limit on a question: it stays until someone buzzes, and if everyone says “Don’t know” a new one takes its place.', 'Frågan har ingen tidsgräns: den står kvar tills någon trycker, och säger alla ”Vet inte” kommer en ny i dess ställe.', 'Die Frage hat kein Zeitlimit: Sie bleibt, bis jemand drückt, und sagen alle „Weiß nicht“, kommt eine neue an ihre Stelle.', 'La question n’a pas de limite de temps : elle reste jusqu’à ce que quelqu’un buzze, et si tout le monde dit « Je ne sais pas », une autre la remplace.', 'La pregunta no tiene límite de tiempo: se queda hasta que alguien pulse, y si todos dicen «No lo sé», llega otra en su lugar.');
+X('السؤال بلا وقت: يبقى حتى يكبس أحد. وقت الجواب بعد الكبس {0}.', 'No time limit on a question: it stays until someone buzzes. Time to answer after buzzing {0}.', 'Frågan har ingen tidsgräns: den står kvar tills någon trycker. Svarstid efter tryck {0}.', 'Die Frage hat kein Zeitlimit: Sie bleibt, bis jemand drückt. Antwortzeit nach dem Drücken {0}.', 'La question n’a pas de limite de temps : elle reste jusqu’à ce que quelqu’un buzze. Temps de réponse après le buzz {0}.', 'La pregunta no tiene límite de tiempo: se queda hasta que alguien pulse. Tiempo de respuesta tras pulsar {0}.');
+X('سؤال معلومات من الأصعب، ووقته {0} ثانية. فكّروا قبل أن تكبسوا!', 'One of the hardest knowledge questions, with {0} seconds. Think before you buzz!', 'En av de svåraste kunskapsfrågorna, med {0} sekunder. Tänk efter innan ni trycker!', 'Eine der schwersten Wissensfragen, mit {0} Sekunden. Denkt nach, bevor ihr drückt!', 'Une des questions de culture les plus difficiles, avec {0} secondes. Réfléchissez avant de buzzer !', 'Una de las preguntas de cultura más difíciles, con {0} segundos. ¡Pensad antes de pulsar!');
+X('سؤال معلومات من الأصعب. فكّروا قبل أن تكبسوا!', 'One of the hardest knowledge questions. Think before you buzz!', 'En av de svåraste kunskapsfrågorna. Tänk efter innan ni trycker!', 'Eine der schwersten Wissensfragen. Denkt nach, bevor ihr drückt!', 'Une des questions de culture les plus difficiles. Réfléchissez avant de buzzer !', 'Una de las preguntas de cultura más difíciles. ¡Pensad antes de pulsar!');
+X('سؤال معلومات من الأصعب، ووقته {0} ثانية. فكّر قبل أن تكبس!', 'One of the hardest knowledge questions, with {0} seconds. Think before you buzz!', 'En av de svåraste kunskapsfrågorna, med {0} sekunder. Tänk efter innan du trycker!', 'Eine der schwersten Wissensfragen, mit {0} Sekunden. Denk nach, bevor du drückst!', 'Une des questions de culture les plus difficiles, avec {0} secondes. Réfléchis avant de buzzer !', 'Una de las preguntas de cultura más difíciles, con {0} segundos. ¡Piensa antes de pulsar!');
+X('سؤال معلومات من الأصعب. فكّر قبل أن تكبس!', 'One of the hardest knowledge questions. Think before you buzz!', 'En av de svåraste kunskapsfrågorna. Tänk efter innan du trycker!', 'Eine der schwersten Wissensfragen. Denk nach, bevor du drückst!', 'Une des questions de culture les plus difficiles. Réfléchis avant de buzzer !', 'Una de las preguntas de cultura más difíciles. ¡Piensa antes de pulsar!');
+X('غرفة الانتظار', 'Waiting room', 'Väntrummet', 'Warteraum', 'Salle d’attente', 'Sala de espera');
+X('لا يعرف', 'Doesn’t know', 'Vet inte', 'Weiß nicht', 'Ne sait pas', 'No lo sabe');
+X('تخطي السؤال', 'Skip question', 'Hoppa över', 'Überspringen', 'Passer', 'Saltar');
+X('لم يعرفه أحد! الجواب: {0}', 'Nobody knew it! The answer: {0}', 'Ingen visste! Svaret: {0}', 'Niemand wusste es! Die Antwort: {0}', 'Personne ne savait ! La réponse : {0}', '¡Nadie lo sabía! La respuesta: {0}');
+X('إنهاء اللعبة؟', 'End the game?', 'Avsluta spelet?', 'Spiel beenden?', 'Terminer la partie ?', '¿Terminar la partida?');
+X('تظهر النتيجة كما هي الآن، ولا عودة إلى هذه المباراة.', 'The scores are shown as they stand now, and this game cannot be continued.', 'Ställningen visas som den är nu, och den här omgången går inte att fortsätta.', 'Der Stand wird so gezeigt, wie er jetzt ist, und dieses Spiel lässt sich nicht fortsetzen.', 'Le classement s’affiche tel qu’il est maintenant, et cette partie ne pourra pas reprendre.', 'Se muestra la clasificación tal como está ahora, y esta partida no se podrá continuar.');
+X('نعم، إنهاء اللعبة', 'Yes, end the game', 'Ja, avsluta spelet', 'Ja, Spiel beenden', 'Oui, terminer la partie', 'Sí, terminar la partida');
+X('لا، متابعة اللعبة', 'No, continue the game', 'Nej, fortsätt spelet', 'Nein, Spiel fortsetzen', 'Non, reprendre la partie', 'No, continuar la partida');
+X('المتابعة من هنا أو من هاتف قائد اللعبة.', 'Continue from here or from the game leader’s phone.', 'Fortsätt härifrån eller från spelledarens mobil.', 'Weiter geht es von hier oder vom Handy der Spielleitung.', 'La reprise se fait d’ici ou depuis le téléphone du meneur.', 'Se continúa desde aquí o desde el móvil del líder.');
+X('لا أعرف', 'Don’t know', 'Vet inte', 'Weiß nicht', 'Je ne sais pas', 'No lo sé');
+X('لا أعرف ✓', 'Don’t know ✓', 'Vet inte ✓', 'Weiß nicht ✓', 'Je ne sais pas ✓', 'No lo sé ✓');
+X('قلت «لا أعرف». إن عرفت فاكبس!', 'You said “Don’t know”. If you do know, buzz!', 'Du sa ”Vet inte”. Vet du ändå, tryck!', 'Du hast „Weiß nicht“ gesagt. Weißt du es doch, drück!', 'Tu as dit « Je ne sais pas ». Si tu sais, buzze !', 'Has dicho «No lo sé». Si lo sabes, ¡pulsa!');
 
 /* ===== lang-q.js ===== */
 /* ---------- ترجمة الأسئلة وشروحها: X('النص العربي كما في مولّد السؤال', 'English', 'Svenska', 'Deutsch', 'Français', 'Español') ----------
@@ -5138,7 +5230,7 @@ function makeEngine(o) {
     return { ver: PROTO, gid: 0, room: room, ph: 'lobby', players: [], len: 'm', qs: [], qi: -1, att: 0, who: null, first: 0, x: [], ev: [], end: '',
       until: 0, dur: 0, paused: 0, left: 0, openAt: 0, ld: null, v: 0, led: [],
       puOn: R.pu ? 1 : 0, puMode: 'all', fzq: [], pe: [], pseq: 0, pur: {}, sn: 0, dbl: 0, mu: 1, u: 0, rp: 0, sw: 0, idle: 0, nx: null,
-      qt: R.qt || 0, ta: R.at || 0, mix: 'mix', gi: 0, xq: [], rv: -1, md: 'grp', a0: MODES.grp.a[0], a1: MODES.grp.a[1], hsOn: 1, my: 1 };      /* qt وقت السؤال، ta وقت الجواب بعد الكبس (الحقل at محجوز لوقت الحفظ في صفحة العرض) */
+      qt: R.qt || 0, ta: R.at || 0, nt: 0, pa: 0, mix: 'mix', gi: 0, xq: [], rv: -1, md: 'grp', a0: MODES.grp.a[0], a1: MODES.grp.a[1], hsOn: 1, my: 1 };      /* qt وقت السؤال، ta وقت الجواب بعد الكبس (الحقل at محجوز لوقت الحفظ في صفحة العرض) */
   }
   if (!G) G = fresh(o.room);
   (function fill() {          /* حالة محفوظة من نسخة أقدم: تُكمَّل الحقول الناقصة */
@@ -5146,6 +5238,7 @@ function makeEngine(o) {
     if (G.puOn === undefined) G.puOn = R.pu ? 1 : 0;
     if (G.mu === undefined) G.mu = 1;
     if (G.qt === undefined) G.qt = R.qt || 0; if (G.ta === undefined) G.ta = R.at || 0; if (!G.mix) G.mix = 'mix'; if (!G.gi) G.gi = 0;
+    if (!G.nt) G.nt = 0; if (!G.pa) G.pa = 0;      /* nt: السؤال بلا وقت (طلب المالك 2027-01-01)، pa: لحظة بدء التوقف المؤقت */
     if (!G.u) G.u = 0; if (!G.rp) G.rp = 0; if (!G.sw) G.sw = 0; if (!G.idle) G.idle = 0; if (G.nx === undefined) G.nx = null; if (!G.old) G.old = [];
     if (!G.puMode) G.puMode = 'all';
     if (!G.xq) G.xq = []; if (G.rv === undefined || G.rv >= G.xq.length) G.rv = -1;
@@ -5168,7 +5261,13 @@ function makeEngine(o) {
   function curQ() { return G.qi >= 0 && G.qi < G.qs.length ? G.qs[G.qi] : null; }
   function inGame() { return G.ph !== 'lobby' && G.ph !== 'end'; }
   function inQ() { return G.ph === 'show' || G.ph === 'open' || G.ph === 'ans' || G.ph === 'reveal'; }
-  function go(ph, ms, t) { G.ph = ph; G.dur = Math.max(1, Math.round(ms / speed)); G.until = t + G.dur; G.paused = 0; touch(); }
+  function go(ph, ms, t) { G.ph = ph; G.dur = Math.max(1, Math.round(ms / speed)); G.until = t + G.dur; G.paused = 0; G.pa = 0; touch(); }
+  /* حالة بلا موعد: تبقى حتى يغيّرها حدث (كبسة، تخطٍّ). dur = 0 فلا يعمل عليها advance، والشاشات لا ترسم لها عدّاداً */
+  function hold(ph, t) { G.ph = ph; G.dur = 0; G.until = 0; G.paused = 0; G.pa = 0; touch(); }
+  /* سؤال مفتوح بلا وقت (nt): يبقى حتى يكبس أحد، أو يقول كل من يستطيع الجواب «لا أعرف»، أو يتخطاه القائد أو الشاشة */
+  function free() { return G.ph === 'open' && G.dur === 0; }
+  /* ما مضى على فتح السؤال فعلاً، بلا التوقف المؤقت: من العدّاد إن كان للسؤال وقت، ومن لحظة الفتح إن لم يكن */
+  function elapsed(t) { return G.dur > 0 ? G.dur - Math.max(0, (G.paused ? G.left : G.until - t)) : Math.max(0, (G.paused && G.pa ? G.pa : t) - G.openAt); }
 
   /* دفتر العمليات: كل تغيير في الرصيد يمر من هنا مرة واحدة بمعرف فريد، فلا تُحتسب النقاط مرتين */
   function credit(p, d, why) {
@@ -5189,7 +5288,7 @@ function makeEngine(o) {
     for (j = 0; j < G.players.length; j++) {
       p = G.players[j];
       if (p.scq === 1) p.pu.sc++;               /* فرصة ثانية فُعّلت ولم تُتح لصاحبها محاولتها قبل نهاية السؤال: تُعاد إليه */
-      p.lk = 0; p.bq = 0; p.fz = 0; p.dbl = 0; p.scq = 0; p.scArm = 0;
+      p.lk = 0; p.bq = 0; p.fz = 0; p.dbl = 0; p.scq = 0; p.scArm = 0; p.ps = 0;
     }
     /* التجميد المقبول يُعاد تقييمه عند التطبيق (انقطاع، عقوبات): يجب أن يبقى لاعبان متصلان غير مجمَّدين وغير معاقَبين،
        وإلا رُفع الأثر وأعيدت القدرة إلى صاحبها. */
@@ -5206,12 +5305,15 @@ function makeEngine(o) {
     q = curQ();
     go('show', (q.pre || q.steps) ? q.readMs : R.beat, t);
   }
-  function openQ(t) { var q = curQ(); go('open', openMs(q), t); G.openAt = t; fx.push({ t: 'open' }); }
+  function openQ(t) { var q = curQ(); if (G.nt) hold('open', t); else go('open', openMs(q), t); G.openAt = t; fx.push({ t: 'open' }); }
   function reveal(kind, t) {
     var q = curQ();
     G.end = kind; G.who = null; G.nx = null;
     /* سؤال لم يكبس عليه أحد: يُطلب بديله الآن لتعلنه الشاشات مع الجواب، ويحل مكانه عند نهاية الكشف */
-    if (kind === 'time') { G.idle++; if (R.swap && o.extra) G.nx = o.extra(q, G.qs.concat(G.old)) || null; if (G.nx) fx.push({ t: 'noans' }); }
+    if (kind === 'time' || kind === 'pass') {      /* pass: سؤال بلا وقت قال كل اللاعبين إنهم لا يعرفونه، ولم يكبس أحد: بديل بالرقم نفسه، والغرفة حاضرة فلا يُعدّ خمولاً */
+      if (kind === 'time') G.idle++; else G.idle = 0;
+      if (R.swap && o.extra) G.nx = o.extra(q, G.qs.concat(G.old)) || null; if (G.nx) fx.push({ t: 'noans' });
+    }
     go('reveal', q.revMs || R.reveal[q.lv], t);
   }
   /* البديل يأخذ رقم السؤال ومفاجأته (ذهبي أو مضاعف)، وهو سؤال جديد في كل ما عدا ذلك: الحرمان والتجميد يُحتسبان سؤالاً بسؤال */
@@ -5257,12 +5359,16 @@ function makeEngine(o) {
     if (pick >= 0 && G.x.indexOf(pick) < 0) G.x.push(pick);
     G.att++; G.who = null; fx.push({ t: 'bad' });
     if (G.att >= R.tries || q.o.length - G.x.length < 2 || !eligible(t)) reveal('bad', t);
-    else { go('open', G.qt ? Math.max(R.reopen, Math.round(openMs(q) / 2)) : R.reopen, t); G.openAt = t; fx.push({ t: 'reopen' }); }      /* بعد الخطأ: نصف وقت السؤال للبقية، وعشر ثوانٍ على الأقل */
+    else {
+      if (G.nt) hold('open', t); else go('open', G.qt ? Math.max(R.reopen, Math.round(openMs(q) / 2)) : R.reopen, t);
+      G.openAt = t; fx.push({ t: 'reopen' });
+      allPassed(t);      /* بلا وقت: من بقي كلهم قالوا «لا أعرف» قبل الخطأ، فلا معنى للانتظار */
+    }      /* بعد الخطأ: نصف وقت السؤال للبقية، وعشر ثوانٍ على الأقل */
   }
   function endGame() {
     if (o.release && (G.nx || G.qi < G.qs.length - 1)) o.release(G.qs.slice(G.qi + 1).concat(G.nx ? [G.nx] : []));     /* ما لم يُعرض يعود إلى رصيد الأسئلة، ومعه بديل طُلب ولم يُعرض */
     G.nx = null;
-    G.ph = 'end'; G.dur = 0; G.paused = 0; G.who = null; fx.push({ t: 'win' }); touch();
+    G.ph = 'end'; G.dur = 0; G.paused = 0; G.pa = 0; G.who = null; fx.push({ t: 'win' }); touch();
   }
   function next(t) {
     if (G.qi >= G.qs.length - 1) { endGame(); return; }
@@ -5283,7 +5389,7 @@ function makeEngine(o) {
     else if (ph === 'reveal') {
       if (!swapQ(t)) next(t);
       /* أسئلة متتالية بلا أي كبسة: لا أحد يلعب الآن، فتتوقف اللعبة حتى يتابعها القائد (paused = 2) */
-      if (R.swap && o.extra && R.swapIdle && G.idle >= R.swapIdle && inGame() && !G.paused) { G.idle = 0; G.paused = 2; G.left = Math.max(0, G.until - t); touch(); }
+      if (R.swap && o.extra && R.swapIdle && G.idle >= R.swapIdle && inGame() && !G.paused) { G.idle = 0; G.paused = 2; G.left = Math.max(0, G.until - t); G.pa = t; touch(); }
     }
     else if (ph === 'board') go('level', R.level, t);
   }
@@ -5370,9 +5476,9 @@ function makeEngine(o) {
     if (p.lk) return 'used';
     if (p.fz) return 'frozen';
     if (!G.att && p.bq) return 'banned';
-    if (!G.att && !p.kid && G.dur - Math.max(0, G.until - t) < headMs()) return 'early';      /* مهلة الصغار لم تنقضِ: زر الكبار لم يُفتح بعد */
+    if (!G.att && !p.kid && elapsed(t) < headMs()) return 'early';      /* مهلة الصغار لم تنقضِ: زر الكبار لم يُفتح بعد */
     q = curQ();
-    G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += Math.max(0, G.dur - Math.max(0, G.until - t)); G.dbl = 0; G.idle = 0;      /* زمن الكبس: ما مضى من وقت السؤال فعلاً، فلا يُحسب منه التوقف المؤقت ولا إعادة تحميل الشاشة */
+    G.who = id; G.first = G.att ? 0 : 1; p.bz++; p.rt += elapsed(t); G.dbl = 0; G.idle = 0; p.ps = 0;      /* من كبس فقد تراجع عن «لا أعرف» */      /* زمن الكبس: ما مضى من وقت السؤال فعلاً، فلا يُحسب منه التوقف المؤقت ولا إعادة تحميل الشاشة */
     if (p.dbl && p.pu.x2 > 0) { p.pu.x2--; p.dbl = 0; G.dbl = 1; }      /* المضاعفة تُستهلك لحظة نيل حق الإجابة */
     if (p.scq === 1) p.scq = 2;                                          /* المحاولة الإضافية بدأت: الفرصة الثانية استُهلكت فعلاً */
     go('ans', ansMs(q) + R.grace * speed, t);
@@ -5388,6 +5494,38 @@ function makeEngine(o) {
     q = curQ(); i = parseInt(i, 10);
     if (!(i >= 0 && i < q.o.length) || G.x.indexOf(i) >= 0) return 'bad';
     judge(i, t);
+    return 'ok';
+  }
+  /* «لا أعرف» في سؤال بلا وقت (طلب المالك 2027-01-01: «إذا حدا ما بيعرف يجاوب بيكبس تخطي السؤال»): لاعب يقول إنه لا يعرف الجواب، أو يتراجع.
+     حين يقولها كل من يستطيع الجواب الآن (متصل، لم يخطئ في هذا السؤال، غير مجمَّد، وغير محروم من الكبسة الأولى) ينتهي السؤال:
+     إن لم يكبس عليه أحد فهو كسؤال انتهى وقته بلا كبسة (بديل بالرقم نفسه)، وإن أخطأ فيه أحد فهو كسؤال لم يعرفه الباقون (يُحتسب).
+     لاعب واحد لا ينهي سؤالاً ينتظره غيره؛ القائد والشاشة يتخطيان فوراً (control skip). غرفة لا متصل فيها لا يتغير سؤالها. */
+  function allPassed(t) {
+    var j, p, need = 0, got = 0;
+    if (!free() || G.paused) return false;
+    for (j = 0; j < G.players.length; j++) {
+      p = G.players[j];
+      if (!isOn(p, t) || p.lk || p.fz || (!G.att && p.bq)) continue;
+      need++; if (p.ps) got++;
+    }
+    if (!need || got < need) return false;
+    reveal(G.att ? 'bad' : 'pass', t);
+    return true;
+  }
+  function passN(t) {      /* [كم قالها، من كم] للعرض على الشاشات */
+    var j, p, need = 0, got = 0;
+    for (j = 0; j < G.players.length; j++) { p = G.players[j]; if (!isOn(p, t) || p.lk || p.fz || (!G.att && p.bq)) continue; need++; if (p.ps) got++; }
+    return [got, need];
+  }
+  function pass(t, id, k, u, on) {
+    var p = seen(t, id);
+    if (!p) return 'noplayer';
+    advance(t);
+    if (G.paused) return 'paused';
+    if (!free() || k !== G.qi || (u != null && u !== G.u)) return 'late';
+    if (p.lk || p.fz) return 'used';
+    if ((p.ps ? 1 : 0) !== (on ? 1 : 0)) { p.ps = on ? 1 : 0; touch(); }
+    allPassed(t);
     return 'ok';
   }
   /* «اشرح لاحقاً»: لاعب يطلب شرح السؤال المعروض الآن (أو يتراجع عن طلبه). يُحتفظ بالسؤال نفسه ليُعرض مع جوابه وشرحه بعد النهاية،
@@ -5442,16 +5580,17 @@ function makeEngine(o) {
         touch();
       }
     }
-    else if (cmd === 'pause') { if (inGame() && !G.paused) { G.paused = 1; G.left = Math.max(0, G.until - t); touch(); } }
-    else if (cmd === 'resume') { if (G.paused) { G.paused = 0; G.idle = 0; G.until = t + G.left; touch(); } }
-    else if (cmd === 'skip') { if (inGame()) { G.paused = 0; if (ph === 'show' || ph === 'open' || ph === 'ans') reveal('skip', t); else timeout(t); } }
+    else if (cmd === 'pause') { if (inGame() && !G.paused) { G.paused = 1; G.left = Math.max(0, G.until - t); G.pa = t; touch(); } }
+    else if (cmd === 'resume') { if (G.paused) { G.paused = 0; G.idle = 0; G.until = t + G.left; if (G.pa) { G.openAt += Math.max(0, t - G.pa); G.pa = 0; } touch(); } }      /* لحظة فتح السؤال تتأخر بمدة التوقف: مهلة الصغار وزمن الكبس لا يحسبانها */
+    else if (cmd === 'skip') { if (inGame()) { G.paused = 0; G.pa = 0; if (ph === 'show' || ph === 'open' || ph === 'ans') reveal('skip', t); else timeout(t); } }
     else if (cmd === 'end') { if (inGame()) endGame(); }
     else if (cmd === 'pu') { if (ph === 'lobby' || ph === 'end') { G.puOn = arg ? 1 : 0; touch(); } }
     else if (cmd === 'mu') { G.mu = arg ? 1 : 0; touch(); }
     /* إعدادات القائد قبل المباراة: وقت السؤال، وقت الجواب بعد الكبس، ونوع الأسئلة (مزيج، أو ذكاء وملاحظة فقط) */
     else if (cmd === 'qt') { arg = Math.round(+arg); if ((ph === 'lobby' || ph === 'end') && arg >= R.qtMin && arg <= R.qtMax) { G.qt = arg; touch(); } }
     else if (cmd === 'at') { arg = Math.round(+arg); if ((ph === 'lobby' || ph === 'end') && arg >= R.atMin && arg <= R.atMax) { G.ta = arg; touch(); } }
-    else if (cmd === 'mix') { if ((ph === 'lobby' || ph === 'end') && (arg === 'mix' || arg === 'iq')) { G.mix = arg; touch(); } }
+    else if (cmd === 'mix') { if ((ph === 'lobby' || ph === 'end') && (arg === 'mix' || arg === 'iq' || arg === 'kn')) { G.mix = arg; touch(); } }      /* kn: معلومات فقط (طلب المالك 2027-01-01) */
+    else if (cmd === 'nt') { if (ph === 'lobby' || ph === 'end') { G.nt = (arg === true || +arg === 1) ? 1 : 0; touch(); } }      /* السؤال بلا وقت: يبقى حتى يكبس أحد */
     /* من يلعب ومدى العمر ومهلة الصغار: قبل المباراة أو بعد نهايتها فقط */
     else if (cmd === 'md') { if ((ph === 'lobby' || ph === 'end') && MODES.hasOwnProperty(arg) && arg !== G.md) { G.md = arg; G.a0 = MODES[arg].a[0]; G.a1 = MODES[arg].a[1]; touch(); } }
     else if (cmd === 'a0' || cmd === 'a1') {
@@ -5562,6 +5701,7 @@ function makeEngine(o) {
     ld = pickLeader(t);
     if (ld !== G.ld) { G.ld = ld; touch(); }
     advance(t);
+    allPassed(t);      /* بلا وقت: من انقطع لا يُنتظر قوله */
   }
   /* بعد إعادة تحميل صفحة المرجع: تُستكمل الحالة كما حُفظت (ومنها التوقف المؤقت) بمهلة لا تتجاوز ما كان باقياً */
   function restore(t, savedAt) {
@@ -5573,12 +5713,13 @@ function makeEngine(o) {
     if (inGame()) {
       /* مباراة أوقفها المنظم تبقى موقوفة بعد إعادة التحميل، بالباقي نفسه؛ وغير الموقوفة تُستكمل فوراً */
       left = Math.max(1500, Math.min(G.dur, G.paused ? G.left : G.until - savedAt));
-      if (G.paused) G.left = left; else G.until = t + left;
+      if (G.paused) { G.left = left; if (G.pa) { G.openAt += t - G.pa; G.pa = t; } } else G.until = t + left;
     }
   }
   /* العداد كما يُعرض (بلا مدة السماح) */
   function timer(t) {
     var g = G.ph === 'ans' ? Math.round(R.grace) : 0;
+    if (free()) return { left: 0, total: 0 };      /* سؤال بلا وقت: لا عدّاد */
     return { left: Math.max(0, (G.paused ? G.left : G.until - t) - g), total: Math.max(1, G.dur - g) };
   }
   /* الحالة العلنية المرسلة إلى الهواتف: لا مفاتيح سرية، ولا إجابة صحيحة قبل الكشف */
@@ -5589,18 +5730,19 @@ function makeEngine(o) {
       p = G.players[j];
       /* 9: الاستخدامات الباقية لكل قدرة بترتيب PUK (‎-1: لم تُمنح في هذه المباراة) · 10: أعلام (1 مجمَّد الآن، 2 حصانة فعّالة، 4 مضاعفة مجهَّزة، 8 سيُجمَّد في السؤال القادم، 16 فرصة ثانية مجهَّزة، 32 له إجابة صحيحة) · 11: اختياره قبل المباراة */
       ps.push([p.id, p.n, p.s, p.c, isOn(p, t) ? 1 : 0, p.lk ? 1 : 0, p.bq ? 1 : 0, p.pen || 0, p.fs || 0,
-        [usesOf(p, 0), usesOf(p, 1), usesOf(p, 2), usesOf(p, 3), usesOf(p, 4)], (p.fz ? 1 : 0) | (p.imOn ? 2 : 0) | (p.dbl ? 4 : 0) | (pending(p) ? 8 : 0) | (p.scArm ? 16 : 0) | (p.ok > 0 ? 32 : 0) | (xe && xe.by.indexOf(p.id) >= 0 ? 64 : 0) | (p.kid ? 128 : 0), p.sel || 0]);      /* 64: طلب شرح السؤال المعروض · 128: من الصغار */
+        [usesOf(p, 0), usesOf(p, 1), usesOf(p, 2), usesOf(p, 3), usesOf(p, 4)], (p.fz ? 1 : 0) | (p.imOn ? 2 : 0) | (p.dbl ? 4 : 0) | (pending(p) ? 8 : 0) | (p.scArm ? 16 : 0) | (p.ok > 0 ? 32 : 0) | (xe && xe.by.indexOf(p.id) >= 0 ? 64 : 0) | (p.kid ? 128 : 0) | (p.ps ? 256 : 0), p.sel || 0]);      /* 64: طلب شرح السؤال المعروض · 128: من الصغار · 256: قال «لا أعرف» في هذا السؤال */
     }
     G.v = Math.max((G.v || 0) + 1, t);
     S = { pv: PROTO, v: G.v, g: G.gid, ph: ph, len: G.len, ld: G.ld, ps: ps, N: G.qs.length, n: G.qi + 1, u: G.u, pz: G.paused === 2 ? 2 : G.paused ? 1 : 0, mx: R.maxPlayers,
       r: [R.wrongLv ? (ph === 'level' ? R.pts[G.qs[G.qi + 1].lv] : inGame() && curQ() ? lossOf(curQ()) : R.pts[0]) : R.wrong, R.penN, R.penLen], wl: R.wrongLv ? 1 : 0, pu: [G.puOn ? 1 : 0, G.puMode === 'pick' ? 1 : 0, R.puPickN, PICKS ? R.puPickAbove : 99, R.steal, OFFM], pe: G.pe.slice(-6), mu: G.mu ? 1 : 0,
-      cf: [G.qt || 0, G.ta || 0, G.mix === 'iq' ? 1 : 0, R.qtMin, R.qtMax, R.qtStep, R.atMin, R.atMax, G.md, G.a0, G.a1, G.hsOn ? 1 : 0, headSec(), G.my ? 1 : 0] };      /* cf: إعدادات الوقت ونوع الأسئلة وحدودها، ثم من يلعب ومدى العمر ومهلة الصغار */
+      cf: [G.qt || 0, G.ta || 0, G.mix === 'iq' ? 1 : G.mix === 'kn' ? 2 : 0, R.qtMin, R.qtMax, R.qtStep, R.atMin, R.atMax, G.md, G.a0, G.a1, G.hsOn ? 1 : 0, headSec(), G.my ? 1 : 0, G.nt ? 1 : 0] };      /* [2] نوع الأسئلة: 0 ذكاء ومعلومات، 1 ذكاء فقط، 2 معلومات فقط · [14] السؤال بلا وقت */      /* cf: إعدادات الوقت ونوع الأسئلة وحدودها، ثم من يلعب ومدى العمر ومهلة الصغار */
     if (inGame()) { tm = timer(t); S.t = tm.left; S.T = tm.total; }
     if (ph === 'end' && G.xq.length) { S.xn = G.xq.length; S.rv = G.rv + 1; }      /* xn: عدد الأسئلة المطلوب شرحها، rv: رقم المعروض منها على الشاشة (0: لا شيء) */
-    if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; if (G.gi) { S.gi = 1; S.pts = R.gold; S.gt = Math.round(openMs(G.qs[G.qi + 1]) / 1000); } }      /* gi: بطاقة السؤال الذهبي، و gt ثواني وقته */
+    if (ph === 'level') { S.lv = G.qs[G.qi + 1].lv; S.pts = R.pts[S.lv]; if (G.gi) { S.gi = 1; S.pts = R.gold; S.gt = G.nt ? 0 : Math.round(openMs(G.qs[G.qi + 1]) / 1000); if (G.mix === 'kn') S.gk = 1; } }      /* gi: بطاقة السؤال الذهبي، و gt ثواني وقته */
     else if (ph === 'board' && q) S.lv = q.lv;
     else if (q && inQ()) {
       S.lv = q.lv; S.c = q.c; S.a = G.att; S.who = G.who; S.x = G.x; S.pts = ptsOf(q); S.gd = q.gold ? 1 : 0; S.xr = q.x2 ? 1 : 0; S.dz = G.dbl ? 1 : 0;
+      if (free()) { S.nt = 1; S.pn = passN(t); S.el = elapsed(t); }      /* nt: السؤال مفتوح بلا وقت · pn: [قالوا «لا أعرف»، من كم] · el: ما مضى على فتحه (لمهلة الصغار) */
       if (!G.att && (ph === 'show' || ph === 'open') && headMs()) S.hs = headMs();      /* hs: مهلة الصغار، زر الكبار يُفتح بعدها */
       if (ph === 'show' && (q.pre || q.steps)) { S.q = q.pre; S.pre = 1; }
       else { S.q = q.q; S.o = q.o; }
@@ -5612,7 +5754,7 @@ function makeEngine(o) {
   return {
     state: function () { return G; }, rules: R,
     join: join, leave: leave, seen: seen, buzz: buzz, answer: answer, control: control, tick: tick, restore: restore,
-    view: view, timer: timer, find: find, isOn: isOn, curQ: curQ, inGame: inGame, inQ: inQ, power: power, select: select, ptsOf: ptsOf, mark: mark, kid: kid, headMs: headMs, headSec: headSec,
+    view: view, timer: timer, find: find, isOn: isOn, curQ: curQ, inGame: inGame, inQ: inQ, power: power, select: select, ptsOf: ptsOf, mark: mark, kid: kid, headMs: headMs, headSec: headSec, pass: pass, passN: passN, elapsed: elapsed, free: free,
     fx: function () { var a = fx; fx = []; return a; },
     dirty: function () { var d = dirty; dirty = false; return d; },
     reset: function (room) { G = fresh(room); touch(); return G; }
@@ -9157,6 +9299,12 @@ var QB = (function () {
     pct: 'calcw', chg: 'calcw', dvc: 'calcw', rem: 'calcw', mm: 'calcw', age: 'calcw', spd: 'calcw', min: 'time', sec: 'time', clk: 'time', ord: 'ord', ord2: 'ord',
     k1n: 'numk', k1p: 'numk', k1b: 'numk', k1m: 'numk', k1c: 'numk', mna: 'month', mnb: 'month', mnd: 'month', mnx: 'month', dya: 'day', dyb: 'day', dy2: 'day', dyn: 'day', cap: 'cap', capr: 'cap' };
   var BSG = { seq: 'calc', calc: 'calc', calcw: 'calc', time: 'calc', ord: 'calc', numk: 'calc', dig: 'calc' };
+  /* «معلومات فقط» (طلب المالك 2027-01-01: «أسئلة سريعة بيتجاوب عليها بسرعة، يعني حسابها مو معقد»): ما يعرفه اللاعب أو لا يعرفه.
+     يخرج منها الحساب والمتتاليات (math)، وألغاز التفكير والمسائل (logic)، وترتيب الحروف (word)، وحساب الأيام من التقويم. */
+  var NOKN = { dyn: 1, dy2: 1 };
+  function isKnow(it) { return it.g !== 'math' && it.g !== 'logic' && it.g !== 'word' && !NOKN[it.k]; }
+  /* only: 'kn' معلومات فقط، وأي قيمة صادقة غيرها ألغاز التفكير المكتوبة وحدها (كما كان)، ولا شيء: الرصيد كله */
+  function passes(it, only) { return !only || (only === 'kn' ? isKnow(it) : it.g === 'logic'); }
   var FMAX = 1;      /* شكل من الرصيد لا يتكرر في مباراة الكبار: إن لم يبقَ في الرصيد شكل جديد أخذت الخانةَ أنماطُ الذكاء (أشكالها لا تنفد) */
   function bform(k) { var f = BF[k] || k; return f === 'seq' ? f : 'b.' + f; }
   function fsg(f) { return BSG[f === 'seq' ? f : f.slice(2)] || ''; }
@@ -9556,12 +9704,12 @@ var QB = (function () {
     l[0] = a[0].join(','); l[1] = a[1].join(','); l[2] = a[2].join(',');
     save(SK + 'seen', { v: VERSION, l: l, w: U.wraps });
   }
-  function freeCount(lv) { var n = 0, i; for (i = 0; i < BYLV[lv].length; i++) if (!U.ids[BYLV[lv][i].id]) n++; return n; }
+  function freeCount(lv, only) { var n = 0, i; for (i = 0; i < BYLV[lv].length; i++) if (!U.ids[BYLV[lv][i].id] && passes(BYLV[lv][i], only)) n++; return n; }
   /* اختيار أسئلة مرحلة: تنوع بين المجموعات والمصادر، ولا حقيقة واحدة مرتين في المباراة، والأولوية لما لم تُعرض حقيقته من قبل */
-  function draw(lv, n, facts, onlyLogic, V, noWrap) {
-    var out = [], guard = 0, by, f, i, it, names, tot, r, list, fresh, sc, min, s, wrapped = 0;
+  function draw(lv, n, facts, only, V, noWrap) {
+    var out = [], guard = 0, by, f, i, it, names, tot, r, list, fresh, sc, min, s, wrapped = 0, kn = only === 'kn', best;
     function wrap() {          /* يبدأ رصيد المرحلة من جديد، ويُسجَّل ذلك ليظهر التنبيه */
-      for (i = 0; i < BYLV[lv].length; i++) if (!onlyLogic || BYLV[lv][i].g === 'logic') { delete U.ids[BYLV[lv][i].id]; }
+      for (i = 0; i < BYLV[lv].length; i++) if (passes(BYLV[lv][i], only)) { delete U.ids[BYLV[lv][i].id]; }
       U.facts = {}; for (i in U.ids) if (U.ids.hasOwnProperty(i) && ID[i]) U.facts[ID[i].f] = 1;
       U.wraps[lv]++; wrapped = 1;
     }
@@ -9571,7 +9719,7 @@ var QB = (function () {
       by = {}; names = [];
       for (i = 0; i < BYLV[lv].length; i++) {
         it = BYLV[lv][i];
-        if (U.ids[it.id] || facts[it.f] || (onlyLogic && it.g !== 'logic')) continue;
+        if (U.ids[it.id] || facts[it.f] || !passes(it, only)) continue;
         f = bform(it.k);
         if (!by[f]) { by[f] = []; names.push(f); }
         by[f].push(it);
@@ -9580,13 +9728,20 @@ var QB = (function () {
       /* الأشكال الأقل ظهوراً في المباراة (ومن بلغت مجموعته حصتها يتأخر)، وبينها بأوزان المجموعات */
       sc = {}; min = 1e9;
       for (i = 0; i < names.length; i++) { s = vScore(V, names[i], fsg(names[i])); sc[names[i]] = s; if (s < min) min = s; }
-      if (min >= FMAX * 1000) {
+      if (kn) {
+        /* معلومات فقط: لا أنماط تكمل المباراة، فالأشكال تعود حين تظهر كلها. الدورة الأولى: كل شكل مرة. بعدها يحمل التكرارَ الشكلُ الأوفر
+           أسئلةً: الأقل نسبةً بين ما ظهر منه في المباراة وما بقي فيه على هذه الشاشة، فلا يستنفد شكلٌ صغير أسئلته في مباراة أو اثنتين. */
+        if (min >= 1000) {
+          best = 1e9; for (i = 0; i < names.length; i++) { s = (V.f[names[i]] || 0) / by[names[i]].length; sc[names[i]] = s; if (s < best) best = s; }
+          min = best;
+        }
+      } else if (min >= FMAX * 1000) {
         /* لم يبقَ في الرصيد إلا أشكال ظهرت في المباراة: يُكمل النداءُ بأنماط ذكاء (buildGame، more). وإن لم يعطِ الرصيد هذه المباراة
            شيئاً (بعد مباريات كثيرة جداً على الشاشة نفسها) بدأ من جديد، كما لو نفد. قبل ذلك لا يعود سؤال عُرض. */
         if (!noWrap && !wrapped && !out.length) { wrap(); continue; }
         break;
       }
-      names = names.filter(function (x) { return sc[x] === min; });
+      names = names.filter(function (x) { return sc[x] <= min + 1e-9; });
       tot = 0; for (i = 0; i < names.length; i++) tot += w(names[i]);
       r = Math.random() * tot; f = names[names.length - 1];
       for (i = 0; i < names.length; i++) { r -= w(names[i]); if (r <= 0) { f = names[i]; break; } }
@@ -9717,7 +9872,7 @@ var QB = (function () {
   function spread(st, gold) {
     var guard, moved, s, t, i, j, c, ct, f, g, a, b, half;
     function size(k) { return st[k].length + (gold && k === 2 ? 1 : 0); }      /* الذهبي يُحسب من المرحلة الثالثة */
-    function tally(k) { var c = {}, i, f; for (i = 0; i < st[k].length; i++) { f = fam(st[k][i]); c[f] = (c[f] || 0) + 1; } if (gold && k === 2) c[gold.fam] = (c[gold.fam] || 0) + 1; return c; }
+    function tally(k) { var c = {}, i, f; for (i = 0; i < st[k].length; i++) { f = fam(st[k][i]); c[f] = (c[f] || 0) + 1; } if (gold && k === 2) { f = fam(gold); c[f] = (c[f] || 0) + 1; } return c; }
     function grpOf(q) { return (q.pk ? 'p' : 'b') + q.dl; }
     for (guard = 0; guard < 60; guard++) {
       moved = false;
@@ -9750,6 +9905,7 @@ var QB = (function () {
      الأسئلة تُخلط عليها (deal) فلا تتبع المرحلة الصعوبة. الطور «ذكاء فقط»: لا معلومات إلا قليلاً من ألغاز التفكير المكتوبة. */
   function counts(len, mix) {
     var L = LENS[len], iq = mix === 'iq', mp = iq ? L.m : Math.min(L.m, L.mp === undefined ? Math.ceil(L.m / 2) : L.mp), hp = iq ? L.h - Math.round(L.h * 0.16) : Math.min(L.h, L.hp);
+    if (mix === 'kn') return { e: 0, mp: 0, hp: 0, mb: L.e + L.m, hb: L.h, iq: false, kn: true };      /* معلومات فقط: المرحلتان الأوليان من الرصيد المتوسط والثالثة من الصعب (عدداً؛ والأسئلة تُخلط على المراحل) */
     return { e: L.e, mp: mp, hp: hp, mb: L.m - mp, hb: L.h - hp, iq: iq };
   }
   /* أسئلة المباراة، ثم «أسئلتنا» إن طُلبت: تأخذ مواضع عشوائية بدل أسئلة من اللعبة (لا موضع الذهبي)، كل ما كُتب منها حتى يمتلئ ما عدا الذهبي.
@@ -9760,14 +9916,39 @@ var QB = (function () {
       for (j = 0; j < qs.length; j++) if (!qs[j].gold) slots.push(j);
       mine = MY.pick(slots.length);
       slots = shuffle(slots);
-      for (k = 0; k < mine.length; k++) { j = slots[k]; rel.push(qs[j]); mine[k].lv = qs[j].lv; if (qs[j].ag) mine[k].ag = qs[j].ag; qs[j] = mine[k]; }
+      for (k = 0; k < mine.length; k++) {
+        j = slots[k]; rel.push(qs[j]); mine[k].lv = qs[j].lv; if (qs[j].ag) mine[k].ag = qs[j].ag;
+        if (opt.mix === 'iq' || opt.mix === 'kn') mine[k].mx = opt.mix;      /* بديله إن لم يكبس عليه أحد من نوع المباراة: ذكاء في «ذكاء فقط»، معلومات في «معلومات فقط» */
+        qs[j] = mine[k];
+      }
       if (rel.length) release(rel);
     }
     return qs;
   }
+  /* مباراة «معلومات فقط» للكبار: كلها من الرصيد، المتوسط والصعب، بلا حساب ولا ألغاز تفكير ولا أنماط مرسومة. السؤال الذهبي سؤال من
+     المستوى الصعب يحدده الرصيد هنا. إن نقص مستوى (لغة رصيدها صغير) أكمل الآخر. كل سؤال يحمل mx = 'kn' فيأتي بديله معلومات أيضاً. */
+  function buildKnow(len) {
+    var L = LENS[len], C = counts(len, 'kn'), N = C.mb + C.hb, facts = {}, V = newV(N), grp = [[], [], [], [], []], st, a, b, c, j, t, q, gold = null;
+    init(); loadU();
+    a = draw(1, C.mb, facts, 'kn', V);
+    b = draw(2, N - a.length, facts, 'kn', V);
+    c = a.length + b.length < N ? draw(1, N - a.length - b.length, facts, 'kn', V) : [];
+    a = a.concat(c);
+    for (j = 0; j < a.length; j++) { q = realize(a[j]); q.dl = 1; q.mx = 'kn'; grp[2].push(q); }
+    for (j = 0; j < b.length; j++) { q = realize(b[j]); q.dl = 2; q.mx = 'kn'; grp[4].push(q); }
+    saveU();
+    /* السؤال الذهبي: سؤال معلومات من المستوى الصعب (وإن لم يبقَ صعب فمن المتوسط)، في النصف الثاني من المرحلة الثالثة */
+    t = grp[4].length ? 4 : 2;
+    if (grp[t].length) { gold = grp[t].splice(rnd(grp[t].length), 1)[0]; gold.dl = 3; gold.lv = 2; gold.gold = 1; }
+    st = spread(deal(grp, [L.e, L.m, L.h - (gold ? 1 : 0)]), gold);
+    for (t = 0; t < 3; t++) { st[t] = arrange(st[t]); for (j = 0; j < st[t].length; j++) st[t][j].lv = t; }
+    if (gold) placeGold(st, gold);
+    return st[0].concat(st[1], st[2]);
+  }
   function buildGame(len, opt) {
     var C = counts(len, opt && opt.mix), L = LENS[len], facts = {}, used = {}, V, plan, grp = [[], [], [], [], []], st, gold = null, a, j, t, q, at, n, lo;
     if (opt && opt.a0 && young(opt.a0, opt.a1 || opt.a0)) return buildAges(len, opt.a0, opt.a1 || opt.a0, opt);      /* بين اللاعبين من هم دون 21: أسئلة تناسب الأعمار */
+    if (C.kn) return buildKnow(len);
     init(); loadU();
     V = newV(L.e + L.m + L.h);
     plan = planIQ([C.e, C.mp, Math.max(0, C.hp - 1), C.hp > 0 ? 1 : 0], used, null, 0, V);
@@ -9836,9 +10017,10 @@ var QB = (function () {
   }
   var AGEB = {}, AGEP = {};
   /* ما يناسب المستوى A: أسئلة الرصيد، وأزواج (نمط، درجة، أصغر عمر). الكبير (21 فما فوق) في مباراة أعمار: الرصيدان المتوسط والصعب، وكل نمط بدرجاته 0 إلى 2 */
-  function ageItems(A) {
+  function ageItems(A, kn) {
     var out, j, f;
     init();
+    if (kn) { if (!AGEB[A + 'k']) { f = ageItems(A); out = []; for (j = 0; j < f.length; j++) if (isKnow(f[j])) out.push(f[j]); AGEB[A + 'k'] = out; } return AGEB[A + 'k']; }      /* معلومات فقط */
     if (AGEB[A]) return AGEB[A];
     if (A >= YA) { AGEB[A] = BYLV[1].concat(BYLV[2]); return AGEB[A]; }
     out = [];
@@ -9877,8 +10059,8 @@ var QB = (function () {
   }
   /* سؤال رصيد للمستوى A: من الشكل الأقل ظهوراً في المباراة، لم يُعرض على هذه الشاشة، ولا يكرر حقيقة وردت في المباراة.
      peek: لا يأخذ شيئاً، ويعيد كم مرة ظهر أقل أشكال الرصيد المتاحة ظهوراً (99 إن لم يوجد ما يناسب). */
-  function ageItem(A, V, facts, peek) {
-    var all = ageItems(A), by, names, tot = {}, j, it, f, min = 1e9, pickFrom = [], pass, sc = {}, s;
+  function ageItem(A, V, facts, peek, kn) {
+    var all = ageItems(A, kn), by, names, tot = {}, j, it, f, min = 1e9, pickFrom = [], pass, sc = {}, s;
     for (j = 0; j < all.length; j++) { f = bform(all[j].k); tot[f] = (tot[f] || 0) + 1; }
     for (pass = 0; pass < 2; pass++) {
       by = {}; names = [];
@@ -9896,7 +10078,11 @@ var QB = (function () {
     if (!names.length) return peek ? 99 : null;
     /* شكل أسئلته لهذا العمر قليلة (أقل من 30) يظهر مرة واحدة في المباراة: تكفي أسئلته مباريات كثيرة قبل أن تنفد */
     for (j = 0; j < names.length; j++) { s = vScore(V, names[j], fsg(names[j])) + (tot[names[j]] < 30 && V.f[names[j]] ? 50000 : 0); sc[names[j]] = s; if (s < min) min = s; }
-    if (min >= 50000) return peek ? 99 : null;
+    if (min >= 50000) {
+      if (!kn) return peek ? 99 : null;
+      for (j = 0; j < names.length; j++) sc[names[j]] -= 50000;      /* معلومات فقط: لا نمط يأخذ الخانة، فيعود الشكل القليل الأسئلة */
+      min -= 50000;
+    }
     if (peek) return Math.floor(min / 1000);
     for (j = 0; j < names.length; j++) if (sc[names[j]] === min) pickFrom.push(names[j]);
     f = pick(pickFrom); it = pick(by[f]);
@@ -9907,40 +10093,41 @@ var QB = (function () {
      نصف الأسئلة ذكاء وملاحظة ونصفها معلومات وحساب («ذكاء فقط»: كلها ذكاء ما وُجدت أنماط تناسب العمر). سؤال ذهبي واحد: أصعب أنماط المباراة. */
   function buildAges(len, a0, a1, opt) {
     var L = LENS[len], N = L.e + L.m + L.h, lo = Math.max(AMIN, a0), hi = Math.max(lo, a1), span = hi - lo + 1, ages = [], iq = [], i, A, q, c, it, e,
-      H = hist(), V = newV(N), facts = {}, grp = [[], [], []], st, gold = null, nIQ = 0, t, j, prevFam = null, f, onlyIQ = opt && opt.mix === 'iq', useIQ, pr, br;
+      H = hist(), V = newV(N), facts = {}, grp = [[], [], []], st, gold = null, nIQ = 0, t, j, prevFam = null, f, onlyIQ = opt && opt.mix === 'iq', onlyKn = opt && opt.mix === 'kn', useIQ, pr, br;
     init(); loadU();
     H.n++;
     /* كل عمر صحيح في المدى له نصيبه من الأسئلة (مدى أوسع من عدد الأسئلة: عينات منتظمة منه)، ثم العمر إلى مستواه */
     for (i = 0; i < N; i++) ages.push(lvlAge(span <= N ? lo + (i % span) : lo + Math.floor((i + 0.5) * span / N)));
     ages = shuffle(ages);
     /* نصيب الذكاء والملاحظة: نصف أسئلة الصغار، وثلثا أسئلة من هم من 14 فما فوق (كمباراة الكبار)؛ «ذكاء فقط»: كلها ما وُجدت أنماط */
-    for (i = 0; i < N; i++) nIQ += onlyIQ ? 1 : ages[i] >= YOUTH ? 0.68 : 0.5;
+    for (i = 0; i < N; i++) nIQ += onlyKn ? 0 : onlyIQ ? 1 : ages[i] >= YOUTH ? 0.68 : 0.5;      /* «معلومات فقط»: لا أنماط */
     nIQ = Math.round(nIQ);
     for (i = 0; i < N; i++) iq.push(i < nIQ ? 1 : 0);
     iq = shuffle(iq);
     function pat(c) { e = c[0]; q = IQ.gen(e.pk, c[1]); q.dl = ageDl(A, c[2], c[1]); q.am = c[2]; pMark(V, H, e); prevFam = e.f; }
     for (i = 0; i < N; i++) {
       A = ages[i]; q = null;
-      c = agePat(A, V, H, prevFam);
+      c = onlyKn ? null : agePat(A, V, H, prevFam);
       useIQ = iq[i];
-      if (!onlyIQ) {
+      if (!onlyIQ && !onlyKn) {
         /* الدور للشكل الذي لم يظهر: إن لم يبقَ لنوع الخانة (ذكاء أو معلومات) شكل جديد وبقي للنوع الآخر، أخذ الآخر هذه الخانة */
         pr = c ? (V.f[c[0].fm] || 0) : 99; br = ageItem(A, V, facts, 1);
         if (useIQ && br < pr) useIQ = 0; else if (!useIQ && pr < br) useIQ = 1;
       }
       if (useIQ && c) pat(c);
       if (!q) {
-        it = ageItem(A, V, facts);
+        it = ageItem(A, V, facts, 0, onlyKn);
         if (it) { q = realize(it); f = fitB(it); q.am = A >= YOUTH ? A : f ? f[0] : ADU; q.dl = ageDl(A, q.am, A >= YA ? it.lv : undefined); }
         else if (c) pat(c);
       }
       if (!q) continue;
-      q.ag = A;
+      q.ag = A; if (onlyIQ) q.mx = 'iq'; else if (onlyKn) q.mx = 'kn';      /* نوع المباراة يرافق السؤال: بديله من النوع نفسه */
       grp[q.dl].push(q);
     }
     save(SK + 'kinds', H); saveU();
     /* الذهبي: نمط الذكاء صاحب أكبر «أصغر عمر» في المباراة (أصعبها)، ويُفضَّل ما كان في حدّ عمر صاحبه */
-    for (t = 2; t >= 0 && !gold; t--) for (j = 0; j < grp[t].length; j++) { q = grp[t][j]; if (q.pk && !q.hide && (!gold || q.am > gold.am || (q.am === gold.am && (q.tr || 0) > (gold.tr || 0)))) gold = q; }
+    /* في «معلومات فقط» لا أنماط: الذهبي سؤال المعلومات صاحب أكبر «أصغر عمر» من أصعب درجة في المباراة */
+    for (t = 2; t >= 0 && !gold; t--) for (j = 0; j < grp[t].length; j++) { q = grp[t][j]; if ((q.pk || onlyKn) && !q.hide && (!gold || q.am > gold.am || (q.am === gold.am && (q.tr || 0) > (gold.tr || 0)))) gold = q; }
     if (gold) { grp[gold.dl].splice(grp[gold.dl].indexOf(gold), 1); gold.dl = 3; gold.lv = 2; gold.gold = 1; }
     st = spread(deal(grp, [L.e, L.m, L.h - (gold ? 1 : 0)]), gold);
     for (t = 0; t < 3; t++) { st[t] = arrange(st[t]); for (j = 0; j < st[t].length; j++) st[t][j].lv = t; }
@@ -9952,7 +10139,7 @@ var QB = (function () {
     var n = st[2].length, lo = n < 2 ? n : Math.ceil(n / 2), t, a, j, at;
     for (t = 0; ; t++) {
       a = [];
-      for (j = lo; j <= n; j++) if (!(j > 0 && fam(st[2][j - 1]) === gold.fam) && !(j < n && fam(st[2][j]) === gold.fam)) a.push(j);
+      for (j = lo; j <= n; j++) if (!(j > 0 && fam(st[2][j - 1]) === fam(gold)) && !(j < n && fam(st[2][j]) === fam(gold))) a.push(j);
       if (a.length || t >= 8) break;
       st[2] = arrange(st[2]);      /* لا موضع يصلح في هذا الترتيب: ترتيب عشوائي آخر للمرحلة */
     }
@@ -9961,30 +10148,32 @@ var QB = (function () {
   }
   /* بديل لسؤال في مباراة أعمار: سؤال آخر للعمر نفسه ومن النوع نفسه (ذكاء بذكاء، معلومات بمعلومات) */
   function moreAge(q, qs) {
-    var facts = {}, V, j, it, c, nq = null, f, H = hist(), A = lvlAge(q.ag), pr, br, useIQ = q.pk ? 1 : 0;
+    var facts = {}, V, j, it, c, nq = null, f, H = hist(), A = lvlAge(q.ag), pr, br, useIQ = q.pk ? 1 : 0, only = q.mx || (q.lg ? 'iq' : ''), kn = only === 'kn';
     init(); loadU();
     V = vOf(qs.length, qs);
     for (j = 0; j < qs.length; j++) { it = ID[qs[j].id]; if (it) facts[it.f] = 1; }
     if (q.pk) V.pk[q.pk] = 99;      /* لا النمط نفسه */
-    c = agePat(A, V, H, q.fam);
-    /* البديل من نوع السؤال (ذكاء بذكاء، معلومات بمعلومات)، إلا إذا لم يبقَ لنوعه شكل جديد وبقي للنوع الآخر */
-    pr = c ? (V.f[c[0].fm] || 0) : 99; br = ageItem(A, V, facts, 1);
-    if (useIQ && br < pr) useIQ = 0; else if (!useIQ && pr < br) useIQ = 1;
+    c = kn ? null : agePat(A, V, H, q.fam);
+    /* البديل من نوع السؤال (ذكاء بذكاء، معلومات بمعلومات)، إلا إذا لم يبقَ لنوعه شكل جديد وبقي للنوع الآخر.
+       في «ذكاء فقط» و«معلومات فقط» البديل من نوع المباراة دائماً، ولو كان السؤال من «أسئلتنا» (كان يأتي من النوع الآخر: ظهر حياً في preview.14) */
+    pr = c ? (V.f[c[0].fm] || 0) : 99; br = ageItem(A, V, facts, 1, kn);
+    if (only === 'iq') useIQ = c ? 1 : 0; else if (kn) useIQ = 0;
+    else if (useIQ && br < pr) useIQ = 0; else if (!useIQ && pr < br) useIQ = 1;
     if (useIQ && c) { nq = IQ.gen(c[0].pk, c[1]); nq.am = c[2]; nq.dl = ageDl(A, c[2], c[1]); }
     if (!nq) {
-      it = ageItem(A, V, facts);
+      it = ageItem(A, V, facts, 0, kn);
       if (it) { nq = realize(it); f = fitB(it); nq.am = A >= YOUTH ? A : f ? f[0] : ADU; nq.dl = ageDl(A, nq.am, A >= YA ? it.lv : undefined); saveU(); }
       else if (c) { nq = IQ.gen(c[0].pk, c[1]); nq.am = c[2]; nq.dl = ageDl(A, c[2], c[1]); }
     }
     if (!nq) return null;
-    nq.lv = q.lv; if (q.gold) nq.dl = 3; nq.ag = A;
+    nq.lv = q.lv; if (q.gold) nq.dl = 3; nq.ag = A; if (q.mx) nq.mx = q.mx;
     return nq;
   }
   /* بديل لسؤال لم يكبس عليه أحد (qs: أسئلة المباراة وما استُبدل منها): سؤال الذكاء يُستبدل بنمط آخر من الدرجة نفسها ومن شكل لم يظهر في المباراة،
      وسؤال المعلومات بسؤال من الرصيد نفسه (المتوسط أو الصعب) لا يكرر حقيقة وردت في أسئلة المباراة (qs). البديل يأخذ مرحلة
      السؤال الذي يحل محله (موضعه وقيمته) ودرجة صعوبته. */
   function more(q, qs) {
-    var facts = {}, used = {}, j, it, a, nq, plan, t, pl, V;
+    var facts = {}, used = {}, j, it, a, nq, plan, t, pl, V, only = q.mx || (q.lg ? 'iq' : '');
     if (q.ag) return moreAge(q, qs);
     init(); loadU();
     V = vOf(qs.length, qs);
@@ -9992,20 +10181,25 @@ var QB = (function () {
       for (j = 0; j < qs.length; j++) if (qs[j].pk) used[qs[j].pk] = 1;
       t = q.gold ? 3 : (q.tr || 0);
       plan = planIQ([t === 0 ? 1 : 0, t === 1 ? 1 : 0, t === 2 ? 1 : 0, t === 3 ? 1 : 0], used, q.fam, 1, V);
-      nq = IQ.gen(plan[t][0], t); nq.lv = q.lv; nq.dl = t;
+      nq = IQ.gen(plan[t][0], t); nq.lv = q.lv; nq.dl = t; if (q.mx) nq.mx = q.mx;
       return nq;
     }
     for (j = 0; j < qs.length; j++) { it = ID[qs[j].id]; if (it) facts[it.f] = 1; }
     pl = Math.max(0, Math.min(2, dif(q)));
-    a = draw(pl, 1, facts, q.lg, V, 1);
+    if (only === 'kn') {      /* معلومات فقط: البديل من الرصيد دائماً (المتوسط أو الصعب)، ولو عاد شكل ظهر؛ وإن نفد المستوى بدأ من جديد */
+      pl = Math.max(1, pl);
+      a = draw(pl, 1, facts, 'kn', V);
+      if (!a.length) { pl = pl === 1 ? 2 : 1; a = draw(pl, 1, facts, 'kn', V); }
+      if (!a.length) return null;
+    } else a = draw(pl, 1, facts, only === 'iq' ? 1 : 0, V, 1);      /* «ذكاء فقط»: من ألغاز التفكير المكتوبة، ولو كان السؤال من «أسئلتنا» */
     if (!a.length) {      /* لم يبقَ في الرصيد شكل لم يتكرر: البديل نمط ذكاء من الدرجة نفسها */
       for (j = 0; j < qs.length; j++) if (qs[j].pk) used[qs[j].pk] = 1;
       t = Math.max(1, pl);
       plan = planIQ([0, t === 1 ? 1 : 0, t === 2 ? 1 : 0, 0], used, null, 1, V);
-      nq = IQ.gen(plan[t][0], t); nq.lv = q.lv; nq.dl = t;
+      nq = IQ.gen(plan[t][0], t); nq.lv = q.lv; nq.dl = t; if (q.mx) nq.mx = q.mx;
       return nq;
     }
-    nq = realize(a[0]); nq.lv = q.lv; nq.dl = pl; if (q.lg) nq.lg = 1;
+    nq = realize(a[0]); nq.lv = q.lv; nq.dl = pl; if (q.lg) nq.lg = 1; if (q.mx) nq.mx = q.mx;
     saveU();
     return nq;
   }
@@ -10021,7 +10215,7 @@ var QB = (function () {
   function left(len, mix) {
     var C = counts(len, mix);
     init(); loadU();
-    return Math.min(C.mb ? Math.floor(freeCount(1) / C.mb) : 999, C.hb ? Math.floor(freeCount(2) / C.hb) : 999);
+    return Math.min(C.mb ? Math.floor(freeCount(1, C.kn ? 'kn' : 0) / C.mb) : 999, C.hb ? Math.floor(freeCount(2, C.kn ? 'kn' : 0) / C.hb) : 999);
   }
   function stats() {
     var s = { version: VERSION, total: 0, lv: [0, 0, 0], st: { calc: 0, gen: 0, rev: 0 }, g: {}, facts: 0, free: [0, 0, 0], wraps: null, issues: issues, iq: IQ.list.length }, f = {}, i, it;
@@ -10033,7 +10227,7 @@ var QB = (function () {
   }
   return { build: build, more: more, release: release, left: left, stats: stats, realize: realize, counts: counts, wraps: function () { init(); loadU(); return U.wraps; }, items: function () { init(); return POOL; }, forget: function () { U = null; }, dif: function (q) { init(); return dif(q); }, version: VERSION,
     fitB: function (it) { return fitB(it); }, fitP: function (pk, t) { return fitP(IQ.by[pk], t); }, ageItems: function (A) { return ageItems(A); }, agePats: function (A) { return agePats(A); },
-    ages: { min: AMIN, adult: ADU, youth: YOUTH, full: YA }, adultOnly: ADULT, tagged: KA, tagP: PA, young: young, level: lvlAge,
+    ages: { min: AMIN, adult: ADU, youth: YOUTH, full: YA }, adultOnly: ADULT, tagged: KA, tagP: PA, young: young, level: lvlAge, isKnow: function (it) { return isKnow(it); },
     group: function (q) { var e; init(); if (q.pk) { e = IQ.by[q.pk]; return e ? e.sg : ''; } return q.id && ID[q.id] ? fsg(bform(ID[q.id].k)) : ''; },
     form: function (q) { var e; init(); if (q.my) return 'my'; if (q.pk) { e = IQ.by[q.pk]; return e ? e.fm : q.pk; } return q.id && ID[q.id] ? bform(ID[q.id].k) : (q.fm || 'b.?'); } };
 })();
@@ -10149,7 +10343,7 @@ function startHost() {
     ('<b class="dsp">' + tr('اقلب الجهاز بالعرض') + '</b><span>' + tr('لتظهر شاشة اللعبة أكبر وأوضح.') + '</span></div>');
   var stage = $('stage'), elTop = $('top'), elMain = $('main'), elSide = $('side'), elBan = $('ban'), elSlam = $('slam'), elPz = $('pz'), elNet = $('net'), elToast = $('toast');
   var E, G, R, net = null, up = false, everUp = false, t0 = Date.now(), dirty = false, lastBeat = 0, slamT = null, toastT = null, dlT = null,
-    qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, banHs = 0, qsSaved = '', xqSaved = '', saved, sq, cfgKey;
+    qrFor = '', qrHtml = '', seenM = {}, rate = {}, lastPrune = 0, banHs = 0, qsSaved = '', xqSaved = '', saved, sq, cfgKey, askEnd = false, askFrom = '';      /* askEnd: سؤال «إنهاء اللعبة؟» ظاهر على الشاشة؛ askFrom: هل كانت اللعبة موقوفة قبله */
 
   /* اللوحة 100 × 56.25 وحدة. الوحدة لا تنزل عن 5 بكسل (حد الخطوط الصغيرة في المتصفحات)؛ على شاشة أضيق من ذلك، كهاتف بالطول،
      تُصغَّر اللوحة كلها بالنسبة نفسها فلا يُقص منها شيء، ويظهر تحتها طلب قلب الجهاز (طلب المالك). */
@@ -10182,15 +10376,15 @@ function startHost() {
   E = makeEngine({ state: saved, room: newCode(), rules: rules, speed: SPEED, colors: COLORS.length, build: QB.build, release: QB.release, extra: QB.more });
   G = E.state(); R = E.rules;
   if (saved) { qsSaved = G.gid + '/' + G.qs.length + '/' + (G.sw || 0); xqSaved = xqKey(); E.restore(now(), saved.at); }
-  else { sq = load(SK + 'cfg'); if (sq) { E.control(now(), 'qt', sq.qt); E.control(now(), 'at', sq.at); E.control(now(), 'mix', sq.mix); if (sq.md) { E.control(now(), 'md', sq.md); E.control(now(), 'a0', sq.a0); E.control(now(), 'a1', sq.a1); E.control(now(), 'hs', sq.hs); if (sq.my !== undefined) E.control(now(), 'my', sq.my); } } }      /* غرفة جديدة: إعدادات الوقت ونوع الأسئلة كما تُركت آخر مرة على هذه الشاشة */
+  else { sq = load(SK + 'cfg'); if (sq) { E.control(now(), 'qt', sq.qt); E.control(now(), 'at', sq.at); E.control(now(), 'mix', sq.mix); if (sq.nt !== undefined) E.control(now(), 'nt', sq.nt); if (sq.md) { E.control(now(), 'md', sq.md); E.control(now(), 'a0', sq.a0); E.control(now(), 'a1', sq.a1); E.control(now(), 'hs', sq.hs); if (sq.my !== undefined) E.control(now(), 'my', sq.my); } } }      /* غرفة جديدة: إعدادات الوقت ونوع الأسئلة كما تُركت آخر مرة على هذه الشاشة */
   cfgKey = cfgSig();
-  function cfgSig() { return [G.qt, G.ta, G.mix, G.md, G.a0, G.a1, G.hsOn, G.my].join('/'); }
+  function cfgSig() { return [G.qt, G.ta, G.mix, G.md, G.a0, G.a1, G.hsOn, G.my, G.nt].join('/'); }
 
   function xqKey() { var a = [G.gid], j; for (j = 0; j < G.xq.length; j++) a.push(G.xq[j].u + '.' + G.xq[j].by.length); return a.join('/'); }
   function persist() {
     var qs = G.qs, xq = G.xq, key = G.gid + '/' + qs.length + '/' + (G.sw || 0);      /* sw: عدد الأسئلة التي استُبدلت، فيُحفظ البديل أيضاً */
     G.at = now(); G.dev = DEV;
-    if (cfgKey !== cfgSig()) { cfgKey = cfgSig(); save(SK + 'cfg', { qt: G.qt, at: G.ta, mix: G.mix, md: G.md, a0: G.a0, a1: G.a1, hs: G.hsOn, my: G.my }); }
+    if (cfgKey !== cfgSig()) { cfgKey = cfgSig(); save(SK + 'cfg', { qt: G.qt, at: G.ta, mix: G.mix, md: G.md, a0: G.a0, a1: G.a1, hs: G.hsOn, my: G.my, nt: G.nt }); }
     if (qsSaved !== key) { qsSaved = key; save(SK + 'qs', { gid: G.gid, room: G.room, qs: qs }); }   /* أسئلة المباراة تُحفظ عند بدئها وعند استبدال سؤال، لا مع كل تغيير */
     key = xqKey();
     if (xqSaved !== key) { xqSaved = key; save(SK + 'xq', { gid: G.gid, room: G.room, xq: xq }); }      /* تُحفظ عند كل طلب شرح أو تراجع عنه فقط */
@@ -10218,6 +10412,7 @@ function startHost() {
     else if (m.t === 'b') E.buzz(t, id, m.k, m.a, m.u);
     else if (m.t === 'a') E.answer(t, id, m.k, m.i, m.u);
     else if (m.t === 'm') E.mark(t, id, m.k, m.u, m.on ? 1 : 0);      /* «اشرح لاحقاً» */
+    else if (m.t === 'n') E.pass(t, id, m.k, m.u, m.on ? 1 : 0);      /* «لا أعرف» في سؤال بلا وقت */
     else if (m.t === 'y') { p = E.seen(t, id); if (p && id === G.ld) myMsg(m); }      /* «أسئلتنا»: من هاتف القائد وحده */
     else if (m.t === 'c') { p = E.seen(t, id); if (p && id === G.ld) E.control(t, m.cmd, m.arg); }
     else if (m.t === 'u') {                       /* القدرات: كل الطلبات تُحكَّم في المحرك بترتيب وصولها */
@@ -10298,22 +10493,25 @@ function startHost() {
     var h = ('<div class="logo dsp">' + GAME + '</div><div class="prog">'), lv, j, cur = -1, q = E.curQ(), dots, st, n = [0, 0, 0], d, big;
     if (G.ph === 'level') cur = G.qs[G.qi + 1].lv; else if (q) cur = q.lv;
     for (j = 0; j < G.qs.length; j++) n[G.qs[j].lv]++;
-    big = Math.max(n[0], n[1], n[2]) > 12;          /* مرحلة طويلة: عدّاد بدل نقطة لكل سؤال */
+    big = Math.max(n[0], n[1], n[2]) > 8;           /* عدّاد بدل نقطة لكل سؤال في كل مباراة معتادة: زرّا التحكم أخذا مكان النقاط (2027-01-01). النقاط تبقى لمباراة قصيرة جداً (8 أسئلة في المرحلة أو أقل) */
     for (lv = 0; lv < 3; lv++) {
       dots = ''; d = 0;
       for (j = 0; j < G.qs.length; j++) if (G.qs[j].lv === lv) { st = j < G.qi || (j === G.qi && G.ph === 'board') ? 'done' : (j === G.qi ? 'now' : ''); if (st) d++; dots += '<i class="' + st + '"></i>'; }
       if (big) dots = '<b dir="ltr">' + d + '/' + n[lv] + '</b>';
       h += '<div class="pill lv' + lv + (lv === cur ? ' cur' : '') + '"><span>' + tr(LVN[lv]) + '</span>' + dots + '</div>';
     }
+    /* التحكم من الشاشة نفسها (طلب المالك 2027-01-01): زرّان ظاهران طوال المباراة، باللمس أو بمؤشر الريموت. الإنهاء يسأل أولاً */
+    h += ('</div><div class="ctlb"><button type="button" class="cb" data-c="pause"><i class="ipz"></i><span>' + tr('إيقاف مؤقت') + '</span></button><button type="button" class="cb end" data-c="askend"><i class="ix"></i><span>' + tr('إنهاء اللعبة') + '</span></button>');
     return h + ('</div><div class="join"><div class="jt"><small>' + tr('للانضمام امسح الرمز') + '</small><b class="dsp">') + esc(G.room || '') + '</b></div><div class="qr">' + qr() + '</div></div>';
   }
   function rowHTML(p) {
     var tags = '', j, k = (p.pen || 0) + (p.bq ? 1 : 0);
     if (p.fz && E.inQ()) tags = ('<em class="tg ice">' + tr('مجمَّد') + '</em>');
     else if (k) tags = '<em class="tg">' + TF('محروم {0}', k) + '</em>';
+    else if (p.ps && E.free()) tags = ('<em class="tg ps">' + tr('لا يعرف') + '</em>');      /* سؤال بلا وقت: من قال «لا أعرف» */
     else for (j = 0; j < (p.fs || 0); j++) tags += '<i class="wr"></i>';
     /* شارة «صغير» تُترك حين يحمل اللاعب شارة حرمان أو تجميد: شارتان تقصّان اسمه، والمحروم أو المجمَّد لا مهلة له في هذا السؤال أصلاً */
-    if (p.kid && E.headSec() && !k && !(p.fz && E.inQ())) tags = ('<i class="tg kd">' + tr('صغير') + '</i>') + tags;
+    if (p.kid && E.headSec() && !k && !(p.fz && E.inQ()) && !(p.ps && E.free())) tags = ('<i class="tg kd">' + tr('صغير') + '</i>') + tags;
     return '<div class="row' + (p.id === G.who ? ' act' : '') + (E.isOn(p, now()) ? '' : ' off') + (p.lk ? ' lk' : '') + '"><span class="rk dsp">' + p._r + '</span>' + avHTML(p.c, p.n) +
       '<span class="nm">' + esc(p.n) + '</span>' + tags + '<span class="sc dsp">' + sc(p.s) + '</span></div>';
   }
@@ -10350,7 +10548,7 @@ function startHost() {
     h = ('<div class="lobby"><div class="lob-r"><div class="title dsp">' + GAME + '</div>') +
       ('<p class="sub">' + tr('وجّه كاميرا هاتفك إلى الرمز، اكتب اسمك، وجهّز إصبعك على الزر. الاختيارات تظهر مع السؤال، وأول من يكبس يجاوب.') + '</p>') +
       '<p class="rules">' + (QB.young(G.a0, G.a1) ? '<b>' + (G.a0 === G.a1 ? TF('الأسئلة لعمر {0}.', G.a0) : TF('الأسئلة لعمر {0} إلى {1}.', G.a0, G.a1)) + (E.headSec() ? ' ' + TF('من اختار «من الصغار» في هاتفه يُفتح زره قبل الكبار بـ{0}.', secN(E.headSec())) : '') + '</b> ' : '') +
-      (G.mix === 'iq' ? (tr('كل الأسئلة ذكاء ودقة ملاحظة، سهلها وصعبها بلا ترتيب.') + ' ') : (tr('ذكاء ودقة ملاحظة ومعلومات، سهلها وصعبها بلا ترتيب.') + ' ')) + TF('الصحيحة تربح {0} نقطة حسب المرحلة،', R.pts.join(RTL ? ' ثم ' : ' / ')) + ' ' + (R.wrongLv ? (R.floor0 ? tr('والخاطئة تخسر مثلها،') : tr('والخاطئة تخسر مثلها ولو نزل الرصيد تحت الصفر،')) : TF('والخاطئة تخصم {0}', R.wrong)) + ' ' + tr('ويبقى السؤال مفتوحاً للبقية.') + (R.swap ? (' ' + tr('سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.')) : '') +
+      (G.mix === 'iq' ? (tr('كل الأسئلة ذكاء ودقة ملاحظة، سهلها وصعبها بلا ترتيب.') + ' ') : G.mix === 'kn' ? (tr('كل الأسئلة معلومات تُجاب بسرعة، بلا حساب ولا ألغاز.') + ' ') : (tr('ذكاء ودقة ملاحظة ومعلومات، سهلها وصعبها بلا ترتيب.') + ' ')) + TF('الصحيحة تربح {0} نقطة حسب المرحلة،', R.pts.join(RTL ? ' ثم ' : ' / ')) + ' ' + (R.wrongLv ? (R.floor0 ? tr('والخاطئة تخسر مثلها،') : tr('والخاطئة تخسر مثلها ولو نزل الرصيد تحت الصفر،')) : TF('والخاطئة تخصم {0}', R.wrong)) + ' ' + tr('ويبقى السؤال مفتوحاً للبقية.') + (G.nt ? (' ' + tr('السؤال بلا وقت: يبقى حتى يكبس أحد، وإن قال الجميع «لا أعرف» جاء بديله.')) : R.swap ? (' ' + tr('سؤال لا يكبس عليه أحد يُستبدل ولا يُحتسب.')) : '') +
       (R.penN ? ' ' + TF('{0} كبسات أولى خاطئة متتالية تحرم صاحبها من الكبسة الأولى {1} أسئلة.', R.penN, R.penLen) : '') +
       (G.puOn && pun.length ? ' ' + TF('لكل لاعب قدرات تُستخدم مرة واحدة من هاتفه: {0}', pun.join(tr('، '))) + (pun.length > R.puPickN && n > R.puPickAbove ? tr('، ويختار كل لاعب ثلاثاً منها.') : '.') : '') + '</p>' +
       '<div class="plist"><div class="pcount">' + (n ? TF('اللاعبون: {0} من {1}', n, R.maxPlayers) : tr('بانتظار أول لاعب…')) + '</div><div class="chips">';
@@ -10384,10 +10582,17 @@ function startHost() {
       '<div class="cf ag"><i>' + (G.md === 'grp' ? tr('الأعمار') : tr('عمر الأولاد')) + '</i><span class="stp">' + ageStep('a0', G.a0, M.lo, M.hi) + ('<u>' + tr('إلى') + '</u>') + ageStep('a1', G.a1, M.lo, M.hi) + '</span></div>';
   }
   function secN(n) { return TN('sec', n); }
+  /* وقت السؤال: بعد أطول وقت يأتي «بلا وقت» (طلب المالك 2027-01-01): السؤال يبقى حتى يكبس أحد */
+  function qtHTML() {
+    var v = G.qt, st = R.qtStep, h = '<div class="cf"><i>' + tr('وقت السؤال') + '</i><span class="stp">';
+    if (G.nt) return h + ('<button type="button" class="sb" data-c="nt" data-v="0" aria-label="' + tr('أقل') + '">−</button><b class="ntv">' + tr('بلا وقت') + '</b><button type="button" class="sb" disabled aria-label="' + tr('أكثر') + '">+</button></span></div>');
+    return h + '<button type="button" class="sb" data-c="qt" data-v="' + (v - st) + '"' + (v - st < R.qtMin ? ' disabled' : '') + (' aria-label="' + tr('أقل') + '">−</button><b class="dsp">') + v + ('</b><u>' + tr('ث') + '</u>') +
+      (v + st > R.qtMax ? '<button type="button" class="sb" data-c="nt" data-v="1"' : '<button type="button" class="sb" data-c="qt" data-v="' + (v + st) + '"') + (' aria-label="' + tr('أكثر') + '">+</button></span></div>');
+  }
   function cfgHTML() {
     if (!G.qt || !G.ta) return '';
-    return '<div class="cfg">' + whoHTML() + stepHTML(tr('وقت السؤال'), 'qt', G.qt, R.qtMin, R.qtMax, R.qtStep) + stepHTML(tr('وقت الجواب بعد الكبس'), 'at', G.ta, R.atMin, R.atMax, 1) +
-      '<div class="cf mx"><button type="button" class="sb' + (G.mix !== 'iq' ? ' on' : '') + ('" data-c="mix" data-v="mix">' + tr('ذكاء ومعلومات') + '</button><button type="button" class="sb') + (G.mix === 'iq' ? ' on' : '') + ('" data-c="mix" data-v="iq">' + tr('ذكاء فقط') + '</button></div></div>');
+    return '<div class="cfg">' + whoHTML() + qtHTML() + stepHTML(tr('وقت الجواب بعد الكبس'), 'at', G.ta, R.atMin, R.atMax, 1) +
+      '<div class="cf mx m3"><button type="button" class="sb' + (G.mix !== 'iq' && G.mix !== 'kn' ? ' on' : '') + ('" data-c="mix" data-v="mix">' + tr('ذكاء ومعلومات') + '</button><button type="button" class="sb') + (G.mix === 'iq' ? ' on' : '') + ('" data-c="mix" data-v="iq">' + tr('ذكاء فقط') + '</button><button type="button" class="sb') + (G.mix === 'kn' ? ' on' : '') + ('" data-c="mix" data-v="kn">' + tr('معلومات فقط') + '</button></div></div>');
   }
   /* غرفة الانتظار تبقى في شاشة واحدة مهما كثر اللاعبون وطالت أسماؤهم: تُجرَّب درجات التصغير حتى يظهر صف البدء كاملاً */
   var lobFit = '';
@@ -10404,8 +10609,12 @@ function startHost() {
   }
   /* كلمات في صناديق بعرض ثابت (عناوين بطاقة الإعدادات وأزرارها، حبوب المراحل، شارات السؤال، الأزرار): إن طالت كلمة في لغة أخرى صغُر خطها حتى تتسع */
   function fitRows() {
-    var a = stage.querySelectorAll('.cf i, .cf .wn, .cf.mx .sb, .btn, .top .pill, .qhead .chip, .qhead .qn, .side h2, .codeline, .pcount, .lvl .n, .lvl .k, .board h1, .final .k, .snd, .ver, .join small'), j;
+    var a = stage.querySelectorAll('.cf i, .cf .wn, .cf .ntv, .cf.mx .sb, .cb span, .btn, .top .pill, .qhead .chip, .qhead .qn, .side h2, .codeline, .pcount, .lvl .n, .lvl .k, .board h1, .final .k, .snd, .ver, .join small'), j, m, v;
     for (j = 0; j < a.length; j++) fitLine(a[j], 0.62);
+    /* أزرار نوع الأسئلة الثلاثة: إن صغُر خط أحدها (في لغة أطول كلماتٍ) أخذت كلها أصغر خط بينها، فلا يختلف حجم الكتابة من زر إلى زر */
+    a = stage.querySelectorAll('.cf.mx.m3 .sb'); m = 0;
+    for (j = 0; j < a.length; j++) if (a[j].style.fontSize) { v = parseFloat(a[j].style.fontSize); if (v && (!m || v < m)) m = v; }
+    if (m) for (j = 0; j < a.length; j++) a[j].style.fontSize = m + 'rem';
   }
   /* سطور الرسم النصي (عبارات الصناديق، معلومات الترتيب): كل سطر يبقى في سطر واحد. إن طال أطولها في لغة أخرى صغُر خط السطور كلها معاً بالنسبة اللازمة،
      ولا ينزل عن 0.7 من حجمه؛ وما لا يتسع بعدها يلتف كما كان. المقاس من النص نفسه نسبةً إلى عرض سطره، فلا يتأثر بحركة دخول البطاقة. */
@@ -10422,14 +10631,19 @@ function startHost() {
     for (j = 0; j < ps.length; j++) ps[j].style.whiteSpace = wrap ? '' : 'nowrap';
   }
   function secs(n) { return TN('secs', n); }
+  /* سطر بطاقة السؤال الذهبي: لغز ذكاء في المباراة المعتادة، وسؤال معلومات في «معلومات فقط»؛ مع وقته إن كان للسؤال وقت */
+  function goldLine(sec) {
+    if (G.mix === 'kn') return sec ? TF('سؤال معلومات من الأصعب، ووقته {0} ثانية. فكّروا قبل أن تكبسوا!', sec) : tr('سؤال معلومات من الأصعب. فكّروا قبل أن تكبسوا!');
+    return sec ? TF('سؤال ذكاء ودقة ملاحظة من أصعب درجة، ووقته {0} ثانية. دقّقوا قبل أن تكبسوا!', sec) : tr('سؤال ذكاء ودقة ملاحظة من أصعب درجة. دقّقوا قبل أن تكبسوا!');
+  }
   function levelHTML() {
     var lv = G.qs[G.qi + 1].lv;
     if (G.gi) return ('<div class="lvl gold"><div class="k">' + tr('استعدوا…') + '</div><div class="n dsp">' + tr('السؤال الذهبي') + '</div><div class="r">') + TF('{0} لمن يجيب، والخطأ يخسر {1} فقط.', points(R.gold), points(R.wrongLv ? R.pts[lv] : R.wrong)) + '</div>' +
-      '<div class="r">' + (G.qt ? TF('سؤال ذكاء ودقة ملاحظة من أصعب درجة، ووقته {0} ثانية. دقّقوا قبل أن تكبسوا!', Math.round(Math.max(R.goldMin, G.qt * 1000 * R.goldX) / 1000)) : tr('سؤال ذكاء ودقة ملاحظة من أصعب درجة. دقّقوا قبل أن تكبسوا!')) + '</div></div>';
+      '<div class="r">' + goldLine(G.qt && !G.nt ? Math.round(Math.max(R.goldMin, G.qt * 1000 * R.goldX) / 1000) : 0) + '</div></div>';
     return '<div class="lvl lv' + lv + '"><div class="k">' + TF('المرحلة {0}', tr(LVORD[lv])) + '</div><div class="n dsp">' + tr(LVN[lv]) + '</div>' +
       '<div class="r">' + TF('الإجابة الصحيحة تربح {0}، والخاطئة تخسر {1}.', points(R.pts[lv]), points(R.wrongLv ? R.pts[lv] : R.wrong)) + '</div>' +
       '<div class="r">' + (lv === 0 ? tr('السهل والصعب بلا ترتيب: اقرأ السؤال جيداً قبل أن تكبس!') : lv === 1 ? tr('القيمة ارتفعت، والسهل والصعب ما زالا بلا ترتيب.') : (R.goldN ? TF('أعلى قيمة، وبينها السؤال الذهبي بـ{0}.', points(R.gold)) : tr('أعلى قيمة. عيونكم على الشاشة!'))) + '</div>' +
-      (lv === 0 && G.qt && G.ta ? '<div class="r dimr">' + TF('وقت السؤال {0}، ووقت الجواب بعد الكبس {1}.', secs(G.qt), secs(G.ta)) + '</div>' : '') + '</div>';
+      (lv === 0 && G.qt && G.ta ? '<div class="r dimr">' + (G.nt ? TF('السؤال بلا وقت: يبقى حتى يكبس أحد. وقت الجواب بعد الكبس {0}.', secs(G.ta)) : TF('وقت السؤال {0}، ووقت الجواب بعد الكبس {1}.', secs(G.qt), secs(G.ta))) + '</div>' : '') + '</div>';
   }
   function standings(two) {
     var ps = ranked(), n = ps.length, per = two ? Math.ceil(n / 2) : n, h = '', j, p, max = 1, lo = 0, fl = 30, w;
@@ -10466,7 +10680,8 @@ function startHost() {
       (fast ? TF('الأسرع في الكبس: {0} ({1} ث)', esc(fast.n), DEC((fast.rt / fast.bz / 1000).toFixed(1))) : '') + '</div>';
     h += ('<div class="startrow"><button class="btn" id="again" type="button">' + tr('لعبة جديدة') + '</button>') +
       (G.xq.length ? '<button class="btn sec" type="button" data-c="rv" data-v="open">' + TF('شرح الأسئلة ({0})', G.xq.length) + '</button>'
-        : ('<span class="hint">' + tr('أو يبدأها قائد اللعبة من هاتفه. لشرح سؤال بعد المباراة: زر «اشرح لاحقاً» على الهاتف أثناء السؤال.') + '</span>')) + '</div></div>' +
+        : ('<span class="hint">' + tr('أو يبدأها قائد اللعبة من هاتفه. لشرح سؤال بعد المباراة: زر «اشرح لاحقاً» على الهاتف أثناء السؤال.') + '</span>')) + '</div>' +
+      ('<div class="lbrow"><button class="btn sec lb" type="button" data-c="lobby">' + tr('غرفة الانتظار') + '</button></div></div>') +      /* غرفة الانتظار من الشاشة نفسها: لتغيير الإعدادات قبل مباراة أخرى (كانت من هاتف القائد فقط) */
       '<div class="fin-l"><div class="' + browsCls() + '">' + standings(many) + '</div></div></div>';
     return h;
   }
@@ -10507,7 +10722,7 @@ function startHost() {
   function hsSecs(t) {
     var h = E.headMs(), left;
     if (G.ph !== 'open' || G.att || G.paused || !h) return 0;
-    left = h - (G.dur - Math.max(0, G.until - t));
+    left = h - E.elapsed(t);
     return left > 0 ? Math.ceil(left / h * E.headSec()) : 0;
   }
   function renderBan() {
@@ -10540,14 +10755,33 @@ function startHost() {
       else if (G.end === 'ok') { cls += ' st-ok'; msg = tr('إجابة صحيحة!'); }
       else if (G.end === 'bad') { cls += ' st-bad'; msg = TF('ما حدا عرفها! الجواب: {0}', ans); }
       else if (G.end === 'skip') { cls += ' st-none'; msg = TF('تم تخطي السؤال. الجواب: {0}', ans); }
+      else if (G.end === 'pass') { cls += ' st-none'; msg = TF('لم يعرفه أحد! الجواب: {0}', ans); }      /* بلا وقت: قال الجميع «لا أعرف» */
       else if (G.nx) { cls += ' st-none'; msg = TF('لم يكبس أحد! الجواب: {0}', ans); }      /* السؤال لا يُحتسب، والإشعار العلوي يعلن البديل */
       else { cls += ' st-none'; msg = TF('انتهى الوقت. الجواب: {0}', ans); }
     }
+    if (E.free()) cls += ' free';
     if (elBan.className !== cls) elBan.className = cls;
     elBan.style.backgroundColor = col;
-    setHTML(elBan, '<i class="fill tm" id="fill"></i><span class="msg dsp">' + esc(msg) + '</span><span class="cnt dsp" id="cnt"></span>');
-    fitLine(elBan.querySelector('.msg'), 0.55, 0.92);
+    if (E.free()) {      /* سؤال بلا وقت: لا عدّاد؛ مكانه كم لاعباً قال «لا أعرف»، وزر يتخطى السؤال فوراً من الشاشة */
+      j = E.passN(now());
+      setHTML(elBan, '<i class="fill tm" id="fill"></i><span class="msg dsp">' + esc(msg) + ('</span><span class="pn"><small>' + tr('لا أعرف') + '</small><b class="dsp" dir="ltr">') + j[0] + '/' + j[1] + ('</b></span><button type="button" class="btn skb" data-c="skip">' + tr('تخطي السؤال') + '</button>'));
+    }
+    else setHTML(elBan, '<i class="fill tm" id="fill"></i><span class="msg dsp">' + esc(msg) + '</span><span class="cnt dsp" id="cnt"></span>');
+    p = elBan.querySelector('.msg');
+    /* سؤال بلا وقت: الزر والعدّاد أخذا من عرض السطر. جملة لا تتسع حتى بأصغر خط (لغة أطول كلماتٍ، أو اسم طويل) تُكتب سطرين، ولا تُقص */
+    if (fitLine(p, 0.55, 0.92) < 0.55 && E.free() && p.className.indexOf(' two') < 0) { p.style.fontSize = ''; p.className += ' two'; }
   }
+  /* طبقة التوقف: إيقاف مؤقت (من الشاشة أو من هاتف القائد)، أو توقف تلقائي بعد أسئلة بلا كبسة، أو سؤال «إنهاء اللعبة؟» من الشاشة.
+     المتابعة والإنهاء من هنا باللمس أو بمؤشر الريموت (طلب المالك 2027-01-01)، ومن هاتف القائد كما كان. */
+  function pzHTML() {
+    var end = ('<button class="btn sec" type="button" data-c="askend">' + tr('إنهاء اللعبة') + '</button>');
+    if (!G.paused) { askEnd = false; return ''; }
+    if (askEnd) return ('<span class="dsp ask">' + tr('إنهاء اللعبة؟') + '</span><small>' + tr('تظهر النتيجة كما هي الآن، ولا عودة إلى هذه المباراة.') + '</small><div class="pzb"><button class="btn bad" type="button" data-c="end">' + tr('نعم، إنهاء اللعبة') + '</button><button class="btn sec" type="button" data-c="noend">' + tr('لا، متابعة اللعبة') + '</button></div>');
+    if (G.paused === 2) return ('<span class="dsp">' + tr('توقفت اللعبة مؤقتاً') + '</span><small>') + TF('مرّت {0} أسئلة بلا أي كبسة. المتابعة من هاتف قائد اللعبة أو من هنا.', R.swapIdle) + ('</small><div class="pzb"><button class="btn" id="resume" type="button">' + tr('متابعة اللعبة') + '</button>') + end + '</div>';
+    return ('<span class="dsp">' + tr('إيقاف مؤقت') + '</span><small>' + tr('المتابعة من هنا أو من هاتف قائد اللعبة.') + '</small><div class="pzb"><button class="btn" id="resume" type="button">' + tr('متابعة اللعبة') + '</button>') + end + '</div>';
+  }
+  /* أزرار طبقة التوقف وسطرها: إن طالت كلمة في لغة أخرى صغُر خطها حتى تتسع */
+  function fitAllPz() { var a = elPz.querySelectorAll('.btn, small, span'), j; for (j = 0; j < a.length; j++) fitLine(a[j], 0.6); }
   function render() {
     var ph = G.ph, cls = 'stage', mainH, rv = rvOn();
     if (rv) cls += ' rv'; else if (ph === 'lobby' || ph === 'end') cls += ' wide notop'; else if (ph === 'level' || ph === 'board') cls += ' wide';
@@ -10558,10 +10792,9 @@ function startHost() {
     setHTML(elMain, mainH); fitLobby(ph === 'lobby' ? mainH : ''); fitRows(); fitLines();
     setHTML(elSide, rv ? rvSideHTML() : (ph === 'lobby' || ph === 'end' || ph === 'level' || ph === 'board') ? '' : sideHTML());
     renderBan();
-    elPz.className = 'pz' + (G.paused ? ' on' : '');
-    /* توقف تلقائي: أسئلة متتالية بلا أي كبسة. يتابعها القائد من هاتفه، أو من هذا الزر، أو بالحرف P */
-    setHTML(elPz, G.paused === 2 ? ('<span class="dsp">' + tr('توقفت اللعبة مؤقتاً') + '</span><small>') + TF('مرّت {0} أسئلة بلا أي كبسة. المتابعة من هاتف قائد اللعبة أو من هنا.', R.swapIdle) + ('</small><button class="btn" id="resume" type="button">' + tr('متابعة اللعبة') + '</button>')
-      : ('<span class="dsp">' + tr('إيقاف مؤقت') + '</span>'));
+    elPz.className = 'pz' + (G.paused ? ' on' : '') + (G.paused && askEnd ? ' ask' : '');
+    setHTML(elPz, pzHTML());
+    if (G.paused) { fitAllPz(); }
     if (ph !== 'ans') { clearTimeout(slamT); elSlam.className = 'slam'; }
     if (up) everUp = true;
     elNet.className = 'net' + (up ? '' : (everUp ? ' on' : (now() - t0 > 4000 ? ' on wait' : '')));
@@ -10570,7 +10803,7 @@ function startHost() {
   }
   /* الشريط يتحرك بحركة واحدة متصلة حتى موعد الانتهاء، ولا يُعاد ضبطه إلا إذا تغيّر الموعد نفسه (حالة جديدة، إيقاف، استئناف) */
   function drawTimer(t) {
-    var f = $('fill'), c = $('cnt'), q = E.curQ(), ph = G.ph, tm = E.timer(t), timed = ph === 'show' || ph === 'open' || ph === 'ans', key, sec, txt, el, idx;
+    var f = $('fill'), c = $('cnt'), q = E.curQ(), ph = G.ph, tm = E.timer(t), timed = (ph === 'show' || ph === 'open' || ph === 'ans') && tm.total > 0, key, sec, txt, el, idx;      /* سؤال بلا وقت: لا شريط يتحرك */
     if (f) {
       key = ph + '/' + G.until + '/' + G.dur + '/' + (G.paused ? 'p' + G.left : '');
       if (f._k !== key) { f._k = key; setBar(f, timed ? 1 - tm.left / tm.total : 0, 1, tm.left, timed && !G.paused); }
@@ -10594,12 +10827,19 @@ function startHost() {
     slamT = setTimeout(function () { elSlam.className = 'slam'; }, 950);
   }
   function toast(lines) {
-    var h = '', j;
+    var h = '', j, pr, s, r;
     if (typeof lines === 'string') lines = [lines];
     for (j = 0; j < lines.length; j++) h += '<div>' + esc(lines[j]) + '</div>';
     elToast.innerHTML = '<div class="tb">' + h + '</div>';
+    /* الإشعار يأخذ مكان شريط المراحل (وهو مخفي ما دام الإشعار ظاهراً)، بين اسم اللعبة وزرَّي التحكم: لا يغطي الزرّين ولا رمز الانضمام.
+       إن طال نصه عن المكان صغُر خطه، وما زاد يُقص بثلاث نقاط كما كان. بلا شريط علوي (لا يحدث في اللعب) يتوسط الشاشة كما كان. */
+    pr = elTop.querySelector('.prog'); elToast.style.left = ''; elToast.style.right = '';
+    if (pr && pr.offsetWidth) {
+      s = stage.getBoundingClientRect(); r = pr.getBoundingClientRect();
+      if (s.width > 0) { elToast.style.left = ((r.left - s.left) / s.width * 100).toFixed(2) + '%'; elToast.style.right = ((s.right - r.right) / s.width * 100).toFixed(2) + '%'; elToast.firstChild.style.maxWidth = '100%'; }
+    }
     elToast.className = 'toast'; void elToast.offsetWidth; elToast.className = 'toast on';
-    fitLine(elToast.firstChild, 0.7);
+    fitLine(elToast.firstChild, elToast.style.left ? 0.62 : 0.7);
     elTop.className = 'top hush';                   /* شريط المراحل يُخفى لحظة ظهور الإشعار فوقه */
     clearTimeout(toastT);
     toastT = setTimeout(function () { elToast.className = 'toast'; elTop.className = 'top'; }, 3600);
@@ -10611,7 +10851,7 @@ function startHost() {
     var ph = G.ph, m = '', u = 0, left = G.until - t;
     if (G.mu !== 0 && !G.paused) {
       if (ph === 'ans') { m = 'ans'; u = 1 - Math.max(0, Math.min(1, left / G.dur)); }
-      else if (ph === 'show' || ph === 'open') { m = 'think'; u = ph === 'open' && left < 5000 / SPEED ? 1 : 0; }
+      else if (ph === 'show' || ph === 'open') { m = 'think'; u = ph === 'open' && G.dur > 0 && left < 5000 / SPEED ? 1 : 0; }      /* بلا وقت: لا «ثوانٍ أخيرة» تشتد فيها الموسيقى */
     }
     MUS.set(m, u);
   }
@@ -10647,8 +10887,13 @@ function startHost() {
     if (t === stage) t = null;
     audioOn(); wake();
     if (!was) setTimeout(changed, 300);
+    if (t && t.disabled) t = null;
+    if (t && t.blur && /(^| )cb( |$)/.test(t.className || '')) t.blur();      /* زر الشريط العلوي لا يبقى محدَّداً تحت طبقة التوقف */
     if (t && (t.id === 'go' || t.id === 'again')) control('start');
     else if (t && t.id === 'resume') control('resume');
+    /* «إنهاء اللعبة» من الشاشة: تتوقف اللعبة ويظهر السؤال؛ «لا» تعيدها كما كانت (تلعب، أو موقوفة إن كانت موقوفة قبله) */
+    else if (t && t.getAttribute('data-c') === 'askend') { if (E.inGame()) { askFrom = G.paused ? 'pause' : 'play'; askEnd = true; if (!G.paused) control('pause'); else render(); } }
+    else if (t && t.getAttribute('data-c') === 'noend') { askEnd = false; if (askFrom === 'play') control('resume'); else render(); }
     else if (t && t.getAttribute && t.getAttribute('data-c') === 'lang') { if (G.ph === 'lobby') W.location.href = lgUrl('ask'); }      /* تغيير اللغة من غرفة الانتظار فقط: شاشة اللغات ثم تعود الغرفة كما هي */
     else if (t && t.getAttribute && t.getAttribute('data-c')) control(t.getAttribute('data-c'), t.getAttribute('data-v'));
   });
@@ -10711,6 +10956,7 @@ function startPlayer(room) {
 
   /* «اشرح لاحقاً»: قائمة محلية في هذا الهاتف بالأسئلة التي طلب صاحبه شرحها. يُحفظ نص السؤال عند الطلب، والجواب وشرحه عند كشفه (لا يصلان قبل ذلك). */
   var XMAX = 40, xl = load(PK + 'xl'), xview = false, xAt = 0, xTries = 0, xSent = '';
+  var psK = '', psWant = 0, psAt = 0, psTries = 0, psT0 = 0;      /* «لا أعرف» في سؤال بلا وقت: ما ضغطه اللاعب ولم تؤكده شاشة العرض بعد */
   /* «من يلعب؟»: شاشة الاختيار عند القائد (whoOpen)، واختيار اللاعب «من الصغار» محفوظ في هاتفه (kidPref) ويُعاد إرساله إن لم يكن عند شاشة العرض */
   var whoOpen = false, kidPref = load(PK + 'kid'), kidAt = 0, hsT = null, lgGo = false;
   if (kidPref !== 0 && kidPref !== 1) kidPref = null;
@@ -10778,7 +11024,7 @@ function startPlayer(room) {
   function hsRun() {
     var el;
     if (!S || !S.hs || S.a || S.pz) return 0;
-    if (S.ph === 'open') el = S.T - left(); else if (S.ph === 'show' && !S.pre) el = (now() - sAt) - S.t; else return 0;
+    if (S.ph === 'open') el = S.nt ? (S.el || 0) + (now() - sAt) : S.T - left(); else if (S.ph === 'show' && !S.pre) el = (now() - sAt) - S.t; else return 0;      /* بلا وقت: منذ فُتح السؤال */
     return Math.max(0, S.hs - Math.max(0, el));
   }
   /* كم بقي حتى يُفتح زر هذا اللاعب: صفر للصغير (زره مفتوح من أول السؤال) */
@@ -10809,6 +11055,23 @@ function startPlayer(room) {
     if (!!(m[10] & 64) !== mine && now() - xAt > 900 && xTries < 5) { xAt = now(); xTries++; send({ t: 'm', k: S.n - 1, u: S.u, on: mine ? 1 : 0 }); }
   }
   function xOn() { return !!S && (S.ph === 'show' || S.ph === 'open' || S.ph === 'ans' || S.ph === 'reveal'); }
+  /* ----- «لا أعرف» (سؤال بلا وقت): حين يقولها كل من يستطيع الكبس يُكشف الجواب ويأتي بديل السؤال -----
+     تظهر لمن يستطيع الكبس الآن فقط: لا للمجمَّد، ولا لمن أخطأ في هذا السؤال، ولا للمحروم من الكبسة الأولى. */
+  function psCan(m) { return !!S && !!m && joined && S.nt === 1 && S.ph === 'open' && !S.pz && !m[5] && !(m[10] & 1) && !(!S.a && m[6]); }
+  /* ما يراه اللاعب على زره: ضغطته فوراً، إلى أن تؤكدها الشاشة أو تمضي مهلة التأكيد؛ بعدها حالة الشاشة */
+  function psMine(m) { return psK === xKey() && now() - psT0 < 5000 ? !!psWant : !!(m && (m[10] & 256)); }
+  function psSync() {
+    var m = me();
+    if (!m || !S || psK !== xKey()) return;
+    if (!!(m[10] & 256) === !!psWant || !psCan(m)) { psK = ''; return; }      /* الشاشة أكدت، أو لم يعد للزر معنى */
+    if (now() - psAt > 900 && psTries < 5) { psAt = now(); psTries++; send({ t: 'n', k: S.n - 1, u: S.u, on: psWant ? 1 : 0 }); }
+  }
+  function psToggle() {
+    var m = me();
+    if (!psCan(m)) return;
+    psWant = psMine(m) ? 0 : 1; psK = xKey(); psT0 = now(); psAt = 0; psTries = 0;
+    buzzV(15); psSync(); render();
+  }
   function xFind(k) { var i; for (i = 0; i < xl.it.length; i++) if (xl.it[i].k === k) return i; return -1; }
   /* يكمل ما نقص من السؤال المطلوب شرحه: نصه واختياراته حين تظهر، وجوابه وشرحه عند الكشف */
   function xFill() {
@@ -10969,7 +11232,7 @@ function startPlayer(room) {
       return h + '<button type="button" class="link" data-act="rename">' + tr('تغيير الاسم') + '</button>' + '<p class="dim xtip">' + tr('لم تعرف جواب سؤال؟ اكبس «اشرح لاحقاً» أسفل الشاشة أثناء السؤال، وتجد جوابه وشرحه هنا في آخر المباراة.') + '</p>';
     }
     if (ph === 'level') {
-      if (S.gi) return '<p class="dim">' + tr('استعد…') + '</p><h1 class="dsp big gold">' + tr('السؤال الذهبي') + '</h1><p>' + TF('{0} للجواب الصحيح، والخطأ يخسر {1} فقط.', points(S.pts), points(S.r[0])) + '</p>' + '<p class="dim">' + (S.gt ? TF('سؤال ذكاء ودقة ملاحظة من أصعب درجة، ووقته {0} ثانية. دقّق قبل أن تكبس!', S.gt) : tr('سؤال ذكاء ودقة ملاحظة من أصعب درجة. دقّق قبل أن تكبس!')) + '</p>';
+      if (S.gi) return '<p class="dim">' + tr('استعد…') + '</p><h1 class="dsp big gold">' + tr('السؤال الذهبي') + '</h1><p>' + TF('{0} للجواب الصحيح، والخطأ يخسر {1} فقط.', points(S.pts), points(S.r[0])) + '</p>' + '<p class="dim">' + (S.gk ? (S.gt ? TF('سؤال معلومات من الأصعب، ووقته {0} ثانية. فكّر قبل أن تكبس!', S.gt) : tr('سؤال معلومات من الأصعب. فكّر قبل أن تكبس!')) : (S.gt ? TF('سؤال ذكاء ودقة ملاحظة من أصعب درجة، ووقته {0} ثانية. دقّق قبل أن تكبس!', S.gt) : tr('سؤال ذكاء ودقة ملاحظة من أصعب درجة. دقّق قبل أن تكبس!'))) + '</p>';
       return '<p class="dim">' + TF('المرحلة {0}', tr(LVORD[S.lv])) + '</p><h1 class="dsp big lvc' + S.lv + '">' + tr(LVN[S.lv]) + '</h1><p>' + TF('الصحيحة تربح {0}، والخاطئة تخسر {1}.', points(S.pts), points(S.r[0])) + '</p>' + (S.r[1] ? '<p class="dim">' + penNote() + '</p>' : '');
     }
     if (ph === 'show' || ph === 'open') {
@@ -10982,6 +11245,7 @@ function startPlayer(room) {
       if (hsLeft() > 0) return buzzer('off', tr('انتظر'), TF('الصغار أولاً… {0}', Math.ceil(hsLeft() / 1000)));
       if (buzzKey === qKey()) return buzzer('sent', tr('تم!'), tr('وصلت كبستك…'));
       if (now() - nudgeAt < 1400) return buzzer('on nudge', tr('اكبس!'), tr('اكبس الزر الأحمر أولاً!'));
+      if (psCan(m) && psMine(m)) return buzzer('on', tr('اكبس!'), tr('قلت «لا أعرف». إن عرفت فاكبس!'));
       return buzzer('on', tr('اكبس!'), S.a ? tr('السؤال ما زال مفتوحاً، اكبس!') : S.gd ? TF('سؤال ذهبي: {0}!', points(S.pts)) : (m[10] & 128) && hsRun() > 0 ? tr('أنت أولاً! اكبس إذا عرفت.') : tr('اكبس إذا عرفت الجواب.'));
     }
     if (ph === 'ans') {
@@ -11021,21 +11285,31 @@ function startPlayer(room) {
     return '';
   }
   function ftHTML(m) {
-    if (stale || !joined || !S || !m || S.ld !== pid || S.ph === 'lobby' || S.ph === 'end') return '';
+    var ld, ps = '', pn;
+    if (stale || !joined || !S || !m || S.ph === 'lobby' || S.ph === 'end') return '';
     if (picker && !S.pz) return '';                 /* أثناء اختيار الهدف تُخلى الشاشة للقائمة */
-    if (S.pz) return ('<div class="ctl"><button type="button" data-act="resume">' + tr('متابعة اللعبة') + '</button><button type="button" data-act="end">' + tr('إنهاء اللعبة') + '</button></div>');
-    return ('<div class="ctl"><button type="button" data-act="skip">' + tr('تخطي') + '</button><button type="button" data-act="pause">' + tr('إيقاف مؤقت') + '</button></div>');
+    ld = S.ld === pid;
+    if (S.pz) return ld ? ('<div class="ctl"><button type="button" data-act="resume">' + tr('متابعة اللعبة') + '</button><button type="button" data-act="end">' + tr('إنهاء اللعبة') + '</button></div>') : '';
+    /* سؤال بلا وقت: «لا أعرف» لكل لاعب يستطيع الكبس، ومعها كم قالها حتى الآن */
+    if (psCan(m)) { pn = S.pn || [0, 0]; ps = '<button type="button" class="psb' + (psMine(m) ? ' on' : '') + '" data-act="psx"><span>' + (psMine(m) ? tr('لا أعرف ✓') : tr('لا أعرف')) + '</span> <b dir="ltr">' + pn[0] + '/' + pn[1] + '</b></button>'; }
+    /* الزر نفسه في المكان نفسه على كل هاتف؛ وتحته عند القائد زرّاه المعتادان (الهاتف بالعرض: الصفان متجاوران) */
+    if (ps) ps = '<div class="ctl one">' + ps + '</div>';
+    if (!ld) return ps;
+    return (ps ? '<div class="ftw">' + ps : '') + ('<div class="ctl"><button type="button" data-act="skip">' + tr('تخطي') + '</button><button type="button" data-act="pause">' + tr('إيقاف مؤقت') + '</button></div>') + (ps ? '</div>' : '');
   }
   /* شريط القدرات: الباقي منها وحالتها، وتحته حكم المرجع على آخر طلب (القبول أو سبب الرفض) */
   /* مفتاح موسيقى الأسئلة للقائد. شاشة عرض بإصدار أقدم لا ترسل حالته، فلا يظهر. */
   /* إعدادات القائد قبل المباراة: وقت السؤال، وقت الجواب بعد الكبس، ونوع الأسئلة. cf = [qt, at, iq, qtMin, qtMax, qtStep, atMin, atMax] */
   function cfgHTML() {
-    var c = S.cf;
+    var c = S.cf, nt = c && c[14] === 1, hasNt = c && c.length > 14, h;      /* شاشة عرض بإصدار أقدم لا تعرف «بلا وقت» ولا «معلومات فقط»: لا يُعرضان */
     if (!c || !c[0] || !c[1]) return '';
-    function row(label, k, v, min, max, step) {
-      return '<div class="cfr"><span>' + label + '</span><button type="button" data-act="cfg" data-v="' + k + ':' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + '>\u2212</button><b class="dsp">' + TF('{0} ث', v) + '</b>' + '<button type="button" data-act="cfg" data-v="' + k + ':' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + '>+</button></div>';
+    function row(label, k, v, min, max, step, top) {
+      return '<div class="cfr"><span>' + label + '</span><button type="button" data-act="cfg" data-v="' + k + ':' + (v - step) + '"' + (v - step < min ? ' disabled' : '') + '>\u2212</button><b class="dsp">' + TF('{0} ث', v) + '</b>' +
+        (top && v + step > max ? '<button type="button" data-act="cfg" data-v="nt:1">+</button></div>' : '<button type="button" data-act="cfg" data-v="' + k + ':' + (v + step) + '"' + (v + step > max ? ' disabled' : '') + '>+</button></div>');
     }
-    return '<div class="cfgp">' + row(tr('وقت السؤال'), 'qt', c[0], c[3], c[4], c[5]) + row(tr('وقت الجواب بعد الكبس'), 'at', c[1], c[6], c[7], 1) + '<div class="seg mxs"><button type="button" data-act="cfg" data-v="mix:mix" class="' + (c[2] ? '' : 'on') + '">' + tr('ذكاء ومعلومات') + '</button><button type="button" data-act="cfg" data-v="mix:iq" class="' + (c[2] ? 'on' : '') + '">' + tr('ذكاء فقط') + '</button></div></div>';
+    h = nt ? ('<div class="cfr"><span>' + tr('وقت السؤال') + '</span><button type="button" data-act="cfg" data-v="nt:0">\u2212</button><b class="ntv">' + tr('بلا وقت') + '</b><button type="button" disabled>+</button></div>') : row(tr('وقت السؤال'), 'qt', c[0], c[3], c[4], c[5], hasNt);
+    return '<div class="cfgp">' + h + row(tr('وقت الجواب بعد الكبس'), 'at', c[1], c[6], c[7], 1, false) + '<div class="seg mxs' + (hasNt ? ' m3' : '') + '"><button type="button" data-act="cfg" data-v="mix:mix" class="' + (c[2] ? '' : 'on') + '">' + tr('ذكاء ومعلومات') + '</button><button type="button" data-act="cfg" data-v="mix:iq" class="' + (c[2] === 1 || c[2] === true ? 'on' : '') + '">' + tr('ذكاء فقط') + '</button>' +
+      (hasNt ? '<button type="button" data-act="cfg" data-v="mix:kn" class="' + (c[2] === 2 ? 'on' : '') + '">' + tr('معلومات فقط') + '</button>' : '') + '</div></div>';
   }
   function muHTML() { return S.mu == null ? '' : '<button type="button" class="link" data-act="mutoggle">' + TF('موسيقى الأسئلة: {0}', (S.mu ? tr('مفعّلة (اضغط للتعطيل)') : tr('معطلة (اضغط للتفعيل)'))) + '</button>'; }
   function pwHTML(m) {
@@ -11128,7 +11402,7 @@ function startPlayer(room) {
     if (!S || !m || !canBuzz() || m[5] || (!S.a && m[6]) || hsLeft() > 0) return;
     k = qKey();
     if (buzzKey === k) return;
-    buzzKey = k;
+    buzzKey = k; psK = '';      /* من كبس فقد تراجع عن «لا أعرف»: شاشة العرض تمحوها عند وصول الكبسة */
     send({ t: 'b', k: S.n - 1, a: S.a || 0, u: S.u });
     buzzV(30);
     render();
@@ -11242,6 +11516,7 @@ function startPlayer(room) {
     else if (x.a === 'target') { if (picker === 'fz' || picker === 'st') usePw(picker, x.v); }
     else if (x.a === 'nopick') { picker = ''; render(); }
     else if (x.a === 'xl') xToggle();
+    else if (x.a === 'psx') psToggle();
     else if (x.a === 'rv') send({ t: 'c', cmd: 'rv', arg: x.v });
     else if (x.a === 'xopen') { xview = true; render(); W.scrollTo(0, 0); }
     else if (x.a === 'xclose') { xview = false; render(); }
@@ -11285,7 +11560,7 @@ function startPlayer(room) {
     if (S.ph === 'lobby' || S.ph === 'end' || (S.ph === 'ans' && S.who === pid)) picker = '';      /* صاحب الحق يرى الاختيارات لا قائمة الأهداف */
     if (S.ph !== 'lobby' && S.ph !== 'end') xview = false;      /* بدأت مباراة: تُغلق قائمة الشروح */
     if (S.ph !== 'lobby') { whoOpen = false; myScr = ''; }
-    xFill(); xSync();
+    xFill(); xSync(); psSync();
     pwResult();
     m = me();
     /* اختيار القدرات المحفوظ في الهاتف يُرسل من جديد إذا لم يكن عند المرجع */
