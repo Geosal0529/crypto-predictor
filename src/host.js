@@ -429,10 +429,12 @@ function startHost() {
     elBan.style.backgroundColor = col;
     if (E.free()) {      /* سؤال بلا وقت: لا عدّاد؛ مكانه كم لاعباً قال «لا أعرف»، وزر يتخطى السؤال فوراً من الشاشة */
       j = E.passN(now());
-      setHTML(elBan, '<i class="fill tm" id="fill"></i><span class="msg dsp">' + esc(msg) + ('</span><span class="pn"><small>' + tr('لا يعرفون') + '</small><b class="dsp" dir="ltr">') + j[0] + '/' + j[1] + ('</b></span><button type="button" class="btn skb" data-c="skip">' + tr('تخطي السؤال') + '</button>'));
+      setHTML(elBan, '<i class="fill tm" id="fill"></i><span class="msg dsp">' + esc(msg) + ('</span><span class="pn"><small>' + tr('لا أعرف') + '</small><b class="dsp" dir="ltr">') + j[0] + '/' + j[1] + ('</b></span><button type="button" class="btn skb" data-c="skip">' + tr('تخطي السؤال') + '</button>'));
     }
     else setHTML(elBan, '<i class="fill tm" id="fill"></i><span class="msg dsp">' + esc(msg) + '</span><span class="cnt dsp" id="cnt"></span>');
-    fitLine(elBan.querySelector('.msg'), 0.55, 0.92);
+    p = elBan.querySelector('.msg');
+    /* سؤال بلا وقت: الزر والعدّاد أخذا من عرض السطر. جملة لا تتسع حتى بأصغر خط (لغة أطول كلماتٍ، أو اسم طويل) تُكتب سطرين، ولا تُقص */
+    if (fitLine(p, 0.55, 0.92) < 0.55 && E.free() && p.className.indexOf(' two') < 0) { p.style.fontSize = ''; p.className += ' two'; }
   }
   /* طبقة التوقف: إيقاف مؤقت (من الشاشة أو من هاتف القائد)، أو توقف تلقائي بعد أسئلة بلا كبسة، أو سؤال «إنهاء اللعبة؟» من الشاشة.
      المتابعة والإنهاء من هنا باللمس أو بمؤشر الريموت (طلب المالك 2027-01-01)، ومن هاتف القائد كما كان. */

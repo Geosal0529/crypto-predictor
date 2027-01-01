@@ -46,7 +46,11 @@ const strip0 = h => h.evaluate(() => {
     const rg = document.createRange(); rg.selectNodeContents(msg);      // the words themselves: the strip's line pulses, and its empty box may pass under its neighbours
     const b = R(ban), a = rg.getBoundingClientRect(), p = R(pn), s = R(skb);
     const apart = (x, y) => x.right <= y.left + 0.5 || y.right <= x.left + 0.5;
-    o.ok = inS(skb) && inS(pn) && s.left >= b.left && s.right <= b.right && p.left >= b.left && p.right <= b.right && apart(a, p) && apart(a, s) && apart(p, s) && msg.scrollWidth <= msg.clientWidth + 1 && skb.scrollWidth <= skb.clientWidth + 1;
+    o.two = /\btwo\b/.test(msg.className);      // a message too long for one line beside the tally and the button is written on two
+    o.ok = inS(skb) && inS(pn) && s.left >= b.left && s.right <= b.right && p.left >= b.left && p.right <= b.right && apart(a, p) && apart(a, s) && apart(p, s) && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5 &&
+      msg.scrollWidth <= msg.clientWidth + 1 && skb.scrollWidth <= skb.clientWidth + 1;
+    o.lines = Object.keys(Array.prototype.reduce.call(rg.getClientRects(), (m, r) => { m[Math.round(r.top / 4)] = 1; return m; }, {})).length;      // how many lines the words take
+    if (o.lines > (o.two ? 2 : 1)) o.ok = false;
     o.skipH = Math.round(s.height);
   }
   o.tags = Array.prototype.map.call(document.querySelectorAll('.side .row'), x => ({ n: x.querySelector('.nm') ? x.querySelector('.nm').textContent : '', ps: !!x.querySelector('.tg.ps'), t: x.querySelector('.tg.ps') ? x.querySelector('.tg.ps').textContent : '' }));
@@ -129,7 +133,7 @@ const pz0 = h => h.evaluate(() => {
   await T.waitPh(host, 'open', 30000); await T.sleep(400);
   s = await st(); ok(s.dur === 0 && s.until === 0, 'the question is open with no end time');
   await settle(); d = await strip0(host);
-  ok(/\bfree\b/.test(d.cls) && d.cnt === null && d.tally === '0/3' && strip(d.label) === 'لا يعرفون' && strip(d.skip) === 'تخطي السؤال' && d.ok, 'the display\'s strip: no countdown; «لا يعرفون 0/3» and a «تخطي السؤال» button, each in its own place ' + JSON.stringify(d));
+  ok(/\bfree\b/.test(d.cls) && d.cnt === null && d.tally === '0/3' && strip(d.label) === 'لا أعرف' && strip(d.skip) === 'تخطي السؤال' && d.ok && !d.two, 'the display\'s strip: no countdown; «لا أعرف 0/3» (the button\'s own name and how many pressed it) and a «تخطي السؤال» button, each in its own place ' + JSON.stringify(d));
   ok(strip(d.msg) === 'اكبس الزر إذا عرفت الجواب!', 'and its usual words: ' + strip(d.msg));
   { const tf = () => host.evaluate(() => getComputedStyle(document.getElementById('fill')).transform), t1 = await tf(); await T.sleep(700); const t2 = await tf();
     ok(t1 === t2 && /^matrix\(0, /.test(t1), 'the time bar of the strip is empty and does not move (' + t1 + ')'); }
@@ -330,7 +334,7 @@ const pz0 = h => h.evaluate(() => {
 
   log('6. the new screens in ' + LANGS.length + ' languages');
   for (const lang of LANGS) {
-    T = await setup({ fast: 4, lang: lang === 'ar' ? '' : lang, lens: 's:3.3.4.1,m:7.7.7.4,l:10.10.10.6', rules: 'x2N:0' });
+    T = await setup({ fast: 4, lang: lang === 'ar' ? '' : lang, rules: 'x2N:0' });      // the real game lengths: the header's counters are as wide as in a real game
     for (const vp of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }]) {
       const tag = lang + ' ' + vp.width + 'x' + vp.height;
       host = await T.host(vp);
@@ -369,6 +373,14 @@ const pz0 = h => h.evaluate(() => {
       ok(a.on && a.fits && a.in && b.sy <= 0 && b.sx <= 0, tag + ': the pressed button holds its words (' + a.t + ')');
       ok(d.ok && d.tags.filter(x => x.ps).length === 1, tag + ': the ranking row with its «doesn\'t know» mark, the strip still in order');
       ok(await host.evaluate(() => { const row = Array.prototype.filter.call(document.querySelectorAll('.side .row'), x => x.querySelector('.tg.ps'))[0], side = document.getElementById('side').getBoundingClientRect(), r = row.getBoundingClientRect(), nm = row.querySelector('.nm'), tg = row.querySelector('.tg.ps').getBoundingClientRect(), sc = row.querySelector('.sc').getBoundingClientRect(); return r.left >= side.left && r.right <= side.right && tg.left >= r.left && tg.right <= r.right && (tg.right <= sc.left + 0.5 || sc.right <= tg.left + 0.5) && nm.getBoundingClientRect().width > 20; }), tag + ': the mark sits inside the row, beside the score, and the name keeps its room');
+      // a wrong answer by the player with the long name: the longest message of the strip, beside the tally and the button
+      await buzz(Q); await T.waitPh(host, 'ans', 8000);
+      { const bad = await host.evaluate(() => { const G = window.__host.state(), q = G.qs[G.qi]; return (q.ok + 1) % q.o.length; });
+        await Q.waitForFunction(i => { const x = document.querySelector('.popt[data-v="' + i + '"]'); return x && !x.disabled; }, bad, { timeout: 8000 }); await tap(Q, '.popt[data-v="' + bad + '"]'); }
+      await host.waitForFunction(() => window.__host.state().ph === 'open' && window.__host.state().att === 1, null, { timeout: 8000 });
+      await settle(); d = await strip0(host);
+      ok(d.ok && d.tally === '0/1' && strip(d.msg).indexOf(nm[1]) >= 0, tag + ': after a wrong answer by «' + nm[1] + '» the whole message is readable beside the tally and the button' + (d.two ? ', on two lines' : '') + ': ' + strip(d.msg));
+      await host.screenshot({ path: out + '/nt-' + lang + '-reopen-' + vp.width + '.png' });
       await host.click('.top .cb[data-c="pause"]'); await host.waitForFunction(() => window.__host.state().paused === 1); await T.sleep(150);
       await settle(); d = await pz0(host); ok(d.on && d.btns.length === 2 && d.items.every(x => x.in && x.fits) && d.apart, tag + ': the pause layer: title, line and two buttons inside the screen: ' + d.items.filter(x => !x.in || !x.fits).map(x => x.t).join(' | '));
       if (vp.width === 1024) ok(d.btns.every(x => x.h >= 44), tag + ': its buttons at least 44 px high (' + d.btns.map(x => x.h).join('/') + ')');
@@ -380,9 +392,9 @@ const pz0 = h => h.evaluate(() => {
       g = await host.evaluate(() => { const st = document.getElementById('stage').getBoundingClientRect(); return Array.prototype.map.call(document.querySelectorAll('.startrow .btn, .startrow .hint, .lbrow .btn'), x => { const r = x.getBoundingClientRect(); return { t: x.textContent, in: r.width > 0 && r.left >= st.left && r.right <= st.right && r.bottom <= st.bottom, fits: x.tagName !== 'BUTTON' || x.scrollWidth <= x.clientWidth + 1 }; }); });
       ok(g.length === 3 && g.every(x => x.in && x.fits), tag + ': the final screen: «new game», its line and «waiting room», inside the screen');
       await host.screenshot({ path: out + '/nt-' + lang + '-final-' + vp.width + '.png' });
-      // the golden card of a knowledge-only game (its words are new)
+      // the golden card of a knowledge-only game (its words are new), in a long game: there the header's counters are at their widest
       await host.click('.lbrow [data-c="lobby"]'); await T.waitPh(host, 'lobby', 5000);
-      await hc('start'); await T.waitPh(host, ['level', 'show', 'open'], 20000);
+      await hc('len', 'l'); await hc('start'); await T.waitPh(host, ['level', 'show', 'open'], 20000);
       await host.evaluate(() => { const h = window.__host; let n = 0; while (h.state().gi !== 1 && h.state().ph !== 'end' && n++ < 400) h.control('skip'); });      // questions have no time here: skip up to the golden card
       await host.waitForFunction(() => window.__host.state().gi === 1 || window.__host.state().ph === 'end', null, { timeout: 60000, polling: 50 }).catch(() => {});
       s = await T.st(host);
@@ -390,10 +402,23 @@ const pz0 = h => h.evaluate(() => {
         await T.sleep(250);
         g = await host.evaluate(() => { const st = document.getElementById('stage').getBoundingClientRect(), l = document.querySelector('.lvl.gold'); return l ? Array.prototype.map.call(l.querySelectorAll('.k, .n, .r'), x => { const r = x.getBoundingClientRect(); return { t: x.textContent, in: r.left >= st.left && r.right <= st.right && r.top >= st.top && r.bottom <= st.bottom }; }) : []; });
         ok(g.length === 4 && g.every(x => x.in), tag + ': the golden card of a knowledge-only game inside the screen: ' + (g.length ? strip(g[g.length - 1].t) : 'no card'));
+        g = await top0(host);
+        ok(g.inside && g.apart && g.pills && g.qr && /\d\d\/20.*25\/25.*\d\d\/25/.test(strip(g.pillTxt)), tag + ': late in a long game the header still holds everything side by side (' + strip(g.pillTxt) + ')');
         if (vp.width === 1024) { await P.waitForFunction(() => !!document.querySelector('h1.gold'), null, { timeout: 4000 }).catch(() => {}); b = await P.evaluate(() => ({ sx: document.documentElement.scrollWidth - window.innerWidth, sy: document.documentElement.scrollHeight - window.innerHeight, t: document.getElementById('bd').textContent })); ok(b.sx <= 0 && b.sy <= 0 && b.t.length > 40, tag + ': and on the 320 px phone, nothing scrolls'); await P.screenshot({ path: out + '/nt-' + lang + '-gold-320.png' }); }
         await host.screenshot({ path: out + '/nt-' + lang + '-gold-' + vp.width + '.png' });
       } else ok(false, tag + ': the golden card was not reached (phase ' + s.ph + ')');
       await hc('end'); await T.waitPh(host, 'end', 8000).catch(() => {});
+      if (vp.width === 1024) {      // a children's game: the head-start countdown is the longest opening message
+        await hc('lobby'); await hc('md', 'mom'); await hc('a0', 8); await hc('a1', 10);
+        await Q.waitForSelector('.kds', { timeout: 8000 }); await tap(Q, '.kds [data-v="1"]');
+        await host.waitForFunction(() => window.__host.state().players.filter(x => x.kid).length === 1, null, { timeout: 8000 });
+        await hc('start'); await T.waitPh(host, 'open', 40000);
+        await host.waitForFunction(() => /\d/.test(document.querySelector('#ban .msg').textContent), null, { timeout: 3000, polling: 20 }).catch(() => {});
+        d = await strip0(host);
+        ok(d.ok && /\d/.test(d.msg) && d.tally === '0/2', tag + ': the head-start countdown is readable beside the tally and the button' + (d.two ? ', on two lines' : '') + ': ' + strip(d.msg));
+        await host.screenshot({ path: out + '/nt-' + lang + '-headstart-' + vp.width + '.png' });
+        await hc('end'); await T.waitPh(host, 'end', 8000).catch(() => {}); await hc('lobby'); await hc('md', 'grp');
+      }
       await host.context().close(); await P.context().close(); await Q.context().close();
     }
     ok(T.errors.length === 0, lang + ': no page errors: ' + JSON.stringify(T.errors));

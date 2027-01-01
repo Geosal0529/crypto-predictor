@@ -14,8 +14,8 @@ const ok = (c, name) => { if (c) pass++; else { fail++; console.log('  FAIL: ' +
       for (; joined < n; joined++) await T.raw(topic, { t: 'j', key: key(joined), m: 'j' + joined, n: 'عبدالرحمن الطويل' + (joined + 1) });
       await host.waitForFunction(k => window.__host.state().players.length === k, n);
       await T.sleep(250);
-      for (const mix of ['mix', 'iq']) {
-        await host.evaluate(m => { window.__host.control('mix', m); window.__host.control('qt', 50); window.__host.control('at', 15); }, mix);
+      for (const mix of ['mix', 'iq', 'kn']) {      // kn: «معلومات فقط» together with «بلا وقت», the longest rules text and the widest value in the settings card
+        await host.evaluate(m => { window.__host.control('mix', m); window.__host.control('qt', 50); window.__host.control('at', 15); window.__host.control('nt', m === 'kn' ? 1 : 0); }, mix);
         await T.sleep(150);
         const r = await host.evaluate(() => {
           const R = e => e.getBoundingClientRect(), st = R(document.getElementById('stage')), q = s => document.querySelector(s);
@@ -35,7 +35,7 @@ const ok = (c, name) => { if (c) pass++; else { fail++; console.log('  FAIL: ' +
       if (vp.width === 1920 && (n === 10 || n === 20 || n === 4)) await host.screenshot({ path: __dirname + '/shots/lobbyfit-' + n + '.png' });
     }
     // the fullest case: a game for children with the head start, and every one of the 20 players marked young (each chip carries «صغير»)
-    await host.evaluate(() => { const h = window.__host; h.control('md', 'par'); h.state().players.forEach(p => h.engine.kid(Date.now(), p.id, 1)); h.control('mix', 'mix'); });
+    await host.evaluate(() => { const h = window.__host; h.control('md', 'par'); h.state().players.forEach(p => h.engine.kid(Date.now(), p.id, 1)); h.control('mix', 'kn'); h.control('nt', 1); });
     await T.sleep(400);
     const kd = await host.evaluate(() => {
       const R = e => e.getBoundingClientRect(), st = R(document.getElementById('stage')), q = s => document.querySelector(s);

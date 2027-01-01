@@ -579,6 +579,7 @@ html.ph .lgg .btn.big:focus{outline:4px solid var(--mint);outline-offset:3px}
 .pz span.ask{font-size:7rem}
 .cf .ntv{font-size:1.45rem;min-width:6.2rem;margin:0 .3rem;white-space:nowrap}
 .cf.mx.m3 .sb{flex:1 1 auto;min-width:0;overflow:hidden;font-size:1.02rem;margin:0 .12rem;padding:0 .1rem;white-space:nowrap}
+.ban.free .msg.two{white-space:normal;text-overflow:clip;font-size:1.55rem;line-height:1.18;max-height:3.7rem}
 .ban .pn{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-right:1.2rem;line-height:1}
 .ban .pn small{font-size:1rem;font-weight:800;white-space:nowrap;opacity:.8}
 .ban .pn b{font-size:2.5rem;line-height:1.1}

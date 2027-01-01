@@ -20,15 +20,18 @@ const { setup } = require('./lib');
   console.log('side rows fit', side.length, side.every(Boolean));
   await host.screenshot({ path: __dirname + '/shots/v2-q20w.png' });
   await host.evaluate(() => window.__host.control('end')); await T.waitPh(host, 'end'); await T.sleep(300);
-  const fin = await host.evaluate(() => { const st = document.getElementById('stage').getBoundingClientRect(); const r = Array.prototype.map.call(document.querySelectorAll('.brow'), b => b.getBoundingClientRect()); const names = Array.prototype.map.call(document.querySelectorAll('.brow .nm'), n => n.scrollWidth <= n.clientWidth + 1); return { n: r.length, inside: r.every(b => b.top >= st.top && b.bottom <= st.bottom && b.left >= st.left && b.right <= st.right), fullNames: names.filter(Boolean).length }; });
+  const fin = await host.evaluate(() => { const st = document.getElementById('stage').getBoundingClientRect(); const r = Array.prototype.map.call(document.querySelectorAll('.brow'), b => b.getBoundingClientRect()); const names = Array.prototype.map.call(document.querySelectorAll('.brow .nm'), n => n.scrollWidth <= n.clientWidth + 1); const lb = document.querySelector('.lbrow .btn').getBoundingClientRect(), ag = document.getElementById('again').getBoundingClientRect(); return { n: r.length, inside: r.every(b => b.top >= st.top && b.bottom <= st.bottom && b.left >= st.left && b.right <= st.right), fullNames: names.filter(Boolean).length, lobbyBtn: lb.width > 0 && lb.top >= ag.bottom && lb.bottom <= st.bottom && lb.left >= st.left && lb.right <= st.right }; });
   console.log('final', JSON.stringify(fin));
+  if (!fin.inside || !fin.lobbyBtn) { console.error('the final screen with twenty tied players is not in order'); process.exitCode = 1; }
   await host.screenshot({ path: __dirname + '/shots/v2-final20w.png' });
-  // the stage strip in the header: a dot per question in a short game, a counter per stage in longer ones
+  // the stage strip in the header: a counter per stage in every usual game (since preview.15 the two buttons of the display sit beside it; a dot per question is left for tiny games),
+  // between the game's name and the two buttons «إيقاف مؤقت» and «إنهاء اللعبة», which sit beside the room code
   for (const len of ['s', 'm', 'l']) {
     await host.evaluate(l => { window.__host.control('lobby'); window.__host.control('len', l); window.__host.control('start'); }, len);
     await T.waitPh(host, 'open'); await T.sleep(200);
-    const top = await host.evaluate(() => { const box = s => document.querySelector(s).getBoundingClientRect(), lg = box('.top .logo'), jn = box('.top .join'), ps = Array.prototype.slice.call(document.querySelectorAll('.top .pill')), r = ps.map(p => p.getBoundingClientRect()); return { n: window.__host.state().qs.length, clear: Math.min.apply(null, r.map(b => b.left)) >= jn.right && Math.max.apply(null, r.map(b => b.right)) <= lg.left, oneLine: r.every(b => Math.abs(b.top - r[0].top) < 1), dots: document.querySelectorAll('.top .pill i').length, text: ps.map(p => p.textContent).join(' | ') }; });
+    const top = await host.evaluate(() => { const st = document.getElementById('stage').getBoundingClientRect(), box = s => document.querySelector(s).getBoundingClientRect(), lg = box('.top .logo'), jn = box('.top .join'), cb = box('.top .ctlb'), ps = Array.prototype.slice.call(document.querySelectorAll('.top .pill')), r = ps.map(p => p.getBoundingClientRect()); return { n: window.__host.state().qs.length, clear: Math.min.apply(null, r.map(b => b.left)) >= cb.right && Math.max.apply(null, r.map(b => b.right)) <= lg.left && cb.left >= jn.right && jn.left >= st.left && lg.right <= st.right, buttons: document.querySelectorAll('.top .cb').length, oneLine: r.every(b => Math.abs(b.top - r[0].top) < 1), dots: document.querySelectorAll('.top .pill i').length, text: ps.map(p => p.textContent).join(' | ') }; });
     console.log('stage strip ' + len, JSON.stringify(top));
+    if (!top.clear || !top.oneLine || top.buttons !== 2 || top.dots !== 0) { console.error('the header of a ' + len + ' game is not in order'); process.exitCode = 1; }
     await host.screenshot({ path: __dirname + '/shots/v2-strip-' + len + '.png' });
     await host.evaluate(() => window.__host.control('end')); await T.waitPh(host, 'end');
   }
