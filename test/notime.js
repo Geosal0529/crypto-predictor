@@ -64,7 +64,9 @@ const top0 = h => h.evaluate(() => {
   let apart = true; for (let i = 1; i < sorted.length; i++) if (sorted[i].left < sorted[i - 1].right - 0.5) apart = false;
   const pr = R('.top .prog'), pills = Array.prototype.map.call(document.querySelectorAll('.top .pill'), p => p.getBoundingClientRect());
   const cb = Array.prototype.map.call(document.querySelectorAll('.top .cb'), b => { const r = b.getBoundingClientRect(), s = b.querySelector('span'); return { t: s.textContent, c: b.getAttribute('data-c'), h: Math.round(r.height), w: Math.round(r.width), fits: s.scrollWidth <= s.clientWidth + 1 }; });
-  return { inside, apart, pills: pills.every(p => p.left >= pr.left - 0.5 && p.right <= pr.right + 0.5), pillTxt: Array.prototype.map.call(document.querySelectorAll('.top .pill'), p => p.textContent).join(' | '), cb, qr: !!R('.top .qr svg') && R('.top .qr').left >= st.left - 0.5 && R('.top .qr').right <= st.right + 0.5 };
+  // the two drawn signs (two bars, a cross): the middle of what is drawn is the middle of the sign's own box, in both writing directions
+  const signs = Array.prototype.map.call(document.querySelectorAll('.top .cb i'), i => { const w = parseFloat(getComputedStyle(i).width), mid = ps => { const c = getComputedStyle(i, ps); return parseFloat(c.left) + parseFloat(c.marginLeft) + parseFloat(c.width) / 2; }; return parseFloat(getComputedStyle(i, ':before').width) > 0 && Math.abs((mid(':before') + mid(':after')) / 2 - w / 2) < 1.5; });
+  return { inside, apart, signs, pills: pills.every(p => p.left >= pr.left - 0.5 && p.right <= pr.right + 0.5), pillTxt: Array.prototype.map.call(document.querySelectorAll('.top .pill'), p => p.textContent).join(' | '), cb, qr: !!R('.top .qr svg') && R('.top .qr').left >= st.left - 0.5 && R('.top .qr').right <= st.right + 0.5 };
 });
 const pz0 = h => h.evaluate(() => {
   const st = document.getElementById('stage').getBoundingClientRect(), pz = document.getElementById('pz'), on = /\bon\b/.test(pz.className);
@@ -144,6 +146,15 @@ const pz0 = h => h.evaluate(() => {
     ok(/\boff\b/.test(g.bar), tag + ': no time bar is running on the phone');
   }
   g = await phone(A); ok(g.ctl.map(x => x.act).join() === 'psx,skip,pause' && g.ctl.every(x => x.in && x.fits), 'the leader keeps «تخطي» and «إيقاف مؤقت» under it: ' + g.ctl.map(x => x.t).join(' | '));
+  // turned phones (a short, wide window): the leader's three buttons share one row, another player's button stands alone
+  for (const [p, tag, acts] of [[A, 'leader', 'psx,skip,pause'], [B, 'player', 'psx']]) for (const vp of [{ width: 667, height: 331 }, { width: 568, height: 320 }]) {
+    const was = p.viewportSize(); await p.setViewportSize(vp); await T.sleep(500);
+    a = await psb(p); g = await phone(p);
+    ok(a && a.in && a.fits && a.h >= 30 && a.n === '0/3' && g.ctl.map(x => x.act).join() === acts && g.ctl.every(x => x.in && x.fits), tag + ' turned (' + vp.width + 'x' + vp.height + '): «لا أعرف 0/3» inside the window' + (acts.length > 3 ? ', beside the leader\'s two buttons' : '') + ' (' + (a ? a.h : 0) + ' px high)');
+    ok(g.size >= 96 && g.buzzIn && g.sy <= 0 && g.sx <= 0, tag + ' turned (' + vp.width + 'x' + vp.height + '): the buzzer ' + g.size + ' px, whole in the window, nothing scrolls');
+    if (vp.width === 667) await p.screenshot({ path: out + '/nt-open-turned-' + tag + '.png' });
+    await p.setViewportSize(was); await T.sleep(400);
+  }
   g = await phone(B); ok(g.ctl.map(x => x.act).join() === 'psx', 'another player has «لا أعرف» alone');
   await host.screenshot({ path: out + '/nt-open-tv.png' }); await A.screenshot({ path: out + '/nt-open-leader-320.png' }); await B.screenshot({ path: out + '/nt-open-390.png' });
   // longer than any question time: nothing happens
@@ -242,6 +253,7 @@ const pz0 = h => h.evaluate(() => {
   g = await top0(host);
   ok(g.inside && g.apart && g.pills && g.qr, 'the top bar: the name, the three stages, the two buttons and the code, side by side inside the screen');
   ok(g.cb.map(x => strip(x.t)).join(' | ') === 'إيقاف مؤقت | إنهاء اللعبة' && g.cb.every(x => x.fits), 'two buttons: ' + g.cb.map(x => strip(x.t)).join(' | '));
+  ok(g.signs.length === 2 && g.signs.every(Boolean), 'each with its drawn sign (two bars, a cross) in the middle of its own box');
   ok(/^تركيز \d+\/3 \| تحدّي \d+\/3 \| نار \d+\/4$/.test(strip(g.pillTxt)) || /تركيز/.test(g.pillTxt), 'the stages: ' + strip(g.pillTxt));
   // pause from the display
   const uP = (await st()).u;
@@ -376,6 +388,7 @@ const pz0 = h => h.evaluate(() => {
       await hc('len', 's'); await hc('start'); await T.waitPh(host, 'open', 40000); await T.sleep(400);
       g = await top0(host); await settle(); d = await strip0(host);
       ok(g.inside && g.apart && g.pills && g.qr && g.cb.length === 2 && g.cb.every(x => x.fits), tag + ': the top bar with its two buttons, nothing outside the screen, nothing on top of another (' + g.cb.map(x => strip(x.t) + ' ' + x.w + 'x' + x.h).join(', ') + ')');
+      ok(g.signs.length === 2 && g.signs.every(Boolean), tag + ': the two drawn signs sit in the middle of their boxes');
       if (vp.width === 1024) ok(g.cb.every(x => x.h >= 44), tag + ': on a tablet the two buttons are at least 44 px high (' + g.cb.map(x => x.h).join('/') + ')');
       ok(d.ok && d.tally === '0/2' && d.skip, tag + ': the strip: the words, the tally and the skip button side by side (' + strip(d.label) + ' | ' + strip(d.skip) + ', ' + d.skipH + ' px high)');
       for (const [p, w] of [[P, 320], [Q, 360]]) {
