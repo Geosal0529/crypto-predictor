@@ -88,7 +88,7 @@ function client(port) {
     s = await hs(); ok(s.qt === 35 && s.ta === 4 && s.mix === 'iq', 'the steppers and the mix switch work in WebKit: ' + s.qt + ' s / ' + s.ta + ' s / ' + s.mix);
     ok((await A.js('return document.querySelector(".cfr b").textContent')).indexOf('35') === 0, 'and the leader\'s phone shows the new value');
     const cfw = await A.js('var r = [].map.call(document.querySelectorAll(".cfgp button"), function (b) { var x = b.getBoundingClientRect(); return [Math.round(x.width), Math.round(x.height), x.left >= 0 && x.right <= innerWidth]; }); return [r, document.documentElement.scrollWidth - innerWidth]');
-    ok(cfw[0].length === 6 && cfw[0].every(b => b[0] >= 44 && b[1] >= 44 && b[2]) && cfw[1] <= 0, 'six setting buttons, each inside the screen and at least 44 px each way: ' + JSON.stringify(cfw));
+    ok(cfw[0].length === 7 && cfw[0].every(b => b[0] >= 44 && b[1] >= 44 && b[2]) && cfw[1] <= 0, 'seven setting buttons (four of the two steppers, and since preview.15 three kinds of game), each inside the screen and at least 44 px each way: ' + JSON.stringify(cfw));
     await A.shot(path.join(shots, 'wk-lobby-leader.png'));
     await setCfg('qt:30', 0, 30); await setCfg('at:5', 1, 5); await setCfg('mix:mix', 2, 0);
     s = await hs(); ok(s.qt === 30 && s.ta === 5 && s.mix === 'mix', 'back to the defaults for the rest of this test');

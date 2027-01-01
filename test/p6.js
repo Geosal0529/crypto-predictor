@@ -24,9 +24,15 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   await tap('qt', 1); await tap('qt', 1); await tap('at', -1); await tap('at', -1);
   s = await st(); ok(s.qt === 40 && s.ta === 3, 'two taps each way: question 40 s, answer 3 s (' + s.qt + '/' + s.ta + ')');
   ok(!(await p1.evaluate(() => { const b = document.querySelectorAll('[data-act=cfg][data-v^="at:"]')[0]; return b.disabled; })) === false, 'at the lower limit the minus button is switched off');
-  for (let i = 0; i < 4; i++) await tap('qt', 1).catch(() => {});
-  s = await st(); ok(s.qt === 50, 'the question time stops at 50 s (' + s.qt + ')');
-  ok(await p1.evaluate(() => document.querySelectorAll('[data-act=cfg][data-v^="qt:"]')[1].disabled), 'and its plus button is switched off there');
+  for (let i = 0; i < 2; i++) await tap('qt', 1);
+  s = await st(); ok(s.qt === 50, 'the question time goes up to 50 s (' + s.qt + ')');
+  // since preview.15 the plus button at 50 s is not switched off: it leads to «بلا وقت» (what that does is checked in test/notime.js), and minus leads back to 50 s
+  const qrow = () => p1.evaluate(() => { const r = document.querySelector('.cfgp .cfr'), b = r.querySelectorAll('button'); return { t: r.textContent, minus: b[0].getAttribute('data-v') + (b[0].disabled ? ' off' : ''), plus: (b[1].getAttribute('data-v') || '') + (b[1].disabled ? ' off' : '') }; });
+  let qr = await qrow(); ok(qr.plus === 'nt:1' && qr.minus === 'qt:45', 'and its plus button there leads on to «بلا وقت» (' + qr.plus + ')');
+  await p1.click('.cfgp [data-v="nt:1"]'); await T.sleep(300); s = await st(); qr = await qrow();
+  ok(s.nt === 1 && s.qt === 50 && /بلا وقت/.test(qr.t) && qr.plus === ' off' && qr.minus === 'nt:0', '«بلا وقت»: chosen, the plus button is switched off there, minus leads back, and the 50 s are kept');
+  await p1.click('.cfgp [data-v="nt:0"]'); await T.sleep(300); s = await st(); qr = await qrow();
+  ok(s.nt === 0 && s.qt === 50 && qr.plus === 'nt:1', 'minus: 50 s again');
   // a player who is not the leader cannot change them, even with a hand-made message
   await p2.evaluate(() => window.__player && window.__player.send && window.__player.send({ t: 'c', cmd: 'qt', arg: 15 }));
   await T.raw('mq2/' + room + '/c', { key: 'x'.repeat(20), t: 'c', cmd: 'qt', arg: 15 });

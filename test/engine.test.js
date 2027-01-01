@@ -257,6 +257,12 @@ console.log('10) presence, leader, late join, restore');
   ok(r2.G().until - r2.t <= r2.G().dur && r2.G().until - r2.t >= 1500, 'fresh but bounded deadline');
   r2.ping(); eq(r2.E.answer(r2.t, 'p1', 0, r2.right()), 'ok', 'holder answers after restore'); eq(r2.p('p1').s, 100, 'points after restore');
   const old = world({ state: JSON.parse(JSON.stringify(r.G())), t0: at + 30 * 60000 }); old.E.restore(old.t, at); eq(old.G().ph, 'lobby', 'abandoned game returns to lobby');
+  // the buzz time after a reload of the display in the middle of an open question: the time the display was away is not counted
+  { const T2 = { qt: RULES.qt, at: RULES.at }, a = world({ rules: T2 }); a.join(2); a.start(); a.adv(3000);      // three seconds into the open question
+    const sv = JSON.parse(JSON.stringify(a.G())), at0 = a.t;
+    const b = world({ rules: T2, state: sv, t0: at0 + 60000 }); b.E.restore(b.t, at0); b.ping(); b.adv(1000);
+    eq(b.E.buzz(b.t, 'p0', b.G().qi, 0, b.G().u), 'ok', 'a buzz after the display came back from a reload');
+    ok(b.p('p0').rt >= 3900 && b.p('p0').rt <= 4300, 'its buzz time is the time the question was open on the screen (about 4 s), not the minute the display was away (' + b.p('p0').rt + ' ms)'); }
   // restore while paused: the organiser's pause survives a reload of the TV page
   const pz = world(); pz.join(3); pz.start(); pz.adv(4000); pz.E.control(pz.t, 'pause'); const leftP = pz.G().left; ok(leftP > 1500, 'paused with time left');
   const savedP = JSON.parse(JSON.stringify(pz.G())), atP = pz.t;

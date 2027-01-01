@@ -311,6 +311,9 @@ const { CHECK, STILL } = require('./screen-check');
       const other = AR ? 'en' : 'ar';
       await host.click('[data-l="' + other + '"]');
       await host.waitForFunction(() => window.__host && window.__host.state().room, null, { timeout: 15000 });
+      // (The phones follow the room by loading their page again in the new language: each one leaves the waiting room for a moment and joins it again.
+      // A count read in that moment is one short, which failed this check once in a full run; so the count is read when it is whole, or after fifteen seconds.)
+      await host.waitForFunction(n => window.__host.state().players.length === n, inRoom, { timeout: 15000 }).catch(() => {});
       const back = await host.evaluate(() => ({ room: window.__host.state().room, n: window.__host.state().players.length, lang: document.documentElement.lang, dir: document.documentElement.dir, ph: window.__host.state().ph }));
       ok(back.room === room && back.n === inRoom && back.lang === other && back.ph === 'lobby', lang + ': after changing the language the same room is back with its players (' + JSON.stringify(back) + ')');
       for (const k of Object.keys(P)) {
