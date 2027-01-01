@@ -492,12 +492,19 @@ function startHost() {
     slamT = setTimeout(function () { elSlam.className = 'slam'; }, 950);
   }
   function toast(lines) {
-    var h = '', j;
+    var h = '', j, pr, s, r;
     if (typeof lines === 'string') lines = [lines];
     for (j = 0; j < lines.length; j++) h += '<div>' + esc(lines[j]) + '</div>';
     elToast.innerHTML = '<div class="tb">' + h + '</div>';
+    /* الإشعار يأخذ مكان شريط المراحل (وهو مخفي ما دام الإشعار ظاهراً)، بين اسم اللعبة وزرَّي التحكم: لا يغطي الزرّين ولا رمز الانضمام.
+       إن طال نصه عن المكان صغُر خطه، وما زاد يُقص بثلاث نقاط كما كان. بلا شريط علوي (لا يحدث في اللعب) يتوسط الشاشة كما كان. */
+    pr = elTop.querySelector('.prog'); elToast.style.left = ''; elToast.style.right = '';
+    if (pr && pr.offsetWidth) {
+      s = stage.getBoundingClientRect(); r = pr.getBoundingClientRect();
+      if (s.width > 0) { elToast.style.left = ((r.left - s.left) / s.width * 100).toFixed(2) + '%'; elToast.style.right = ((s.right - r.right) / s.width * 100).toFixed(2) + '%'; elToast.firstChild.style.maxWidth = '100%'; }
+    }
     elToast.className = 'toast'; void elToast.offsetWidth; elToast.className = 'toast on';
-    fitLine(elToast.firstChild, 0.7);
+    fitLine(elToast.firstChild, elToast.style.left ? 0.62 : 0.7);
     elTop.className = 'top hush';                   /* شريط المراحل يُخفى لحظة ظهور الإشعار فوقه */
     clearTimeout(toastT);
     toastT = setTimeout(function () { elToast.className = 'toast'; elTop.className = 'top'; }, 3600);

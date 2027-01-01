@@ -21,6 +21,8 @@ const tap = (p, sel) => p.evaluate(sel => { const b = document.querySelector(sel
 const settle = () => new Promise(r => setTimeout(r, 160));      // the pages redraw in a timer right after a command: wait for it before reading the screen
 const has = (p, sel) => p.evaluate(sel => !!document.querySelector(sel), sel);
 const txt = (p, sel) => p.evaluate(sel => { const b = document.querySelector(sel); return b ? b.textContent : null; }, sel);
+// a press on «لا أعرف»: the phone shows the button only once the open question has reached it, so wait for the button first
+const say = async p => { await p.waitForSelector('.ctl.one .psb', { timeout: 10000 }); await tap(p, '.ctl.one .psb'); };
 const buzz = p => p.evaluate(() => document.querySelector('.buzz').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })));
 // the «لا أعرف» button of a phone: its words, whether it is pressed, its place
 const psb = p => p.evaluate(() => {
@@ -67,6 +69,14 @@ const top0 = h => h.evaluate(() => {
   // the two drawn signs (two bars, a cross): the middle of what is drawn is the middle of the sign's own box, in both writing directions
   const signs = Array.prototype.map.call(document.querySelectorAll('.top .cb i'), i => { const w = parseFloat(getComputedStyle(i).width), mid = ps => { const c = getComputedStyle(i, ps); return parseFloat(c.left) + parseFloat(c.marginLeft) + parseFloat(c.width) / 2; }; return parseFloat(getComputedStyle(i, ':before').width) > 0 && Math.abs((mid(':before') + mid(':after')) / 2 - w / 2) < 1.5; });
   return { inside, apart, signs, pills: pills.every(p => p.left >= pr.left - 0.5 && p.right <= pr.right + 0.5), pillTxt: Array.prototype.map.call(document.querySelectorAll('.top .pill'), p => p.textContent).join(' | '), cb, qr: !!R('.top .qr svg') && R('.top .qr').left >= st.left - 0.5 && R('.top .qr').right <= st.right + 0.5 };
+});
+// the notice at the top of the display: where it sits, and whether its words are whole
+const toast0 = h => h.evaluate(() => {
+  const st = document.getElementById('stage').getBoundingClientRect(), t = document.getElementById('toast'), tb = t.querySelector('.tb'), R = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
+  if (!tb || !/\bon\b/.test(t.className)) return { on: false, text: '' };
+  const b = tb.getBoundingClientRect(), apart = x => !x || b.right <= x.left + 0.5 || x.right <= b.left + 0.5;
+  return { on: true, text: tb.innerText, inside: b.width > 0 && b.left >= st.left - 0.5 && b.right <= st.right + 0.5 && b.top >= st.top - 0.5, buttons: apart(R('.top .ctlb')), code: apart(R('.top .join')), name: apart(R('.top .logo')), fits: tb.scrollWidth <= tb.clientWidth + 1,
+    size: Math.round(parseFloat(getComputedStyle(tb).fontSize) / parseFloat(getComputedStyle(document.documentElement).fontSize) * 100) / 100, pills: getComputedStyle(document.querySelector('.top .prog')).visibility };
 });
 const pz0 = h => h.evaluate(() => {
   const st = document.getElementById('stage').getBoundingClientRect(), pz = document.getElementById('pz'), on = /\bon\b/.test(pz.className);
@@ -162,7 +172,7 @@ const pz0 = h => h.evaluate(() => {
   await T.sleep(Math.round(56000 / FAST));
   s = await st(); ok(s.ph === 'open' && s.qi === k0 && s.u === u0 && !s.paused && s.ev.length === 0, 'after what would be 56 seconds the same question is still open, untouched');
   // one player says «لا أعرف», and takes it back
-  await tap(B, '.ctl.one .psb');
+  await say(B);
   await host.waitForFunction(() => window.__host.state().players.filter(p => p.ps).length === 1, null, { timeout: 5000 });
   await B.waitForFunction(() => /1\/3/.test(document.querySelector('.ctl.one .psb').textContent), null, { timeout: 5000 });
   a = await psb(B); g = await phone(B);
@@ -172,20 +182,22 @@ const pz0 = h => h.evaluate(() => {
   a = await psb(A); ok(!a.on && a.n === '1/3', 'the others see the tally 1/3, their own button not lit');
   await settle(); d = await strip0(host); ok(d.tally === '1/3' && d.tags.filter(x => x.ps).map(x => strip(x.n)).join() === 'عمر' && strip(d.tags.filter(x => x.ps)[0].t) === 'لا يعرف', 'the display: 1/3, and «لا يعرف» beside عمر in the ranking');
   await host.screenshot({ path: out + '/nt-one-pass-tv.png' }); await B.screenshot({ path: out + '/nt-passed-390.png' });
-  await tap(B, '.ctl.one .psb'); await host.waitForFunction(() => window.__host.state().players.filter(p => p.ps).length === 0, null, { timeout: 5000 });
+  await say(B); await host.waitForFunction(() => window.__host.state().players.filter(p => p.ps).length === 0, null, { timeout: 5000 });
   await B.waitForFunction(() => /0\/3/.test(document.querySelector('.ctl.one .psb').textContent)); a = await psb(B); await settle(); d = await strip0(host);
   ok(!a.on && a.t === 'لا أعرف' && d.tally === '0/3' && d.tags.every(x => !x.ps), 'a second press takes it back everywhere');
   // two of three: still open. All three: the answer, and a replacement with the same number
-  await tap(B, '.ctl.one .psb'); await tap(C, '.ctl.one .psb');
+  await say(B); await say(C);
   await host.waitForFunction(() => window.__host.state().players.filter(p => p.ps).length === 2, null, { timeout: 5000 });
   await T.sleep(1500); s = await st(); ok(s.ph === 'open' && s.u === u0, 'two of three said it: the question stays');
-  await tap(A, '.ctl.one .psb');
+  await say(A);
   await T.waitPh(host, 'reveal', 8000); await settle(); s = await st(); await settle(); d = await strip0(host);
   ok(s.end === 'pass' && s.qi === k0 && s.nx && s.idle === 0, 'the third says it: the question ends, a replacement is ready, and the room is not counted as idle');
   ok(new RegExp('^لم يعرفه أحد! الجواب: ').test(strip(d.msg)) && strip(d.msg).indexOf(strip(String(s.qs[s.qi].o[s.qs[s.qi].ok]))) > 0 && d.skip === null, 'the display: «لم يعرفه أحد! الجواب: …» with the right answer, and the skip button is gone (' + strip(d.msg) + ')');
   await B.waitForFunction(() => /لا يُحتسب/.test(document.getElementById('bd').textContent), null, { timeout: 5000 });
   g = await phone(B); ok(/لم يكبس أحد، فالسؤال لا يُحتسب: يأتي بديله بالرقم نفسه\./.test(strip(g.body)) && g.ctl.length === 0, 'a phone: the answer, «…لا يُحتسب: يأتي بديله بالرقم نفسه», and no «لا أعرف» button during the reveal');
   ok(strip(await txt(host, '#toast') || '').indexOf('السؤال لا يُحتسب: يأتي بديله بالرقم نفسه') >= 0, 'the display\'s notice says the same');
+  g = await toast0(host);
+  ok(g.on && g.inside && g.buttons && g.code && g.name && g.fits && g.pills === 'hidden', 'the notice sits where the stage strip is (hidden meanwhile), between the game\'s name and the two buttons: it covers neither the buttons nor the code');
   await host.screenshot({ path: out + '/nt-all-passed-tv.png' });
   await host.waitForFunction(u => window.__host.state().ph === 'open' && window.__host.state().u !== u, u0, { timeout: 30000 });
   s = await st(); ok(s.qi === k0 && s.rp === 1 && s.dur === 0 && s.players.every(p => !p.ps), 'a replacement with the same number is open, again without a clock, and nobody\'s «لا أعرف» carried over');
@@ -207,7 +219,7 @@ const pz0 = h => h.evaluate(() => {
   await A.waitForFunction(() => /0\/2/.test(document.querySelector('.ctl.one .psb').textContent), null, { timeout: 5000 });
   await host.screenshot({ path: out + '/nt-reopened-tv.png' }); await C.screenshot({ path: out + '/nt-wrong-360.png' });
   // the two others say «لا أعرف»: the question ends and counts (someone answered it)
-  await tap(A, '.ctl.one .psb'); await tap(B, '.ctl.one .psb');
+  await say(A); await say(B);
   await T.waitPh(host, 'reveal', 8000); await settle(); s = await st(); await settle(); d = await strip0(host);
   ok(s.end === 'bad' && !s.nx && /^ما حدا عرفها! الجواب: /.test(strip(d.msg)), 'the two others say it: the question ends as one nobody got right, and it counts (no replacement): ' + strip(d.msg));
   await host.waitForFunction(k => window.__host.state().ph === 'open' && window.__host.state().qi === k + 1, k0, { timeout: 40000 });
@@ -222,7 +234,7 @@ const pz0 = h => h.evaluate(() => {
   await host.waitForFunction(() => window.__host.state().ph === 'open' && window.__host.state().att === 1, null, { timeout: 8000 });
   s = await st(); ok(s.dur === 0, 'a wrong answer: the question is open again without a clock');
   // someone who said «لا أعرف» may still buzz: the buzz wins and wipes his «لا أعرف»
-  await tap(B, '.ctl.one .psb'); await host.waitForFunction(() => window.__host.state().players.filter(p => p.ps).length === 1, null, { timeout: 5000 });
+  await say(B); await host.waitForFunction(() => window.__host.state().players.filter(p => p.ps).length === 1, null, { timeout: 5000 });
   await buzz(B); await T.waitPh(host, 'ans', 8000); s = await st();
   ok(s.who === s.players.filter(p => p.n === 'عمر')[0].id && s.players.every(p => !p.ps), 'عمر said «لا أعرف» and then buzzed: the buzz is taken, and his «لا أعرف» is wiped');
   await answer(B, await right()); await T.waitPh(host, 'reveal', 8000);
@@ -241,7 +253,7 @@ const pz0 = h => h.evaluate(() => {
   await host.waitForFunction(() => { const G = window.__host.state(), p = G.players.filter(x => x.n === 'سارة')[0]; return !window.__host.engine.isOn(p, Date.now()); }, null, { timeout: 30000 });
   await host.waitForFunction(() => document.querySelector('.ban .pn b') && document.querySelector('.ban .pn b').textContent === '0/2', null, { timeout: 8000 }).catch(() => {});
   await settle(); d = await strip0(host); ok(d.tally === '0/2', 'سارة\'s phone is gone: the tally is out of two');
-  await tap(A, '.ctl.one .psb'); await tap(B, '.ctl.one .psb');
+  await say(A); await say(B);
   await T.waitPh(host, 'reveal', 8000); s = await st(); ok(s.end === 'pass' && !!s.nx, 'the two who are there say «لا أعرف»: the question is replaced without waiting for her');
   await C.context().setOffline(false);
   await host.waitForFunction(k => window.__host.state().ph === 'open' && window.__host.state().rp === 1 && window.__host.state().qi === k + 5, k0, { timeout: 40000 });
@@ -362,11 +374,11 @@ const pz0 = h => h.evaluate(() => {
 
   log('6. the new screens in ' + LANGS.length + ' languages');
   for (const lang of LANGS) {
-    T = await setup({ fast: 4, lang: lang === 'ar' ? '' : lang, rules: 'x2N:0' });      // the real game lengths: the header's counters are as wide as in a real game
+    T = await setup({ fast: 4, lang: lang === 'ar' ? '' : lang, rules: 'x2N:0,penN:1' });      // the real game lengths: the header's counters are as wide as in a real game; penN:1: one wrong first buzz brings the ban and its notice
     for (const vp of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }]) {
       const tag = lang + ' ' + vp.width + 'x' + vp.height;
       host = await T.host(vp);
-      const rm = (await T.st(host)).room, nm = lang === 'ar' ? ['ليلى', 'عبد الرحمن', 'سارة'] : ['Layla', 'Maximilian', 'Sara'];
+      const rm = (await T.st(host)).room, nm = lang === 'ar' ? ['ليلى', 'عبدالرحمن الطويل', 'سارة'] : ['Layla', 'Maximilian Weber', 'Sara'];      // the second name has the 16 letters a name may have
       const P = await T.player(rm, nm[0], { width: 320, height: 568 });
       await host.waitForFunction(() => window.__host.state().players.length === 1);
       const Q = await T.player(rm, nm[1], { width: 360, height: 640 });
@@ -397,7 +409,14 @@ const pz0 = h => h.evaluate(() => {
         ok(b.size >= 96 && b.buzzIn && b.sy <= 0 && b.sx <= 0 && b.ctl.every(x => x.in && x.fits), tag + ': phone ' + w + ' px: buzzer ' + b.size + ' px, whole on the screen, nothing scrolls, every button whole');
       }
       await host.screenshot({ path: out + '/nt-' + lang + '-open-' + vp.width + '.png' }); if (vp.width === 1024) { await P.screenshot({ path: out + '/nt-' + lang + '-open-320.png' }); }
-      await tap(Q, '.ctl.one .psb'); await Q.waitForFunction(() => /1\/2/.test(document.querySelector('.ctl.one .psb').textContent), null, { timeout: 5000 });
+      // both say it: the answer, and the notice over the stage strip, which must not cover the two buttons
+      await say(P); await say(Q); await T.waitPh(host, 'reveal', 8000); await settle();
+      g = await toast0(host);
+      ok(g.on && strip(g.text).length > 10 && g.inside && g.buttons && g.code && g.name && g.fits, tag + ': the notice of a question nobody knew: whole, between the name and the two buttons, covering neither them nor the code (' + strip(g.text) + ', letters at ' + g.size + ')');
+      if (vp.width === 1024) await host.screenshot({ path: out + '/nt-' + lang + '-notice-' + vp.width + '.png' });
+      await host.waitForFunction(() => window.__host.state().ph === 'open' && window.__host.state().rp === 1, null, { timeout: 30000 }); await T.sleep(350);
+      await Q.waitForFunction(() => { const x = document.querySelector('.ctl.one .psb'); return x && /0\/2/.test(x.textContent); }, null, { timeout: 5000 });
+      await say(Q); await Q.waitForFunction(() => /1\/2/.test(document.querySelector('.ctl.one .psb').textContent), null, { timeout: 5000 });
       a = await psb(Q); b = await phone(Q); await settle(); d = await strip0(host);
       ok(a.on && a.fits && a.in && b.sy <= 0 && b.sx <= 0, tag + ': the pressed button holds its words (' + a.t + ')');
       ok(d.ok && d.tags.filter(x => x.ps).length === 1, tag + ': the ranking row with its «doesn\'t know» mark, the strip still in order');
@@ -407,7 +426,10 @@ const pz0 = h => h.evaluate(() => {
       { const bad = await host.evaluate(() => { const G = window.__host.state(), q = G.qs[G.qi]; return (q.ok + 1) % q.o.length; });
         await Q.waitForFunction(i => { const x = document.querySelector('.popt[data-v="' + i + '"]'); return x && !x.disabled; }, bad, { timeout: 8000 }); await tap(Q, '.popt[data-v="' + bad + '"]'); }
       await host.waitForFunction(() => window.__host.state().ph === 'open' && window.__host.state().att === 1, null, { timeout: 8000 });
-      await settle(); d = await strip0(host);
+      await settle(); g = await toast0(host);
+      ok(g.on && strip(g.text).indexOf(nm[1]) >= 0 && g.inside && g.buttons && g.code && g.name && g.fits, tag + ': the notice of a ban with the longest name: whole, covering neither the buttons nor the code (' + strip(g.text) + ', letters at ' + g.size + ')');
+      if (vp.width === 1024) await host.screenshot({ path: out + '/nt-' + lang + '-ban-notice-' + vp.width + '.png' });
+      d = await strip0(host);
       ok(d.ok && d.tally === '0/1' && strip(d.msg).indexOf(nm[1]) >= 0, tag + ': after a wrong answer by «' + nm[1] + '» the whole message is readable beside the tally and the button' + (d.two ? ', on two lines' : '') + ': ' + strip(d.msg));
       await host.screenshot({ path: out + '/nt-' + lang + '-reopen-' + vp.width + '.png' });
       await host.click('.top .cb[data-c="pause"]'); await host.waitForFunction(() => window.__host.state().paused === 1); await T.sleep(150);
