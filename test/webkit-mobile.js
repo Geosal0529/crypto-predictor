@@ -6,6 +6,8 @@
 //  3. «اشرح لاحقاً» with a WebKit display of iPad size and a WebKit phone: the button, the list on the phone at the end,
 //     the review on the display with the picture of the question
 //  4. (preview.11) «من يلعب؟» and «أنا من الصغار» by real clicks, the head start, and a question of the parents typed into the form
+//  5. (preview.15) «بلا وقت» and «معلومات فقط» chosen by real clicks on the display; «لا أعرف» by a real click on the phone;
+//     the display's own buttons by real clicks: «تخطي السؤال», «إيقاف مؤقت», «متابعة اللعبة», «إنهاء اللعبة» with its question, «غرفة الانتظار»
 // WebKitGTK's MiniBrowser is NOT Safari on an iPhone: no iOS bars, no iOS viewport behaviour, no touch. A real iPhone was not available.
 // Needs: apt-get install webkit2gtk-driver xvfb.   Run: node build.js && node test/webkit-mobile.js
 const path = require('path'), fs = require('fs');
@@ -163,6 +165,64 @@ const strip = s => String(s == null ? '' : s).replace(/[\u202a-\u202e\u2066-\u20
     await P.click('.buzz'); await D.until('return window.__host.state().ph === "ans"');
     ok((await D.js('var G = window.__host.state(); return G.players.filter(function (p) { return p.id === G.who; })[0].n')) === 'ليلى', 'and a real click on it takes the answer');
     await D.js('var h = window.__host; h.control("pause"); h.control("end"); return 1');
+
+    console.log('5. preview.15 on WebKit: a question without time, «لا أعرف», and the display\'s own buttons, all by real clicks');
+    await D.until('return window.__host.state().ph === "end"'); await sleep(300);
+    const IN = 'var st = document.getElementById("stage").getBoundingClientRect(); function inS(x) { var r = x.getBoundingClientRect(); return r.width > 0 && r.left >= st.left - 0.6 && r.right <= st.right + 0.6 && r.top >= st.top - 0.6 && r.bottom <= st.bottom + 0.6; } ';
+    const fb = await D.js(IN + 'return [].map.call(document.querySelectorAll(".startrow .btn, .lbrow .btn"), function (x) { return [x.innerText, inS(x), x.scrollWidth <= x.clientWidth + 1]; })');
+    ok(fb.length === 2 && strip(fb[1][0]) === 'غرفة الانتظار' && fb.every(x => x[1] && x[2]), 'the final screen of the WebKit display: «لعبة جديدة» and «غرفة الانتظار» inside the board');
+    await D.click('.lbrow [data-c=lobby]'); await D.until('return window.__host.state().ph === "lobby"');
+    ok(true, 'a real click on «غرفة الانتظار» leads to the waiting room');
+    await D.js('var h = window.__host; h.control("md", "grp"); h.control("qt", 50); h.control("my", 0); return 1'); await sleep(300);
+    await D.click('.cf [data-c=nt]'); await D.until('return window.__host.state().nt === 1');
+    await D.click('.cf.mx [data-v=kn]'); await D.until('return window.__host.state().mix === "kn"'); await sleep(300);
+    const cfw = await D.js(IN + 'var cfg = document.querySelector(".cfg").getBoundingClientRect(); return [].map.call(document.querySelectorAll(".cf .ntv, .cf.mx .sb"), function (x) { var r = x.getBoundingClientRect(); return [x.innerText, inS(x) && r.left >= cfg.left - 0.6 && r.right <= cfg.right + 0.6, x.scrollWidth <= x.clientWidth + 1, /\\bon\\b/.test(x.className)]; })');
+    ok(cfw.length === 4 && strip(cfw[0][0]) === 'بلا وقت' && cfw.every(x => x[1] && x[2]) && cfw.filter(x => x[3]).map(x => strip(x[0])).join() === 'معلومات فقط', 'real clicks on the stepper and on «معلومات فقط»: the card of the WebKit display shows «بلا وقت» and lights the third button, all inside the card');
+    await P.until('return /بلا وقت/.test(document.querySelector(".cfgp") ? document.querySelector(".cfgp").innerText : "")');
+    const cpw = await P.js('var d = document.documentElement; return { sx: d.scrollWidth - innerWidth, b: [].map.call(document.querySelectorAll(".cfgp .cfr b, .cfgp .mxs button"), function (x) { var r = x.getBoundingClientRect(); return [x.innerText, r.left >= -0.5 && r.right <= innerWidth + 0.5, x.scrollWidth <= x.clientWidth + 1]; }) }');
+    ok(cpw.sx <= 0 && cpw.b.length === 5 && cpw.b.every(x => x[1] && x[2]), 'the leader\'s card on the WebKit phone: «بلا وقت» and three kinds of game, inside the window');
+    await D.shot(path.join(shots, 'wkm-nt-lobby.png'));
+    await D.js('var h = window.__host; h.control("len", "s"); h.control("start"); return 1');
+    await D.until('return window.__host.state().ph === "open"', [], 90000); await sleep(400);
+    const TOP = IN + 'function R(q) { var e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; } var parts = [".top .logo", ".top .prog", ".top .ctlb", ".top .join"].map(R), sorted = parts.slice().sort(function (a, b) { return a.left - b.left; }), apart = true, i; for (i = 1; i < sorted.length; i++) if (sorted[i].left < sorted[i - 1].right - 0.6) apart = false;' +
+      'var ban = document.getElementById("ban"), msg = ban.querySelector(".msg"), pn = ban.querySelector(".pn"), skb = ban.querySelector(".skb"), rg = document.createRange(); rg.selectNodeContents(msg); var a = rg.getBoundingClientRect(), b = ban.getBoundingClientRect(), p = pn ? pn.getBoundingClientRect() : null, s = skb ? skb.getBoundingClientRect() : null; function ap(x, y) { return x.right <= y.left + 0.6 || y.right <= x.left + 0.6; }' +
+      'return { top: parts.every(function (x) { return x && x.width > 0 && x.left >= st.left - 0.6 && x.right <= st.right + 0.6; }) && apart, cb: [].map.call(document.querySelectorAll(".top .cb"), function (x) { var r = x.getBoundingClientRect(); return [x.innerText, Math.round(r.height), inS(x)]; }), icons: [].map.call(document.querySelectorAll(".top .cb i"), function (x) { var r = x.getBoundingClientRect(), c = getComputedStyle(x, ":before"); return r.width > 4 && r.height > 4 && c.content !== "none" && parseFloat(c.width) > 0; }),' +
+      ' dur: window.__host.state().dur, tally: pn ? pn.querySelector("b").innerText : null, skip: skb ? skb.innerText : null, strip: !!(p && s) && inS(skb) && inS(pn) && s.left >= b.left && s.right <= b.right && ap(a, p) && ap(a, s) && ap(p, s), skipH: s ? Math.round(s.height) : 0, cnt: !!ban.querySelector("#cnt") }';
+    let nt = await D.js(TOP);
+    ok(nt.dur === 0 && nt.top && nt.cb.length === 2 && nt.cb.every(x => x[2] && x[1] >= 44) && nt.icons.length === 2 && nt.icons.every(Boolean), 'a question without time on the WebKit display (iPad size): the header holds the name, the stages, the two buttons (' + nt.cb.map(x => strip(x[0]) + ' ' + x[1] + ' px').join(', ') + ', each with its drawn sign) and the code, side by side');
+    ok(!nt.cnt && nt.tally === '0/1' && strip(nt.skip) === 'تخطي السؤال' && nt.strip && nt.skipH >= 44, 'its strip: no countdown; the tally 0/1 and «تخطي السؤال» (' + nt.skipH + ' px high), each in its place');
+    await D.shot(path.join(shots, 'wkm-nt-open-tv.png'));
+    const pb = await P.js('var b = document.querySelector(".ctl.one .psb"), z = document.querySelector(".buzz"), d = document.documentElement, r = b ? b.getBoundingClientRect() : null, q = z.getBoundingClientRect(); return { t: b ? b.innerText : "", in: !!r && r.left >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, h: r ? Math.round(r.height) : 0, fits: !!b && b.scrollWidth <= b.clientWidth + 1, bz: /\\bon\\b/.test(z.className), size: Math.round(q.width), sy: d.scrollHeight - innerHeight, sx: d.scrollWidth - innerWidth, ft: [].map.call(document.querySelectorAll("#ft button"), function (x) { return x.getAttribute("data-act"); }).join() }');
+    ok(/لا أعرف/.test(pb.t) && /0\/1/.test(pb.t) && pb.in && pb.fits && pb.h >= 40 && pb.bz && pb.size >= 96 && pb.sy <= 0 && pb.sx <= 0 && pb.ft === 'psx,skip,pause', 'the WebKit phone: «لا أعرف 0/1» (' + pb.h + ' px high) above the leader\'s two buttons, the buzzer live (' + pb.size + ' px), nothing scrolls');
+    await P.shot(path.join(shots, 'wkm-nt-open-phone.png'));
+    // the display's skip button by a real click
+    const u0 = await D.js('return window.__host.state().u');
+    await D.click('.ban .skb'); await D.until('return window.__host.state().ph === "reveal"');
+    ok((await D.js('return window.__host.state().end')) === 'skip', 'a real click on «تخطي السؤال»: the answer is shown at once');
+    await D.until('var G = window.__host.state(); return G.ph === "open" && G.u !== ' + u0, [], 40000); await sleep(300);
+    // «لا أعرف» by a real click on the phone: alone in the room, it ends the question and a replacement comes
+    const k1 = await D.js('return window.__host.state().qi');
+    await P.until('return !!document.querySelector(".ctl.one .psb")');
+    await P.click('.ctl.one .psb'); await D.until('return window.__host.state().ph === "reveal"', [], 8000);
+    ok((await D.js('var G = window.__host.state(); return G.end + "/" + !!G.nx')) === 'pass/true', 'a real click on «لا أعرف» on the WebKit phone (the only player): the question ends and a replacement is ready');
+    await D.until('var G = window.__host.state(); return G.ph === "open" && G.rp === 1 && G.qi === ' + k1, [], 40000); await sleep(300);
+    // the display's pause and end buttons by real clicks
+    const PZ = IN + 'var pz = document.getElementById("pz"); return { on: /\\bon\\b/.test(pz.className), ask: /\\bask\\b/.test(pz.className), t: [].map.call(pz.querySelectorAll("span.dsp, small, .btn"), function (x) { var r = x.getBoundingClientRect(); return [x.innerText, inS(x), x.scrollWidth <= x.clientWidth + 1, x.tagName === "BUTTON" ? Math.round(r.height) : 99]; }) }';
+    await D.click('.top .cb[data-c=pause]'); await D.until('return window.__host.state().paused === 1'); await sleep(300);
+    let pz = await D.js(PZ);
+    ok(pz.on && !pz.ask && pz.t.length === 4 && strip(pz.t[0][0]) === 'إيقاف مؤقت' && strip(pz.t[2][0]) === 'متابعة اللعبة' && strip(pz.t[3][0]) === 'إنهاء اللعبة' && pz.t.every(x => x[1] && x[2] && x[3] >= 44), 'a real click on «إيقاف مؤقت»: the pause layer with «متابعة اللعبة» and «إنهاء اللعبة», inside the board, buttons of ' + pz.t.slice(2).map(x => x[3]).join('/') + ' px');
+    await D.shot(path.join(shots, 'wkm-nt-paused.png'));
+    await D.click('#resume'); await D.until('return window.__host.state().paused === 0');
+    ok((await D.js('return window.__host.state().ph')) === 'open', 'a real click on «متابعة اللعبة»: the question goes on');
+    await D.click('.top .cb[data-c=askend]'); await D.until('return /\\bask\\b/.test(document.getElementById("pz").className)'); await sleep(300);
+    pz = await D.js(PZ);
+    ok(pz.on && pz.ask && pz.t.length === 4 && strip(pz.t[0][0]) === 'إنهاء اللعبة؟' && strip(pz.t[2][0]) === 'نعم، إنهاء اللعبة' && strip(pz.t[3][0]) === 'لا، متابعة اللعبة' && pz.t.every(x => x[1] && x[2] && x[3] >= 44), 'a real click on «إنهاء اللعبة»: the game pauses and asks; both answers inside the board');
+    await D.shot(path.join(shots, 'wkm-nt-askend.png'));
+    await D.click('.pz [data-c=noend]'); await D.until('return window.__host.state().paused === 0');
+    ok((await D.js('return window.__host.state().ph')) === 'open', '«لا، متابعة اللعبة»: the game goes on');
+    await D.click('.top .cb[data-c=askend]'); await D.until('return /\\bask\\b/.test(document.getElementById("pz").className)');
+    await D.click('.pz [data-c=end]'); await D.until('return window.__host.state().ph === "end"');
+    ok(await D.has('.final'), '«نعم، إنهاء اللعبة»: the final screen');
     console.log('\n' + pass + ' passed, ' + fail + ' failed');
     await done(fail ? 1 : 0);
   } catch (e) { console.error(e); console.log(pass + ' passed, ' + fail + ' failed (aborted)'); await done(1); }

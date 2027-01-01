@@ -280,6 +280,22 @@ const pz0 = h => h.evaluate(() => {
   // the keyboard shortcut still works beside the buttons
   await host.keyboard.press('p'); await host.waitForFunction(() => window.__host.state().paused === 1); await host.keyboard.press('p'); await host.waitForFunction(() => window.__host.state().paused === 0);
   ok(true, 'the key P still pauses and continues');
+  // «لا أعرف» messages from a modified phone, sent raw on the room's channel
+  { const topic = 'mq2/' + room + '/c', fk = 'forgedkey0xxxxxxxxx'; s = await st(); const q0 = s.qi, uu = s.u;
+    ok(s.ph === 'open' && s.dur === 0 && s.players.every(x => !x.ps), 'a question without time is open and nobody has said «لا أعرف»');
+    await T.raw(topic, { t: 'n', key: fk, m: 'f0', k: q0, u: uu, on: 1 }); await T.sleep(300); s = await st();
+    ok(s.players.length === 3 && s.players.every(x => !x.ps) && s.ph === 'open', 'from a phone that never joined: ignored, and no player is created');
+    await T.raw(topic, { t: 'j', key: fk, m: 'f1', n: 'دخيل' }); await host.waitForFunction(() => window.__host.state().players.length === 4, null, { timeout: 5000 });
+    await T.raw(topic, { t: 'n', key: fk, m: 'f2', k: q0 + 1, u: uu, on: 1 }); await T.raw(topic, { t: 'n', key: fk, m: 'f3', k: q0, u: uu + 7, on: 1 }); await T.raw(topic, { t: 'n', key: fk, m: 'f4', k: String(q0), u: uu, on: 1 }); await T.raw(topic, { t: 'n', key: fk, m: 'f5', on: 1 });
+    await T.sleep(300); s = await st();
+    ok(s.players.every(x => !x.ps) && s.ph === 'open', 'for another question, for a replaced one, with the number written as text, or with no number: ignored');
+    for (let i = 0; i < 120; i++) await T.raw(topic, { t: 'n', key: fk, m: 'g' + i, k: q0, u: uu, on: 1 });
+    await T.sleep(400); s = await st();
+    ok(s.ph === 'open' && s.u === uu && s.players.filter(x => x.ps).map(x => x.n).join() === 'دخيل', 'a hundred and twenty «لا أعرف» messages from one phone: its own mark and nothing more; the question stays open for the three others');
+    await settle(); d = await strip0(host); ok(d.tally === '1/4' && d.ok, 'the display shows 1/4');
+    await T.raw(topic, { t: 'x', key: fk, m: 'x1' });
+    await host.waitForFunction(() => document.querySelector('.ban .pn b') && document.querySelector('.ban .pn b').textContent === '0/3', null, { timeout: 15000 }).catch(() => {});
+    await settle(); d = await strip0(host); ok(d.tally === '0/3', 'that phone leaves: its «لا أعرف» no longer counts, the tally is 0/3 again'); }
   // yes: the final screen, and from it the waiting room
   await host.click('.top .cb[data-c="askend"]'); await host.waitForFunction(() => /\bask\b/.test(document.getElementById('pz').className));
   await host.click('.pz [data-c="end"]'); await T.waitPh(host, 'end', 5000); await T.sleep(500);
